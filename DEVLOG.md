@@ -2,6 +2,62 @@
 
 Dated entries: built / results / bugs / next. Numbers are provider-reported usage unless marked ESTIMATE.
 
+## 2026-09-22 - Confirmed-file token-budget truncation fix (post-Final-Freeze root-cause fix)
+
+Preceded by a read-only investigation (reported in chat, not a file) that root-caused Final Freeze's
+78.85% Quality retention / 90.48% Strict Evidence finding to exactly 2 of 21 real cases (RPR-15, RPR-16,
+both fdroidserver) and confirmed the mechanism precisely: `stages.content_limits()`'s token-budget branch
+dropped a CONFIRMED related file in full whenever the file's own size alone exceeded the whole 1,500-token
+budget (`fdroidserver/metadata.py` ~11,030 estimated tokens, `fdroidserver/common.py` ~48,326), regardless
+of `prioritize` putting it first. Also confirmed: RPR-15's `metadata.py` was likely marked "confirmed" via
+a heuristic false positive in `edge_confidence` (the diff's changed lines contain the STRING "metadata" as
+an Android path-segment literal, not a reference to the module) -- a pre-existing, byte-identical-to-
+`ai_code_reviewer` heuristic limitation, left unchanged per this phase's own scope; RPR-16's `common.py`
+confirmation is a genuine module reference (`config = common.get_config()` in a removed line). Detection
+and location were both 3/3 for real trials under E+CI on both cases even with the file fully absent --
+the missing evidence never affected the model's actual defect-finding for these 2 cases.
+
+Built: `content_limits()`'s over-budget branch changed so a CONFIRMED file that does not fit keeps a head
+slice sized to what remains, with an in-band truncation marker (mirrors `cap_pr_body`/`cap_test_output`,
+since `Related.note` is never rendered once `content` is not None) instead of being dropped whole. The
+slice does not consume the shared budget pool, so a second confirmed file that already fit (RPR-16's
+`exception.py`) is unaffected. Non-confirmed files, dedup, PR body cap, schema-example handling, and CI
+compression are all untouched. New `_truncate_confirmed` helper + `_TRUNCATION_MARKER_RESERVE_CHARS`
+constant in `stages.py`. 2 pre-existing unit tests updated (their small fixtures directly exercised the
+exact all-or-nothing behaviour being replaced); `test_parity.py` narrowed to explicitly name and permit
+only this one intended divergence from the original `ai_code_reviewer` oracle (only reachable under
+`prioritize=False`, which no real arm ever uses -- confirmed no synthetic case is affected under the
+`prioritize=True` config every real arm actually uses). 11 new tests total: 4 in `test_pipeline.py`
+(within-budget unaffected / over-budget truncated not dropped / multi-file priority-order preserved /
+changed diff never touched), 1 in `test_dedup_tiebreak.py` (path-aware tie-break survives truncation of
+the kept file), 6 in new `tests/test_budget_truncation_real_pr.py` against the actual saved RPR-15/RPR-16
+case fixtures (not fully lost, budget respected, genuine partial slice, changed diff untouched, second
+confirmed file not starved). 520/520 tests, 5 consecutive full-suite runs clean.
+
+Real re-evaluation: 21 real cases, baseline + E+CI, 2 repeats, 84 requests via the real Batch API
+(`batch_6ab250af50808190b78ccdcf0708d041`), 0 errors. Aggregate: input reduction 84.57% (was 84.94%), cost
+reduction 74.06% cold (was 75.35%), detection not clearly different from baseline (Fisher p=1.0) -- all
+comfortably clear of the 70%/60% targets. Case-level (RPR-15/RPR-16 only, the sole 2 cases this fix
+touches -- confirmed by exhaustive scan that no other case's confirmed file ever exceeds the budget):
+E+CI input tokens +1,530/+1,645 tokens (the slice now genuinely sent, confirmed directly in the real
+request logs: `"1 confirmed file(s) partially kept"`), Detection unchanged (always True before and after),
+**Strict Evidence unchanged** (0/3->0/2 for both, still always missing the one confirmed file). This was
+predicted structurally before the re-run and confirmed exactly by it: `strict_evidence_report` requires
+the file's FULL verbatim text, which a partial slice can never satisfy without abandoning the budget for
+these files -- explicitly out of scope. The naive aggregate "Detection AND Strict Evidence" ratio moved
+more (65.08%/78.85% pre-fix pooled vs 69.05%/90.625% this run) but this is mostly explained by ordinary
+baseline-vs-baseline sampling noise between independently-run batches (baseline itself, untouched by this
+fix, scored 76.19% detection this run vs the pre-fix pooled 82.54% -- the same "batch-to-batch drift"
+phenomenon already documented for CC-A1 in an earlier phase), not by anything this fix changed.
+
+Deviation from the brief: none identified. `results/budget_fix/20260922T095517Z/` has the full report;
+Final Freeze's own artifacts (`results/final/20260922T084702Z/`) and Phase 2-5 results are unchanged.
+
+Bug found and fixed mid-task (self-caught): my own draft report first claimed "514/514 tests, 5 consecutive
+runs" -- that 5x run had been launched in the background BEFORE `test_budget_truncation_real_pr.py` was
+created, so it never included those 6 tests. Caught by re-running the suite and seeing 520, not 514;
+re-ran the 5x check against the true final state (520/520 x5) before reporting anything to the user.
+
 ## 2026-09-22 - Final freeze: Batch API, Prompt Cache check, pooled final benchmark, project closed
 
 Built: `src/context_compression/batch.py` (new file, OpenAI Batch API workflow: JSONL generation, file

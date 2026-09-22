@@ -18,6 +18,7 @@ from context_compression.experiment import ARMS, E_ARM, E_CI_ARM
 from context_compression.model import Bundle, Related
 from context_compression.pipeline import PipelineConfig, build_bundle
 from context_compression.stages import _dedup_duplicate_ranks, _prefix_overlap, content_limits
+from context_compression.tokens import estimate_tokens
 
 CASES = build_cases()
 BY_ID = {c.case_id: c for c in CASES}
@@ -79,6 +80,25 @@ def test_dedup_path_aware_has_no_effect_without_dedup_or_without_prioritize():
     b1 = content_limits(_bundle(rel, changed_path="pricing/service.py"), dedup=True, max_tokens=None, prioritize=False, dedup_path_aware=True)
     b2 = content_limits(_bundle(rel, changed_path="pricing/service.py"), dedup=True, max_tokens=None, prioritize=False, dedup_path_aware=False)
     assert _hidden(b1) == _hidden(b2)  # prioritize off: the tie-break question does not arise, both agree
+
+
+def test_dedup_path_aware_tie_break_survives_budget_truncation_of_the_kept_file():
+    """2026-09-22 confirmed-file budget-truncation fix, interaction check: the path-aware tie-break
+    still prefers the file next to the change even when that survivor is itself too big for the
+    budget (RPR-15/RPR-16's real shape: a confirmed file alone bigger than the whole budget) -- it
+    gets truncated, not dropped, and the OTHER (decoy) copy is still hidden as its duplicate, same as
+    without a budget at all."""
+    dupe = "d" * 20000  # ~5000 estimated tokens, over the 1500-token budget below
+    rel = [_rel("legacy/catalog.py", dupe), _rel("pricing/catalog.py", dupe)]
+    b = content_limits(
+        _bundle(rel, changed_path="pricing/service.py"), dedup=True, max_tokens=1500, prioritize=True, dedup_path_aware=True,
+    )
+    by_path = {r.path: r for r in b.related}
+    assert by_path["pricing/catalog.py"].content is not None  # the one next to the change: truncated, not dropped
+    assert estimate_tokens(by_path["pricing/catalog.py"].content) <= 1500
+    assert "truncated" in by_path["pricing/catalog.py"].note
+    assert by_path["legacy/catalog.py"].content is None  # the decoy: still hidden as a duplicate, unaffected
+    assert "duplicate content of pricing/catalog.py" in by_path["legacy/catalog.py"].note
 
 
 # ---- Step 5 required regressions --------------------------------------------------------------

@@ -404,6 +404,37 @@ Synthetic results (69.58% reduction, 100% strict evidence, -53.85% cost) and rea
 90.48%, -75.35%) are never mixed in any of the tables above or in `results/final/.../final_report.md`
 -- see that report's section 7 for the full synthetic-vs-real-CI-vs-real-PR separation.
 
+## Confirmed-file token-budget truncation fix (2026-09-22, post-Final-Freeze root-cause fix)
+
+`results/budget_fix/20260922T095517Z/final_report.md` (+ `summary.json`, `per_pr.csv`, `cost.md`).
+Root-caused Final Freeze's 78.85% Quality retention / 90.48% Strict Evidence to a single, well-scoped
+mechanism (investigation reported in chat, summarised in `results/final/.../quality_report.md`):
+`stages.content_limits()`'s token-budget branch dropped a CONFIRMED related file in full whenever the
+file's own size alone exceeded the whole budget (RPR-15's `fdroidserver/metadata.py` ~11,030 estimated
+tokens, RPR-16's `fdroidserver/common.py` ~48,326 estimated tokens, both far over the 1,500-token
+budget alone -- the ONLY 2 of 21 real cases this ever happens to). Fixed: such a file now keeps a head
+slice sized to fit what remains of the budget, with an in-band truncation marker (mirroring
+`cap_pr_body`/`cap_test_output`'s existing pattern), instead of `content=None`. The slice does not
+consume the shared budget pool, so a second confirmed file that already fit (RPR-16's `exception.py`)
+is unaffected; every other mechanism (dedup, PR body cap, schema example, CI compression) and every
+other case's behaviour is untouched -- change confined to `content_limits()` and its tests (plus a new
+`tests/test_budget_truncation_real_pr.py` using the real RPR-15/RPR-16 fixtures), verified by an
+updated `test_parity.py` assertion that explicitly names the one intended divergence from the original
+`ai_code_reviewer` oracle (reachable only under `prioritize=False`, which no real arm uses).
+
+Real re-evaluation (21 cases, baseline + E+CI, 2 repeats, 84 requests via the Batch API, 0 errors):
+input reduction 84.57% (was 84.94%), cost reduction 74.06% cold (was 75.35%), detection not clearly
+different from baseline (Fisher p=1.0) -- all comfortably clear of the 70%/60% targets. Case-level,
+RPR-15/RPR-16 only: E+CI input tokens +1,530/+1,645 (the slice now actually sent), Detection unchanged
+(always True, before and after), **Strict Evidence unchanged** (still 0/3->0/2 for both, i.e. still
+always missing the one confirmed file) -- confirmed both structurally (the check requires the FULL
+verbatim file text, which a partial slice can never satisfy) and empirically. The fix genuinely
+changes what information reaches the model, but cannot and does not move the Strict Evidence metric
+itself without abandoning the token budget for these files, which is out of scope. **520/520 tests
+passed, 5 consecutive runs** (509 prior + 11 new: `test_pipeline.py` x4, `test_dedup_tiebreak.py` x1,
+`test_budget_truncation_real_pr.py` x6 against the real RPR-15/RPR-16 fixtures).
+Final Freeze's own artifacts (`results/final/20260922T084702Z/`) and Phase 2-5 results are unchanged.
+
 ## Pipeline
 
 ```
@@ -485,7 +516,7 @@ Offline, no key needed:
 ```powershell
 cd C:\Users\dev\Desktop\AI-Software\context-compression
 $env:PYTHONPATH = "src"
-python -m pytest -q                              # 509 tests (497 baseline + 12 batch.py, final freeze 2026-09-22)
+python -m pytest -q                              # 520 tests (497 baseline + 12 batch.py + 11 budget-truncation fix, 2026-09-22)
 python -m context_compression inspect            # ESTIMATED request sizes per arm; '!' = required evidence missing
 python -m context_compression run --scripted --arms baseline,combined --cases CC-A1,CC-D1   # SYNTHETIC dry run
 ```

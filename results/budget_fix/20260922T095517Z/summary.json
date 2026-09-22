@@ -1,0 +1,165 @@
+{
+  "n_cases": 21,
+  "arms": [
+    "baseline",
+    "dedup_budget_prcap_noschema_cilog",
+    "control_e_no_ci_log"
+  ],
+  "e_arm_used": "dedup_budget_prcap_noschema_cilog",
+  "ci_control_arm_used": "control_e_no_ci_log",
+  "per_arm": {
+    "baseline": {
+      "n_ok": 42,
+      "n_error": 0,
+      "input_tokens": {
+        "mean": 39836,
+        "median": 16866.0,
+        "min": 2946,
+        "max": 139910,
+        "n": 42
+      },
+      "output_tokens": {
+        "mean": 978.3095238095239,
+        "median": 917.5,
+        "min": 83,
+        "max": 2683,
+        "n": 42
+      },
+      "total_tokens": {
+        "mean": 40814.30952380953,
+        "median": 17356.5,
+        "min": 4052,
+        "max": 140938,
+        "n": 42
+      },
+      "latency_s": {
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "detection_rate": [
+        32,
+        42
+      ],
+      "strict_evidence_rate": [
+        42,
+        42
+      ],
+      "broad_evidence_rate": [
+        0,
+        0
+      ],
+      "detection_and_strict_evidence_rate": [
+        32,
+        42
+      ]
+    },
+    "dedup_budget_prcap_noschema_cilog": {
+      "n_ok": 42,
+      "n_error": 0,
+      "input_tokens": {
+        "mean": 6148.523809523809,
+        "median": 5746.0,
+        "min": 2898,
+        "max": 9993,
+        "n": 42
+      },
+      "output_tokens": {
+        "mean": 1125.595238095238,
+        "median": 686.0,
+        "min": 90,
+        "max": 3419,
+        "n": 42
+      },
+      "total_tokens": {
+        "mean": 7274.119047619048,
+        "median": 7338.0,
+        "min": 4341,
+        "max": 11385,
+        "n": 42
+      },
+      "latency_s": {
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "detection_rate": [
+        33,
+        42
+      ],
+      "strict_evidence_rate": [
+        38,
+        42
+      ],
+      "broad_evidence_rate": [
+        0,
+        0
+      ],
+      "detection_and_strict_evidence_rate": [
+        29,
+        42
+      ]
+    },
+    "control_e_no_ci_log": {
+      "n_ok": 0,
+      "n_error": 0,
+      "input_tokens": {
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "output_tokens": {
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "total_tokens": {
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "latency_s": {
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "n": 0
+      },
+      "detection_rate": [
+        0,
+        0
+      ],
+      "strict_evidence_rate": [
+        0,
+        0
+      ],
+      "broad_evidence_rate": [
+        0,
+        0
+      ],
+      "detection_and_strict_evidence_rate": [
+        0,
+        0
+      ]
+    }
+  },
+  "n_errors_total": 0,
+  "input_reduction_pct_mean_basis": 84.5654086516623,
+  "ci_section_tokens_mean_E": null,
+  "detection_diff_E_minus_baseline_pp": 2.3809523809523836,
+  "detection_diff_95ci_pp": [
+    -15.43105668678762,
+    20.020780256458792
+  ],
+  "detection_fisher_p": 1.0
+}

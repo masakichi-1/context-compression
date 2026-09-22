@@ -190,6 +190,27 @@ def content_limits(bundle: Bundle, *, dedup: bool, max_tokens: int | None, prior
     sorts first alphabetically. It only reorders files that are members of such a duplicate group; every other
     file's tier and relative order is unchanged, so it has no effect when `dedup` is False or when there are no
     byte-identical duplicates among the confirmed files.
+
+    A CONFIRMED file whose own estimated size exceeds what is left of `max_tokens` is no longer dropped in
+    full (2026-09-22 fix, found on real PRs: fdroidserver's `common.py`/`metadata.py`, each far larger than
+    any file the synthetic dataset ever exercised, were silently sent with zero content even though they were
+    the one file `prioritize` puts first). It now keeps a head slice sized to fit exactly what remains, with
+    an in-band truncation marker appended to the kept text itself (the same pattern `cap_pr_body`/
+    `cap_test_output` already use, since `Related.note` is never rendered when `content` is not None -- see
+    `prompt.py`). This slice does NOT decrement `remaining`: a confirmed-but-oversized file is treated the
+    same as a dropped one for the shared pool's bookkeeping, exactly like the plain drop it replaces, so every
+    file that already fit before this fix (at any position, before or after it) continues to fit exactly as
+    before -- this is what keeps a second confirmed file after it (e.g. RPR-16's small `exception.py`, which
+    already fit before this fix) from losing its slot to the truncated one's partial content. A file that is
+    NOT confirmed is unaffected: it keeps the original all-or-nothing drop. `dedup` still recognises a
+    truncated file's FULL original text (not just the slice actually shown) as already-seen, so a later
+    byte-identical duplicate is hidden as a duplicate rather than independently truncated into the same
+    redundant slice. Known, accepted limit of this minimal fix (not exercised by any of the 21 real cases,
+    which never have more than one oversized confirmed file each): several oversized confirmed files in the
+    same bundle would each independently be allowed up to the full remaining budget, so the combined
+    related-file total is not a hard ceiling across all of them the way it is for files that fit outright --
+    deliberately not solved here (would need a second, shared
+    sub-budget, i.e. a new mechanism) since it does not occur in the cases this fix was written for.
     """
     order = list(bundle.related)
     if prioritize:
@@ -202,7 +223,7 @@ def content_limits(bundle: Bundle, *, dedup: bool, max_tokens: int | None, prior
     remaining = max_tokens
     seen: dict[str, str] = {}
     out: list[Related] = []
-    duplicates = over_budget = 0
+    duplicates = over_budget = truncated = 0
     for r in order:
         if r.content is None:
             out.append(r)
@@ -212,8 +233,19 @@ def content_limits(bundle: Bundle, *, dedup: bool, max_tokens: int | None, prior
             out.append(_hide(r, f"duplicate content of {seen[text]}"))
             duplicates += 1
         elif remaining is not None and estimate_tokens(text) > remaining:
-            out.append(_hide(r, "related-context token budget exhausted"))
-            over_budget += 1
+            if r.confirmed and remaining > 0:
+                out.append(_truncate_confirmed(r, remaining))
+                truncated += 1
+                if dedup:
+                    # register the FULL text (the truncation key), not the slice actually shown: a
+                    # later byte-identical file is still a duplicate of what was already sent, so it
+                    # is hidden rather than independently truncated into the same redundant slice.
+                    # (`text not in seen` already holds here, same as the "fully kept" branch below --
+                    # the dedup check above would have matched first otherwise.)
+                    seen[text] = r.path
+            else:
+                out.append(_hide(r, "related-context token budget exhausted"))
+                over_budget += 1
         else:
             if remaining is not None:
                 remaining -= estimate_tokens(text)
@@ -224,7 +256,10 @@ def content_limits(bundle: Bundle, *, dedup: bool, max_tokens: int | None, prior
     if dedup:
         parts.append(f"dedup: {duplicates} duplicate content block(s) not re-sent")
     if max_tokens is not None:
-        parts.append(f"token budget {max_tokens} (estimated, prioritize={prioritize}): {over_budget} file(s) listed without content")
+        budget_part = f"token budget {max_tokens} (estimated, prioritize={prioritize}): {over_budget} file(s) listed without content"
+        if truncated:
+            budget_part += f", {truncated} confirmed file(s) partially kept"
+        parts.append(budget_part)
     return bundle.with_log("content_limits: " + "; ".join(parts), related=tuple(out))
 
 
@@ -238,6 +273,36 @@ def token_budget(bundle: Bundle, max_tokens: int, *, prioritize: bool = True) ->
 
 def _hide(r: Related, note: str) -> Related:
     return Related(r.path, r.relation, r.symbols, r.names, r.confirmed, None, note)
+
+
+# Fixed, generous allowance for the in-band marker `_truncate_confirmed` appends below (see its
+# docstring for why the marker has to be in the text itself, not just `.note`). Covers any realistic
+# byte-count digits with room to spare; not a tuned value, just large enough to never be exceeded.
+_TRUNCATION_MARKER_RESERVE_CHARS = 128
+
+
+def _truncate_confirmed(r: Related, remaining_tokens: int) -> Related:
+    """2026-09-22 fix: what a CONFIRMED related file gets instead of `_hide` when its own text does
+    not fit `remaining_tokens` (see `content_limits`'s docstring for the full rationale). Keeps a head
+    slice sized to fit `remaining_tokens` estimated tokens (ceil(chars/4), matching `estimate_tokens`),
+    with an in-band marker -- mirroring `cap_pr_body`/`cap_test_output` -- so the request text itself,
+    not just the unrendered `.note`, tells the reader it is incomplete. Degrades to a plain `_hide`
+    when there is no room left for a slice worth sending (below `_TRUNCATION_MARKER_RESERVE_CHARS`
+    worth of tokens), the same outcome as before this fix for a budget that small.
+    """
+    text = r.content or ""
+    total_tokens = estimate_tokens(text)
+    max_chars = remaining_tokens * 4 - _TRUNCATION_MARKER_RESERVE_CHARS
+    if max_chars <= 0:
+        return _hide(r, "related-context token budget exhausted")
+    omitted = len(text) - max_chars
+    kept_text = (
+        text[:max_chars]
+        + f"\n[... related file truncated: {omitted} of {len(text)} characters omitted"
+        " (confirmed, over token budget) ...]"
+    )
+    note = f"confirmed related file token-budget-truncated: kept {estimate_tokens(kept_text)} of {total_tokens} estimated tokens"
+    return Related(r.path, r.relation, r.symbols, r.names, r.confirmed, kept_text, note)
 
 
 # --------------------------------------------------------------------------

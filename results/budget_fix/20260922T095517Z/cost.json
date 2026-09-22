@@ -1,0 +1,75 @@
+{
+  "prices": {
+    "input": 0.2,
+    "cached_input": 0.02,
+    "cache_write": 0.25,
+    "output": 1.2,
+    "source": "OpenAI API pricing page https://developers.openai.com/api/docs/pricing, Standard tier, gpt-5.6-luna SHORT-context row, read on 2026-09-22 (JST). List prices, NOT checked against this account's invoice. The page does not state the input-token threshold of the long-context tier (input 0.40 / cached 0.04 / cache write 0.50 / output 1.80) nor when cache writes are billed; the cache-write behaviour was measured on this account instead (prompts of 1,157+ tokens are billed almost entirely as cache write on first use)."
+  },
+  "arms": {
+    "baseline": {
+      "tokens": {
+        "n": 42,
+        "n_write_inferred": 0,
+        "input_tokens": 1673112,
+        "cached_input_tokens": 836493,
+        "cache_write_tokens": 836493,
+        "plain_input_tokens": 126,
+        "cold_cache_write_tokens": 1673112,
+        "cold_plain_input_tokens": 0,
+        "output_tokens": 41089,
+        "cached_share": 0.5
+      },
+      "as_billed": {
+        "input_cost": 6.000000000000001e-07,
+        "cached_input_cost": 0.00039832999999999996,
+        "cache_write_cost": 0.004979125,
+        "output_cost": 0.0011739714285714286,
+        "total_cost": 0.006552026428571429,
+        "n": 42,
+        "reduction_pct": 0.0
+      },
+      "cold": {
+        "input_cost": 0.0,
+        "cached_input_cost": 0.0,
+        "cache_write_cost": 0.009958999999999999,
+        "output_cost": 0.0011739714285714286,
+        "total_cost": 0.011132971428571429,
+        "n": 42,
+        "reduction_pct": 0.0
+      }
+    },
+    "dedup_budget_prcap_noschema_cilog": {
+      "tokens": {
+        "n": 42,
+        "n_write_inferred": 0,
+        "input_tokens": 258238,
+        "cached_input_tokens": 129056,
+        "cache_write_tokens": 129056,
+        "plain_input_tokens": 126,
+        "cold_cache_write_tokens": 258238,
+        "cold_plain_input_tokens": 0,
+        "output_tokens": 47275,
+        "cached_share": 0.4998
+      },
+      "as_billed": {
+        "input_cost": 6.000000000000001e-07,
+        "cached_input_cost": 6.145523809523809e-05,
+        "cache_write_cost": 0.0007681904761904762,
+        "output_cost": 0.0013507142857142858,
+        "total_cost": 0.00218096,
+        "n": 42,
+        "reduction_pct": 66.71
+      },
+      "cold": {
+        "input_cost": 0.0,
+        "cached_input_cost": 0.0,
+        "cache_write_cost": 0.0015371309523809526,
+        "output_cost": 0.0013507142857142858,
+        "total_cost": 0.0028878452380952384,
+        "n": 42,
+        "reduction_pct": 74.06
+      }
+    }
+  }
+}

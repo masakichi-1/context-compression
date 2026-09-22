@@ -71,8 +71,16 @@ def test_token_budget_prefers_confirmed_files_and_keeps_every_entry():
     rel = [_rel("a_fallback.py", big), _rel("z_confirmed.py", big, confirmed=True)]
     kept = stages.token_budget(_bundle(rel), 1200, prioritize=True)
     assert {r.path: r.content is not None for r in kept.related} == {"a_fallback.py": False, "z_confirmed.py": True}
+    # prioritize=False lets the unconfirmed file go first and use up most of the budget (200 left);
+    # z_confirmed.py no longer fits (1000 > 200 tokens) but, being confirmed, is no longer dropped in
+    # full either (2026-09-22 fix) -- it keeps a truncated slice of what remains instead of nothing.
     alpha = stages.token_budget(_bundle(rel), 1200, prioritize=False)
-    assert {r.path: r.content is not None for r in alpha.related} == {"a_fallback.py": True, "z_confirmed.py": False}
+    alpha_shown = {r.path: r.content is not None for r in alpha.related}
+    assert alpha_shown == {"a_fallback.py": True, "z_confirmed.py": True}
+    z = next(r for r in alpha.related if r.path == "z_confirmed.py")
+    assert z.content is not None and len(z.content) < len(big)  # partial, not the full 4000 chars
+    assert estimate_tokens(z.content) <= 200  # never exceeds what was actually left of the budget
+    assert "truncated" in (z.note or "")
     assert len(kept.related) == 2  # nothing deleted
 
 
@@ -81,8 +89,79 @@ def test_a_file_dropped_by_the_budget_does_not_hide_its_later_duplicate():
     rel = [_rel("a.py", "z" * 8000, confirmed=True), _rel("b.py", big), _rel("c.py", big)]
     out = stages.content_limits(_bundle(rel), dedup=True, max_tokens=1500, prioritize=True)
     shown = {r.path: r.content is not None for r in out.related}
-    assert shown == {"a.py": False, "b.py": True, "c.py": False}
+    # a.py is confirmed and, at 2000 estimated tokens, still doesn't fit the 1500-token budget even
+    # as the very first file considered -- but as of the 2026-09-22 fix a CONFIRMED file is no longer
+    # dropped in full for that: it keeps a truncated slice sized to the budget instead (RPR-15/RPR-16
+    # are the real-data instance of exactly this shape: one confirmed file alone bigger than the whole
+    # budget). b.py/c.py are unaffected (neither is confirmed).
+    assert shown == {"a.py": True, "b.py": True, "c.py": False}
+    a = next(r for r in out.related if r.path == "a.py")
+    assert len(a.content) < 8000 and estimate_tokens(a.content) <= 1500
     assert "duplicate content of b.py" in next(r for r in out.related if r.path == "c.py").note
+
+
+# ---- confirmed-file budget truncation (2026-09-22 fix) --------------------------------------------
+# Regression list for the fix: (1) confirmed file within budget is unaffected, (2) confirmed file
+# over budget is truncated, not dropped, (3) priority/order is preserved with several related files,
+# (4) the changed file/diff itself is never touched by this stage, (5) dedup_path_aware is unaffected,
+# (6) the full suite (509+) still passes -- run separately, not one function here.
+
+def test_1_a_confirmed_file_within_budget_is_unaffected():
+    small = "s" * 400  # ~100 estimated tokens, comfortably under any budget used below
+    rel = [_rel("small_confirmed.py", small, confirmed=True)]
+    out = stages.content_limits(_bundle(rel), dedup=False, max_tokens=1500, prioritize=True)
+    r = out.related[0]
+    assert r.content == small  # byte-identical, no truncation marker, no note
+    assert r.note is None
+
+
+def test_2_a_confirmed_file_over_budget_is_truncated_not_dropped():
+    huge = "h" * 20000  # ~5000 estimated tokens, 3.3x the 1500-token budget below
+    rel = [_rel("huge_confirmed.py", huge, confirmed=True)]
+    out = stages.content_limits(_bundle(rel), dedup=False, max_tokens=1500, prioritize=True)
+    r = out.related[0]
+    assert r.content is not None  # not dropped
+    assert 0 < len(r.content) < len(huge)  # a genuine partial slice, not the full file
+    assert estimate_tokens(r.content) <= 1500  # never exceeds the budget it was given
+    assert r.content.startswith("h" * 100)  # a real head slice of the actual text, not a placeholder
+    assert "truncated" in r.content and "confirmed, over token budget" in r.content  # in-band marker
+    assert r.note is not None and "truncated" in r.note
+
+
+def test_3_multiple_related_files_keep_priority_and_relative_order():
+    # confirmed-first priority: z_confirmed (huge, over budget) must still be considered before
+    # a_fallback (unconfirmed, fits) even though it sorts after it alphabetically; among files of the
+    # same tier, original relative order is preserved (stable sort).
+    rel = [
+        _rel("a_fallback.py", "f" * 400),  # unconfirmed, ~100 tokens, fits regardless of order
+        _rel("z_confirmed.py", "z" * 20000, confirmed=True),  # confirmed, ~5000 tokens, over budget
+        _rel("m_confirmed_small.py", "m" * 400, confirmed=True),  # confirmed, ~100 tokens, fits
+    ]
+    out = stages.content_limits(_bundle(rel), dedup=False, max_tokens=1500, prioritize=True)
+    # confirmed tier first (their own relative order preserved: z_confirmed before m_confirmed_small,
+    # same as in `rel`), unconfirmed tier after -- unchanged prioritize=True semantics, truncation
+    # does not reorder anything.
+    assert [r.path for r in out.related] == ["z_confirmed.py", "m_confirmed_small.py", "a_fallback.py"]
+    by_path = {r.path: r for r in out.related}
+    assert by_path["z_confirmed.py"].content is not None  # truncated, not dropped
+    assert estimate_tokens(by_path["z_confirmed.py"].content) <= 1500
+    # z_confirmed's truncation does not consume the shared budget (2026-09-22 fix): the smaller
+    # confirmed file considered after it, and the unconfirmed file, both still fit exactly as they
+    # would if z_confirmed had been dropped outright.
+    assert by_path["m_confirmed_small.py"].content == "m" * 400
+    assert by_path["a_fallback.py"].content == "f" * 400
+
+
+def test_4_the_changed_diff_is_never_touched_by_content_limits():
+    rel = [_rel("z_confirmed.py", "z" * 20000, confirmed=True)]
+    b = _bundle(rel)
+    out = stages.content_limits(b, dedup=False, max_tokens=1500, prioritize=True)
+    assert out.patches == b.patches == (("f.py", "@@ -1 +1 @@\n-a\n+b\n"),)  # byte-identical, untouched
+
+
+# test_5 (dedup_path_aware unaffected by budget truncation) lives in test_dedup_tiebreak.py, next to
+# that fix's own fixtures (`_bundle(..., changed_path=...)`) -- see
+# test_dedup_path_aware_tie_break_survives_budget_truncation_of_the_kept_file there.
 
 
 def test_pr_body_and_test_output_caps_announce_what_they_removed():
