@@ -514,7 +514,7 @@ defect's file within 4 lines whose text names the defect's concept.
 Offline, no key needed:
 
 ```powershell
-cd C:\Users\dev\Desktop\AI-Software\context-compression
+cd C:\path\to\context-compression
 $env:PYTHONPATH = "src"
 python -m pytest -q                              # 520 tests (497 baseline + 12 batch.py + 11 budget-truncation fix, 2026-09-22)
 python -m context_compression inspect            # ESTIMATED request sizes per arm; '!' = required evidence missing

@@ -9,7 +9,7 @@
    "truth_source": "last pytest summary line of the log",
    "lines": 57,
    "chars": 3340,
-   "sha256": "1a15a95be0e33fd88719748db2772dae04c1f1b63ab7f143f38948374048dfaf",
+   "sha256": "c9cff06a6740387d659818297ccd0c503d71b873bee262cfcda4f79dbe1c2fa7",
    "file_modified": "2026-09-09T14:59:11Z"
   },
   {
@@ -21,7 +21,7 @@
    "truth_source": "last pytest summary line of the log",
    "lines": 88,
    "chars": 5050,
-   "sha256": "7cd01a0093d8715c58eb4520a38d97427bc219749307f4032c10c9a1db9a1464",
+   "sha256": "b9614332de062212c905a52ab56d000a6e5ee53ad8529b3ffad373391302f40c",
    "file_modified": "2026-09-08T23:17:38Z"
   },
   {
@@ -33,7 +33,7 @@
    "truth_source": "last pytest summary line of the log",
    "lines": 68,
    "chars": 4067,
-   "sha256": "ad7c1a13e448fedb335e6d1c49a6ebc40c4ff3c41a943e286825f10b6972601e",
+   "sha256": "61b0b65d538005bc2244b2d088a4c6227e1f4a9fb7f837f0a7d2445110264147",
    "file_modified": "2026-09-09T05:56:31Z"
   },
   {
@@ -45,7 +45,7 @@
    "truth_source": "last pytest summary line of the log",
    "lines": 401,
    "chars": 18800,
-   "sha256": "070d700978c17f33b50b63144733f891217b14de3c48f9921448d6f05363661d",
+   "sha256": "5b3fb18768cb64519c6c9ac061fb1f380da6e3d4f3ee4aab8c88d344ee125da2",
    "file_modified": "2026-09-13T04:05:46Z"
   },
   {
@@ -57,7 +57,7 @@
    "truth_source": "last pytest summary line of the log",
    "lines": 118,
    "chars": 6271,
-   "sha256": "00815457c8a2db35c8658ee15a7e7892ad5276b459241a126af0cfeb9c02c4af",
+   "sha256": "5553c60fb98c3634213dd1945e3b9cec36b0b9c398caaf17be530bc29472d656",
    "file_modified": "2026-09-09T10:03:12Z"
   },
   {
@@ -69,7 +69,7 @@
    "truth_source": "reading of the log: it ends in an unhandled Traceback, so the run did not finish",
    "lines": 141,
    "chars": 10823,
-   "sha256": "ff5f6874814408b60235688647ca05266b79f4487c6ec7d8722f43ef158caa61",
+   "sha256": "ba91ca1800958c0796ecff89fb21f336023278d18491f762a3f607748b39fbb3",
    "file_modified": "2026-09-12T17:40:31Z"
   },
   {

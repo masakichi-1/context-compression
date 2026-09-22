@@ -49,11 +49,11 @@ job traces had already expired by the time of this research -- a retention issue
 issue. Other exclusions: `.lang`/`.ini` data-file-only changes (not code), oversized diffs, and
 Vala-language projects (outside the adapter's supported language set).
 
-Full candidate table, one-line bug descriptions and the complete negative-results log are preserved
-at `C:\Users\dev\AppData\Local\Temp\claude\C--Users-dev\306c710c-35ed-4e2b-8af6-8c6cac9e6147\scratchpad\real_pr_candidates\SHORTLIST.md`
-(a session scratch path, not part of this results directory, but referenced here for
-reproducibility since it is where the raw fetched artifacts -- `mr.json`, `diff.json`, `issue.json`,
-`pipeline.json`, `jobs.json`, `trace.log`, `meta.json` per candidate -- were saved).
+Full candidate table, one-line bug descriptions and the complete negative-results log were preserved
+in a local session scratch directory (`.../scratchpad/real_pr_candidates/SHORTLIST.md`), not part of
+this results directory and not durable beyond the research session -- noted here only because it is
+where the raw fetched artifacts (`mr.json`, `diff.json`, `issue.json`, `pipeline.json`, `jobs.json`,
+`trace.log`, `meta.json` per candidate) were saved.
 
 ## From 23 candidates to 21 evaluated cases
 
