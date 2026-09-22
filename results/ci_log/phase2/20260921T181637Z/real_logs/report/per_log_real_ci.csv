@@ -1,0 +1,28 @@
+log_id,group,stratum,feedstock,step,produced_by,truth,lines,chars,signal_lines,runs_collapsed,lines_omitted,tokens_provider,tokens_provider_compressed,token_reduction_pct,tokens_estimated,tokens_estimated_compressed,broad_required,broad_retained,native_required,native_retained,evidence_complete,probe_runs,probe_correct_E,probe_correct_E_plus_CI,request_input_tokens_E,request_input_tokens_E_plus_CI,request_input_reduction_pct,ci_section_tokens_E,ci_section_tokens_E_plus_CI,output_tokens_E,output_tokens_E_plus_CI,latency_s_E,latency_s_E_plus_CI
+H01,hosted_ci,succeeded/short,cf-autotick-bot-test-package-feedstock,Skip,,passed,338,28268,5,4,118,10962,7231,34.04,7067,4894,6,6,0,0,True,3,3,3,11081.0,7350.0,33.67,10956.0,7225.0,75.3,103.0,1.649,1.745
+H02,hosted_ci,succeeded/short,cf-autotick-bot-test-package-feedstock,Skip,,passed,338,28269,5,4,118,10985,7254,33.96,7068,4894,6,6,0,0,True,3,3,3,11104.0,7373.0,33.6,10979.0,7248.0,107.3,111.0,1.694,2.159
+H03,hosted_ci,succeeded/medium,staged-recipes,linux_64,,passed,2503,209254,4,10,379,89986,76523,14.96,52314,45031,5,5,0,0,True,3,3,3,90105.0,76642.0,14.94,89980.0,76517.0,105.3,119.7,2.237,2.131
+H04,hosted_ci,succeeded/medium,fribidi-feedstock,osx osx_arm64_,,passed,2239,205853,31,9,391,83807,71811,14.31,51464,44803,26,26,0,0,True,3,2,3,83926.0,71930.0,14.29,83801.0,71805.0,62.7,100.0,1.945,1.987
+H05,hosted_ci,succeeded/medium,cf-autotick-bot-test-package-feedstock,osx osx_arm64_python3.13.____cp313,,passed,1688,157250,8,7,240,64296,56578,12.0,39313,35327,9,9,0,0,True,3,3,2,64415.0,56697.0,11.98,64290.0,56572.0,129.0,128.7,1.992,2.068
+H06,hosted_ci,succeeded/medium,tprof-feedstock,osx osx_64_channel_sourcesconda-forgeconda-forgelabelpython_rcpython3.15.____cp315,,passed,2333,219216,11,10,367,91647,80488,12.18,54804,48746,12,12,0,0,True,3,3,3,91766.0,80607.0,12.16,91641.0,80482.0,198.7,174.7,2.817,2.554
+H07,hosted_ci,succeeded/long,starlink-pyast-feedstock,osx osx_64_python3.14.____cp314,,passed,3165,970895,450,9,376,328716,317215,3.5,242724,236425,348,348,0,0,True,0,,,,,,,,,,,
+H08,hosted_ci,succeeded/long,terraform-feedstock,win win_64_,,passed,3974,312960,32,9,381,129787,117841,9.2,78240,71720,33,33,0,0,True,0,,,,,,,,,,,
+H09,hosted_ci,succeeded/long,mumps-feedstock,osx osx_64_mpiopenmpiscotch_intsize32,,passed,11070,1202624,1200,13,411,485302,472503,2.64,300656,293540,30,30,0,0,True,0,,,,,,,,,,,
+H10,hosted_ci,succeeded/long,staged-recipes,linux_64,,passed,3765,563555,20,9,376,223516,210052,6.02,140889,133607,21,21,0,0,True,0,,,,,,,,,,,
+H11,hosted_ci,failed/short,usage-feedstock,osx,,,110,3536,3,0,0,1130,1130,0.0,884,884,4,4,0,0,True,0,,,,,,,,,,,
+H12,hosted_ci,failed/short,fatrop-feedstock,osx,,,96,3030,3,0,0,974,974,0.0,758,758,4,4,0,0,True,0,,,,,,,,,,,
+H13,hosted_ci,failed/medium,hpc05-feedstock,osx osx_64_python3.15.____cp315,,failed,1999,182701,21,9,379,73936,62336,15.69,45676,39282,19,19,1,1,True,3,2,3,74055.0,62455.0,15.66,73930.0,62330.0,72.0,96.3,1.76,1.97
+H14,hosted_ci,failed/medium,libosqp-feedstock,osx osx_64_python3.14.____cp314,,failed,2193,205015,12,8,361,85030,74003,12.97,51254,45204,11,11,1,1,True,3,3,3,85149.0,74122.0,12.95,85024.0,73997.0,79.7,81.7,1.689,1.559
+H15,hosted_ci,failed/medium,ogs-feedstock,osx osx_64_hdf52python3.11.____cpython,,failed,1889,173711,13,9,341,71045,60699,14.56,43428,37797,15,15,1,1,True,3,3,3,71164.0,60818.0,14.54,71039.0,60693.0,67.0,72.0,1.773,1.85
+H16,hosted_ci,failed/medium,beckhoff-ads-feedstock,osx osx_64_,,failed,1944,177817,12,9,290,74136,65391,11.8,44455,39764,13,13,1,1,True,3,3,2,74255.0,65510.0,11.78,74130.0,65385.0,66.7,70.3,1.774,1.926
+H17,hosted_ci,failed/long,staged-recipes,win_64 win,,failed,8439,1011127,111,109,924,385950,346696,10.17,252782,228396,97,97,1,1,True,0,,,,,,,,,,,
+H18,hosted_ci,failed/long,nanobind-feedstock,osx osx_64_python3.14.____cp314,,failed,3220,313678,18,9,357,135658,124784,8.02,78420,72469,20,20,1,1,True,0,,,,,,,,,,,
+H19,hosted_ci,failed/long,staged-recipes,linux_64_cuda_129,,failed,13631,1604693,53,10,405,634661,620250,2.27,401174,393293,19,19,1,1,True,0,,,,,,,,,,,
+H20,hosted_ci,failed/long,ldas-tools-utilities-feedstock,osx osx_arm64_,,failed,3442,373358,227,9,360,134887,123914,8.13,93340,87329,78,78,1,1,True,0,,,,,,,,,,,
+L01,local_runner,,,,pytest -q (HumanoidAI closed-loop tests),failed,57,3340,13,0,0,839,839,0.0,835,835,12,12,1,1,True,3,3,3,958.0,958.0,0.0,833.0,833.0,69.3,70.7,1.327,1.419
+L02,local_runner,,,,pytest -q full suite (HumanoidAI),failed,88,5050,20,2,8,1140,1134,0.53,1263,1156,16,16,1,1,True,3,3,3,1259.0,1253.0,0.48,1134.0,1128.0,61.7,81.0,1.256,1.295
+L03,local_runner,,,,pytest -q full suite (HumanoidAI),failed,68,4067,16,2,10,852,832,2.35,1017,870,8,8,1,1,True,3,3,3,971.0,951.0,2.06,846.0,826.0,79.3,75.0,1.325,1.943
+L04,local_runner,,,,pytest -q full regression (HumanoidAI),failed,401,18800,63,0,0,4574,4574,0.0,4700,4700,39,39,8,8,True,3,3,3,4693.0,4693.0,0.0,4568.0,4568.0,75.0,75.0,1.487,1.417
+L05,local_runner,,,,pytest -q full suite (HumanoidAI),failed,118,6271,16,1,6,1328,1311,1.28,1568,1475,13,13,1,1,True,3,3,3,1447.0,1430.0,1.17,1322.0,1305.0,65.0,73.7,1.499,1.394
+L06,local_runner,,,,"python script run, crashed with a Traceback (HumanoidAI)",failed,141,10823,3,0,0,3196,3196,0.0,2706,2706,4,4,0,0,True,3,2,3,3314.0,3314.0,0.0,3189.0,3189.0,119.0,122.3,1.637,1.858
+L07,local_runner,,,,"pytest -v of this project's own suite, run for this experiment",passed,413,42195,31,2,148,11519,7562,34.35,10549,6745,29,29,1,1,True,3,3,3,11638.0,7681.0,34.0,11513.0,7556.0,40.7,40.3,1.313,1.334

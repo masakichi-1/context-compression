@@ -1,0 +1,181 @@
+run,run_id,case_id,condition,baseline_input_tokens,input_tokens,output_tokens,latency_s,cached_input_tokens,total_input_reduction_pct,reduction_vs_E_pct,ci_section_tokens_original,ci_section_tokens_compressed,ci_log_reduction_pct,ci_log_chars_original,ci_log_chars_sent,detection,strict_evidence_retained,ci_line_evidence_retained,primary_evidence_retained,detection_and_evidence,ci_evidence_missing,strict_evidence_missing_kinds
+Run1,EXP-20260921T174948Z-218186#r1,CC-A1,baseline,7139,7139,1019,9.4181,7136,,,,,,11801,11801,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-A1,dedup_budget_prcap_noschema,7139,5892,534,5.5513,5889,17.47,,3542,3542,0.0,11801,11801,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-A1,dedup_budget_prcap_noschema_cilog,7139,2413,581,5.3059,0,66.2,59.05,3542,63,98.22,11801,191,False,True,True,True,False,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-A1,control_e_no_ci_log,7139,2350,898,7.6337,0,67.08,60.12,,,,11801,0,True,False,False,True,False,===== 220 passed in 4.11s =====,ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-A2,baseline,7387,7387,588,5.9127,7384,,,,,,11801,11801,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-A2,dedup_budget_prcap_noschema,7387,6134,432,4.2319,6131,16.96,,3762,3762,0.0,11801,11801,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-A2,dedup_budget_prcap_noschema_cilog,7387,2436,591,6.0575,0,67.02,60.29,3762,64,98.3,11801,191,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-A2,control_e_no_ci_log,7387,2372,1354,11.8903,0,67.89,61.33,,,,11801,0,True,False,False,True,False,===== 220 passed in 4.11s =====,ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-A3,baseline,7368,7368,789,8.0573,7365,,,,,,11581,11581,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-A3,dedup_budget_prcap_noschema,7368,6118,595,5.9655,6115,16.97,,3762,3762,0.0,11581,11581,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-A3,dedup_budget_prcap_noschema_cilog,7368,2420,414,3.93,0,67.16,60.44,3762,64,98.3,11581,190,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-A3,control_e_no_ci_log,7368,2356,574,5.3299,0,68.02,61.49,,,,11581,0,True,False,False,True,False,===== 220 passed in 4.11s =====,ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-B1,baseline,4312,4312,583,5.8049,4309,,,,,,7721,7721,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-B1,dedup_budget_prcap_noschema,4312,4206,512,5.5686,4203,2.46,,2572,2572,0.0,7721,7721,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-B1,dedup_budget_prcap_noschema_cilog,4312,1698,276,2.9457,0,60.62,59.63,2572,64,97.51,7721,189,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-B1,control_e_no_ci_log,4312,1634,594,5.9919,0,62.11,61.15,,,,7721,0,True,False,False,True,False,===== 150 passed in 2.90s =====,ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-B2,baseline,4308,4308,314,3.959,4305,,,,,,7721,7721,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-B2,dedup_budget_prcap_noschema,4308,4202,388,4.0056,4199,2.46,,2572,2572,0.0,7721,7721,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-B2,dedup_budget_prcap_noschema_cilog,4308,1694,328,3.9599,0,60.68,59.69,2572,64,97.51,7721,189,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-B2,control_e_no_ci_log,4308,1630,199,3.0236,0,62.16,61.21,,,,7721,0,True,False,False,True,False,===== 150 passed in 2.90s =====,ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-B3,baseline,4305,4305,271,3.5349,4302,,,,,,8171,8171,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-B3,dedup_budget_prcap_noschema,4305,4202,278,3.8485,4199,2.39,,2572,2572,0.0,8171,8171,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-B3,dedup_budget_prcap_noschema_cilog,4305,1694,195,2.5383,0,60.65,59.69,2572,64,97.51,8171,192,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-B3,control_e_no_ci_log,4305,1630,280,3.0895,0,62.14,61.21,,,,8171,0,True,False,False,True,False,===== 150 passed in 2.90s =====,ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-C1,baseline,3011,3011,155,2.4013,3008,,,,,,6281,6281,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-C1,dedup_budget_prcap_noschema,3011,2973,181,2.613,2970,1.26,,2062,2062,0.0,6281,6281,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-C1,dedup_budget_prcap_noschema_cilog,3011,975,142,1.8303,0,67.62,67.2,2062,64,96.9,6281,190,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-C1,control_e_no_ci_log,3011,911,163,2.288,0,69.74,69.36,,,,6281,0,True,False,False,True,False,===== 120 passed in 1.90s =====,ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-C2,baseline,2878,2878,241,2.9602,2875,,,,,,6041,6041,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-C2,dedup_budget_prcap_noschema,2878,2839,272,3.163,2836,1.36,,1942,1942,0.0,6041,6041,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-C2,dedup_budget_prcap_noschema_cilog,2878,960,264,3.0052,0,66.64,66.19,1942,63,96.76,6041,188,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-C2,control_e_no_ci_log,2878,897,290,3.2317,0,68.83,68.4,,,,6041,0,True,False,False,True,False,===== 120 passed in 1.90s =====,ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-C3,baseline,3005,3005,300,3.6135,3002,,,,,,6521,6521,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-C3,dedup_budget_prcap_noschema,3005,2967,279,3.6282,2964,1.26,,2062,2062,0.0,6521,6521,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-C3,dedup_budget_prcap_noschema_cilog,3005,969,247,3.1586,0,67.75,67.34,2062,64,96.9,6521,192,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-C3,control_e_no_ci_log,3005,905,291,3.1212,0,69.88,69.5,,,,6521,0,True,False,False,True,False,===== 120 passed in 1.90s =====,ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-D1,baseline,8311,8311,280,3.4396,8308,,,,,,21201,21201,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-D1,dedup_budget_prcap_noschema,8311,8208,214,3.045,8205,1.24,,6830,6830,0.0,21201,21201,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-D1,dedup_budget_prcap_noschema_cilog,8311,1529,258,3.7316,0,81.6,81.37,6830,151,97.79,21201,778,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-D1,control_e_no_ci_log,8311,1378,262,3.2196,0,83.42,83.21,,,,21201,0,True,False,False,False,False,=================================== FAILURES ===================================;        result = page_slice(SAMPLE);>       assert result == EXPECTED;E       assert 11 == 10;E       raised from paging/pages.py in page_slice;tests/test_pages.py:14: AssertionError;------------------------------ Captured stdout call ------------------------------;=========================== short test summary info ===========================;FAILED tests/test_pages.py::test_page_slice_matches_expected,required;ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-D2,baseline,8323,8323,243,3.4611,8320,,,,,,21228,21228,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-D2,dedup_budget_prcap_noschema,8323,8219,302,3.6206,8216,1.25,,6840,6840,0.0,21228,21228,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-D2,dedup_budget_prcap_noschema_cilog,8323,1540,269,3.8188,0,81.5,81.26,6840,161,97.65,21228,805,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-D2,control_e_no_ci_log,8323,1379,301,3.4717,0,83.43,83.22,,,,21228,0,True,False,False,False,False,=================================== FAILURES ===================================;        result = moving_average(SAMPLE);>       assert result == EXPECTED;E       assert 2.4 == 3.0;E       raised from stats/rolling.py in moving_average;tests/test_rolling.py:14: AssertionError;------------------------------ Captured stdout call ------------------------------;=========================== short test summary info ===========================;FAILED tests/test_rolling.py::test_moving_average_matches_expected,required;ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-D3,baseline,8357,8357,263,3.3636,8354,,,,,,21224,21224,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-D3,dedup_budget_prcap_noschema,8357,8255,222,3.1003,8252,1.22,,6853,6853,0.0,21224,21224,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-D3,dedup_budget_prcap_noschema_cilog,8357,1576,96,1.8651,0,81.14,80.91,6853,174,97.46,21224,801,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-D3,control_e_no_ci_log,8357,1402,302,3.2948,0,83.22,83.02,,,,21224,0,True,False,False,False,False,"=================================== FAILURES ===================================;        result = chunked(SAMPLE);>       assert result == EXPECTED;E       assert [[2, 3], [4, 5]] == [[1, 2], [3, 4], [5]];E       raised from batching/chunks.py in chunked;tests/test_chunks.py:14: AssertionError;------------------------------ Captured stdout call ------------------------------;=========================== short test summary info ===========================;FAILED tests/test_chunks.py::test_chunked_matches_expected",required;ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-E1,baseline,7246,7246,312,3.7112,7243,,,,,,5321,5321,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-E1,dedup_budget_prcap_noschema,7246,4195,325,3.7426,4192,42.11,,1722,1722,0.0,5321,5321,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-E1,dedup_budget_prcap_noschema_cilog,7246,2537,350,3.586,0,64.99,39.52,1722,64,96.28,5321,190,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-E1,control_e_no_ci_log,7246,2473,244,3.1686,0,65.87,41.05,,,,5321,0,True,False,False,True,False,===== 100 passed in 1.50s =====,ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-E2,baseline,7246,7246,280,3.6184,7243,,,,,,5221,5221,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-E2,dedup_budget_prcap_noschema,7246,4195,382,3.936,4192,42.11,,1722,1722,0.0,5221,5221,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-E2,dedup_budget_prcap_noschema_cilog,7246,2537,216,3.1219,0,64.99,39.52,1722,64,96.28,5221,189,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-E2,control_e_no_ci_log,7246,2473,310,3.2082,0,65.87,41.05,,,,5221,0,True,False,False,True,False,===== 100 passed in 1.50s =====,ci_result
+Run1,EXP-20260921T174948Z-218186#r1,CC-E3,baseline,7239,7239,288,3.1896,7236,,,,,,5221,5221,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-E3,dedup_budget_prcap_noschema,7239,4189,343,3.7109,4186,42.13,,1722,1722,0.0,5221,5221,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-E3,dedup_budget_prcap_noschema_cilog,7239,2531,301,3.485,0,65.04,39.58,1722,64,96.28,5221,189,True,True,True,True,True,,
+Run1,EXP-20260921T174948Z-218186#r1,CC-E3,control_e_no_ci_log,7239,2467,172,9.2594,0,65.92,41.11,,,,5221,0,True,False,False,True,False,===== 100 passed in 1.50s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-A1,baseline,7139,7139,578,6.5923,7136,,,,,,11801,11801,False,True,True,True,False,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-A1,dedup_budget_prcap_noschema,7139,5892,517,5.5241,5889,17.47,,3542,3542,0.0,11801,11801,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-A1,dedup_budget_prcap_noschema_cilog,7139,2413,1119,8.7966,2410,66.2,59.05,3542,63,98.22,11801,191,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-A1,control_e_no_ci_log,7139,2350,1120,9.7501,2347,67.08,60.12,,,,11801,0,True,False,False,True,False,===== 220 passed in 4.11s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-A2,baseline,7387,7387,583,5.6357,7384,,,,,,11801,11801,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-A2,dedup_budget_prcap_noschema,7387,6134,611,6.4027,6131,16.96,,3762,3762,0.0,11801,11801,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-A2,dedup_budget_prcap_noschema_cilog,7387,2436,591,5.8093,2433,67.02,60.29,3762,64,98.3,11801,191,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-A2,control_e_no_ci_log,7387,2372,384,4.6037,2369,67.89,61.33,,,,11801,0,True,False,False,True,False,===== 220 passed in 4.11s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-A3,baseline,7368,7368,592,6.2374,7365,,,,,,11581,11581,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-A3,dedup_budget_prcap_noschema,7368,6118,603,6.1531,6115,16.97,,3762,3762,0.0,11581,11581,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-A3,dedup_budget_prcap_noschema_cilog,7368,2420,924,7.8825,2417,67.16,60.44,3762,64,98.3,11581,190,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-A3,control_e_no_ci_log,7368,2356,828,7.866,2353,68.02,61.49,,,,11581,0,True,False,False,True,False,===== 220 passed in 4.11s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-B1,baseline,4312,4312,533,5.4541,4309,,,,,,7721,7721,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-B1,dedup_budget_prcap_noschema,4312,4206,601,5.327,4203,2.46,,2572,2572,0.0,7721,7721,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-B1,dedup_budget_prcap_noschema_cilog,4312,1698,704,7.7779,1695,60.62,59.63,2572,64,97.51,7721,189,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-B1,control_e_no_ci_log,4312,1634,596,8.143,1631,62.11,61.15,,,,7721,0,True,False,False,True,False,===== 150 passed in 2.90s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-B2,baseline,4308,4308,211,2.7526,4305,,,,,,7721,7721,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-B2,dedup_budget_prcap_noschema,4308,4202,304,3.6541,4199,2.46,,2572,2572,0.0,7721,7721,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-B2,dedup_budget_prcap_noschema_cilog,4308,1694,216,2.6624,1691,60.68,59.69,2572,64,97.51,7721,189,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-B2,control_e_no_ci_log,4308,1630,305,3.7811,1627,62.16,61.21,,,,7721,0,True,False,False,True,False,===== 150 passed in 2.90s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-B3,baseline,4305,4305,372,4.703,4302,,,,,,8171,8171,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-B3,dedup_budget_prcap_noschema,4305,4202,282,3.5553,4199,2.39,,2572,2572,0.0,8171,8171,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-B3,dedup_budget_prcap_noschema_cilog,4305,1694,250,3.4694,1691,60.65,59.69,2572,64,97.51,8171,192,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-B3,control_e_no_ci_log,4305,1630,322,3.5708,1627,62.14,61.21,,,,8171,0,True,False,False,True,False,===== 150 passed in 2.90s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-C1,baseline,3011,3011,156,2.3847,3008,,,,,,6281,6281,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-C1,dedup_budget_prcap_noschema,3011,2973,167,2.8419,2970,1.26,,2062,2062,0.0,6281,6281,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-C1,dedup_budget_prcap_noschema_cilog,3011,975,226,2.7895,0,67.62,67.2,2062,64,96.9,6281,190,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-C1,control_e_no_ci_log,3011,911,208,3.0101,0,69.74,69.36,,,,6281,0,True,False,False,True,False,===== 120 passed in 1.90s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-C2,baseline,2878,2878,333,5.1799,2875,,,,,,6041,6041,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-C2,dedup_budget_prcap_noschema,2878,2839,224,2.8965,2836,1.36,,1942,1942,0.0,6041,6041,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-C2,dedup_budget_prcap_noschema_cilog,2878,960,260,3.0819,0,66.64,66.19,1942,63,96.76,6041,188,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-C2,control_e_no_ci_log,2878,897,209,2.8885,0,68.83,68.4,,,,6041,0,True,False,False,True,False,===== 120 passed in 1.90s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-C3,baseline,3005,3005,335,4.0235,3002,,,,,,6521,6521,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-C3,dedup_budget_prcap_noschema,3005,2967,357,4.2689,2964,1.26,,2062,2062,0.0,6521,6521,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-C3,dedup_budget_prcap_noschema_cilog,3005,969,167,2.4064,0,67.75,67.34,2062,64,96.9,6521,192,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-C3,control_e_no_ci_log,3005,905,175,2.5558,0,69.88,69.5,,,,6521,0,True,False,False,True,False,===== 120 passed in 1.90s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-D1,baseline,8311,8311,233,3.3117,8308,,,,,,21201,21201,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-D1,dedup_budget_prcap_noschema,8311,8208,297,4.03,8205,1.24,,6830,6830,0.0,21201,21201,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-D1,dedup_budget_prcap_noschema_cilog,8311,1529,296,3.5139,1526,81.6,81.37,6830,151,97.79,21201,778,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-D1,control_e_no_ci_log,8311,1378,329,3.5513,1375,83.42,83.21,,,,21201,0,True,False,False,False,False,=================================== FAILURES ===================================;        result = page_slice(SAMPLE);>       assert result == EXPECTED;E       assert 11 == 10;E       raised from paging/pages.py in page_slice;tests/test_pages.py:14: AssertionError;------------------------------ Captured stdout call ------------------------------;=========================== short test summary info ===========================;FAILED tests/test_pages.py::test_page_slice_matches_expected,required;ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-D2,baseline,8323,8323,230,5.4679,8320,,,,,,21228,21228,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-D2,dedup_budget_prcap_noschema,8323,8219,202,2.7904,8216,1.25,,6840,6840,0.0,21228,21228,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-D2,dedup_budget_prcap_noschema_cilog,8323,1540,243,3.0725,1537,81.5,81.26,6840,161,97.65,21228,805,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-D2,control_e_no_ci_log,8323,1379,285,2.9482,1376,83.43,83.22,,,,21228,0,True,False,False,False,False,=================================== FAILURES ===================================;        result = moving_average(SAMPLE);>       assert result == EXPECTED;E       assert 2.4 == 3.0;E       raised from stats/rolling.py in moving_average;tests/test_rolling.py:14: AssertionError;------------------------------ Captured stdout call ------------------------------;=========================== short test summary info ===========================;FAILED tests/test_rolling.py::test_moving_average_matches_expected,required;ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-D3,baseline,8357,8357,69,2.0257,8354,,,,,,21224,21224,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-D3,dedup_budget_prcap_noschema,8357,8255,286,3.8923,8252,1.22,,6853,6853,0.0,21224,21224,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-D3,dedup_budget_prcap_noschema_cilog,8357,1576,332,3.9624,1573,81.14,80.91,6853,174,97.46,21224,801,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-D3,control_e_no_ci_log,8357,1402,393,4.1435,1399,83.22,83.02,,,,21224,0,True,False,False,False,False,"=================================== FAILURES ===================================;        result = chunked(SAMPLE);>       assert result == EXPECTED;E       assert [[2, 3], [4, 5]] == [[1, 2], [3, 4], [5]];E       raised from batching/chunks.py in chunked;tests/test_chunks.py:14: AssertionError;------------------------------ Captured stdout call ------------------------------;=========================== short test summary info ===========================;FAILED tests/test_chunks.py::test_chunked_matches_expected",required;ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-E1,baseline,7246,7246,291,3.3795,7243,,,,,,5321,5321,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-E1,dedup_budget_prcap_noschema,7246,4195,306,3.8152,4192,42.11,,1722,1722,0.0,5321,5321,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-E1,dedup_budget_prcap_noschema_cilog,7246,2537,262,2.9975,2534,64.99,39.52,1722,64,96.28,5321,190,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-E1,control_e_no_ci_log,7246,2473,396,4.4562,2470,65.87,41.05,,,,5321,0,True,False,False,True,False,===== 100 passed in 1.50s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-E2,baseline,7246,7246,334,4.4123,7243,,,,,,5221,5221,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-E2,dedup_budget_prcap_noschema,7246,4195,340,3.7921,4192,42.11,,1722,1722,0.0,5221,5221,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-E2,dedup_budget_prcap_noschema_cilog,7246,2537,612,5.9329,2534,64.99,39.52,1722,64,96.28,5221,189,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-E2,control_e_no_ci_log,7246,2473,289,3.2818,2470,65.87,41.05,,,,5221,0,True,False,False,True,False,===== 100 passed in 1.50s =====,ci_result
+Run2,EXP-20260921T175212Z-218186#r1,CC-E3,baseline,7239,7239,259,3.472,7236,,,,,,5221,5221,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-E3,dedup_budget_prcap_noschema,7239,4189,258,3.0703,4186,42.13,,1722,1722,0.0,5221,5221,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-E3,dedup_budget_prcap_noschema_cilog,7239,2531,242,2.9738,2528,65.04,39.58,1722,64,96.28,5221,189,True,True,True,True,True,,
+Run2,EXP-20260921T175212Z-218186#r1,CC-E3,control_e_no_ci_log,7239,2467,299,3.2694,2464,65.92,41.11,,,,5221,0,True,False,False,True,False,===== 100 passed in 1.50s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-A1,baseline,7139,7139,606,5.9924,7136,,,,,,11801,11801,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-A1,dedup_budget_prcap_noschema,7139,5892,588,5.9817,5889,17.47,,3542,3542,0.0,11801,11801,False,True,True,True,False,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-A1,dedup_budget_prcap_noschema_cilog,7139,2413,801,7.383,2410,66.2,59.05,3542,63,98.22,11801,191,False,True,True,True,False,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-A1,control_e_no_ci_log,7139,2350,1116,9.2243,2347,67.08,60.12,,,,11801,0,True,False,False,True,False,===== 220 passed in 4.11s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-A2,baseline,7387,7387,583,5.764,7384,,,,,,11801,11801,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-A2,dedup_budget_prcap_noschema,7387,6134,506,5.4106,6131,16.96,,3762,3762,0.0,11801,11801,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-A2,dedup_budget_prcap_noschema_cilog,7387,2436,526,5.1672,2433,67.02,60.29,3762,64,98.3,11801,191,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-A2,control_e_no_ci_log,7387,2372,480,5.0895,2369,67.89,61.33,,,,11801,0,True,False,False,True,False,===== 220 passed in 4.11s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-A3,baseline,7368,7368,594,6.4082,7365,,,,,,11581,11581,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-A3,dedup_budget_prcap_noschema,7368,6118,506,5.6657,6115,16.97,,3762,3762,0.0,11581,11581,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-A3,dedup_budget_prcap_noschema_cilog,7368,2420,806,10.3445,2417,67.16,60.44,3762,64,98.3,11581,190,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-A3,control_e_no_ci_log,7368,2356,593,6.8177,2353,68.02,61.49,,,,11581,0,True,False,False,True,False,===== 220 passed in 4.11s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-B1,baseline,4312,4312,380,4.5342,4309,,,,,,7721,7721,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-B1,dedup_budget_prcap_noschema,4312,4206,469,5.204,4203,2.46,,2572,2572,0.0,7721,7721,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-B1,dedup_budget_prcap_noschema_cilog,4312,1698,460,5.0588,1695,60.62,59.63,2572,64,97.51,7721,189,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-B1,control_e_no_ci_log,4312,1634,261,3.6386,1631,62.11,61.15,,,,7721,0,True,False,False,True,False,===== 150 passed in 2.90s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-B2,baseline,4308,4308,230,6.5634,4305,,,,,,7721,7721,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-B2,dedup_budget_prcap_noschema,4308,4202,339,4.4754,4199,2.46,,2572,2572,0.0,7721,7721,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-B2,dedup_budget_prcap_noschema_cilog,4308,1694,264,3.1713,1691,60.68,59.69,2572,64,97.51,7721,189,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-B2,control_e_no_ci_log,4308,1630,236,3.5339,1627,62.16,61.21,,,,7721,0,True,False,False,True,False,===== 150 passed in 2.90s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-B3,baseline,4305,4305,278,4.6951,4302,,,,,,8171,8171,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-B3,dedup_budget_prcap_noschema,4305,4202,188,2.5272,4199,2.39,,2572,2572,0.0,8171,8171,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-B3,dedup_budget_prcap_noschema_cilog,4305,1694,206,2.8869,1691,60.65,59.69,2572,64,97.51,8171,192,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-B3,control_e_no_ci_log,4305,1630,233,3.5437,1627,62.14,61.21,,,,8171,0,True,False,False,True,False,===== 150 passed in 2.90s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-C1,baseline,3011,3011,167,2.4606,3008,,,,,,6281,6281,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-C1,dedup_budget_prcap_noschema,3011,2973,161,2.7414,2970,1.26,,2062,2062,0.0,6281,6281,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-C1,dedup_budget_prcap_noschema_cilog,3011,975,209,2.6255,0,67.62,67.2,2062,64,96.9,6281,190,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-C1,control_e_no_ci_log,3011,911,196,2.5815,0,69.74,69.36,,,,6281,0,True,False,False,True,False,===== 120 passed in 1.90s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-C2,baseline,2878,2878,222,3.3148,2875,,,,,,6041,6041,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-C2,dedup_budget_prcap_noschema,2878,2839,258,4.2371,2836,1.36,,1942,1942,0.0,6041,6041,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-C2,dedup_budget_prcap_noschema_cilog,2878,960,285,3.5416,0,66.64,66.19,1942,63,96.76,6041,188,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-C2,control_e_no_ci_log,2878,897,533,6.2232,0,68.83,68.4,,,,6041,0,True,False,False,True,False,===== 120 passed in 1.90s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-C3,baseline,3005,3005,216,3.7535,3002,,,,,,6521,6521,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-C3,dedup_budget_prcap_noschema,3005,2967,340,4.1128,2964,1.26,,2062,2062,0.0,6521,6521,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-C3,dedup_budget_prcap_noschema_cilog,3005,969,184,3.0659,0,67.75,67.34,2062,64,96.9,6521,192,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-C3,control_e_no_ci_log,3005,905,361,3.8272,0,69.88,69.5,,,,6521,0,True,False,False,True,False,===== 120 passed in 1.90s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-D1,baseline,8311,8311,236,2.9314,8308,,,,,,21201,21201,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-D1,dedup_budget_prcap_noschema,8311,8208,163,2.7842,8205,1.24,,6830,6830,0.0,21201,21201,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-D1,dedup_budget_prcap_noschema_cilog,8311,1529,264,3.7086,1526,81.6,81.37,6830,151,97.79,21201,778,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-D1,control_e_no_ci_log,8311,1378,192,3.0335,1375,83.42,83.21,,,,21201,0,True,False,False,False,False,=================================== FAILURES ===================================;        result = page_slice(SAMPLE);>       assert result == EXPECTED;E       assert 11 == 10;E       raised from paging/pages.py in page_slice;tests/test_pages.py:14: AssertionError;------------------------------ Captured stdout call ------------------------------;=========================== short test summary info ===========================;FAILED tests/test_pages.py::test_page_slice_matches_expected,required;ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-D2,baseline,8323,8323,261,3.2243,8320,,,,,,21228,21228,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-D2,dedup_budget_prcap_noschema,8323,8219,332,4.0902,8216,1.25,,6840,6840,0.0,21228,21228,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-D2,dedup_budget_prcap_noschema_cilog,8323,1540,198,2.7399,1537,81.5,81.26,6840,161,97.65,21228,805,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-D2,control_e_no_ci_log,8323,1379,228,3.1495,1376,83.43,83.22,,,,21228,0,True,False,False,False,False,=================================== FAILURES ===================================;        result = moving_average(SAMPLE);>       assert result == EXPECTED;E       assert 2.4 == 3.0;E       raised from stats/rolling.py in moving_average;tests/test_rolling.py:14: AssertionError;------------------------------ Captured stdout call ------------------------------;=========================== short test summary info ===========================;FAILED tests/test_rolling.py::test_moving_average_matches_expected,required;ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-D3,baseline,8357,8357,96,1.8366,8354,,,,,,21224,21224,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-D3,dedup_budget_prcap_noschema,8357,8255,256,3.1878,8252,1.22,,6853,6853,0.0,21224,21224,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-D3,dedup_budget_prcap_noschema_cilog,8357,1576,337,4.1216,1573,81.14,80.91,6853,174,97.46,21224,801,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-D3,control_e_no_ci_log,8357,1402,311,4.0453,1399,83.22,83.02,,,,21224,0,True,False,False,False,False,"=================================== FAILURES ===================================;        result = chunked(SAMPLE);>       assert result == EXPECTED;E       assert [[2, 3], [4, 5]] == [[1, 2], [3, 4], [5]];E       raised from batching/chunks.py in chunked;tests/test_chunks.py:14: AssertionError;------------------------------ Captured stdout call ------------------------------;=========================== short test summary info ===========================;FAILED tests/test_chunks.py::test_chunked_matches_expected",required;ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-E1,baseline,7246,7246,305,3.8104,7243,,,,,,5321,5321,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-E1,dedup_budget_prcap_noschema,7246,4195,416,4.6279,4192,42.11,,1722,1722,0.0,5321,5321,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-E1,dedup_budget_prcap_noschema_cilog,7246,2537,335,3.8865,2534,64.99,39.52,1722,64,96.28,5321,190,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-E1,control_e_no_ci_log,7246,2473,223,3.1804,2470,65.87,41.05,,,,5321,0,True,False,False,True,False,===== 100 passed in 1.50s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-E2,baseline,7246,7246,231,2.8643,7243,,,,,,5221,5221,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-E2,dedup_budget_prcap_noschema,7246,4195,347,4.1251,4192,42.11,,1722,1722,0.0,5221,5221,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-E2,dedup_budget_prcap_noschema_cilog,7246,2537,298,3.9552,2534,64.99,39.52,1722,64,96.28,5221,189,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-E2,control_e_no_ci_log,7246,2473,320,3.3307,2470,65.87,41.05,,,,5221,0,True,False,False,True,False,===== 100 passed in 1.50s =====,ci_result
+Run3,EXP-20260921T175321Z-218186#r1,CC-E3,baseline,7239,7239,244,3.6265,7236,,,,,,5221,5221,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-E3,dedup_budget_prcap_noschema,7239,4189,261,2.8033,4186,42.13,,1722,1722,0.0,5221,5221,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-E3,dedup_budget_prcap_noschema_cilog,7239,2531,347,4.125,2528,65.04,39.58,1722,64,96.28,5221,189,True,True,True,True,True,,
+Run3,EXP-20260921T175321Z-218186#r1,CC-E3,control_e_no_ci_log,7239,2467,270,3.6112,2464,65.92,41.11,,,,5221,0,True,False,False,True,False,===== 100 passed in 1.50s =====,ci_result

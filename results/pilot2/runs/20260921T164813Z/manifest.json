@@ -1,0 +1,31 @@
+{
+ "experiment_id": "EXP-20260921T164813Z-fe136f",
+ "started_at": "2026-09-21T16:48:13Z",
+ "model": "gpt-5.6-luna",
+ "repeats": 1,
+ "arms": {
+  "baseline": {
+   "symbol_filter": false,
+   "dedup": false,
+   "token_budget": null,
+   "prioritize": true,
+   "pr_body_cap": null,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": true,
+   "stage": "FULL"
+  }
+ },
+ "cases": [
+  "CC-A1"
+ ],
+ "dataset_hash": "fe136f3ce7bcd120",
+ "max_output_tokens": 4096,
+ "seed": 0,
+ "max_total_tokens": 30000,
+ "synthetic_client": false,
+ "api_key_present_in_records": false,
+ "planned_calls": 1,
+ "finished_at": "2026-09-21T16:48:22Z",
+ "tokens_used_running_total": 8023
+}

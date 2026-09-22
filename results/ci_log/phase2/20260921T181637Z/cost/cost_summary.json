@@ -1,0 +1,430 @@
+{
+ "Synthetic data set (3 runs x 15 cases)": {
+  "prices": {
+   "input": 0.2,
+   "cached_input": 0.02,
+   "cache_write": 0.25,
+   "output": 1.2,
+   "source": "OpenAI API pricing page https://developers.openai.com/api/docs/pricing, Standard tier, gpt-5.6-luna SHORT-context row, read on 2026-09-22 (JST). List prices, NOT checked against this account's invoice. The page does not state the input-token threshold of the long-context tier (input 0.40 / cached 0.04 / cache write 0.50 / output 1.80) nor when cache writes are billed; the cache-write behaviour was measured on this account instead (prompts of 1,157+ tokens are billed almost entirely as cache write on first use)."
+  },
+  "arms": {
+   "baseline": {
+    "tokens": {
+     "n": 45,
+     "n_write_inferred": 45,
+     "input_tokens": 271305,
+     "cached_input_tokens": 271170,
+     "cache_write_tokens": 135,
+     "plain_input_tokens": 0,
+     "cold_cache_write_tokens": 271305,
+     "cold_plain_input_tokens": 0,
+     "output_tokens": 15684,
+     "cached_share": 0.9995
+    },
+    "as_billed": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.00012052000000000002,
+     "cache_write_cost": 7.5e-07,
+     "output_cost": 0.00041823999999999995,
+     "total_cost": 0.00053951,
+     "n": 45,
+     "reduction_pct": 0.0
+    },
+    "cold": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0015072500000000001,
+     "output_cost": 0.00041823999999999995,
+     "total_cost": 0.00192549,
+     "n": 45,
+     "reduction_pct": 0.0
+    }
+   },
+   "dedup_budget_prcap_noschema": {
+    "tokens": {
+     "n": 45,
+     "n_write_inferred": 45,
+     "input_tokens": 230382,
+     "cached_input_tokens": 230247,
+     "cache_write_tokens": 135,
+     "plain_input_tokens": 0,
+     "cold_cache_write_tokens": 230382,
+     "cold_plain_input_tokens": 0,
+     "output_tokens": 15744,
+     "cached_share": 0.9994
+    },
+    "as_billed": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.00010233200000000002,
+     "cache_write_cost": 7.5e-07,
+     "output_cost": 0.00041983999999999994,
+     "total_cost": 0.000522922,
+     "n": 45,
+     "reduction_pct": 3.07
+    },
+    "cold": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0012799,
+     "output_cost": 0.00041983999999999994,
+     "total_cost": 0.00169974,
+     "n": 45,
+     "reduction_pct": 11.72
+    }
+   },
+   "dedup_budget_prcap_noschema_cilog": {
+    "tokens": {
+     "n": 45,
+     "n_write_inferred": 45,
+     "input_tokens": 82527,
+     "cached_input_tokens": 49138,
+     "cache_write_tokens": 24677,
+     "plain_input_tokens": 8712,
+     "cold_cache_write_tokens": 73815,
+     "cold_plain_input_tokens": 8712,
+     "output_tokens": 16492,
+     "cached_share": 0.5954
+    },
+    "as_billed": {
+     "input_cost": 3.872e-05,
+     "cached_input_cost": 2.183911111111111e-05,
+     "cache_write_cost": 0.00013709444444444445,
+     "output_cost": 0.0004397866666666666,
+     "total_cost": 0.0006374402222222221,
+     "n": 45,
+     "reduction_pct": -18.15
+    },
+    "cold": {
+     "input_cost": 3.872e-05,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.00041008333333333337,
+     "output_cost": 0.0004397866666666666,
+     "total_cost": 0.0008885899999999999,
+     "n": 45,
+     "reduction_pct": 53.85
+    }
+   },
+   "control_e_no_ci_log": {
+    "tokens": {
+     "n": 45,
+     "n_write_inferred": 45,
+     "input_tokens": 78771,
+     "cached_input_tokens": 47016,
+     "cache_write_tokens": 23616,
+     "plain_input_tokens": 8139,
+     "cold_cache_write_tokens": 70632,
+     "cold_plain_input_tokens": 8139,
+     "output_tokens": 17925,
+     "cached_share": 0.5969
+    },
+    "as_billed": {
+     "input_cost": 3.6173333333333335e-05,
+     "cached_input_cost": 2.0896e-05,
+     "cache_write_cost": 0.00013120000000000002,
+     "output_cost": 0.000478,
+     "total_cost": 0.0006662693333333333,
+     "n": 45,
+     "reduction_pct": -23.5
+    },
+    "cold": {
+     "input_cost": 3.6173333333333335e-05,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0003924,
+     "output_cost": 0.000478,
+     "total_cost": 0.0009065733333333333,
+     "n": 45,
+     "reduction_pct": 52.92
+    }
+   }
+  }
+ },
+ "CC-A1 repeated trials (one case)": {
+  "prices": {
+   "input": 0.2,
+   "cached_input": 0.02,
+   "cache_write": 0.25,
+   "output": 1.2,
+   "source": "OpenAI API pricing page https://developers.openai.com/api/docs/pricing, Standard tier, gpt-5.6-luna SHORT-context row, read on 2026-09-22 (JST). List prices, NOT checked against this account's invoice. The page does not state the input-token threshold of the long-context tier (input 0.40 / cached 0.04 / cache write 0.50 / output 1.80) nor when cache writes are billed; the cache-write behaviour was measured on this account instead (prompts of 1,157+ tokens are billed almost entirely as cache write on first use)."
+  },
+  "arms": {
+   "baseline": {
+    "tokens": {
+     "n": 98,
+     "n_write_inferred": 98,
+     "input_tokens": 699622,
+     "cached_input_tokens": 699328,
+     "cache_write_tokens": 294,
+     "plain_input_tokens": 0,
+     "cold_cache_write_tokens": 699622,
+     "cold_plain_input_tokens": 0,
+     "output_tokens": 76701,
+     "cached_share": 0.9996
+    },
+    "as_billed": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.00014272000000000002,
+     "cache_write_cost": 7.5e-07,
+     "output_cost": 0.000939195918367347,
+     "total_cost": 0.001082665918367347,
+     "n": 98,
+     "reduction_pct": 0.0
+    },
+    "cold": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0017847499999999999,
+     "output_cost": 0.000939195918367347,
+     "total_cost": 0.0027239459183673468,
+     "n": 98,
+     "reduction_pct": 0.0
+    }
+   },
+   "dedup_budget_prcap_noschema": {
+    "tokens": {
+     "n": 100,
+     "n_write_inferred": 100,
+     "input_tokens": 589200,
+     "cached_input_tokens": 588900,
+     "cache_write_tokens": 300,
+     "plain_input_tokens": 0,
+     "cold_cache_write_tokens": 589200,
+     "cold_plain_input_tokens": 0,
+     "output_tokens": 68626,
+     "cached_share": 0.9995
+    },
+    "as_billed": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.00011778,
+     "cache_write_cost": 7.499999999999999e-07,
+     "output_cost": 0.000823512,
+     "total_cost": 0.000942042,
+     "n": 100,
+     "reduction_pct": 12.99
+    },
+    "cold": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.001473,
+     "output_cost": 0.000823512,
+     "total_cost": 0.002296512,
+     "n": 100,
+     "reduction_pct": 15.69
+    }
+   },
+   "dedup_budget_prcap_noschema_cilog": {
+    "tokens": {
+     "n": 99,
+     "n_write_inferred": 99,
+     "input_tokens": 238887,
+     "cached_input_tokens": 238590,
+     "cache_write_tokens": 297,
+     "plain_input_tokens": 0,
+     "cold_cache_write_tokens": 238887,
+     "cold_plain_input_tokens": 0,
+     "output_tokens": 68273,
+     "cached_share": 0.9988
+    },
+    "as_billed": {
+     "input_cost": 0.0,
+     "cached_input_cost": 4.8200000000000006e-05,
+     "cache_write_cost": 7.5e-07,
+     "output_cost": 0.000827551515151515,
+     "total_cost": 0.0008765015151515151,
+     "n": 99,
+     "reduction_pct": 19.04
+    },
+    "cold": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0006032499999999999,
+     "output_cost": 0.000827551515151515,
+     "total_cost": 0.001430801515151515,
+     "n": 99,
+     "reduction_pct": 47.47
+    }
+   },
+   "control_e_no_ci_log": {
+    "tokens": {
+     "n": 100,
+     "n_write_inferred": 100,
+     "input_tokens": 235000,
+     "cached_input_tokens": 234700,
+     "cache_write_tokens": 300,
+     "plain_input_tokens": 0,
+     "cold_cache_write_tokens": 235000,
+     "cold_plain_input_tokens": 0,
+     "output_tokens": 66484,
+     "cached_share": 0.9987
+    },
+    "as_billed": {
+     "input_cost": 0.0,
+     "cached_input_cost": 4.694e-05,
+     "cache_write_cost": 7.499999999999999e-07,
+     "output_cost": 0.000797808,
+     "total_cost": 0.000845498,
+     "n": 100,
+     "reduction_pct": 21.91
+    },
+    "cold": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0005874999999999999,
+     "output_cost": 0.000797808,
+     "total_cost": 0.001385308,
+     "n": 100,
+     "reduction_pct": 49.14
+    }
+   }
+  }
+ },
+ "Real logs, model probe, hosted CI logs (reduction is against E)": {
+  "prices": {
+   "input": 0.2,
+   "cached_input": 0.02,
+   "cache_write": 0.25,
+   "output": 1.2,
+   "source": "OpenAI API pricing page https://developers.openai.com/api/docs/pricing, Standard tier, gpt-5.6-luna SHORT-context row, read on 2026-09-22 (JST). List prices, NOT checked against this account's invoice. The page does not state the input-token threshold of the long-context tier (input 0.40 / cached 0.04 / cache write 0.50 / output 1.80) nor when cache writes are billed; the cache-write behaviour was measured on this account instead (prompts of 1,157+ tokens are billed almost entirely as cache write on first use)."
+  },
+  "arms": {
+   "E_log_unchanged": {
+    "tokens": {
+     "n": 30,
+     "n_write_inferred": 30,
+     "input_tokens": 1971060,
+     "cached_input_tokens": 1313980,
+     "cache_write_tokens": 657080,
+     "plain_input_tokens": 0,
+     "cold_cache_write_tokens": 1971060,
+     "cold_plain_input_tokens": 0,
+     "output_tokens": 2891,
+     "cached_share": 0.6666
+    },
+    "as_billed": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0008759866666666668,
+     "cache_write_cost": 0.005475666666666667,
+     "output_cost": 0.00011564,
+     "total_cost": 0.006467293333333333,
+     "n": 30,
+     "reduction_pct": 0.0
+    },
+    "cold": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0164255,
+     "output_cost": 0.00011564,
+     "total_cost": 0.01654114,
+     "n": 30,
+     "reduction_pct": 0.0
+    }
+   },
+   "E_plus_ci_compression": {
+    "tokens": {
+     "n": 30,
+     "n_write_inferred": 30,
+     "input_tokens": 1690512,
+     "cached_input_tokens": 1126948,
+     "cache_write_tokens": 563564,
+     "plain_input_tokens": 0,
+     "cold_cache_write_tokens": 1690512,
+     "cold_plain_input_tokens": 0,
+     "output_tokens": 3172,
+     "cached_share": 0.6666
+    },
+    "as_billed": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0007512986666666667,
+     "cache_write_cost": 0.004696366666666666,
+     "output_cost": 0.00012687999999999998,
+     "total_cost": 0.005574545333333333,
+     "n": 30,
+     "reduction_pct": 13.8
+    },
+    "cold": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0140876,
+     "output_cost": 0.00012687999999999998,
+     "total_cost": 0.01421448,
+     "n": 30,
+     "reduction_pct": 14.07
+    }
+   }
+  }
+ },
+ "Real logs, model probe, local runner logs (reduction is against E)": {
+  "prices": {
+   "input": 0.2,
+   "cached_input": 0.02,
+   "cache_write": 0.25,
+   "output": 1.2,
+   "source": "OpenAI API pricing page https://developers.openai.com/api/docs/pricing, Standard tier, gpt-5.6-luna SHORT-context row, read on 2026-09-22 (JST). List prices, NOT checked against this account's invoice. The page does not state the input-token threshold of the long-context tier (input 0.40 / cached 0.04 / cache write 0.50 / output 1.80) nor when cache writes are billed; the cache-write behaviour was measured on this account instead (prompts of 1,157+ tokens are billed almost entirely as cache write on first use)."
+  },
+  "arms": {
+   "E_log_unchanged": {
+    "tokens": {
+     "n": 21,
+     "n_write_inferred": 21,
+     "input_tokens": 72840,
+     "cached_input_tokens": 47983,
+     "cache_write_tokens": 19070,
+     "plain_input_tokens": 5787,
+     "cold_cache_write_tokens": 67053,
+     "cold_plain_input_tokens": 5787,
+     "output_tokens": 1530,
+     "cached_share": 0.6587
+    },
+    "as_billed": {
+     "input_cost": 5.5114285714285714e-05,
+     "cached_input_cost": 4.569809523809524e-05,
+     "cache_write_cost": 0.00022702380952380953,
+     "output_cost": 8.742857142857143e-05,
+     "total_cost": 0.0004152647619047619,
+     "n": 21,
+     "reduction_pct": 0.0
+    },
+    "cold": {
+     "input_cost": 5.5114285714285714e-05,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.00079825,
+     "output_cost": 8.742857142857143e-05,
+     "total_cost": 0.0009407928571428572,
+     "n": 21,
+     "reduction_pct": 0.0
+    }
+   },
+   "E_plus_ci_compression": {
+    "tokens": {
+     "n": 21,
+     "n_write_inferred": 21,
+     "input_tokens": 60840,
+     "cached_input_tokens": 41402,
+     "cache_write_tokens": 13711,
+     "plain_input_tokens": 5727,
+     "cold_cache_write_tokens": 55113,
+     "cold_plain_input_tokens": 5727,
+     "output_tokens": 1614,
+     "cached_share": 0.6805
+    },
+    "as_billed": {
+     "input_cost": 5.454285714285715e-05,
+     "cached_input_cost": 3.943047619047619e-05,
+     "cache_write_cost": 0.00016322619047619047,
+     "output_cost": 9.222857142857142e-05,
+     "total_cost": 0.00034942809523809523,
+     "n": 21,
+     "reduction_pct": 15.85
+    },
+    "cold": {
+     "input_cost": 5.454285714285715e-05,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0006561071428571428,
+     "output_cost": 9.222857142857142e-05,
+     "total_cost": 0.0008028785714285714,
+     "n": 21,
+     "reduction_pct": 14.66
+    }
+   }
+  }
+ }
+}

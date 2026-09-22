@@ -1,0 +1,109 @@
+2026-09-21T10:27:54.3596003Z ##[section]Starting: Prepare job osx
+2026-09-21T10:27:54.3924643Z Variables:
+2026-09-21T10:27:54.3924643Z ContinueOnError: False
+2026-09-21T10:27:54.3924643Z TimeoutInMinutes: 360
+2026-09-21T10:27:54.3924643Z CancelTimeoutInMinutes: 5
+2026-09-21T10:27:54.3924643Z Expand:
+2026-09-21T10:27:54.3924643Z   Matrix: 
+{
+  "osx_64_": {
+    "CONFIG": "osx_64_",
+    "UPLOAD_PACKAGES": "True",
+    "VMIMAGE": "macOS-15",
+    "build_workspace_dir": "~/miniforge3/conda-bld",
+    "free_disk_space": "skip",
+    "pagefile_size": "0",
+    "resize_partitions": "false",
+    "store_build_artifacts": "false",
+    "tools_install_dir": "~/miniforge3"
+  },
+  "osx_arm64_": {
+    "CONFIG": "osx_arm64_",
+    "UPLOAD_PACKAGES": "True",
+    "VMIMAGE": "macOS-15-arm64",
+    "build_workspace_dir": "~/miniforge3/conda-bld",
+    "free_disk_space": "skip",
+    "pagefile_size": "0",
+    "resize_partitions": "false",
+    "store_build_artifacts": "false",
+    "tools_install_dir": "~/miniforge3"
+  }
+}
+2026-09-21T10:27:54.4016861Z   ########## System Pipeline Decorator(s) ##########
+
+2026-09-21T10:27:54.4016861Z   Begin evaluating template 'system-pre-steps.yml'
+Evaluating: eq('true', variables['system.debugContext'])
+Expanded: eq('true', Null)
+Result: False
+Evaluating: resources['repositories']['self']
+Expanded: Object
+Result: True
+Evaluating: not(containsValue(job['steps']['*']['task']['id'], '6d15af64-176c-496d-b583-fd2ae21d4df4'))
+Expanded: not(containsValue(Object, '6d15af64-176c-496d-b583-fd2ae21d4df4'))
+Result: True
+Evaluating: resources['repositories']['self']['checkoutOptions']
+Result: Object
+Evaluating: pair['key']
+Result: 'clean'
+Evaluating: pair['value']
+Result: 'False'
+Evaluating: pair['key']
+Result: 'fetchDepth'
+Evaluating: pair['value']
+Result: '0'
+Evaluating: pair['key']
+Result: 'lfs'
+Evaluating: pair['value']
+Result: 'false'
+Finished evaluating template 'system-pre-steps.yml'
+********************************************************************************
+Template and static variable resolution complete. Final runtime YAML document:
+steps:
+- task: 6d15af64-176c-496d-b583-fd2ae21d4df4@1
+  inputs:
+    repository: self
+    clean: False
+    fetchDepth: '0'
+    lfs: false
+
+
+2026-09-21T10:27:54.4029309Z   ########## System Pipeline Decorator(s) ##########
+
+2026-09-21T10:27:54.4029309Z   Begin evaluating template 'system-pre-steps.yml'
+Evaluating: eq('true', variables['system.debugContext'])
+Expanded: eq('true', Null)
+Result: False
+Evaluating: resources['repositories']['self']
+Expanded: Object
+Result: True
+Evaluating: not(containsValue(job['steps']['*']['task']['id'], '6d15af64-176c-496d-b583-fd2ae21d4df4'))
+Expanded: not(containsValue(Object, '6d15af64-176c-496d-b583-fd2ae21d4df4'))
+Result: True
+Evaluating: resources['repositories']['self']['checkoutOptions']
+Result: Object
+Evaluating: pair['key']
+Result: 'clean'
+Evaluating: pair['value']
+Result: 'False'
+Evaluating: pair['key']
+Result: 'fetchDepth'
+Evaluating: pair['value']
+Result: '0'
+Evaluating: pair['key']
+Result: 'lfs'
+Evaluating: pair['value']
+Result: 'false'
+Finished evaluating template 'system-pre-steps.yml'
+********************************************************************************
+Template and static variable resolution complete. Final runtime YAML document:
+steps:
+- task: 6d15af64-176c-496d-b583-fd2ae21d4df4@1
+  inputs:
+    repository: self
+    clean: False
+    fetchDepth: '0'
+    lfs: false
+
+
+2026-09-21T10:27:54.4029309Z   MaxConcurrency: 0
+2026-09-21T10:27:54.4072558Z ##[section]Finishing: Prepare job osx

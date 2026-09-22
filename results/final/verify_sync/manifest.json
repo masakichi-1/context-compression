@@ -1,0 +1,47 @@
+{
+ "experiment_id": "EXP-20260922T084330Z-a80e5f",
+ "started_at": "2026-09-22T08:43:32Z",
+ "model": "gpt-5.6-luna",
+ "repeats": 2,
+ "arms": {
+  "baseline": {
+   "symbol_filter": false,
+   "dedup": false,
+   "dedup_path_aware": false,
+   "token_budget": null,
+   "prioritize": true,
+   "pr_body_cap": null,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": true,
+   "stage": "FULL",
+   "ci_log": "full"
+  },
+  "dedup_budget_prcap_noschema_cilog": {
+   "symbol_filter": false,
+   "dedup": true,
+   "dedup_path_aware": true,
+   "token_budget": 1500,
+   "prioritize": true,
+   "pr_body_cap": 1200,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": false,
+   "stage": "FULL",
+   "ci_log": "evidence_preserving"
+  }
+ },
+ "cases": [
+  "RPR-05",
+  "RPR-10"
+ ],
+ "dataset_hash": "a80e5f6a0323e8ae",
+ "max_output_tokens": 4096,
+ "seed": 1,
+ "max_total_tokens": 200000,
+ "synthetic_client": false,
+ "api_key_present_in_records": false,
+ "planned_calls": 8,
+ "finished_at": "2026-09-22T08:45:37Z",
+ "tokens_used_running_total": 37426
+}

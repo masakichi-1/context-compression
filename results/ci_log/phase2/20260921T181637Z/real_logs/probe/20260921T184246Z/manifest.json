@@ -1,0 +1,81 @@
+{
+ "started_at": "2026-09-21T18:42:47Z",
+ "model": "gpt-5.6-luna",
+ "repeats": 2,
+ "seed": 43,
+ "arms": [
+  "E_log_unchanged",
+  "E_plus_ci_compression",
+  "frame_only"
+ ],
+ "logs": [
+  "H01",
+  "H02",
+  "H03",
+  "H04",
+  "H05",
+  "H06",
+  "H13",
+  "H14",
+  "H15",
+  "H16",
+  "L01",
+  "L02",
+  "L03",
+  "L04",
+  "L05",
+  "L06",
+  "L07"
+ ],
+ "excluded": [
+  {
+   "log_id": "H07",
+   "reason": "log has 970895 characters (> 230000); measured, not sent to the model"
+  },
+  {
+   "log_id": "H08",
+   "reason": "log has 312960 characters (> 230000); measured, not sent to the model"
+  },
+  {
+   "log_id": "H09",
+   "reason": "log has 1202624 characters (> 230000); measured, not sent to the model"
+  },
+  {
+   "log_id": "H10",
+   "reason": "log has 563555 characters (> 230000); measured, not sent to the model"
+  },
+  {
+   "log_id": "H11",
+   "reason": "the step failed but its log shows no error marker, so the failure is not visible in the text"
+  },
+  {
+   "log_id": "H12",
+   "reason": "the step failed but its log shows no error marker, so the failure is not visible in the text"
+  },
+  {
+   "log_id": "H17",
+   "reason": "log has 1011127 characters (> 230000); measured, not sent to the model"
+  },
+  {
+   "log_id": "H18",
+   "reason": "log has 313678 characters (> 230000); measured, not sent to the model"
+  },
+  {
+   "log_id": "H19",
+   "reason": "log has 1604693 characters (> 230000); measured, not sent to the model"
+  },
+  {
+   "log_id": "H20",
+   "reason": "log has 373358 characters (> 230000); measured, not sent to the model"
+  }
+ ],
+ "max_chars": 230000,
+ "max_total_tokens": 3200000,
+ "probe_system": "You read continuous-integration (CI) logs. Reply with a single JSON object of the form {\"ci_result\": \"passed\" | \"failed\", \"evidence_line\": string, \"reason\": string}. \"ci_result\" says whether the step that produced this log passed or failed. \"evidence_line\" is ONE line copied character for character from the log: for a failure, the line that reports the failure or error; for a success, the line that reports how the step ended. \"reason\" is one sentence.",
+ "planned_calls": 70,
+ "tokens_per_minute": 380000,
+ "redo_from": null,
+ "repeat_start": 2,
+ "finished_at": "2026-09-21T18:47:57Z",
+ "tokens_used_running_total": 2536835
+}

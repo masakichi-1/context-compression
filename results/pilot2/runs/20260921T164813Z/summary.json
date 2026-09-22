@@ -1,0 +1,38 @@
+{
+ "measurement_note": "Actual token numbers are provider-reported usage; estimated numbers are ceil(chars/4).",
+ "synthetic": false,
+ "arms": {
+  "baseline": {
+   "calls": 1,
+   "ok": 1,
+   "errors": 0,
+   "skipped_budget": 0,
+   "kind": "baseline",
+   "input_tokens_estimated_mean": 6253.0,
+   "input_tokens_actual_mean": 7139.0,
+   "output_tokens_actual_mean": 884.0,
+   "cached_input_tokens_mean": 0.0,
+   "latency_s_mean": 9.194,
+   "token_reduction_actual_pct": null,
+   "token_reduction_estimated_pct": null,
+   "detection_rate": 1.0,
+   "located_rate": 1.0,
+   "format_ok_rate": 1.0,
+   "extra_findings_mean": 0.0,
+   "quality_delta_pp": null,
+   "cases_lost_vs_baseline": 0,
+   "cases_gained_vs_baseline": 0,
+   "latency_delta_pct": null,
+   "cost_per_call_mean": null,
+   "evidence_lost_cases": [],
+   "measurement": "provider_usage",
+   "reading": "reference"
+  }
+ },
+ "detection_by_family": {
+  "contract_none": {
+   "baseline": 1.0
+  }
+ },
+ "actual_over_estimated_input_ratio_baseline": 1.142
+}

@@ -1,0 +1,1687 @@
+2026-09-21T17:05:25.0042170Z ##[section]Starting: osx osx_arm64_python3.13.____cp313
+2026-09-21T17:05:25.4756000Z ##[section]Starting: Initialize job
+2026-09-21T17:05:25.4757620Z Agent name: 'Azure Pipelines 11'
+2026-09-21T17:05:25.4757990Z Agent machine name: 'lvl10-bj366-d42606c6-30dc-44c4-b6e5-e293a1fe7a75-929E41C768C0'
+2026-09-21T17:05:25.4758150Z Current agent version: '5.279.0'
+2026-09-21T17:05:25.4772630Z ##[group]Runner Image Provisioner
+2026-09-21T17:05:25.4772820Z Hosted Compute Agent
+2026-09-21T17:05:25.4773080Z Version: 20260828.587
+2026-09-21T17:05:25.4773210Z Commit: abac92662cab4cc7352de4f9f9d2e2419aad9c29
+2026-09-21T17:05:25.4773360Z Build Date: 2026-08-28T16:44:25Z
+2026-09-21T17:05:25.4773480Z Worker ID: {ae4d035d-db47-4fd0-862a-d536d26572c6}
+2026-09-21T17:05:25.4773620Z Azure Region: westus
+2026-09-21T17:05:25.4773720Z ##[endgroup]
+2026-09-21T17:05:25.4773840Z ##[group]_internal_runner_telemetry
+2026-09-21T17:05:25.4773980Z ProcessLifetimeId: 9240e032-9a65-454d-900a-a8129d82c9af
+2026-09-21T17:05:25.4774120Z Azure Region: westus
+2026-09-21T17:05:25.4774270Z ##[endgroup]
+2026-09-21T17:05:25.4774400Z ##[group]Operating System
+2026-09-21T17:05:25.4774510Z macOS
+2026-09-21T17:05:25.4774600Z 15.7.9
+2026-09-21T17:05:25.4774690Z 24G830
+2026-09-21T17:05:25.4774800Z ##[endgroup]
+2026-09-21T17:05:25.4774910Z ##[group]Runner Image
+2026-09-21T17:05:25.4775050Z Image: macos-15-arm64
+2026-09-21T17:05:25.4775190Z Version: 20260907.0337.1
+2026-09-21T17:05:25.4775390Z Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20260907.0337/images/macos/macos-15-arm64-Readme.md
+2026-09-21T17:05:25.4775640Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20260907.0337
+2026-09-21T17:05:25.4775780Z ##[endgroup]
+2026-09-21T17:05:25.4777560Z Current image version: '20260907.0337.1'
+2026-09-21T17:05:25.5046760Z Agent running as: 'runner'
+2026-09-21T17:05:25.5062590Z Prepare build directory.
+2026-09-21T17:05:25.5235430Z Set build variables.
+2026-09-21T17:05:25.5243930Z Download all required tasks.
+2026-09-21T17:05:25.5290860Z Downloading task: CmdLine (2.279.2)
+2026-09-21T17:05:25.9556100Z Checking job knob settings.
+2026-09-21T17:05:25.9557930Z    Knob: DockerActionRetries = true Source: $(VSTSAGENT_DOCKER_ACTION_RETRIES) 
+2026-09-21T17:05:25.9558120Z    Knob: AgentToolsDirectory = /Users/runner/hostedtoolcache Source: ${AGENT_TOOLSDIRECTORY} 
+2026-09-21T17:05:25.9559070Z    Knob: UseGitLongPaths = true Source: $(USE_GIT_LONG_PATHS) 
+2026-09-21T17:05:25.9560050Z    Knob: UseNode24withHandlerData = True Source: $(DistributedTask.Agent.UseNode24withHandlerData) 
+2026-09-21T17:05:25.9561230Z    Knob: EnableIssueSourceValidation = true Source: $(ENABLE_ISSUE_SOURCE_VALIDATION) 
+2026-09-21T17:05:25.9561750Z    Knob: AgentEnablePipelineArtifactLargeChunkSize = true Source: $(AGENT_ENABLE_PIPELINEARTIFACT_LARGE_CHUNK_SIZE) 
+2026-09-21T17:05:25.9563280Z    Knob: ContinueAfterCancelProcessTreeKillAttempt = true Source: $(VSTSAGENT_CONTINUE_AFTER_CANCEL_PROCESSTREEKILL_ATTEMPT) 
+2026-09-21T17:05:25.9563730Z    Knob: ProcessHandlerSecureArguments = false Source: $(AZP_75787_ENABLE_NEW_LOGIC) 
+2026-09-21T17:05:25.9564020Z    Knob: ProcessHandlerSecureArguments = false Source: $(AZP_75787_ENABLE_NEW_LOGIC_LOG) 
+2026-09-21T17:05:25.9564300Z    Knob: ProcessHandlerTelemetry = true Source: $(AZP_75787_ENABLE_COLLECT) 
+2026-09-21T17:05:25.9564600Z    Knob: UseNewNodeHandlerTelemetry = True Source: $(DistributedTask.Agent.USENEWNODEHANDLERTELEMETRY) 
+2026-09-21T17:05:25.9564890Z    Knob: ProcessHandlerEnableNewLogic = true Source: $(AZP_75787_ENABLE_NEW_PH_LOGIC) 
+2026-09-21T17:05:25.9565490Z    Knob: EnableResourceMonitorDebugOutput = true Source: $(AZP_ENABLE_RESOURCE_MONITOR_DEBUG_OUTPUT) 
+2026-09-21T17:05:25.9565800Z    Knob: EnableResourceUtilizationWarnings = true Source: $(AZP_ENABLE_RESOURCE_UTILIZATION_WARNINGS) 
+2026-09-21T17:05:25.9566250Z    Knob: IgnoreVSTSTaskLib = true Source: $(AZP_AGENT_IGNORE_VSTSTASKLIB) 
+2026-09-21T17:05:25.9566520Z    Knob: FailJobWhenAgentDies = true Source: $(FAIL_JOB_WHEN_AGENT_DIES) 
+2026-09-21T17:05:25.9567240Z    Knob: EnhancedWorkerCrashHandling = true Source: ${AZP_ENHANCED_WORKER_CRASH_HANDLING} 
+2026-09-21T17:05:25.9567620Z    Knob: CheckForTaskDeprecation = true Source: $(AZP_AGENT_CHECK_FOR_TASK_DEPRECATION) 
+2026-09-21T17:05:25.9568030Z    Knob: CheckIfTaskNodeRunnerIsDeprecated246 = True Source: $(DistributedTask.Agent.CheckIfTaskNodeRunnerIsDeprecated246) 
+2026-09-21T17:05:25.9568350Z    Knob: UseNode20ToStartContainer = True Source: $(DistributedTask.Agent.UseNode20ToStartContainer) 
+2026-09-21T17:05:25.9568670Z    Knob: UseNode24ToStartContainer = True Source: $(DistributedTask.Agent.UseNode24ToStartContainer) 
+2026-09-21T17:05:25.9568980Z    Knob: EnableTimeoutLogFlushing = True Source: $(DistributedTask.Agent.EnableTimeoutLogFlushing) 
+2026-09-21T17:05:25.9569410Z    Knob: LogTaskNameInUserAgent = true Source: $(AZP_AGENT_LOG_TASKNAME_IN_USERAGENT) 
+2026-09-21T17:05:25.9569700Z    Knob: UseFetchFilterInCheckoutTask = true Source: $(AGENT_USE_FETCH_FILTER_IN_CHECKOUT_TASK) 
+2026-09-21T17:05:25.9570030Z    Knob: UseFetchFilterInGitSubmoduleUpdate = True Source: $(DistributedTask.Agent.UseFetchFilterInGitSubmoduleUpdate) 
+2026-09-21T17:05:25.9570390Z    Knob: Rosetta2Warning = true Source: $(ROSETTA2_WARNING) 
+2026-09-21T17:05:25.9571200Z    Knob: AddForceCredentialsToGitCheckout = True Source: $(DistributedTask.Agent.AddForceCredentialsToGitCheckout) 
+2026-09-21T17:05:25.9571620Z    Knob: AddForceCredentialsToGitCheckoutEnhanced = True Source: $(DistributedTask.Agent.AddForceCredentialsToGitCheckoutEnhanced) 
+2026-09-21T17:05:25.9572130Z    Knob: UseLatestTfExe = True Source: $(DistributedTask.Agent.UseLatestTfExe) 
+2026-09-21T17:05:25.9572430Z    Knob: UseSparseCheckoutInCheckoutTask = true Source: $(AGENT_USE_SPARSE_CHECKOUT_IN_CHECKOUT_TASK) 
+2026-09-21T17:05:25.9572820Z    Knob: AgentCDNConnectivityFailWarning = False Source: $(DistributedTask.Agent.AgentCDNConnectivityFailWarning) 
+2026-09-21T17:05:25.9573070Z    Knob: UseEnhancedLogging = true Source: ${AZP_USE_ENHANCED_LOGGING} 
+2026-09-21T17:05:25.9573390Z    Knob: EnableEnhancedContainerDiagnostics = True Source: $(DistributedTask.Agent.EnableEnhancedContainerDiagnostics) 
+2026-09-21T17:05:25.9573710Z    Knob: EnableDockerExecDiagnostics = True Source: $(DistributedTask.Agent.EnableDockerExecDiagnostics) 
+2026-09-21T17:05:25.9574030Z    Knob: UseEnhancedNodeSelection = True Source: $(DistributedTask.Agent.UseEnhancedNodeSelection) 
+2026-09-21T17:05:25.9574330Z Finished checking job knob settings.
+2026-09-21T17:05:26.0556900Z Plugin: 'Test Result Parser plugin' is running in background.
+2026-09-21T17:05:26.0557110Z Plugin: 'Test File Publisher plugin' is running in background.
+2026-09-21T17:05:26.0557450Z Start tracking orphan processes.
+2026-09-21T17:05:26.0592400Z ##[section]Finishing: Initialize job
+2026-09-21T17:05:26.0636250Z ##[section]Async Command Start: DetectDockerContainer
+2026-09-21T17:05:26.0636560Z ##[section]Async Command End: DetectDockerContainer
+2026-09-21T17:05:26.0667480Z ##[section]Async Command Start: DetectDockerContainer
+2026-09-21T17:05:26.0667730Z ##[section]Async Command End: DetectDockerContainer
+2026-09-21T17:05:26.0798200Z ##[section]Starting: Checkout conda-forge/cf-autotick-bot-test-package-feedstock@refs/pull/2053/merge to s
+2026-09-21T17:05:26.0853150Z ==============================================================================
+2026-09-21T17:05:26.0853580Z Task         : Get sources
+2026-09-21T17:05:26.0853780Z Description  : Get sources from a repository. Supports Git, TfsVC, and SVN repositories.
+2026-09-21T17:05:26.0853920Z Version      : 1.0.0
+2026-09-21T17:05:26.0854080Z Author       : Microsoft
+2026-09-21T17:05:26.0854330Z Help         : [More Information](https://go.microsoft.com/fwlink/?LinkId=798199)
+2026-09-21T17:05:26.0854450Z ==============================================================================
+2026-09-21T17:05:27.3391720Z Syncing repository: conda-forge/cf-autotick-bot-test-package-feedstock (GitHub)
+2026-09-21T17:05:29.2653510Z ##[command]git version
+2026-09-21T17:05:29.2661620Z git version 2.55.0
+2026-09-21T17:05:29.2662360Z ##[command]git lfs version
+2026-09-21T17:05:29.2666700Z git-lfs/3.8.0 (GitHub; darwin arm64; go 1.27.0)
+2026-09-21T17:05:29.2668330Z ##[command]git init "/Users/runner/work/1/s"
+2026-09-21T17:05:29.2672060Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-09-21T17:05:29.2672510Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-09-21T17:05:29.2672830Z Initialized empty Git repository in /Users/runner/work/1/s/.git/
+2026-09-21T17:05:29.2673310Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-09-21T17:05:29.2673540Z hint: call:
+2026-09-21T17:05:29.2673800Z hint:
+2026-09-21T17:05:29.2674060Z hint: 	git config --global init.defaultBranch <name>
+2026-09-21T17:05:29.2674300Z hint:
+2026-09-21T17:05:29.2674520Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-09-21T17:05:29.2674820Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-09-21T17:05:29.2675080Z hint:
+2026-09-21T17:05:29.2675260Z hint: 	git branch -m <name>
+2026-09-21T17:05:29.2675480Z hint:
+2026-09-21T17:05:29.2675750Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-09-21T17:05:29.2676710Z ##[command]git remote add origin https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock
+2026-09-21T17:05:29.2681060Z ##[command]git sparse-checkout disable
+2026-09-21T17:05:29.2687310Z ##[command]git config gc.auto 0
+2026-09-21T17:05:29.2691600Z ##[command]git config core.longpaths true
+2026-09-21T17:05:29.2695970Z ##[command]git config --get-all http.https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock.extraheader
+2026-09-21T17:05:29.2700360Z ##[command]git config --get-all http.extraheader
+2026-09-21T17:05:29.2704650Z ##[command]git config --get-regexp .*extraheader
+2026-09-21T17:05:29.2722320Z ##[command]git config --get-all http.proxy
+2026-09-21T17:05:29.2726060Z ##[command]git config http.version HTTP/1.1
+2026-09-21T17:05:29.2731570Z ##[command]git config --get-all remote.origin.promisor
+2026-09-21T17:05:29.2735860Z ##[command]git config --get-all remote.origin.partialclonefilter
+2026-09-21T17:05:29.2741200Z ##[command]git --config-env=http.extraheader=env_var_http.extraheader fetch --force --tags --prune --prune-tags --progress --no-recurse-submodules origin   +refs/heads/*:refs/remotes/origin/* +refs/pull/2053/merge:refs/remotes/pull/2053/merge
+2026-09-21T17:05:29.2744460Z remote: Enumerating objects: 45246, done.        
+2026-09-21T17:05:29.2744660Z remote: Counting objects:   3% (1/31)        
+2026-09-21T17:05:29.2745160Z remote: Counting objects:   6% (2/31)        
+2026-09-21T17:05:29.2745310Z remote: Counting objects:   9% (3/31)        
+2026-09-21T17:05:29.2745460Z remote: Counting objects:  12% (4/31)        
+2026-09-21T17:05:29.2745600Z remote: Counting objects:  16% (5/31)        
+2026-09-21T17:05:29.2745730Z remote: Counting objects:  19% (6/31)        
+2026-09-21T17:05:29.2745940Z remote: Counting objects:  22% (7/31)        
+2026-09-21T17:05:29.2746380Z remote: Counting objects:  25% (8/31)        
+2026-09-21T17:05:29.2746620Z remote: Counting objects:  29% (9/31)        
+2026-09-21T17:05:29.2746800Z remote: Counting objects:  32% (10/31)        
+2026-09-21T17:05:29.2747020Z remote: Counting objects:  35% (11/31)        
+2026-09-21T17:05:29.2747190Z remote: Counting objects:  38% (12/31)        
+2026-09-21T17:05:29.2747390Z remote: Counting objects:  41% (13/31)        
+2026-09-21T17:05:29.2747560Z remote: Counting objects:  45% (14/31)        
+2026-09-21T17:05:29.2747770Z remote: Counting objects:  48% (15/31)        
+2026-09-21T17:05:29.2747950Z remote: Counting objects:  51% (16/31)        
+2026-09-21T17:05:29.2748160Z remote: Counting objects:  54% (17/31)        
+2026-09-21T17:05:29.2748330Z remote: Counting objects:  58% (18/31)        
+2026-09-21T17:05:29.2748530Z remote: Counting objects:  61% (19/31)        
+2026-09-21T17:05:29.2748720Z remote: Counting objects:  64% (20/31)        
+2026-09-21T17:05:29.2749080Z remote: Counting objects:  67% (21/31)        
+2026-09-21T17:05:29.2749300Z remote: Counting objects:  70% (22/31)        
+2026-09-21T17:05:29.2749500Z remote: Counting objects:  74% (23/31)        
+2026-09-21T17:05:29.2749690Z remote: Counting objects:  77% (24/31)        
+2026-09-21T17:05:29.2749900Z remote: Counting objects:  80% (25/31)        
+2026-09-21T17:05:29.2750060Z remote: Counting objects:  83% (26/31)        
+2026-09-21T17:05:29.2750270Z remote: Counting objects:  87% (27/31)        
+2026-09-21T17:05:29.2750450Z remote: Counting objects:  90% (28/31)        
+2026-09-21T17:05:29.2750670Z remote: Counting objects:  93% (29/31)        
+2026-09-21T17:05:29.2750870Z remote: Counting objects:  96% (30/31)        
+2026-09-21T17:05:29.2751080Z remote: Counting objects: 100% (31/31)        
+2026-09-21T17:05:29.2751270Z remote: Counting objects: 100% (31/31), done.        
+2026-09-21T17:05:29.2751490Z remote: Compressing objects:   4% (1/24)        
+2026-09-21T17:05:29.2751650Z remote: Compressing objects:   8% (2/24)        
+2026-09-21T17:05:29.2751860Z remote: Compressing objects:  12% (3/24)        
+2026-09-21T17:05:29.2752040Z remote: Compressing objects:  16% (4/24)        
+2026-09-21T17:05:29.2752250Z remote: Compressing objects:  20% (5/24)        
+2026-09-21T17:05:29.2752460Z remote: Compressing objects:  25% (6/24)        
+2026-09-21T17:05:29.2752670Z remote: Compressing objects:  29% (7/24)        
+2026-09-21T17:05:29.2753000Z remote: Compressing objects:  33% (8/24)        
+2026-09-21T17:05:29.2753150Z remote: Compressing objects:  37% (9/24)        
+2026-09-21T17:05:29.2753380Z remote: Compressing objects:  41% (10/24)        
+2026-09-21T17:05:29.2753670Z remote: Compressing objects:  45% (11/24)        
+2026-09-21T17:05:29.2753900Z remote: Compressing objects:  50% (12/24)        
+2026-09-21T17:05:29.2754080Z remote: Compressing objects:  54% (13/24)        
+2026-09-21T17:05:29.2754220Z remote: Compressing objects:  58% (14/24)        
+2026-09-21T17:05:29.2754390Z remote: Compressing objects:  62% (15/24)        
+2026-09-21T17:05:29.2754560Z remote: Compressing objects:  66% (16/24)        
+2026-09-21T17:05:29.2754730Z remote: Compressing objects:  70% (17/24)        
+2026-09-21T17:05:29.2754900Z remote: Compressing objects:  75% (18/24)        
+2026-09-21T17:05:29.2755060Z remote: Compressing objects:  79% (19/24)        
+2026-09-21T17:05:29.2755230Z remote: Compressing objects:  83% (20/24)        
+2026-09-21T17:05:29.2755400Z remote: Compressing objects:  87% (21/24)        
+2026-09-21T17:05:29.2755570Z remote: Compressing objects:  91% (22/24)        
+2026-09-21T17:05:29.2755730Z remote: Compressing objects:  95% (23/24)        
+2026-09-21T17:05:29.2755900Z remote: Compressing objects: 100% (24/24)        
+2026-09-21T17:05:29.2756070Z remote: Compressing objects: 100% (24/24), done.        
+2026-09-21T17:05:29.2756240Z Receiving objects:   0% (1/45246)
+2026-09-21T17:05:29.2756410Z Receiving objects:   1% (453/45246)
+2026-09-21T17:05:29.2756580Z Receiving objects:   2% (905/45246)
+2026-09-21T17:05:29.2756740Z Receiving objects:   3% (1358/45246)
+2026-09-21T17:05:29.2756990Z Receiving objects:   4% (1810/45246)
+2026-09-21T17:05:29.2757210Z Receiving objects:   5% (2263/45246)
+2026-09-21T17:05:29.2757390Z Receiving objects:   6% (2715/45246)
+2026-09-21T17:05:29.2757590Z Receiving objects:   7% (3168/45246)
+2026-09-21T17:05:29.2757730Z Receiving objects:   8% (3620/45246)
+2026-09-21T17:05:29.2757930Z Receiving objects:   9% (4073/45246)
+2026-09-21T17:05:29.2758110Z Receiving objects:  10% (4525/45246)
+2026-09-21T17:05:29.2758320Z Receiving objects:  11% (4978/45246)
+2026-09-21T17:05:29.2758500Z Receiving objects:  12% (5430/45246)
+2026-09-21T17:05:29.2758770Z Receiving objects:  13% (5882/45246)
+2026-09-21T17:05:29.2758970Z Receiving objects:  14% (6335/45246)
+2026-09-21T17:05:29.2759180Z Receiving objects:  15% (6787/45246)
+2026-09-21T17:05:29.2759360Z Receiving objects:  16% (7240/45246)
+2026-09-21T17:05:29.2759570Z Receiving objects:  17% (7692/45246)
+2026-09-21T17:05:29.2759850Z Receiving objects:  18% (8145/45246)
+2026-09-21T17:05:29.2760030Z Receiving objects:  19% (8597/45246)
+2026-09-21T17:05:29.2760250Z Receiving objects:  20% (9050/45246)
+2026-09-21T17:05:29.2760410Z Receiving objects:  21% (9502/45246)
+2026-09-21T17:05:29.2760620Z Receiving objects:  22% (9955/45246)
+2026-09-21T17:05:29.2760800Z Receiving objects:  23% (10407/45246)
+2026-09-21T17:05:29.2761010Z Receiving objects:  24% (10860/45246)
+2026-09-21T17:05:29.2761170Z Receiving objects:  25% (11312/45246)
+2026-09-21T17:05:29.2761380Z Receiving objects:  26% (11764/45246)
+2026-09-21T17:05:29.2761550Z Receiving objects:  27% (12217/45246)
+2026-09-21T17:05:29.2761760Z Receiving objects:  28% (12669/45246)
+2026-09-21T17:05:29.2761920Z Receiving objects:  29% (13122/45246)
+2026-09-21T17:05:29.2762120Z Receiving objects:  30% (13574/45246)
+2026-09-21T17:05:29.2762310Z Receiving objects:  31% (14027/45246)
+2026-09-21T17:05:29.2762510Z Receiving objects:  32% (14479/45246)
+2026-09-21T17:05:29.2762670Z Receiving objects:  33% (14932/45246)
+2026-09-21T17:05:29.2762880Z Receiving objects:  34% (15384/45246)
+2026-09-21T17:05:29.2763060Z Receiving objects:  35% (15837/45246)
+2026-09-21T17:05:29.2763270Z Receiving objects:  36% (16289/45246)
+2026-09-21T17:05:29.2763420Z Receiving objects:  37% (16742/45246)
+2026-09-21T17:05:29.2763620Z Receiving objects:  38% (17194/45246)
+2026-09-21T17:05:29.2763800Z Receiving objects:  39% (17646/45246)
+2026-09-21T17:05:29.2764010Z Receiving objects:  40% (18099/45246)
+2026-09-21T17:05:29.2764180Z Receiving objects:  41% (18551/45246)
+2026-09-21T17:05:29.2764410Z Receiving objects:  42% (19004/45246)
+2026-09-21T17:05:29.2764640Z Receiving objects:  43% (19456/45246)
+2026-09-21T17:05:29.2764960Z Receiving objects:  44% (19909/45246)
+2026-09-21T17:05:29.2765140Z Receiving objects:  45% (20361/45246)
+2026-09-21T17:05:29.2765360Z Receiving objects:  46% (20814/45246)
+2026-09-21T17:05:29.2765500Z Receiving objects:  47% (21266/45246)
+2026-09-21T17:05:29.2765700Z Receiving objects:  48% (21719/45246)
+2026-09-21T17:05:29.2765850Z Receiving objects:  49% (22171/45246)
+2026-09-21T17:05:29.2765990Z Receiving objects:  50% (22623/45246)
+2026-09-21T17:05:29.2766160Z Receiving objects:  51% (23076/45246)
+2026-09-21T17:05:29.2766360Z Receiving objects:  52% (23528/45246)
+2026-09-21T17:05:29.2766530Z Receiving objects:  53% (23981/45246)
+2026-09-21T17:05:29.2766690Z Receiving objects:  54% (24433/45246)
+2026-09-21T17:05:29.2766860Z Receiving objects:  55% (24886/45246)
+2026-09-21T17:05:29.2767020Z Receiving objects:  56% (25338/45246)
+2026-09-21T17:05:29.2767230Z Receiving objects:  57% (25791/45246)
+2026-09-21T17:05:29.2767400Z Receiving objects:  58% (26243/45246)
+2026-09-21T17:05:29.2767610Z Receiving objects:  59% (26696/45246)
+2026-09-21T17:05:29.2767780Z Receiving objects:  60% (27148/45246)
+2026-09-21T17:05:29.2767990Z Receiving objects:  61% (27601/45246)
+2026-09-21T17:05:29.2768170Z Receiving objects:  62% (28053/45246)
+2026-09-21T17:05:29.2768380Z Receiving objects:  63% (28505/45246)
+2026-09-21T17:05:29.2768540Z Receiving objects:  64% (28958/45246)
+2026-09-21T17:05:29.2768820Z Receiving objects:  65% (29410/45246)
+2026-09-21T17:05:29.2769050Z Receiving objects:  66% (29863/45246)
+2026-09-21T17:05:29.2769210Z Receiving objects:  67% (30315/45246)
+2026-09-21T17:05:29.2769420Z Receiving objects:  68% (30768/45246)
+2026-09-21T17:05:29.2769600Z Receiving objects:  69% (31220/45246)
+2026-09-21T17:05:29.2769800Z Receiving objects:  70% (31673/45246)
+2026-09-21T17:05:29.2769960Z Receiving objects:  71% (32125/45246)
+2026-09-21T17:05:29.2770160Z Receiving objects:  72% (32578/45246)
+2026-09-21T17:05:29.2770340Z Receiving objects:  73% (33030/45246)
+2026-09-21T17:05:29.2770560Z Receiving objects:  74% (33483/45246)
+2026-09-21T17:05:29.2770760Z Receiving objects:  75% (33935/45246)
+2026-09-21T17:05:29.2770970Z Receiving objects:  76% (34387/45246)
+2026-09-21T17:05:29.2771190Z Receiving objects:  77% (34840/45246)
+2026-09-21T17:05:29.2771390Z Receiving objects:  78% (35292/45246)
+2026-09-21T17:05:29.2771740Z Receiving objects:  79% (35745/45246)
+2026-09-21T17:05:29.2771960Z Receiving objects:  80% (36197/45246)
+2026-09-21T17:05:29.2772140Z Receiving objects:  81% (36650/45246)
+2026-09-21T17:05:29.2772350Z Receiving objects:  82% (37102/45246)
+2026-09-21T17:05:29.2772510Z Receiving objects:  83% (37555/45246)
+2026-09-21T17:05:29.2772720Z Receiving objects:  84% (38007/45246)
+2026-09-21T17:05:29.2772910Z Receiving objects:  85% (38460/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2773150Z Receiving objects:  86% (38912/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2773370Z Receiving objects:  87% (39365/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2773570Z Receiving objects:  88% (39817/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2773820Z Receiving objects:  89% (40269/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2774040Z Receiving objects:  90% (40722/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2774270Z Receiving objects:  91% (41174/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2774540Z Receiving objects:  92% (41627/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2774760Z Receiving objects:  93% (42079/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2774970Z Receiving objects:  94% (42532/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2775200Z Receiving objects:  95% (42984/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2775400Z Receiving objects:  96% (43437/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2775610Z Receiving objects:  97% (43889/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2775820Z Receiving objects:  98% (44342/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2776060Z remote: Total 45246 (delta 26), reused 9 (delta 7), pack-reused 45215 (from 2)        
+2026-09-21T17:05:29.2776300Z Receiving objects:  99% (44794/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2776530Z Receiving objects: 100% (45246/45246), 4.76 MiB | 9.43 MiB/s
+2026-09-21T17:05:29.2776770Z Receiving objects: 100% (45246/45246), 5.21 MiB | 10.26 MiB/s, done.
+2026-09-21T17:05:29.2777010Z Resolving deltas:   0% (0/35385)
+2026-09-21T17:05:29.2777180Z Resolving deltas:   1% (354/35385)
+2026-09-21T17:05:29.2777380Z Resolving deltas:   2% (708/35385)
+2026-09-21T17:05:29.2777570Z Resolving deltas:   3% (1062/35385)
+2026-09-21T17:05:29.2777780Z Resolving deltas:   4% (1416/35385)
+2026-09-21T17:05:29.2777930Z Resolving deltas:   5% (1770/35385)
+2026-09-21T17:05:29.2778140Z Resolving deltas:   6% (2124/35385)
+2026-09-21T17:05:29.2778320Z Resolving deltas:   7% (2477/35385)
+2026-09-21T17:05:29.2778520Z Resolving deltas:   8% (2831/35385)
+2026-09-21T17:05:29.2778670Z Resolving deltas:   9% (3185/35385)
+2026-09-21T17:05:29.2778870Z Resolving deltas:  10% (3539/35385)
+2026-09-21T17:05:29.2779050Z Resolving deltas:  11% (3893/35385)
+2026-09-21T17:05:29.2779290Z Resolving deltas:  12% (4247/35385)
+2026-09-21T17:05:29.2779450Z Resolving deltas:  13% (4601/35385)
+2026-09-21T17:05:29.2779660Z Resolving deltas:  14% (4954/35385)
+2026-09-21T17:05:29.2779830Z Resolving deltas:  15% (5308/35385)
+2026-09-21T17:05:29.2780050Z Resolving deltas:  16% (5662/35385)
+2026-09-21T17:05:29.2780280Z Resolving deltas:  17% (6016/35385)
+2026-09-21T17:05:29.2780490Z Resolving deltas:  18% (6370/35385)
+2026-09-21T17:05:29.2780670Z Resolving deltas:  19% (6724/35385)
+2026-09-21T17:05:29.2780870Z Resolving deltas:  20% (7077/35385)
+2026-09-21T17:05:29.2781020Z Resolving deltas:  21% (7431/35385)
+2026-09-21T17:05:29.2781230Z Resolving deltas:  22% (7785/35385)
+2026-09-21T17:05:29.2781410Z Resolving deltas:  23% (8139/35385)
+2026-09-21T17:05:29.2781620Z Resolving deltas:  24% (8493/35385)
+2026-09-21T17:05:29.2781770Z Resolving deltas:  25% (8847/35385)
+2026-09-21T17:05:29.2781980Z Resolving deltas:  26% (9201/35385)
+2026-09-21T17:05:29.2782150Z Resolving deltas:  27% (9554/35385)
+2026-09-21T17:05:29.2782360Z Resolving deltas:  28% (9908/35385)
+2026-09-21T17:05:29.2782520Z Resolving deltas:  29% (10262/35385)
+2026-09-21T17:05:29.2782730Z Resolving deltas:  30% (10616/35385)
+2026-09-21T17:05:29.2782910Z Resolving deltas:  31% (10970/35385)
+2026-09-21T17:05:29.2783200Z Resolving deltas:  32% (11324/35385)
+2026-09-21T17:05:29.2783350Z Resolving deltas:  33% (11678/35385)
+2026-09-21T17:05:29.2783550Z Resolving deltas:  34% (12031/35385)
+2026-09-21T17:05:29.2783730Z Resolving deltas:  35% (12385/35385)
+2026-09-21T17:05:29.2783940Z Resolving deltas:  36% (12739/35385)
+2026-09-21T17:05:29.2784110Z Resolving deltas:  37% (13093/35385)
+2026-09-21T17:05:29.2784310Z Resolving deltas:  38% (13447/35385)
+2026-09-21T17:05:29.2784490Z Resolving deltas:  39% (13801/35385)
+2026-09-21T17:05:29.2784700Z Resolving deltas:  40% (14154/35385)
+2026-09-21T17:05:29.2784860Z Resolving deltas:  41% (14508/35385)
+2026-09-21T17:05:29.2785060Z Resolving deltas:  42% (14862/35385)
+2026-09-21T17:05:29.2785340Z Resolving deltas:  43% (15216/35385)
+2026-09-21T17:05:29.2785510Z Resolving deltas:  44% (15570/35385)
+2026-09-21T17:05:29.2785690Z Resolving deltas:  45% (15924/35385)
+2026-09-21T17:05:29.2785860Z Resolving deltas:  46% (16278/35385)
+2026-09-21T17:05:29.2786080Z Resolving deltas:  47% (16631/35385)
+2026-09-21T17:05:29.2786260Z Resolving deltas:  48% (16985/35385)
+2026-09-21T17:05:29.2786470Z Resolving deltas:  49% (17339/35385)
+2026-09-21T17:05:29.2786620Z Resolving deltas:  50% (17693/35385)
+2026-09-21T17:05:29.2786820Z Resolving deltas:  51% (18047/35385)
+2026-09-21T17:05:29.2787000Z Resolving deltas:  52% (18401/35385)
+2026-09-21T17:05:29.2787210Z Resolving deltas:  53% (18755/35385)
+2026-09-21T17:05:29.2787370Z Resolving deltas:  54% (19108/35385)
+2026-09-21T17:05:29.2787580Z Resolving deltas:  55% (19462/35385)
+2026-09-21T17:05:29.2787760Z Resolving deltas:  56% (19816/35385)
+2026-09-21T17:05:29.2787970Z Resolving deltas:  57% (20170/35385)
+2026-09-21T17:05:29.2788120Z Resolving deltas:  58% (20524/35385)
+2026-09-21T17:05:29.2788330Z Resolving deltas:  59% (20878/35385)
+2026-09-21T17:05:29.2788510Z Resolving deltas:  60% (21231/35385)
+2026-09-21T17:05:29.2788720Z Resolving deltas:  61% (21585/35385)
+2026-09-21T17:05:29.2788870Z Resolving deltas:  62% (21939/35385)
+2026-09-21T17:05:29.2789080Z Resolving deltas:  63% (22293/35385)
+2026-09-21T17:05:29.2789270Z Resolving deltas:  64% (22647/35385)
+2026-09-21T17:05:29.2789480Z Resolving deltas:  65% (23001/35385)
+2026-09-21T17:05:29.2789630Z Resolving deltas:  66% (23356/35385)
+2026-09-21T17:05:29.2789830Z Resolving deltas:  67% (23709/35385)
+2026-09-21T17:05:29.2790010Z Resolving deltas:  68% (24062/35385)
+2026-09-21T17:05:29.2790220Z Resolving deltas:  69% (24416/35385)
+2026-09-21T17:05:29.2790380Z Resolving deltas:  70% (24770/35385)
+2026-09-21T17:05:29.2790580Z Resolving deltas:  71% (25124/35385)
+2026-09-21T17:05:29.2790760Z Resolving deltas:  72% (25478/35385)
+2026-09-21T17:05:29.2790970Z Resolving deltas:  73% (25832/35385)
+2026-09-21T17:05:29.2791140Z Resolving deltas:  74% (26185/35385)
+2026-09-21T17:05:29.2791340Z Resolving deltas:  75% (26539/35385)
+2026-09-21T17:05:29.2791510Z Resolving deltas:  76% (26893/35385)
+2026-09-21T17:05:29.2791720Z Resolving deltas:  77% (27247/35385)
+2026-09-21T17:05:29.2791870Z Resolving deltas:  78% (27601/35385)
+2026-09-21T17:05:29.2792160Z Resolving deltas:  79% (27955/35385)
+2026-09-21T17:05:29.2792380Z Resolving deltas:  80% (28308/35385)
+2026-09-21T17:05:29.2792550Z Resolving deltas:  81% (28662/35385)
+2026-09-21T17:05:29.2792750Z Resolving deltas:  82% (29016/35385)
+2026-09-21T17:05:29.2792900Z Resolving deltas:  83% (29370/35385)
+2026-09-21T17:05:29.2793100Z Resolving deltas:  84% (29724/35385)
+2026-09-21T17:05:29.2793270Z Resolving deltas:  85% (30078/35385)
+2026-09-21T17:05:29.2793490Z Resolving deltas:  86% (30433/35385)
+2026-09-21T17:05:29.2793650Z Resolving deltas:  87% (30785/35385)
+2026-09-21T17:05:29.2793860Z Resolving deltas:  88% (31140/35385)
+2026-09-21T17:05:29.2794040Z Resolving deltas:  89% (31493/35385)
+2026-09-21T17:05:29.2794250Z Resolving deltas:  90% (31847/35385)
+2026-09-21T17:05:29.2794420Z Resolving deltas:  91% (32201/35385)
+2026-09-21T17:05:29.2794630Z Resolving deltas:  92% (32555/35385)
+2026-09-21T17:05:29.2794800Z Resolving deltas:  93% (32909/35385)
+2026-09-21T17:05:29.2795080Z Resolving deltas:  94% (33262/35385)
+2026-09-21T17:05:29.2795230Z Resolving deltas:  95% (33616/35385)
+2026-09-21T17:05:29.2795440Z Resolving deltas:  96% (33970/35385)
+2026-09-21T17:05:29.2795620Z Resolving deltas:  97% (34324/35385)
+2026-09-21T17:05:29.2795830Z Resolving deltas:  98% (34679/35385)
+2026-09-21T17:05:29.2796030Z Resolving deltas:  99% (35032/35385)
+2026-09-21T17:05:29.2796230Z Resolving deltas: 100% (35385/35385)
+2026-09-21T17:05:29.2796470Z Resolving deltas: 100% (35385/35385), done.
+2026-09-21T17:05:29.2796700Z From https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock
+2026-09-21T17:05:29.2796940Z  * [new branch]        automerge-live-test-base-branch -> origin/automerge-live-test-base-branch
+2026-09-21T17:05:29.2797180Z  * [new branch]        automerge-live-test-ha4ac1a -> origin/automerge-live-test-ha4ac1a
+2026-09-21T17:05:29.2797440Z  * [new branch]        automerge-live-test-hbdf192 -> origin/automerge-live-test-hbdf192
+2026-09-21T17:05:29.2797710Z  * [new branch]        automerge-live-test-head-branch-h133f0e -> origin/automerge-live-test-head-branch-h133f0e
+2026-09-21T17:05:29.2797980Z  * [new branch]        automerge-live-test-head-branch-h1c6e4c -> origin/automerge-live-test-head-branch-h1c6e4c
+2026-09-21T17:05:29.2798500Z  * [new branch]        automerge-live-test-head-branch-h230fb3 -> origin/automerge-live-test-head-branch-h230fb3
+2026-09-21T17:05:29.2798780Z  * [new branch]        automerge-live-test-head-branch-h3300c2 -> origin/automerge-live-test-head-branch-h3300c2
+2026-09-21T17:05:29.2799040Z  * [new branch]        automerge-live-test-head-branch-h43474d -> origin/automerge-live-test-head-branch-h43474d
+2026-09-21T17:05:29.2799290Z  * [new branch]        automerge-live-test-head-branch-h82b717 -> origin/automerge-live-test-head-branch-h82b717
+2026-09-21T17:05:29.2799530Z  * [new branch]        automerge-live-test-head-branch-h9792c3 -> origin/automerge-live-test-head-branch-h9792c3
+2026-09-21T17:05:29.2800040Z  * [new branch]        automerge-live-test-head-branch-ha943d2 -> origin/automerge-live-test-head-branch-ha943d2
+2026-09-21T17:05:29.2800300Z  * [new branch]        automerge-live-test-head-branch-hc76f1f -> origin/automerge-live-test-head-branch-hc76f1f
+2026-09-21T17:05:29.2800560Z  * [new branch]        automerge-live-test-head-branch-hd10185 -> origin/automerge-live-test-head-branch-hd10185
+2026-09-21T17:05:29.2800830Z  * [new branch]        automerge-live-test-head-branch-he7816d -> origin/automerge-live-test-head-branch-he7816d
+2026-09-21T17:05:29.2801100Z  * [new branch]        automerge-live-test-head-branch-hec3d42 -> origin/automerge-live-test-head-branch-hec3d42
+2026-09-21T17:05:29.2801350Z  * [new branch]        automerge-live-test-hedcfcf -> origin/automerge-live-test-hedcfcf
+2026-09-21T17:05:29.2801590Z  * [new branch]        cirun                -> origin/cirun
+2026-09-21T17:05:29.2801810Z  * [new branch]        gha_test             -> origin/gha_test
+2026-09-21T17:05:29.2802030Z  * [new branch]        gpu-tests            -> origin/gpu-tests
+2026-09-21T17:05:29.2802330Z  * [new branch]        gpu-tests-cupy       -> origin/gpu-tests-cupy
+2026-09-21T17:05:29.2802550Z  * [new branch]        main                 -> origin/main
+2026-09-21T17:05:29.2802710Z  * [new branch]        rerender-live-test   -> origin/rerender-live-test
+2026-09-21T17:05:29.2802940Z  * [new branch]        test-ci-fail         -> origin/test-ci-fail
+2026-09-21T17:05:29.2803170Z  * [new branch]        test-ignore-linter   -> origin/test-ignore-linter
+2026-09-21T17:05:29.2803390Z  * [new branch]        test-smithy-1923     -> origin/test-smithy-1923
+2026-09-21T17:05:29.2803600Z  * [new branch]        test-unique          -> origin/test-unique
+2026-09-21T17:05:29.2803840Z  * [new branch]        version-update-live-test -> origin/version-update-live-test
+2026-09-21T17:05:29.2804080Z  * [new ref]           refs/pull/2053/merge -> pull/2053/merge
+2026-09-21T17:05:29.2804250Z  * [new tag]           test-ci-fail         -> test-ci-fail
+2026-09-21T17:05:29.2897800Z ##[command]git --config-env=http.extraheader=env_var_http.extraheader fetch --force --tags --prune --prune-tags --progress --no-recurse-submodules origin   +3f558677a039f433317772b74d993f79b2b07db9
+2026-09-21T17:05:29.2901220Z From https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock
+2026-09-21T17:05:29.2901840Z  * branch              3f558677a039f433317772b74d993f79b2b07db9 -> FETCH_HEAD
+2026-09-21T17:05:29.2991810Z ##[command]git checkout --progress --force refs/remotes/pull/2053/merge
+2026-09-21T17:05:29.2997250Z HEAD is now at 3f558677 Merge 1bfd791893d94495f6f91a514ec551efcc9e68ac into 438976400b25519ebffe66f4a993c4310f6dcd23
+2026-09-21T17:05:29.3017840Z ##[section]Finishing: Checkout conda-forge/cf-autotick-bot-test-package-feedstock@refs/pull/2053/merge to s
+2026-09-21T17:05:29.3041710Z ##[section]Starting: Run OSX build
+2026-09-21T17:05:29.3074290Z ==============================================================================
+2026-09-21T17:05:29.3074580Z Task         : Command line
+2026-09-21T17:05:29.3074680Z Description  : Run a command line script using Bash on Linux and macOS and cmd.exe on Windows
+2026-09-21T17:05:29.3074780Z Version      : 2.279.2
+2026-09-21T17:05:29.3074860Z Author       : Microsoft Corporation
+2026-09-21T17:05:29.3074940Z Help         : https://docs.microsoft.com/azure/devops/pipelines/tasks/utility/command-line
+2026-09-21T17:05:29.3075030Z ==============================================================================
+2026-09-21T17:05:29.4078690Z [Host] Selected Node version: Node24 (Strategy: Node24Strategy)
+2026-09-21T17:05:29.5024270Z Generating script.
+2026-09-21T17:05:29.5026610Z ========================== Starting Command Output ===========================
+2026-09-21T17:05:29.5034200Z [command]/bin/bash --noprofile --norc /Users/runner/work/_temp/d9ed3611-d129-4b0e-9b56-eb27dc8d3be9.sh
+2026-09-21T17:05:29.5142160Z + MINIFORGE_HOME=/Users/runner/miniforge3
+2026-09-21T17:05:29.5142550Z + MINIFORGE_HOME=/Users/runner/miniforge3
+2026-09-21T17:05:29.5142830Z + export CONDA_BLD_PATH=/Users/runner/miniforge3/conda-bld
+2026-09-21T17:05:29.5143000Z + CONDA_BLD_PATH=/Users/runner/miniforge3/conda-bld
+2026-09-21T17:05:29.5143170Z ##[group]Provisioning base env with micromamba
+2026-09-21T17:05:29.5143400Z + MICROMAMBA_VERSION=1.5.10-0
+2026-09-21T17:05:29.5147090Z ++ uname -m
+2026-09-21T17:05:29.5164540Z + [[ arm64 == \a\r\m\6\4 ]]
+2026-09-21T17:05:29.5164910Z + osx_arch=osx-arm64
+2026-09-21T17:05:29.5166030Z + MICROMAMBA_URL=https://github.com/mamba-org/micromamba-releases/releases/download/1.5.10-0/micromamba-osx-arm64
+2026-09-21T17:05:29.5167180Z ++ date +%s
+2026-09-21T17:05:29.5191130Z + MAMBA_ROOT_PREFIX=/Users/runner/miniforge3-micromamba-1790010329
+2026-09-21T17:05:29.5191370Z + echo 'Downloading micromamba 1.5.10-0'
+2026-09-21T17:05:29.5192180Z Downloading micromamba 1.5.10-0
+2026-09-21T17:05:29.5193940Z ++ mktemp -d
+2026-09-21T17:05:29.5232250Z + micromamba_exe=/var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T/tmp.7eiNq8SDhS/micromamba
+2026-09-21T17:05:29.5233480Z + curl -L -o /var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T/tmp.7eiNq8SDhS/micromamba https://github.com/mamba-org/micromamba-releases/releases/download/1.5.10-0/micromamba-osx-arm64
+2026-09-21T17:05:29.5302650Z   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+2026-09-21T17:05:29.5303440Z                                  Dload  Upload   Total   Spent    Left  Speed
+2026-09-21T17:05:29.5303810Z 
+2026-09-21T17:05:29.6738780Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-09-21T17:05:29.8688190Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-09-21T17:05:29.8789090Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-09-21T17:05:29.9995410Z 
+2026-09-21T17:05:30.0009510Z 100 11.8M  100 11.8M    0     0  25.2M      0 --:--:-- --:--:-- --:--:-- 25.2M
+2026-09-21T17:05:30.0014890Z + chmod +x /var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T/tmp.7eiNq8SDhS/micromamba
+2026-09-21T17:05:30.0037610Z + echo 'Creating environment'
+2026-09-21T17:05:30.0038190Z Creating environment
+2026-09-21T17:05:30.0039480Z + /var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T/tmp.7eiNq8SDhS/micromamba create --yes --root-prefix /Users/runner/miniforge3-micromamba-1790010329 --prefix /Users/runner/miniforge3 --channel conda-forge pip python=3.12 conda-build conda-forge-ci-setup=4 'conda-build>=26.3'
+2026-09-21T17:05:42.2065360Z 
+2026-09-21T17:05:42.2068560Z Transaction
+2026-09-21T17:05:42.2068730Z 
+2026-09-21T17:05:42.2068960Z   Prefix: /Users/runner/miniforge3
+2026-09-21T17:05:42.2069060Z 
+2026-09-21T17:05:42.2069180Z   Updating specs:
+2026-09-21T17:05:42.2069240Z 
+2026-09-21T17:05:42.2069360Z    - pip
+2026-09-21T17:05:42.2069480Z    - python=3.12
+2026-09-21T17:05:42.2070200Z    - conda-build
+2026-09-21T17:05:42.2070360Z    - conda-forge-ci-setup=4
+2026-09-21T17:05:42.2070500Z    - conda-build[version='>=26.3']
+2026-09-21T17:05:42.2070560Z 
+2026-09-21T17:05:42.2070600Z 
+2026-09-21T17:05:42.2488080Z   Package                            Version  Build                Channel          Size
+2026-09-21T17:05:42.2554230Z ──────────────────────────────────────────────────────────────────────────────────────────
+2026-09-21T17:05:42.2554840Z   Install:
+2026-09-21T17:05:42.2555190Z ──────────────────────────────────────────────────────────────────────────────────────────
+2026-09-21T17:05:42.2555340Z 
+2026-09-21T17:05:42.2555510Z   + conda-env                          2.6.0  1                    conda-forge       2kB
+2026-09-21T17:05:42.2555720Z   + python_abi                          3.12  9_cp312              conda-forge       7kB
+2026-09-21T17:05:42.2555990Z   + tzdata                             2026c  h151e31d_0           conda-forge     119kB
+2026-09-21T17:05:42.2556260Z   + ca-certificates                2026.7.22  hbd8a1cb_0           conda-forge     132kB
+2026-09-21T17:05:42.2556490Z   + nlohmann_json-abi                 3.12.0  h0f90c79_2           conda-forge       4kB
+2026-09-21T17:05:42.2556730Z   + pybind11-abi                          11  hc364b38_1           conda-forge      15kB
+2026-09-21T17:05:42.2556970Z   + patch                                2.8  h1a92334_1003        conda-forge     128kB
+2026-09-21T17:05:42.2557190Z   + ripgrep                           15.2.0  hc2d82ec_1           conda-forge       2MB
+2026-09-21T17:05:42.2557360Z   + bzip2                              1.0.8  h4e30115_10          conda-forge     125kB
+2026-09-21T17:05:42.2557640Z   + libexpat                           2.8.1  hf6b4638_1           conda-forge      69kB
+2026-09-21T17:05:42.2557930Z   + libffi                             3.7.0  h47dc5ef_1           conda-forge      44kB
+2026-09-21T17:05:42.2558470Z   + liblzma                            5.8.3  h8088a28_1           conda-forge      92kB
+2026-09-21T17:05:42.2558690Z   + libzlib                            1.3.2  h8088a28_3           conda-forge      48kB
+2026-09-21T17:05:42.2558840Z   + ncurses                              6.6  he64c551_1           conda-forge     804kB
+2026-09-21T17:05:42.2559060Z   + libcxx                            23.1.1  h55c6f16_0           conda-forge     579kB
+2026-09-21T17:05:42.2559200Z   + reproc                      14.2.8.post0  hdca3b7d_0           conda-forge      37kB
+2026-09-21T17:05:42.2559350Z   + yaml                               0.2.5  h74c22ad_3           conda-forge      78kB
+2026-09-21T17:05:42.2559540Z   + libsodium                         1.0.22  h74c22ad_3           conda-forge     249kB
+2026-09-21T17:05:42.2559690Z   + libjpeg-turbo                      3.2.0  h84a0fba_1           conda-forge     558kB
+2026-09-21T17:05:42.2559830Z   + libwebp-base                       1.6.0  h202fb40_1           conda-forge     295kB
+2026-09-21T17:05:42.2559990Z   + pthread-stubs                        0.4  hb001647_1004        conda-forge      10kB
+2026-09-21T17:05:42.2560140Z   + xorg-libxau                       1.0.12  hb001647_2           conda-forge      17kB
+2026-09-21T17:05:42.2560290Z   + xorg-libxdmcp                      1.1.5  hb001647_2           conda-forge      21kB
+2026-09-21T17:05:42.2561800Z   + libdeflate                          1.25  he7e0567_1           conda-forge      56kB
+2026-09-21T17:05:42.2562060Z   + icu                                 78.3  py310h579977c_2      conda-forge      14MB
+2026-09-21T17:05:42.2562320Z   + libiconv                            1.18  he4c29f2_3           conda-forge     751kB
+2026-09-21T17:05:42.2562560Z   + lzo                                 2.10  h74c22ad_1003        conda-forge     155kB
+2026-09-21T17:05:42.2562800Z   + oniguruma                         6.9.10  h74c22ad_1           conda-forge     259kB
+2026-09-21T17:05:42.2563050Z   + perl                              5.32.1  9_hb001647_perl5     conda-forge      12MB
+2026-09-21T17:05:42.2563510Z   + libev                               4.33  h1a92334_3           conda-forge      40kB
+2026-09-21T17:05:42.2563970Z   + c-ares                            1.34.8  h74c22ad_2           conda-forge     198kB
+2026-09-21T17:05:42.2564240Z   + openssl                            3.6.4  h55eecbc_0           conda-forge       3MB
+2026-09-21T17:05:42.2564460Z   + pcre2                              10.47  he63d830_1           conda-forge     852kB
+2026-09-21T17:05:42.2564670Z   + libpng                            1.6.58  hf5e6511_1           conda-forge     290kB
+2026-09-21T17:05:42.2564860Z   + zstd                               1.5.7  hf451053_7           conda-forge     434kB
+2026-09-21T17:05:42.2565060Z   + tk                                8.6.13  hbeba79b_4           conda-forge       3MB
+2026-09-21T17:05:42.2565250Z   + libedit                     3.1.20250104  pl5321h26f1114_1     conda-forge     108kB
+2026-09-21T17:05:42.2565460Z   + readline                             8.3  h8b90a29_1           conda-forge     314kB
+2026-09-21T17:05:42.2565650Z   + tapi                         1600.0.11.8  hb561403_4           conda-forge     202kB
+2026-09-21T17:05:42.2565830Z   + lz4-c                             1.10.0  hdca3b7d_2           conda-forge     172kB
+2026-09-21T17:05:42.2566040Z   + libsolv                           0.7.39  h626c152_1           conda-forge     434kB
+2026-09-21T17:05:42.2566260Z   + libmsgpack-c                       6.1.0  h784d473_7           conda-forge      39kB
+2026-09-21T17:05:42.2566460Z   + cpp-expected                       1.3.1  h3feff0a_1           conda-forge      26kB
+2026-09-21T17:05:42.2566660Z   + yaml-cpp                           0.8.0  h784d473_1           conda-forge     137kB
+2026-09-21T17:05:42.2566840Z   + zlib-ng                            2.3.3  h31dac16_1           conda-forge      96kB
+2026-09-21T17:05:42.2567040Z   + lerc                               4.2.0  h1eee2c3_0           conda-forge     166kB
+2026-09-21T17:05:42.2567320Z   + simdjson                          4.6.11  hfbe1efa_0           conda-forge     312kB
+2026-09-21T17:05:42.2567600Z   + rattler-build                     0.76.1  h74d5219_0           conda-forge      18MB
+2026-09-21T17:05:42.2567910Z   + fmt                               12.1.0  h99e4e11_1           conda-forge     181kB
+2026-09-21T17:05:42.2568100Z   + patchelf                          0.19.1  hdca3b7d_1           conda-forge     138kB
+2026-09-21T17:05:42.2568300Z   + mbedtls                            4.0.0  haf25636_0           conda-forge     817kB
+2026-09-21T17:05:42.2568510Z   + libpython                        3.12.14  h4e5ec87_3_cpython   conda-forge       2MB
+2026-09-21T17:05:42.2568720Z   + reproc-cpp                  14.2.8.post0  h2fd3d4c_0           conda-forge      30kB
+2026-09-21T17:05:42.2568950Z   + libxcb                            1.17.0  hbffa61f_2           conda-forge     324kB
+2026-09-21T17:05:42.2569150Z   + libpsl                            0.23.1  hdb0c161_1           conda-forge      73kB
+2026-09-21T17:05:42.2569360Z   + libsqlite                         3.53.4  hca69786_1           conda-forge     943kB
+2026-09-21T17:05:42.2569600Z   + libxml2-16                        2.15.4  heb56d2d_0           conda-forge     469kB
+2026-09-21T17:05:42.2570000Z   + libintl                           0.25.1  h493aca8_0           conda-forge      91kB
+2026-09-21T17:05:42.2570250Z   + jq                                 1.8.2  h1a92334_1           conda-forge     351kB
+2026-09-21T17:05:42.2570450Z   + libsigtool                         0.1.3  h98dc951_1           conda-forge      37kB
+2026-09-21T17:05:42.2570660Z   + libssh2                           1.11.1  hbf2880b_1           conda-forge     280kB
+2026-09-21T17:05:42.2570880Z   + libnghttp2                        1.68.1  h435687b_1           conda-forge     567kB
+2026-09-21T17:05:42.2571100Z   + libfreetype6                      2.14.3  h2ed5691_2           conda-forge     341kB
+2026-09-21T17:05:42.2571570Z   + krb5                              1.22.2  h34f8a20_2           conda-forge       1MB
+2026-09-21T17:05:42.2572190Z   + libtiff                            4.7.2  hf67920b_1           conda-forge     381kB
+2026-09-21T17:05:42.2572550Z   + spdlog                            1.17.0  h760df91_2           conda-forge     167kB
+2026-09-21T17:05:42.2572860Z   + python                           3.12.14  hd05a0c4_3_cpython   conda-forge      12MB
+2026-09-21T17:05:42.2573120Z   + libxml2                           2.15.4  h550178d_0           conda-forge      41kB
+2026-09-21T17:05:42.2573390Z   + sigtool-codesign                   0.1.3  h98dc951_1           conda-forge     115kB
+2026-09-21T17:05:42.2573640Z   + libfreetype                       2.14.3  hce30654_2           conda-forge       8kB
+2026-09-21T17:05:42.2573900Z   + libcurl                           8.22.0  h6651222_0           conda-forge     420kB
+2026-09-21T17:05:42.2574090Z   + openjpeg                           2.5.4  h4d1e80c_2           conda-forge     378kB
+2026-09-21T17:05:42.2574300Z   + lcms2                             2.19.1  hce41798_3           conda-forge     213kB
+2026-09-21T17:05:42.2574510Z   + liblief                            1.0.0  h4e6c39d_5           conda-forge       2MB
+2026-09-21T17:05:42.2574710Z   + libllvm21                         21.1.8  h759d1ac_1           conda-forge      30MB
+2026-09-21T17:05:42.2574960Z   + libarchive                         3.8.9  gpl_h76147b0_101     conda-forge     799kB
+2026-09-21T17:05:42.2575190Z   + git                               2.55.0  pl5321h66f49b9_3     conda-forge      13MB
+2026-09-21T17:05:42.2575400Z   + llvm-tools-21                     21.1.8  h79441dc_1           conda-forge      19MB
+2026-09-21T17:05:42.2575620Z   + ld64_osx-arm64                     956.6  llvm21_1_h1a10cc4_6  conda-forge     984kB
+2026-09-21T17:05:42.2575810Z   + libmamba                           2.9.0  py312he1ba46a_1      conda-forge       2MB
+2026-09-21T17:05:42.2576030Z   + llvm-tools                        21.1.8  hdb3d66b_1           conda-forge      89kB
+2026-09-21T17:05:42.2584110Z   + ld64                               956.6  llvm21_1_h5d6df6c_6  conda-forge      22kB
+2026-09-21T17:05:42.2584320Z   + mamba                              2.9.0  hd7f36c9_1           conda-forge     504kB
+2026-09-21T17:05:42.2584780Z   + libmamba-spdlog                    2.9.0  hb1f74a9_1           conda-forge      22kB
+2026-09-21T17:05:42.2585020Z   + cctools_impl_osx-arm64          1030.6.3  llvm21_1_h2e2604f_6  conda-forge     762kB
+2026-09-21T17:05:42.2585280Z   + cctools                         1030.6.3  llvm21_1_h8e84c17_6  conda-forge      24kB
+2026-09-21T17:05:42.2585500Z   + pip                               26.2.1  pyh8b19718_0         conda-forge       1MB
+2026-09-21T17:05:42.2585700Z   + setuptools                        84.0.0  pyh332efcf_0         conda-forge     524kB
+2026-09-21T17:05:42.2585960Z   + packaging                           26.3  pyhc364b38_0         conda-forge     116kB
+2026-09-21T17:05:42.2586200Z   + wheel                             0.48.0  pyhd8ed1ab_0         conda-forge      35kB
+2026-09-21T17:05:42.2586450Z   + backports                            1.0  pyhd8ed1ab_5         conda-forge       7kB
+2026-09-21T17:05:42.2586640Z   + sniffio                            1.3.1  pyhd8ed1ab_2         conda-forge      16kB
+2026-09-21T17:05:42.2587010Z   + zipp                               4.1.0  pyhcf101f3_0         conda-forge      24kB
+2026-09-21T17:05:42.2587260Z   + more-itertools                    11.1.0  pyhcf101f3_0         conda-forge      71kB
+2026-09-21T17:05:42.2587510Z   + mdurl                              0.1.2  pyhd8ed1ab_1         conda-forge      14kB
+2026-09-21T17:05:42.2587710Z   + traitlets                         5.16.1  pyhcf101f3_0         conda-forge     117kB
+2026-09-21T17:05:42.2587960Z   + python-fastjsonschema             2.22.2  pyhcf101f3_0         conda-forge     254kB
+2026-09-21T17:05:42.2588210Z   + pygments                          2.21.0  pyhcf101f3_0         conda-forge     959kB
+2026-09-21T17:05:42.2588520Z   + annotated-doc                      0.0.5  pyhcf101f3_0         conda-forge      17kB
+2026-09-21T17:05:42.2588810Z   + shellingham                        1.5.4  pyhd8ed1ab_2         conda-forge      15kB
+2026-09-21T17:05:42.2589040Z   + colorama                           0.4.6  pyhd8ed1ab_1         conda-forge      27kB
+2026-09-21T17:05:42.2589270Z   + cached_property                    2.0.1  pyhcf101f3_0         conda-forge      17kB
+2026-09-21T17:05:42.2589480Z   + hyperframe                         6.1.0  pyhd8ed1ab_0         conda-forge      17kB
+2026-09-21T17:05:42.2589670Z   + hpack                              4.2.0  pyhd8ed1ab_0         conda-forge      33kB
+2026-09-21T17:05:42.2589860Z   + pysocks                            1.7.1  pyha55dd90_7         conda-forge      21kB
+2026-09-21T17:05:42.2590040Z   + pycparser                            3.0  pyhcf101f3_0         conda-forge      56kB
+2026-09-21T17:05:42.2590230Z   + six                               1.17.0  pyhe01879c_1         conda-forge      18kB
+2026-09-21T17:05:42.2590410Z   + pkce                               1.0.3  pyhd8ed1ab_1         conda-forge       9kB
+2026-09-21T17:05:42.2590610Z   + semver                             3.1.0  pyh5ded981_0         conda-forge      23kB
+2026-09-21T17:05:42.2590890Z   + python-dotenv                      1.2.3  pyhcf101f3_0         conda-forge      28kB
+2026-09-21T17:05:42.2591140Z   + readchar                           4.2.2  pyhcf101f3_0         conda-forge      16kB
+2026-09-21T17:05:42.2591370Z   + tomlkit                           0.15.1  pyhcf101f3_0         conda-forge      49kB
+2026-09-21T17:05:42.2591570Z   + pytz                        2026.3.post1  pyhcf101f3_0         conda-forge     201kB
+2026-09-21T17:05:42.2591750Z   + python-installer                   1.0.1  pyh332efcf_0         conda-forge     239kB
+2026-09-21T17:05:42.2591940Z   + cloudpickle                        3.1.2  pyhcf101f3_1         conda-forge      27kB
+2026-09-21T17:05:42.2592120Z   + attrs                             26.1.0  pyhcf101f3_0         conda-forge      65kB
+2026-09-21T17:05:42.2592310Z   + pyjwt                             2.14.0  pyh5ded981_0         conda-forge      35kB
+2026-09-21T17:05:42.2592490Z   + tomli                              2.4.1  pyhcf101f3_0         conda-forge      22kB
+2026-09-21T17:05:42.2592670Z   + certifi                        2026.7.22  pyhd8ed1ab_0         conda-forge     137kB
+2026-09-21T17:05:42.2592860Z   + idna                                3.19  pyhcf101f3_0         conda-forge     177kB
+2026-09-21T17:05:42.2593050Z   + truststore                        0.10.4  pyhcf101f3_0         conda-forge      24kB
+2026-09-21T17:05:42.2593250Z   + pluggy                             1.6.0  pyhf9edf01_1         conda-forge      26kB
+2026-09-21T17:05:42.2593440Z   + platformdirs                     4.11.11  pyh5ded981_0         conda-forge      29kB
+2026-09-21T17:05:42.2593630Z   + boltons                           26.2.0  pyhd8ed1ab_0         conda-forge     321kB
+2026-09-21T17:05:42.2593800Z   + archspec                           0.2.5  pyhd8ed1ab_0         conda-forge      51kB
+2026-09-21T17:05:42.2593990Z   + distro                             1.9.0  pyhd8ed1ab_1         conda-forge      42kB
+2026-09-21T17:05:42.2594170Z   + charset-normalizer                 3.5.1  pyhd8ed1ab_0         conda-forge      64kB
+2026-09-21T17:05:42.2594520Z   + defusedxml                         0.7.1  pyhd8ed1ab_0         conda-forge      24kB
+2026-09-21T17:05:42.2594780Z   + click                              8.5.0  pyh5ded981_0         conda-forge     112kB
+2026-09-21T17:05:42.2594980Z   + tomli-w                            1.2.0  pyhd8ed1ab_0         conda-forge      13kB
+2026-09-21T17:05:42.2595160Z   + cpython                          3.12.14  py312hd8ed1ab_3      conda-forge      47kB
+2026-09-21T17:05:42.2595330Z   + typing_extensions                 4.16.0  pyhcf101f3_0         conda-forge      53kB
+2026-09-21T17:05:42.2595520Z   + soupsieve                          2.9.2  pyhd8ed1ab_0         conda-forge      39kB
+2026-09-21T17:05:42.2595800Z   + evalidate                          2.0.5  pyhe01879c_0         conda-forge      17kB
+2026-09-21T17:05:42.2596040Z   + tqdm                              4.70.1  pyhfa0c392_0         conda-forge      96kB
+2026-09-21T17:05:42.2596260Z   + pkginfo                         1.12.1.2  pyhd8ed1ab_0         conda-forge      31kB
+2026-09-21T17:05:42.2596500Z   + filelock                          3.32.6  pyhd8ed1ab_0         conda-forge      79kB
+2026-09-21T17:05:42.2596740Z   + frozendict                         2.4.7  pyh851646a_2         conda-forge      34kB
+2026-09-21T17:05:42.2596980Z   + python-libarchive-c                  5.3  pyhe01879c_1         conda-forge      30kB
+2026-09-21T17:05:42.2621440Z   + backports.tarfile                  1.2.0  pyhcf101f3_2         conda-forge      36kB
+2026-09-21T17:05:42.2621800Z   + importlib_resources                7.1.0  pyhd8ed1ab_0         conda-forge      35kB
+2026-09-21T17:05:42.2622060Z   + importlib-metadata                 9.0.1  pyhcf101f3_0         conda-forge      35kB
+2026-09-21T17:05:42.2622330Z   + jaraco.functools                   4.6.0  pyhcf101f3_0         conda-forge      19kB
+2026-09-21T17:05:42.2622600Z   + jaraco.classes                     3.4.0  pyhcf101f3_3         conda-forge      15kB
+2026-09-21T17:05:42.2622860Z   + markdown-it-py                     4.2.0  pyhd8ed1ab_0         conda-forge      69kB
+2026-09-21T17:05:42.2623110Z   + cached-property                    2.0.1  pyhcf101f3_0         conda-forge       4kB
+2026-09-21T17:05:42.2623360Z   + h2                                 4.4.1  pyhcf101f3_0         conda-forge     101kB
+2026-09-21T17:05:42.2623610Z   + python-dateutil              2.9.0.post0  pyhe01879c_2         conda-forge     233kB
+2026-09-21T17:05:42.2623860Z   + joblib                             1.6.0  pyhcf101f3_0         conda-forge     229kB
+2026-09-21T17:05:42.2624150Z   + pyproject_hooks                    1.2.0  pyhd8ed1ab_1         conda-forge      16kB
+2026-09-21T17:05:42.2624420Z   + jupyter_core                       5.9.1  pyhc90fa1f_0         conda-forge      66kB
+2026-09-21T17:05:42.2624720Z   + python-gil                       3.12.14  hd8ed1ab_3           conda-forge      47kB
+2026-09-21T17:05:42.2624970Z   + h11                               0.16.0  pyhcf101f3_1         conda-forge      39kB
+2026-09-21T17:05:42.2625230Z   + anyio                             4.15.1  pyh5ded981_1         conda-forge     176kB
+2026-09-21T17:05:42.2625480Z   + typing-inspection                  0.4.4  pyhcf101f3_0         conda-forge      21kB
+2026-09-21T17:05:42.2625770Z   + typing-extensions                 4.16.0  h69aa097_0           conda-forge      94kB
+2026-09-21T17:05:42.2626020Z   + jaraco.context                     6.1.2  pyhcf101f3_0         conda-forge      16kB
+2026-09-21T17:05:42.2626320Z   + rich                              15.0.0  pyhcf101f3_0         conda-forge     209kB
+2026-09-21T17:05:42.2626570Z   + python-build                       1.6.0  pyhc364b38_0         conda-forge      33kB
+2026-09-21T17:05:42.2626820Z   + _python_abi3_support                 1.0  hd8ed1ab_3           conda-forge       8kB
+2026-09-21T17:05:42.2627100Z   + httpcore                           1.0.9  pyh29332c3_0         conda-forge      49kB
+2026-09-21T17:05:42.2627380Z   + annotated-types                    0.8.0  pyhd8ed1ab_0         conda-forge      19kB
+2026-09-21T17:05:42.2627790Z   + beautifulsoup4                    4.15.0  pyha770c72_0         conda-forge      93kB
+2026-09-21T17:05:42.2628070Z   + keyring                           25.7.0  pyh534df25_0         conda-forge      38kB
+2026-09-21T17:05:42.2628320Z   + typer                             0.27.2  pyhcf101f3_0         conda-forge     188kB
+2026-09-21T17:05:42.2628570Z   + httpx                             0.28.1  pyhd8ed1ab_0         conda-forge      63kB
+2026-09-21T17:05:42.2628830Z   + brotli-python                      1.2.0  py312ha52686f_4      conda-forge     365kB
+2026-09-21T17:05:42.2629070Z   + pillow                            12.3.0  py312hf9dc30a_4      conda-forge     984kB
+2026-09-21T17:05:42.2629430Z   + libmambapy                         2.9.0  py312hd2ad7c3_1      conda-forge     771kB
+2026-09-21T17:05:42.2629700Z   + wrapt                              2.4.1  py312hbd136b4_0      conda-forge     139kB
+2026-09-21T17:05:42.2629950Z   + markupsafe                         3.0.3  py312h04c11ed_1      conda-forge      26kB
+2026-09-21T17:05:42.2630200Z   + rpds-py                         2026.6.3  py312ha80e978_2      conda-forge     286kB
+2026-09-21T17:05:42.2630450Z   + ruamel.yaml.clib                  0.2.15  py312hbd136b4_5      conda-forge     127kB
+2026-09-21T17:05:42.2630700Z   + msgpack-python                     1.2.2  py312h67ba313_2      conda-forge     101kB
+2026-09-21T17:05:42.2630950Z   + backports.zstd                     1.7.0  py312h1a36842_1      conda-forge     239kB
+2026-09-21T17:05:42.2631210Z   + pycosat                            0.6.6  py312ha053593_5      conda-forge      86kB
+2026-09-21T17:05:42.2631520Z   + pyyaml                             6.0.3  py312h04c11ed_1      conda-forge     187kB
+2026-09-21T17:05:42.2631770Z   + py-lief                            1.0.0  py312h9ab28bd_5      conda-forge       2MB
+2026-09-21T17:05:42.2632020Z   + psutil                             7.2.2  py312hbd136b4_3      conda-forge     236kB
+2026-09-21T17:05:42.2632270Z   + chardet                            7.6.0  py312h9eff64f_1      conda-forge       1MB
+2026-09-21T17:05:42.2632510Z   + cffi                               2.1.1  py312hc892d8b_3      conda-forge     289kB
+2026-09-21T17:05:42.2632760Z   + menuinst                           2.5.2  py312h3de3f42_2      conda-forge     199kB
+2026-09-21T17:05:42.2633010Z   + pydantic-core                     2.46.5  py312ha80e978_2      conda-forge       2MB
+2026-09-21T17:05:42.2633260Z   + py-rattler                        0.25.0  py310h2dd3e6a_5      conda-forge      11MB
+2026-09-21T17:05:42.2633510Z   + py-rattler-build                  0.73.0  py311h15292d5_0      conda-forge      16MB
+2026-09-21T17:05:42.2633760Z   + zstandard                         0.25.0  py312hbd136b4_4      conda-forge     376kB
+2026-09-21T17:05:42.2634010Z   + pynacl                             1.6.2  py311h5285816_5      conda-forge       2MB
+2026-09-21T17:05:42.2634260Z   + cryptography                      50.0.1  py311hc28ac56_1      conda-forge       2MB
+2026-09-21T17:05:42.2634510Z   + conda-libmamba-solver             26.7.0  pyhcf101f3_0         conda-forge      47kB
+2026-09-21T17:05:42.2634770Z   + deprecated                         1.3.1  pyhd8ed1ab_1         conda-forge      16kB
+2026-09-21T17:05:42.2635010Z   + jinja2                             3.1.6  pyhcf101f3_1         conda-forge     121kB
+2026-09-21T17:05:42.2635260Z   + referencing                       0.37.0  pyhcf101f3_0         conda-forge      52kB
+2026-09-21T17:05:42.2635500Z   + ruamel.yaml                       0.19.1  pyhcf101f3_0         conda-forge      98kB
+2026-09-21T17:05:42.2635750Z   + urllib3                            2.8.0  pyhd8ed1ab_0         conda-forge     107kB
+2026-09-21T17:05:42.2635990Z   + conda-package-streaming           0.13.0  pyhd8ed1ab_0         conda-forge      24kB
+2026-09-21T17:05:42.2636240Z   + shyaml                             0.6.2  pyhd3deb0d_0         conda-forge      22kB
+2026-09-21T17:05:42.2636570Z   + pydantic                          2.13.5  pyhcf101f3_0         conda-forge     347kB
+2026-09-21T17:05:42.2636820Z   + jsonschema-specifications       2025.9.1  pyhcf101f3_0         conda-forge      19kB
+2026-09-21T17:05:42.2637060Z   + requests                          2.34.2  pyhcf101f3_0         conda-forge      69kB
+2026-09-21T17:05:42.2637310Z   + pydantic-settings                 2.15.0  pyhcf101f3_0         conda-forge      61kB
+2026-09-21T17:05:42.2637550Z   + jsonschema                        4.26.0  pyhcf101f3_1         conda-forge      82kB
+2026-09-21T17:05:42.2638740Z   + requests-toolbelt                  1.0.0  pyhd8ed1ab_1         conda-forge      44kB
+2026-09-21T17:05:42.2639280Z   + unearth                           0.18.3  pyhd8ed1ab_0         conda-forge     289kB
+2026-09-21T17:05:42.2639970Z   + pygithub                          2.10.0  pyhd8ed1ab_0         conda-forge     189kB
+2026-09-21T17:05:42.2640770Z   + conda-package-handling             2.6.0  pyh5ded981_0         conda-forge     258kB
+2026-09-21T17:05:42.2641090Z   + anaconda-cli-base                  0.8.2  pyhc364b38_0         conda-forge      30kB
+2026-09-21T17:05:42.2641360Z   + nbformat                          5.11.1  pyhcf101f3_0         conda-forge     108kB
+2026-09-21T17:05:42.2641630Z   + oras-py                           0.1.14  pyhd8ed1ab_0         conda-forge      34kB
+2026-09-21T17:05:42.2641890Z   + conda-index                       0.13.0  pyh5ded981_0         conda-forge     215kB
+2026-09-21T17:05:42.2642140Z   + conda-pypi                        0.12.0  pyh5ded981_0         conda-forge     253kB
+2026-09-21T17:05:42.2642670Z   + anaconda-auth                     0.15.3  pyhd8ed1ab_0         conda-forge      55kB
+2026-09-21T17:05:42.2642940Z   + conda-oci-mirror                   0.2.3  pyhd8ed1ab_1         conda-forge      34kB
+2026-09-21T17:05:42.2643210Z   + anaconda-client                   1.14.1  pyhcf101f3_0         conda-forge      83kB
+2026-09-21T17:05:42.2643620Z   + conda-forge-metadata           2026.9.10  pyh5ded981_0         conda-forge      23kB
+2026-09-21T17:05:42.2643880Z   + conda                             26.7.2  py312hc28c600_2      conda-forge       1MB
+2026-09-21T17:05:42.2644130Z   + conda-lockfiles                    0.2.1  pyhd8ed1ab_0         conda-forge      21kB
+2026-09-21T17:05:42.2644960Z   + conda-rattler-solver               0.1.1  pyhcf101f3_0         conda-forge      37kB
+2026-09-21T17:05:42.2645230Z   + conda-self                         0.2.1  pyhd8ed1ab_0         conda-forge      23kB
+2026-09-21T17:05:42.2645560Z   + conda-build                       26.7.1  pyha39d2d0_1         conda-forge     327kB
+2026-09-21T17:05:42.2645750Z   + rattler-build-conda-compat        1.4.19  pyhd8ed1ab_0         conda-forge      53kB
+2026-09-21T17:05:42.2645940Z   + conda-forge-ci-setup              4.27.1  py312he9983b9_101    conda-forge      85kB
+2026-09-21T17:05:42.2646060Z 
+2026-09-21T17:05:42.2646160Z   Summary:
+2026-09-21T17:05:42.2646240Z 
+2026-09-21T17:05:42.2646360Z   Install: 221 packages
+2026-09-21T17:05:42.2646450Z 
+2026-09-21T17:05:42.2646640Z   Total download: 201MB
+2026-09-21T17:05:42.2646840Z 
+2026-09-21T17:05:42.2647360Z ──────────────────────────────────────────────────────────────────────────────────────────
+2026-09-21T17:05:42.2647500Z 
+2026-09-21T17:05:42.2647700Z 
+2026-09-21T17:05:42.2647830Z 
+2026-09-21T17:05:42.2647960Z Transaction starting
+2026-09-21T17:06:38.6501540Z 
+2026-09-21T17:06:38.6502860Z Transaction finished
+2026-09-21T17:06:38.6503110Z 
+2026-09-21T17:06:38.6503390Z To activate this environment, use:
+2026-09-21T17:06:38.6503590Z 
+2026-09-21T17:06:38.6503850Z     micromamba activate /Users/runner/miniforge3
+2026-09-21T17:06:38.6504070Z 
+2026-09-21T17:06:38.6504350Z Or to execute a single command in this environment, use:
+2026-09-21T17:06:38.6504740Z 
+2026-09-21T17:06:38.6505010Z     micromamba run -p /Users/runner/miniforge3 mycommand
+2026-09-21T17:06:38.6505250Z 
+2026-09-21T17:06:38.6622360Z + echo 'Moving pkgs cache from /Users/runner/miniforge3-micromamba-1790010329 to /Users/runner/miniforge3'
+2026-09-21T17:06:38.6624320Z + mv /Users/runner/miniforge3-micromamba-1790010329/pkgs /Users/runner/miniforge3
+2026-09-21T17:06:38.6624680Z Moving pkgs cache from /Users/runner/miniforge3-micromamba-1790010329 to /Users/runner/miniforge3
+2026-09-21T17:06:38.6659790Z + echo 'Cleaning up micromamba'
+2026-09-21T17:06:38.6660670Z Cleaning up micromamba
+2026-09-21T17:06:38.6660990Z + rm -rf /Users/runner/miniforge3-micromamba-1790010329 /var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T/tmp.7eiNq8SDhS/micromamba
+2026-09-21T17:06:38.6692190Z ##[endgroup]
+2026-09-21T17:06:38.6695930Z ##[group]Configuring conda
+2026-09-21T17:06:38.6696500Z + echo 'Activating environment'
+2026-09-21T17:06:38.6696810Z Activating environment
+2026-09-21T17:06:38.6697910Z + source /Users/runner/miniforge3/etc/profile.d/conda.sh
+2026-09-21T17:06:38.6698100Z ++ export CONDA_EXE=/Users/runner/miniforge3/bin/conda
+2026-09-21T17:06:38.6698280Z ++ CONDA_EXE=/Users/runner/miniforge3/bin/conda
+2026-09-21T17:06:38.6698480Z ++ export _CONDA_EXE=/Users/runner/miniforge3/bin/conda
+2026-09-21T17:06:38.6698680Z ++ _CONDA_EXE=/Users/runner/miniforge3/bin/conda
+2026-09-21T17:06:38.6698800Z ++ export _CE_M=
+2026-09-21T17:06:38.6698950Z ++ _CE_M=
+2026-09-21T17:06:38.6699180Z ++ export _CE_CONDA=
+2026-09-21T17:06:38.6699370Z ++ _CE_CONDA=
+2026-09-21T17:06:38.6699560Z ++ export CONDA_PYTHON_EXE=/Users/runner/miniforge3/bin/python
+2026-09-21T17:06:38.6699740Z ++ CONDA_PYTHON_EXE=/Users/runner/miniforge3/bin/python
+2026-09-21T17:06:38.6699880Z ++ export _CONDA_ROOT=/Users/runner/miniforge3
+2026-09-21T17:06:38.6700030Z ++ _CONDA_ROOT=/Users/runner/miniforge3
+2026-09-21T17:06:38.6700150Z ++ '[' -z '' ']'
+2026-09-21T17:06:38.6700240Z ++ export CONDA_SHLVL=0
+2026-09-21T17:06:38.6700400Z ++ CONDA_SHLVL=0
+2026-09-21T17:06:38.6700560Z ++ '[' -n '' ']'
+2026-09-21T17:06:38.6706040Z ++++ dirname /Users/runner/miniforge3/bin/conda
+2026-09-21T17:06:38.6728720Z +++ dirname /Users/runner/miniforge3/bin
+2026-09-21T17:06:38.6746960Z ++ PATH=/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:38.6747440Z ++ export PATH
+2026-09-21T17:06:38.6747560Z ++ '[' -z '' ']'
+2026-09-21T17:06:38.6747720Z ++ PS1=
+2026-09-21T17:06:38.6747870Z + conda activate base
+2026-09-21T17:06:38.6748060Z + local cmd=activate
+2026-09-21T17:06:38.6748230Z + case "$cmd" in
+2026-09-21T17:06:38.6748380Z + __conda_activate activate base
+2026-09-21T17:06:38.6748500Z + '[' -n '' ']'
+2026-09-21T17:06:38.6748600Z + local ask_conda
+2026-09-21T17:06:38.6750730Z ++ PS1=
+2026-09-21T17:06:38.6751100Z ++ __conda_exe shell.posix activate base
+2026-09-21T17:06:38.6752830Z ++ '[' -n '' ']'
+2026-09-21T17:06:38.6753210Z ++ /Users/runner/miniforge3/bin/conda shell.posix activate base
+2026-09-21T17:06:38.9215860Z + ask_conda='export _CE_M='\'''\''
+2026-09-21T17:06:38.9217260Z export _CE_CONDA='\'''\''
+2026-09-21T17:06:38.9217950Z PS1='\''(base) '\''
+2026-09-21T17:06:38.9218510Z export PATH='\''/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools'\''
+2026-09-21T17:06:38.9219390Z export CONDA_PREFIX='\''/Users/runner/miniforge3'\''
+2026-09-21T17:06:38.9219580Z export CONDA_SHLVL='\''1'\''
+2026-09-21T17:06:38.9219990Z export CONDA_DEFAULT_ENV='\''base'\''
+2026-09-21T17:06:38.9220240Z export CONDA_PROMPT_MODIFIER='\''(base) '\''
+2026-09-21T17:06:38.9220410Z export CONDA_EXE='\''/Users/runner/miniforge3/bin/conda'\''
+2026-09-21T17:06:38.9220570Z export _CONDA_EXE='\''/Users/runner/miniforge3/bin/conda'\''
+2026-09-21T17:06:38.9220770Z export CONDA_PYTHON_EXE='\''/Users/runner/miniforge3/bin/python'\''
+2026-09-21T17:06:38.9221020Z export _CONDA_ROOT='\''/Users/runner/miniforge3'\''
+2026-09-21T17:06:38.9221280Z . "/Users/runner/miniforge3/etc/conda/activate.d/libxml2-split_activate.sh"'
+2026-09-21T17:06:38.9221420Z + eval 'export _CE_M='\'''\''
+2026-09-21T17:06:38.9221870Z export _CE_CONDA='\'''\''
+2026-09-21T17:06:38.9222060Z PS1='\''(base) '\''
+2026-09-21T17:06:38.9222440Z export PATH='\''/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools'\''
+2026-09-21T17:06:38.9222880Z export CONDA_PREFIX='\''/Users/runner/miniforge3'\''
+2026-09-21T17:06:38.9232110Z export CONDA_SHLVL='\''1'\''
+2026-09-21T17:06:38.9232270Z export CONDA_DEFAULT_ENV='\''base'\''
+2026-09-21T17:06:38.9232380Z export CONDA_PROMPT_MODIFIER='\''(base) '\''
+2026-09-21T17:06:38.9232510Z export CONDA_EXE='\''/Users/runner/miniforge3/bin/conda'\''
+2026-09-21T17:06:38.9232690Z export _CONDA_EXE='\''/Users/runner/miniforge3/bin/conda'\''
+2026-09-21T17:06:38.9232860Z export CONDA_PYTHON_EXE='\''/Users/runner/miniforge3/bin/python'\''
+2026-09-21T17:06:38.9233020Z export _CONDA_ROOT='\''/Users/runner/miniforge3'\''
+2026-09-21T17:06:38.9233140Z . "/Users/runner/miniforge3/etc/conda/activate.d/libxml2-split_activate.sh"'
+2026-09-21T17:06:38.9233270Z ++ export _CE_M=
+2026-09-21T17:06:38.9233360Z ++ _CE_M=
+2026-09-21T17:06:38.9233450Z ++ export _CE_CONDA=
+2026-09-21T17:06:38.9233540Z ++ _CE_CONDA=
+2026-09-21T17:06:38.9233640Z ++ PS1='(base) '
+2026-09-21T17:06:38.9233930Z ++ export PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:38.9234420Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:38.9234710Z ++ export CONDA_PREFIX=/Users/runner/miniforge3
+2026-09-21T17:06:38.9234830Z ++ CONDA_PREFIX=/Users/runner/miniforge3
+2026-09-21T17:06:38.9234940Z ++ export CONDA_SHLVL=1
+2026-09-21T17:06:38.9235050Z ++ CONDA_SHLVL=1
+2026-09-21T17:06:38.9235140Z ++ export CONDA_DEFAULT_ENV=base
+2026-09-21T17:06:38.9235260Z ++ CONDA_DEFAULT_ENV=base
+2026-09-21T17:06:38.9235490Z ++ export 'CONDA_PROMPT_MODIFIER=(base) '
+2026-09-21T17:06:38.9235590Z ++ CONDA_PROMPT_MODIFIER='(base) '
+2026-09-21T17:06:38.9235700Z ++ export CONDA_EXE=/Users/runner/miniforge3/bin/conda
+2026-09-21T17:06:38.9235820Z ++ CONDA_EXE=/Users/runner/miniforge3/bin/conda
+2026-09-21T17:06:38.9235940Z ++ export _CONDA_EXE=/Users/runner/miniforge3/bin/conda
+2026-09-21T17:06:38.9236050Z ++ _CONDA_EXE=/Users/runner/miniforge3/bin/conda
+2026-09-21T17:06:38.9236170Z ++ export CONDA_PYTHON_EXE=/Users/runner/miniforge3/bin/python
+2026-09-21T17:06:38.9236290Z ++ CONDA_PYTHON_EXE=/Users/runner/miniforge3/bin/python
+2026-09-21T17:06:38.9236410Z ++ export _CONDA_ROOT=/Users/runner/miniforge3
+2026-09-21T17:06:38.9236520Z ++ _CONDA_ROOT=/Users/runner/miniforge3
+2026-09-21T17:06:38.9236740Z ++ . /Users/runner/miniforge3/etc/conda/activate.d/libxml2-split_activate.sh
+2026-09-21T17:06:38.9236870Z +++ test -n ''
+2026-09-21T17:06:38.9236960Z +++ xml_catalog_files_libxml2=
+2026-09-21T17:06:38.9237060Z +++ XML_CATALOG_FILES=
+2026-09-21T17:06:38.9237160Z +++ conda_catalog_files=
+2026-09-21T17:06:38.9237270Z +++ ifs_libxml2=' 	
+2026-09-21T17:06:38.9237370Z '
+2026-09-21T17:06:38.9237450Z +++ IFS=' '
+2026-09-21T17:06:38.9237560Z +++ rem=/Users/runner/miniforge3
+2026-09-21T17:06:38.9237650Z +++ for pre in '${rem}'
+2026-09-21T17:06:38.9237760Z +++ test '' = /Users/runner/miniforge3
+2026-09-21T17:06:38.9237870Z +++ conda_catalog_files=/Users/runner/miniforge3
+2026-09-21T17:06:38.9237970Z +++ rem=
+2026-09-21T17:06:38.9238050Z +++ IFS=' 	
+2026-09-21T17:06:38.9238140Z '
+2026-09-21T17:06:38.9238250Z +++ conda_catalog_files='file:///Users/runner/miniforge3/etc/xml/catalog file:///etc/xml/catalog'
+2026-09-21T17:06:38.9238390Z +++ export 'XML_CATALOG_FILES=file:///Users/runner/miniforge3/etc/xml/catalog file:///etc/xml/catalog'
+2026-09-21T17:06:38.9238540Z +++ XML_CATALOG_FILES='file:///Users/runner/miniforge3/etc/xml/catalog file:///etc/xml/catalog'
+2026-09-21T17:06:38.9238660Z +++ unset conda_catalog_files ifs_libxml2 rem
+2026-09-21T17:06:38.9238780Z + __conda_hashr
+2026-09-21T17:06:38.9238890Z + '[' -n '' ']'
+2026-09-21T17:06:38.9238970Z + '[' -n '' ']'
+2026-09-21T17:06:38.9239070Z + hash -r
+2026-09-21T17:06:38.9239160Z + export CONDA_SOLVER=libmamba
+2026-09-21T17:06:38.9239270Z + CONDA_SOLVER=libmamba
+2026-09-21T17:06:38.9239370Z + export CONDA_LIBMAMBA_SOLVER_NO_CHANNELS_FROM_INSTALLED=1
+2026-09-21T17:06:38.9239490Z + CONDA_LIBMAMBA_SOLVER_NO_CHANNELS_FROM_INSTALLED=1
+2026-09-21T17:06:38.9239610Z + echo -e '\n\nSetting up the condarc and mangling the compiler.'
+2026-09-21T17:06:38.9239750Z + setup_conda_rc ./ ./recipe ./.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:38.9240120Z 
+2026-09-21T17:06:38.9240170Z 
+2026-09-21T17:06:38.9240260Z Setting up the condarc and mangling the compiler.
+2026-09-21T17:06:41.8884310Z + [[ azure != '' ]]
+2026-09-21T17:06:41.8884710Z + mangle_compiler ./ ./recipe .ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:42.7065700Z + [[ azure != '' ]]
+2026-09-21T17:06:42.7069780Z + echo -e '\n\nMangling homebrew in the CI to avoid conflicts.'
+2026-09-21T17:06:42.7070900Z + /usr/bin/sudo mangle_homebrew
+2026-09-21T17:06:42.7071030Z 
+2026-09-21T17:06:42.7071080Z 
+2026-09-21T17:06:42.7071200Z Mangling homebrew in the CI to avoid conflicts.
+2026-09-21T17:06:42.7430300Z MOVED /usr/local/bin -> /usr/local/conda_mangled/bin
+2026-09-21T17:06:42.7436760Z MOVED /usr/local/microsoft -> /usr/local/conda_mangled/microsoft
+2026-09-21T17:06:42.7439630Z MOVED /usr/local/aws-cli -> /usr/local/conda_mangled/aws-cli
+2026-09-21T17:06:42.7440820Z MOVED /usr/local/share -> /usr/local/conda_mangled/share
+2026-09-21T17:06:42.7441610Z MOVED /usr/local/sessionmanagerplugin -> /usr/local/conda_mangled/sessionmanagerplugin
+2026-09-21T17:06:42.7493040Z + /usr/bin/sudo -k
+2026-09-21T17:06:42.7562440Z + [[ 3f558677a039f433317772b74d993f79b2b07db9 == '' ]]
+2026-09-21T17:06:42.7562810Z + [[ '' == '' ]]
+2026-09-21T17:06:42.7563060Z + [[ azure == '' ]]
+2026-09-21T17:06:42.7563680Z + export OSX_SDK_DIR=/opt/conda-sdks
+2026-09-21T17:06:42.7564230Z + OSX_SDK_DIR=/opt/conda-sdks
+2026-09-21T17:06:42.7564370Z + /usr/bin/sudo mkdir -p /opt/conda-sdks
+2026-09-21T17:06:42.7671960Z + /usr/bin/sudo chown runner /opt/conda-sdks
+2026-09-21T17:06:42.7785550Z + echo -e '\n\nRunning the build setup script.'
+2026-09-21T17:06:42.7786110Z + source run_conda_forge_build_setup
+2026-09-21T17:06:42.7786200Z 
+2026-09-21T17:06:42.7786350Z 
+2026-09-21T17:06:42.7786630Z Running the build setup script.
+2026-09-21T17:06:42.7786760Z ++ export PYTHONUNBUFFERED=1
+2026-09-21T17:06:42.7786890Z ++ PYTHONUNBUFFERED=1
+2026-09-21T17:06:42.7787010Z ++ conda config --env --set show_channel_urls true
+2026-09-21T17:06:42.7787140Z ++ local cmd=config
+2026-09-21T17:06:42.7787250Z ++ case "$cmd" in
+2026-09-21T17:06:42.7787700Z ++ __conda_exe config --env --set show_channel_urls true
+2026-09-21T17:06:42.7789230Z ++ '[' -n '' ']'
+2026-09-21T17:06:42.7789620Z ++ /Users/runner/miniforge3/bin/conda config --env --set show_channel_urls true
+2026-09-21T17:06:43.2203410Z ++ conda config --env --set auto_update_conda false
+2026-09-21T17:06:43.2203980Z ++ local cmd=config
+2026-09-21T17:06:43.2204270Z ++ case "$cmd" in
+2026-09-21T17:06:43.2204460Z ++ __conda_exe config --env --set auto_update_conda false
+2026-09-21T17:06:43.2206410Z ++ '[' -n '' ']'
+2026-09-21T17:06:43.2206580Z ++ /Users/runner/miniforge3/bin/conda config --env --set auto_update_conda false
+2026-09-21T17:06:43.6034850Z ++ conda config --env --set add_pip_as_python_dependency false
+2026-09-21T17:06:43.6035920Z ++ local cmd=config
+2026-09-21T17:06:43.6036290Z ++ case "$cmd" in
+2026-09-21T17:06:43.6036560Z ++ __conda_exe config --env --set add_pip_as_python_dependency false
+2026-09-21T17:06:43.6038520Z ++ '[' -n '' ']'
+2026-09-21T17:06:43.6038840Z ++ /Users/runner/miniforge3/bin/conda config --env --set add_pip_as_python_dependency false
+2026-09-21T17:06:44.1341020Z ++ conda config --env --append aggressive_update_packages ca-certificates
+2026-09-21T17:06:44.1351760Z ++ local cmd=config
+2026-09-21T17:06:44.1358910Z ++ case "$cmd" in
+2026-09-21T17:06:44.1359640Z ++ __conda_exe config --env --append aggressive_update_packages ca-certificates
+2026-09-21T17:06:44.1360130Z ++ '[' -n '' ']'
+2026-09-21T17:06:44.1360470Z ++ /Users/runner/miniforge3/bin/conda config --env --append aggressive_update_packages ca-certificates
+2026-09-21T17:06:44.6196430Z ++ conda config --env --remove-key aggressive_update_packages
+2026-09-21T17:06:44.6196840Z ++ local cmd=config
+2026-09-21T17:06:44.6197010Z ++ case "$cmd" in
+2026-09-21T17:06:44.6197480Z ++ __conda_exe config --env --remove-key aggressive_update_packages
+2026-09-21T17:06:44.6199850Z ++ '[' -n '' ']'
+2026-09-21T17:06:44.6200250Z ++ /Users/runner/miniforge3/bin/conda config --env --remove-key aggressive_update_packages
+2026-09-21T17:06:45.0676990Z ++ conda config --env --append aggressive_update_packages ca-certificates
+2026-09-21T17:06:45.0677470Z ++ local cmd=config
+2026-09-21T17:06:45.0677600Z ++ case "$cmd" in
+2026-09-21T17:06:45.0677780Z ++ __conda_exe config --env --append aggressive_update_packages ca-certificates
+2026-09-21T17:06:45.0679830Z ++ '[' -n '' ']'
+2026-09-21T17:06:45.0680350Z ++ /Users/runner/miniforge3/bin/conda config --env --append aggressive_update_packages ca-certificates
+2026-09-21T17:06:45.4802420Z ++ conda config --env --append aggressive_update_packages certifi
+2026-09-21T17:06:45.4802870Z ++ local cmd=config
+2026-09-21T17:06:45.4803150Z ++ case "$cmd" in
+2026-09-21T17:06:45.4803300Z ++ __conda_exe config --env --append aggressive_update_packages certifi
+2026-09-21T17:06:45.4805020Z ++ '[' -n '' ']'
+2026-09-21T17:06:45.4805510Z ++ /Users/runner/miniforge3/bin/conda config --env --append aggressive_update_packages certifi
+2026-09-21T17:06:45.9047260Z +++ cat ./conda-forge.yml
+2026-09-21T17:06:45.9047820Z +++ shyaml get-value channel_priority strict
+2026-09-21T17:06:45.9323580Z ++ conda config --env --set channel_priority strict
+2026-09-21T17:06:45.9324050Z ++ local cmd=config
+2026-09-21T17:06:45.9324340Z ++ case "$cmd" in
+2026-09-21T17:06:45.9324800Z ++ __conda_exe config --env --set channel_priority strict
+2026-09-21T17:06:45.9326750Z ++ '[' -n '' ']'
+2026-09-21T17:06:45.9327200Z ++ /Users/runner/miniforge3/bin/conda config --env --set channel_priority strict
+2026-09-21T17:06:46.4096210Z ++ export CONDA_PREFIX=/Users/runner/miniforge3
+2026-09-21T17:06:46.4097050Z ++ CONDA_PREFIX=/Users/runner/miniforge3
+2026-09-21T17:06:46.4097340Z ++ mkdir -p /Users/runner/miniforge3/etc/conda/activate.d
+2026-09-21T17:06:46.4120680Z ++ echo 'export PYTHONUNBUFFERED='\''1'\'''
+2026-09-21T17:06:46.4121970Z ++ [[ /opt/conda-sdks == '' ]]
+2026-09-21T17:06:46.4128480Z ++++ dirname /Users/runner/miniforge3/bin/run_conda_forge_build_setup
+2026-09-21T17:06:46.4153090Z +++ cd /Users/runner/miniforge3/bin
+2026-09-21T17:06:46.4154750Z +++ pwd
+2026-09-21T17:06:46.4158490Z ++ SCRIPT_DIR=/Users/runner/miniforge3/bin
+2026-09-21T17:06:46.4159390Z ++ CI_SUPPORT=/Users/runner/work/1/s/.ci_support
+2026-09-21T17:06:46.4159700Z ++ source /Users/runner/miniforge3/bin/cross_compile_support.sh
+2026-09-21T17:06:46.4163760Z +++++ dirname /Users/runner/miniforge3/bin/cross_compile_support.sh
+2026-09-21T17:06:46.4185660Z ++++ cd /Users/runner/miniforge3/bin
+2026-09-21T17:06:46.4187610Z ++++ pwd
+2026-09-21T17:06:46.4190320Z +++ SCRIPT_DIR=/Users/runner/miniforge3/bin
+2026-09-21T17:06:46.4195250Z ++++ conda info --json
+2026-09-21T17:06:46.4196690Z ++++ local cmd=info
+2026-09-21T17:06:46.4198930Z ++++ case "$cmd" in
+2026-09-21T17:06:46.4201160Z ++++ __conda_exe info --json
+2026-09-21T17:06:46.4217790Z ++++ jq -r .platform
+2026-09-21T17:06:46.4218660Z ++++ '[' -n '' ']'
+2026-09-21T17:06:46.4231660Z ++++ /Users/runner/miniforge3/bin/conda info --json
+2026-09-21T17:06:46.9191430Z +++ BUILD_PLATFORM=osx-arm64
+2026-09-21T17:06:46.9192260Z +++ '[' -f /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml ']'
+2026-09-21T17:06:46.9196800Z ++++ cat /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:46.9200460Z ++++ shyaml get-value host_platform.0 None
+2026-09-21T17:06:46.9459320Z +++ HOST_PLATFORM=None
+2026-09-21T17:06:46.9468030Z ++++ cat /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:46.9498820Z ++++ shyaml get-value target_platform.0 None
+2026-09-21T17:06:46.9749810Z +++ TARGET_PLATFORM=osx-arm64
+2026-09-21T17:06:46.9755870Z ++++ cat /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:46.9759610Z ++++ shyaml get-value cuda_compiler_version.0 None
+2026-09-21T17:06:47.0019000Z +++ CUDA_COMPILER_VERSION=None
+2026-09-21T17:06:47.0025500Z ++++ cat /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:47.0044270Z ++++ shyaml get-value microarch_level.0 1
+2026-09-21T17:06:47.0282160Z +++ MICROARCH_LEVEL_NEEDED=1
+2026-09-21T17:06:47.0282500Z +++ '[' None = None ']'
+2026-09-21T17:06:47.0283080Z +++ '[' osx-arm64 = None ']'
+2026-09-21T17:06:47.0283390Z +++ HOST_PLATFORM=osx-arm64
+2026-09-21T17:06:47.0287950Z ++++ conda info --json
+2026-09-21T17:06:47.0291110Z ++++ local cmd=info
+2026-09-21T17:06:47.0293100Z ++++ case "$cmd" in
+2026-09-21T17:06:47.0317380Z ++++ __conda_exe info --json
+2026-09-21T17:06:47.0317730Z ++++ jq -r '.virtual_pkgs[] | select(.[0] == "__glibc")[1]'
+2026-09-21T17:06:47.0318010Z ++++ '[' -n '' ']'
+2026-09-21T17:06:47.0318270Z ++++ /Users/runner/miniforge3/bin/conda info --json
+2026-09-21T17:06:47.5361110Z +++ DOCKER_GLIBC_VERSION=
+2026-09-21T17:06:47.5361660Z +++ GLIBC_VERSION=2.17
+2026-09-21T17:06:47.5361800Z +++ CUDA_COMPILER_VERSION=None
+2026-09-21T17:06:47.5362290Z +++ [[ osx-arm64 != \o\s\x\-\a\r\m\6\4 ]]
+2026-09-21T17:06:47.5362910Z +++ [[ osx-arm64 == \l\i\n\u\x\-\6\4 ]]
+2026-09-21T17:06:47.5363250Z ++ source /Users/runner/miniforge3/bin/download_osx_sdk.sh
+2026-09-21T17:06:47.5367100Z +++ set -e
+2026-09-21T17:06:47.5367500Z +++ '[' -f /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml ']'
+2026-09-21T17:06:47.5376790Z ++++ cat /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:47.5377900Z ++++ shyaml get-value MACOSX_DEPLOYMENT_TARGET.0 10.9
+2026-09-21T17:06:47.5654560Z +++ export MACOSX_DEPLOYMENT_TARGET=11.0
+2026-09-21T17:06:47.5655450Z +++ MACOSX_DEPLOYMENT_TARGET=11.0
+2026-09-21T17:06:47.5656170Z +++ export MACOSX_DEPLOYMENT_TARGET=11.0
+2026-09-21T17:06:47.5656470Z +++ MACOSX_DEPLOYMENT_TARGET=11.0
+2026-09-21T17:06:47.5657450Z +++ '[' -f /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml ']'
+2026-09-21T17:06:47.5662150Z ++++ cat /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:47.5663660Z ++++ shyaml get-value MACOSX_SDK_VERSION.0 0
+2026-09-21T17:06:47.5931040Z +++ export MACOSX_SDK_VERSION=11.0
+2026-09-21T17:06:47.5931420Z +++ MACOSX_SDK_VERSION=11.0
+2026-09-21T17:06:47.5940130Z ++++ cat /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:47.5940430Z ++++ shyaml get-value WITH_LATEST_OSX_SDK.0 0
+2026-09-21T17:06:47.6210740Z +++ export WITH_LATEST_OSX_SDK=0
+2026-09-21T17:06:47.6211470Z +++ WITH_LATEST_OSX_SDK=0
+2026-09-21T17:06:47.6211670Z +++ [[ 0 != \0 ]]
+2026-09-21T17:06:47.6211840Z +++ [[ 11.0 == \0 ]]
+2026-09-21T17:06:47.6219280Z ++++ echo 11.0
+2026-09-21T17:06:47.6220010Z ++++ cut -d . -f 1
+2026-09-21T17:06:47.6248140Z +++ [[ 11 -ge 12 ]]
+2026-09-21T17:06:47.6251170Z ++++ case "${MACOSX_SDK_VERSION}" in
+2026-09-21T17:06:47.6251690Z ++++ echo 11.0
+2026-09-21T17:06:47.6252290Z +++ actual_macosx_sdk_version=11.0
+2026-09-21T17:06:47.6252830Z +++ sdk_dl_url=https://github.com/phracker/MacOSX-SDKs/releases/download/11.3/MacOSX11.0.sdk.tar.xz
+2026-09-21T17:06:47.6253540Z +++ export CONDA_BUILD_SYSROOT=/opt/conda-sdks/MacOSX11.0.sdk
+2026-09-21T17:06:47.6253880Z +++ CONDA_BUILD_SYSROOT=/opt/conda-sdks/MacOSX11.0.sdk
+2026-09-21T17:06:47.6254300Z +++ [[ ! -d /opt/conda-sdks/MacOSX11.0.sdk ]]
+2026-09-21T17:06:47.6254750Z +++ echo 'Downloading macOS 11.0 SDK from https://github.com/phracker/MacOSX-SDKs/releases/download/11.3/MacOSX11.0.sdk.tar.xz'
+2026-09-21T17:06:47.6255140Z +++ curl -L --output MacOSX11.0.sdk.tar.xz https://github.com/phracker/MacOSX-SDKs/releases/download/11.3/MacOSX11.0.sdk.tar.xz
+2026-09-21T17:06:47.6255440Z Downloading macOS 11.0 SDK from https://github.com/phracker/MacOSX-SDKs/releases/download/11.3/MacOSX11.0.sdk.tar.xz
+2026-09-21T17:06:47.6339440Z   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+2026-09-21T17:06:47.6339700Z                                  Dload  Upload   Total   Spent    Left  Speed
+2026-09-21T17:06:47.6339760Z 
+2026-09-21T17:06:47.7414690Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-09-21T17:06:47.9132830Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-09-21T17:06:47.9141430Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-09-21T17:06:48.2504590Z 
+2026-09-21T17:06:48.2505400Z 100 51.2M  100 51.2M    0     0  83.1M      0 --:--:-- --:--:-- --:--:-- 83.1M
+2026-09-21T17:06:48.2524520Z ++++ case "${actual_macosx_sdk_version}" in
+2026-09-21T17:06:48.2524800Z ++++ echo d3feee3ef9c6016b526e1901013f264467bb927865a03422a9cb925991cc9783
+2026-09-21T17:06:48.2525580Z +++ sdk_sha256=d3feee3ef9c6016b526e1901013f264467bb927865a03422a9cb925991cc9783
+2026-09-21T17:06:48.2533800Z +++ echo 'd3feee3ef9c6016b526e1901013f264467bb927865a03422a9cb925991cc9783 *MacOSX11.0.sdk.tar.xz'
+2026-09-21T17:06:48.2534270Z +++ shasum -a 256 -c
+2026-09-21T17:06:48.4385410Z MacOSX11.0.sdk.tar.xz: OK
+2026-09-21T17:06:48.4392560Z ++++ dirname /opt/conda-sdks/MacOSX11.0.sdk
+2026-09-21T17:06:48.4415220Z +++ sysroot_parent=/opt/conda-sdks
+2026-09-21T17:06:48.4415930Z +++ mkdir -p /opt/conda-sdks
+2026-09-21T17:06:48.4434610Z +++ rm -rf /opt/conda-sdks/MacOSX11.0.sdk
+2026-09-21T17:06:48.4459410Z +++ tar -xf MacOSX11.0.sdk.tar.xz -C /opt/conda-sdks
+2026-09-21T17:06:56.6122460Z +++ rm MacOSX11.0.sdk.tar.xz
+2026-09-21T17:06:56.6161280Z +++ echo 'unpacked SDK into /opt/conda-sdks:'
+2026-09-21T17:06:56.6164380Z +++ ls /opt/conda-sdks
+2026-09-21T17:06:56.6181920Z unpacked SDK into /opt/conda-sdks:
+2026-09-21T17:06:56.6193390Z MacOSX11.0.sdk
+2026-09-21T17:06:56.6203740Z +++ [[ 11.0 == \1\3\.\0 ]]
+2026-09-21T17:06:56.6209400Z +++ [[ -d /opt/conda-sdks/MacOSX11.0.sdk ]]
+2026-09-21T17:06:56.6224370Z +++ echo 'Found CONDA_BUILD_SYSROOT: /opt/conda-sdks/MacOSX11.0.sdk'
+2026-09-21T17:06:56.6224790Z Found CONDA_BUILD_SYSROOT: /opt/conda-sdks/MacOSX11.0.sdk
+2026-09-21T17:06:56.6225060Z +++ '[' 0 '!=' 0 ']'
+2026-09-21T17:06:56.6225340Z +++ '[' '!' -z osx_arm64_python3.13.____cp313 ']'
+2026-09-21T17:06:56.6225600Z +++ echo ''
+2026-09-21T17:06:56.6238670Z +++ echo CONDA_BUILD_SYSROOT:
+2026-09-21T17:06:56.6239130Z +++ echo '- /opt/conda-sdks/MacOSX11.0.sdk'
+2026-09-21T17:06:56.6239310Z +++ echo ''
+2026-09-21T17:06:56.6239740Z +++ echo 'export CONDA_BUILD_SYSROOT='\''/opt/conda-sdks/MacOSX11.0.sdk'\'''
+2026-09-21T17:06:56.6239910Z +++ echo 'export MACOSX_DEPLOYMENT_TARGET='\''11.0'\'''
+2026-09-21T17:06:56.6240200Z ++ [[ 11.0 == 10.* ]]
+2026-09-21T17:06:56.6240480Z ++ '[' '!' -z osx_arm64_python3.13.____cp313 ']'
+2026-09-21T17:06:56.6240750Z ++ '[' '!' -z azure ']'
+2026-09-21T17:06:56.6241070Z ++ echo CI:
+2026-09-21T17:06:56.6241360Z ++ echo '- azure'
+2026-09-21T17:06:56.6241590Z ++ echo ''
+2026-09-21T17:06:56.6241850Z ++ cat /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:56.6242150Z MACOSX_DEPLOYMENT_TARGET:
+2026-09-21T17:06:56.6242380Z - '11.0'
+2026-09-21T17:06:56.6242640Z MACOSX_SDK_VERSION:
+2026-09-21T17:06:56.6242970Z - '11.0'
+2026-09-21T17:06:56.6243230Z channel_sources:
+2026-09-21T17:06:56.6243470Z - conda-forge
+2026-09-21T17:06:56.6243740Z channel_targets:
+2026-09-21T17:06:56.6243980Z - conda-forge main
+2026-09-21T17:06:56.6244240Z macos_machine:
+2026-09-21T17:06:56.6244550Z - arm64-apple-darwin20.0.0
+2026-09-21T17:06:56.6244860Z pin_run_as_build:
+2026-09-21T17:06:56.6245150Z   python:
+2026-09-21T17:06:56.6245400Z     min_pin: x.x
+2026-09-21T17:06:56.6245640Z     max_pin: x.x
+2026-09-21T17:06:56.6245880Z python:
+2026-09-21T17:06:56.6246180Z - 3.13.* *_cp313
+2026-09-21T17:06:56.6246490Z target_platform:
+2026-09-21T17:06:56.6246720Z - osx-arm64
+2026-09-21T17:06:56.6246910Z 
+2026-09-21T17:06:56.6247160Z CONDA_BUILD_SYSROOT:
+2026-09-21T17:06:56.6247400Z - /opt/conda-sdks/MacOSX11.0.sdk
+2026-09-21T17:06:56.6247600Z 
+2026-09-21T17:06:56.6247840Z CI:
+2026-09-21T17:06:56.6248150Z - azure
+2026-09-21T17:06:56.6248430Z 
+2026-09-21T17:06:56.6248650Z ++ conda info
+2026-09-21T17:06:56.6248890Z ++ local cmd=info
+2026-09-21T17:06:56.6249120Z ++ case "$cmd" in
+2026-09-21T17:06:56.6249350Z ++ __conda_exe info
+2026-09-21T17:06:56.6249580Z ++ '[' -n '' ']'
+2026-09-21T17:06:56.6249890Z ++ /Users/runner/miniforge3/bin/conda info
+2026-09-21T17:06:57.0859730Z 
+2026-09-21T17:06:57.0861600Z      active environment : base
+2026-09-21T17:06:57.0862070Z     active env location : /Users/runner/miniforge3
+2026-09-21T17:06:57.0863290Z             shell level : 1
+2026-09-21T17:06:57.0863730Z        user config file : /Users/runner/.condarc
+2026-09-21T17:06:57.0864040Z  populated config files : /Users/runner/miniforge3/.condarc
+2026-09-21T17:06:57.0864300Z                           /Users/runner/miniforge3/condarc.d/anaconda-auth.yml
+2026-09-21T17:06:57.0864760Z           conda version : 26.7.2
+2026-09-21T17:06:57.0865010Z     conda-build version : 26.7.1
+2026-09-21T17:06:57.0865470Z          python version : 3.12.14.final.0
+2026-09-21T17:06:57.0865840Z                  solver : libmamba (default)
+2026-09-21T17:06:57.0866440Z        virtual packages : __archspec=1=m2
+2026-09-21T17:06:57.0866670Z                           __conda=26.7.2=0
+2026-09-21T17:06:57.0866880Z                           __osx=15.7.9=0
+2026-09-21T17:06:57.0867070Z                           __unix=0=0
+2026-09-21T17:06:57.0867290Z        base environment : /Users/runner/miniforge3  (writable)
+2026-09-21T17:06:57.0867580Z       conda av data dir : /Users/runner/miniforge3/etc/conda
+2026-09-21T17:06:57.0867870Z   conda av metadata url : None
+2026-09-21T17:06:57.0868120Z            channel URLs : https://conda.anaconda.org/conda-forge/osx-arm64
+2026-09-21T17:06:57.0868550Z                           https://conda.anaconda.org/conda-forge/noarch
+2026-09-21T17:06:57.0868770Z           package cache : /Users/runner/miniforge3/pkgs
+2026-09-21T17:06:57.0869000Z                           /Users/runner/.conda/pkgs
+2026-09-21T17:06:57.0869220Z           notices cache : /Users/runner/Library/Caches/conda/notices
+2026-09-21T17:06:57.0869360Z        envs directories : /Users/runner/miniforge3/envs
+2026-09-21T17:06:57.0869500Z                           /Users/runner/.conda/envs
+2026-09-21T17:06:57.0869650Z     temporary directory : /var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T
+2026-09-21T17:06:57.0869840Z                platform : osx-arm64
+2026-09-21T17:06:57.0870220Z              user-agent : conda/26.7.2 requests/2.34.2 CPython/3.12.14 Darwin/24.6.0 OSX/15.7.9 solver/libmamba conda-libmamba-solver/26.7.0 libmambapy/2.9.0
+2026-09-21T17:06:57.0870550Z                 UID:GID : 501:20
+2026-09-21T17:06:57.0870740Z              netrc file : None
+2026-09-21T17:06:57.0870910Z            offline mode : False
+2026-09-21T17:06:57.0870990Z 
+2026-09-21T17:06:57.2380650Z ++ conda config --env --show-sources
+2026-09-21T17:06:57.2383740Z ++ local cmd=config
+2026-09-21T17:06:57.2384730Z ++ case "$cmd" in
+2026-09-21T17:06:57.2385930Z ++ __conda_exe config --env --show-sources
+2026-09-21T17:06:57.2387240Z ++ '[' -n '' ']'
+2026-09-21T17:06:57.2387670Z ++ /Users/runner/miniforge3/bin/conda config --env --show-sources
+2026-09-21T17:06:57.6381980Z ==> /Users/runner/miniforge3/.condarc <==
+2026-09-21T17:06:57.6383780Z add_pip_as_python_dependency: False
+2026-09-21T17:06:57.6384300Z auto_update_conda: False
+2026-09-21T17:06:57.6384630Z aggressive_update_packages:
+2026-09-21T17:06:57.6384890Z   - ca-certificates
+2026-09-21T17:06:57.6385120Z   - certifi
+2026-09-21T17:06:57.6385390Z channel_priority: strict
+2026-09-21T17:06:57.6385650Z channels:
+2026-09-21T17:06:57.6385950Z   - conda-forge
+2026-09-21T17:06:57.6386140Z show_channel_urls: True
+2026-09-21T17:06:57.6386950Z conda_build:
+2026-09-21T17:06:57.6387300Z   pkg_format: 2
+2026-09-21T17:06:57.6387480Z   zstd_compression_level: 19
+2026-09-21T17:06:57.6387620Z 
+2026-09-21T17:06:57.6387750Z ==> /Users/runner/miniforge3/condarc.d/anaconda-auth.yml <==
+2026-09-21T17:06:57.6387940Z channel_settings:
+2026-09-21T17:06:57.6388120Z   - channel: https://repo.anaconda.cloud/*
+2026-09-21T17:06:57.6388300Z     auth: anaconda-auth
+2026-09-21T17:06:57.6388390Z 
+2026-09-21T17:06:57.6388570Z ==> envvars <==
+2026-09-21T17:06:57.6388720Z allow_softlinks: False
+2026-09-21T17:06:57.6388900Z solver: libmamba
+2026-09-21T17:06:57.6389030Z bld_path: /Users/runner/miniforge3/conda-bld
+2026-09-21T17:06:57.6389140Z 
+2026-09-21T17:06:57.6907960Z ++ conda list --show-channel-urls
+2026-09-21T17:06:57.6908320Z ++ local cmd=list
+2026-09-21T17:06:57.6908880Z ++ case "$cmd" in
+2026-09-21T17:06:57.6909040Z ++ __conda_exe list --show-channel-urls
+2026-09-21T17:06:57.6911130Z ++ '[' -n '' ']'
+2026-09-21T17:06:57.6911520Z ++ /Users/runner/miniforge3/bin/conda list --show-channel-urls
+2026-09-21T17:06:58.3324440Z # packages in environment at /Users/runner/miniforge3:
+2026-09-21T17:06:58.3325220Z #
+2026-09-21T17:06:58.3325600Z # Name                        Version          Build                Channel
+2026-09-21T17:06:58.3326340Z _python_abi3_support          1.0              hd8ed1ab_3           conda-forge
+2026-09-21T17:06:58.3327090Z anaconda-auth                 0.15.3           pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3327620Z anaconda-cli-base             0.8.2            pyhc364b38_0         conda-forge
+2026-09-21T17:06:58.3327790Z anaconda-client               1.14.1           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3327990Z annotated-doc                 0.0.5            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3328180Z annotated-types               0.8.0            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3328360Z anyio                         4.15.1           pyh5ded981_1         conda-forge
+2026-09-21T17:06:58.3328810Z archspec                      0.2.5            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3328990Z attrs                         26.1.0           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3329150Z backports                     1.0              pyhd8ed1ab_5         conda-forge
+2026-09-21T17:06:58.3329280Z backports.tarfile             1.2.0            pyhcf101f3_2         conda-forge
+2026-09-21T17:06:58.3329460Z backports.zstd                1.7.0            py312h1a36842_1      conda-forge
+2026-09-21T17:06:58.3329620Z beautifulsoup4                4.15.0           pyha770c72_0         conda-forge
+2026-09-21T17:06:58.3329800Z boltons                       26.2.0           pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3330210Z brotli-python                 1.2.0            py312ha52686f_4      conda-forge
+2026-09-21T17:06:58.3330410Z bzip2                         1.0.8            h4e30115_10          conda-forge
+2026-09-21T17:06:58.3330560Z c-ares                        1.34.8           h74c22ad_2           conda-forge
+2026-09-21T17:06:58.3338340Z ca-certificates               2026.7.22        hbd8a1cb_0           conda-forge
+2026-09-21T17:06:58.3338540Z cached-property               2.0.1            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3338670Z cached_property               2.0.1            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3338790Z cctools                       1030.6.3         llvm21_1_h8e84c17_6  conda-forge
+2026-09-21T17:06:58.3338950Z cctools_impl_osx-arm64        1030.6.3         llvm21_1_h2e2604f_6  conda-forge
+2026-09-21T17:06:58.3339120Z certifi                       2026.7.22        pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3339290Z cffi                          2.1.1            py312hc892d8b_3      conda-forge
+2026-09-21T17:06:58.3339460Z chardet                       7.6.0            py312h9eff64f_1      conda-forge
+2026-09-21T17:06:58.3339630Z charset-normalizer            3.5.1            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3339790Z click                         8.5.0            pyh5ded981_0         conda-forge
+2026-09-21T17:06:58.3339960Z cloudpickle                   3.1.2            pyhcf101f3_1         conda-forge
+2026-09-21T17:06:58.3340140Z colorama                      0.4.6            pyhd8ed1ab_1         conda-forge
+2026-09-21T17:06:58.3340300Z conda                         26.7.2           py312hc28c600_2      conda-forge
+2026-09-21T17:06:58.3340470Z conda-build                   26.7.1           pyha39d2d0_1         conda-forge
+2026-09-21T17:06:58.3340620Z conda-env                     2.6.0            1                    conda-forge
+2026-09-21T17:06:58.3340800Z conda-forge-ci-setup          4.27.1           py312he9983b9_101    conda-forge
+2026-09-21T17:06:58.3340990Z conda-forge-metadata          2026.9.10        pyh5ded981_0         conda-forge
+2026-09-21T17:06:58.3341210Z conda-index                   0.13.0           pyh5ded981_0         conda-forge
+2026-09-21T17:06:58.3341370Z conda-libmamba-solver         26.7.0           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3341550Z conda-lockfiles               0.2.1            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3341720Z conda-oci-mirror              0.2.3            pyhd8ed1ab_1         conda-forge
+2026-09-21T17:06:58.3341890Z conda-package-handling        2.6.0            pyh5ded981_0         conda-forge
+2026-09-21T17:06:58.3342070Z conda-package-streaming       0.13.0           pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3342210Z conda-pypi                    0.12.0           pyh5ded981_0         conda-forge
+2026-09-21T17:06:58.3342390Z conda-rattler-solver          0.1.1            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3342520Z conda-self                    0.2.1            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3342690Z cpp-expected                  1.3.1            h3feff0a_1           conda-forge
+2026-09-21T17:06:58.3342810Z cpython                       3.12.14          py312hd8ed1ab_3      conda-forge
+2026-09-21T17:06:58.3343100Z cryptography                  50.0.1           py311hc28ac56_1      conda-forge
+2026-09-21T17:06:58.3343210Z defusedxml                    0.7.1            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3343380Z deprecated                    1.3.1            pyhd8ed1ab_1         conda-forge
+2026-09-21T17:06:58.3343480Z distro                        1.9.0            pyhd8ed1ab_1         conda-forge
+2026-09-21T17:06:58.3343660Z evalidate                     2.0.5            pyhe01879c_0         conda-forge
+2026-09-21T17:06:58.3343780Z filelock                      3.32.6           pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3343900Z fmt                           12.1.0           h99e4e11_1           conda-forge
+2026-09-21T17:06:58.3344160Z frozendict                    2.4.7            pyh851646a_2         conda-forge
+2026-09-21T17:06:58.3344340Z git                           2.55.0           pl5321h66f49b9_3     conda-forge
+2026-09-21T17:06:58.3344450Z h11                           0.16.0           pyhcf101f3_1         conda-forge
+2026-09-21T17:06:58.3344560Z h2                            4.4.1            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3344720Z hpack                         4.2.0            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3344850Z httpcore                      1.0.9            pyh29332c3_0         conda-forge
+2026-09-21T17:06:58.3345010Z httpx                         0.28.1           pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3345110Z hyperframe                    6.1.0            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3345220Z icu                           78.3             py310h579977c_2      conda-forge
+2026-09-21T17:06:58.3345380Z idna                          3.19             pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3345490Z importlib-metadata            9.0.1            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3345600Z importlib_resources           7.1.0            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3345770Z jaraco.classes                3.4.0            pyhcf101f3_3         conda-forge
+2026-09-21T17:06:58.3345880Z jaraco.context                6.1.2            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3346040Z jaraco.functools              4.6.0            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3346160Z jinja2                        3.1.6            pyhcf101f3_1         conda-forge
+2026-09-21T17:06:58.3346330Z joblib                        1.6.0            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3346500Z jq                            1.8.2            h1a92334_1           conda-forge
+2026-09-21T17:06:58.3346660Z jsonschema                    4.26.0           pyhcf101f3_1         conda-forge
+2026-09-21T17:06:58.3346760Z jsonschema-specifications     2025.9.1         pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3346880Z jupyter_core                  5.9.1            pyhc90fa1f_0         conda-forge
+2026-09-21T17:06:58.3347050Z keyring                       25.7.0           pyh534df25_0         conda-forge
+2026-09-21T17:06:58.3347150Z krb5                          1.22.2           h34f8a20_2           conda-forge
+2026-09-21T17:06:58.3347310Z lcms2                         2.19.1           hce41798_3           conda-forge
+2026-09-21T17:06:58.3347420Z ld64                          956.6            llvm21_1_h5d6df6c_6  conda-forge
+2026-09-21T17:06:58.3347530Z ld64_osx-arm64                956.6            llvm21_1_h1a10cc4_6  conda-forge
+2026-09-21T17:06:58.3347690Z lerc                          4.2.0            h1eee2c3_0           conda-forge
+2026-09-21T17:06:58.3347800Z libarchive                    3.8.9            gpl_h76147b0_101     conda-forge
+2026-09-21T17:06:58.3347910Z libcurl                       8.22.0           h6651222_0           conda-forge
+2026-09-21T17:06:58.3348070Z libcxx                        23.1.1           h55c6f16_0           conda-forge
+2026-09-21T17:06:58.3348210Z libdeflate                    1.25             he7e0567_1           conda-forge
+2026-09-21T17:06:58.3348390Z libedit                       3.1.20250104     pl5321h26f1114_1     conda-forge
+2026-09-21T17:06:58.3348490Z libev                         4.33             h1a92334_3           conda-forge
+2026-09-21T17:06:58.3348600Z libexpat                      2.8.1            hf6b4638_1           conda-forge
+2026-09-21T17:06:58.3348760Z libffi                        3.7.0            h47dc5ef_1           conda-forge
+2026-09-21T17:06:58.3348860Z libfreetype                   2.14.3           hce30654_2           conda-forge
+2026-09-21T17:06:58.3348970Z libfreetype6                  2.14.3           h2ed5691_2           conda-forge
+2026-09-21T17:06:58.3349160Z libiconv                      1.18             he4c29f2_3           conda-forge
+2026-09-21T17:06:58.3349270Z libintl                       0.25.1           h493aca8_0           conda-forge
+2026-09-21T17:06:58.3349440Z libjpeg-turbo                 3.2.0            h84a0fba_1           conda-forge
+2026-09-21T17:06:58.3349540Z liblief                       1.0.0            h4e6c39d_5           conda-forge
+2026-09-21T17:06:58.3349650Z libllvm21                     21.1.8           h759d1ac_1           conda-forge
+2026-09-21T17:06:58.3349820Z liblzma                       5.8.3            h8088a28_1           conda-forge
+2026-09-21T17:06:58.3349920Z libmamba                      2.9.0            py312he1ba46a_1      conda-forge
+2026-09-21T17:06:58.3350040Z libmamba-spdlog               2.9.0            hb1f74a9_1           conda-forge
+2026-09-21T17:06:58.3350200Z libmambapy                    2.9.0            py312hd2ad7c3_1      conda-forge
+2026-09-21T17:06:58.3350300Z libmsgpack-c                  6.1.0            h784d473_7           conda-forge
+2026-09-21T17:06:58.3350410Z libnghttp2                    1.68.1           h435687b_1           conda-forge
+2026-09-21T17:06:58.3350600Z libpng                        1.6.58           hf5e6511_1           conda-forge
+2026-09-21T17:06:58.3350730Z libpsl                        0.23.1           hdb0c161_1           conda-forge
+2026-09-21T17:06:58.3350890Z libpython                     3.12.14          h4e5ec87_3_cpython   conda-forge
+2026-09-21T17:06:58.3350990Z libsigtool                    0.1.3            h98dc951_1           conda-forge
+2026-09-21T17:06:58.3351100Z libsodium                     1.0.22           h74c22ad_3           conda-forge
+2026-09-21T17:06:58.3351260Z libsolv                       0.7.39           h626c152_1           conda-forge
+2026-09-21T17:06:58.3351370Z libsqlite                     3.53.4           hca69786_1           conda-forge
+2026-09-21T17:06:58.3351470Z libssh2                       1.11.1           hbf2880b_1           conda-forge
+2026-09-21T17:06:58.3351630Z libtiff                       4.7.2            hf67920b_1           conda-forge
+2026-09-21T17:06:58.3351730Z libwebp-base                  1.6.0            h202fb40_1           conda-forge
+2026-09-21T17:06:58.3351840Z libxcb                        1.17.0           hbffa61f_2           conda-forge
+2026-09-21T17:06:58.3352000Z libxml2                       2.15.4           h550178d_0           conda-forge
+2026-09-21T17:06:58.3352110Z libxml2-16                    2.15.4           heb56d2d_0           conda-forge
+2026-09-21T17:06:58.3352220Z libzlib                       1.3.2            h8088a28_3           conda-forge
+2026-09-21T17:06:58.3352380Z llvm-tools                    21.1.8           hdb3d66b_1           conda-forge
+2026-09-21T17:06:58.3352480Z llvm-tools-21                 21.1.8           h79441dc_1           conda-forge
+2026-09-21T17:06:58.3352590Z lz4-c                         1.10.0           hdca3b7d_2           conda-forge
+2026-09-21T17:06:58.3352750Z lzo                           2.10             h74c22ad_1003        conda-forge
+2026-09-21T17:06:58.3352850Z mamba                         2.9.0            hd7f36c9_1           conda-forge
+2026-09-21T17:06:58.3352960Z markdown-it-py                4.2.0            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3353170Z markupsafe                    3.0.3            py312h04c11ed_1      conda-forge
+2026-09-21T17:06:58.3353270Z mbedtls                       4.0.0            haf25636_0           conda-forge
+2026-09-21T17:06:58.3353380Z mdurl                         0.1.2            pyhd8ed1ab_1         conda-forge
+2026-09-21T17:06:58.3353550Z menuinst                      2.5.2            py312h3de3f42_2      conda-forge
+2026-09-21T17:06:58.3353650Z more-itertools                11.1.0           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3353820Z msgpack-python                1.2.2            py312h67ba313_2      conda-forge
+2026-09-21T17:06:58.3353930Z nbformat                      5.11.1           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3354060Z ncurses                       6.6              he64c551_1           conda-forge
+2026-09-21T17:06:58.3354230Z nlohmann_json-abi             3.12.0           h0f90c79_2           conda-forge
+2026-09-21T17:06:58.3354330Z oniguruma                     6.9.10           h74c22ad_1           conda-forge
+2026-09-21T17:06:58.3354440Z openjpeg                      2.5.4            h4d1e80c_2           conda-forge
+2026-09-21T17:06:58.3354600Z openssl                       3.6.4            h55eecbc_0           conda-forge
+2026-09-21T17:06:58.3354700Z oras-py                       0.1.14           pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3354820Z packaging                     26.3             pyhc364b38_0         conda-forge
+2026-09-21T17:06:58.3354970Z patch                         2.8              h1a92334_1003        conda-forge
+2026-09-21T17:06:58.3355080Z patchelf                      0.19.1           hdca3b7d_1           conda-forge
+2026-09-21T17:06:58.3355190Z pcre2                         10.47            he63d830_1           conda-forge
+2026-09-21T17:06:58.3355350Z perl                          5.32.1           9_hb001647_perl5     conda-forge
+2026-09-21T17:06:58.3355450Z pillow                        12.3.0           py312hf9dc30a_4      conda-forge
+2026-09-21T17:06:58.3355560Z pip                           26.2.1           pyh8b19718_0         conda-forge
+2026-09-21T17:06:58.3355720Z pkce                          1.0.3            pyhd8ed1ab_1         conda-forge
+2026-09-21T17:06:58.3355820Z pkginfo                       1.12.1.2         pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3355930Z platformdirs                  4.11.11          pyh5ded981_0         conda-forge
+2026-09-21T17:06:58.3356090Z pluggy                        1.6.0            pyhf9edf01_1         conda-forge
+2026-09-21T17:06:58.3356200Z psutil                        7.2.2            py312hbd136b4_3      conda-forge
+2026-09-21T17:06:58.3356310Z pthread-stubs                 0.4              hb001647_1004        conda-forge
+2026-09-21T17:06:58.3356470Z py-lief                       1.0.0            py312h9ab28bd_5      conda-forge
+2026-09-21T17:06:58.3356580Z py-rattler                    0.25.0           py310h2dd3e6a_5      conda-forge
+2026-09-21T17:06:58.3356750Z py-rattler-build              0.73.0           py311h15292d5_0      conda-forge
+2026-09-21T17:06:58.3356880Z pybind11-abi                  11               hc364b38_1           conda-forge
+2026-09-21T17:06:58.3357040Z pycosat                       0.6.6            py312ha053593_5      conda-forge
+2026-09-21T17:06:58.3357140Z pycparser                     3.0              pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3357250Z pydantic                      2.13.5           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3357420Z pydantic-core                 2.46.5           py312ha80e978_2      conda-forge
+2026-09-21T17:06:58.3357520Z pydantic-settings             2.15.0           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3357640Z pygithub                      2.10.0           pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3357800Z pygments                      2.21.0           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3357900Z pyjwt                         2.14.0           pyh5ded981_0         conda-forge
+2026-09-21T17:06:58.3358100Z pynacl                        1.6.2            py311h5285816_5      conda-forge
+2026-09-21T17:06:58.3358200Z pyproject_hooks               1.2.0            pyhd8ed1ab_1         conda-forge
+2026-09-21T17:06:58.3358310Z pysocks                       1.7.1            pyha55dd90_7         conda-forge
+2026-09-21T17:06:58.3358470Z python                        3.12.14          hd05a0c4_3_cpython   conda-forge
+2026-09-21T17:06:58.3358580Z python-build                  1.6.0            pyhc364b38_0         conda-forge
+2026-09-21T17:06:58.3358690Z python-dateutil               2.9.0.post0      pyhe01879c_2         conda-forge
+2026-09-21T17:06:58.3358870Z python-dotenv                 1.2.3            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3358990Z python-fastjsonschema         2.22.2           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3359150Z python-gil                    3.12.14          hd8ed1ab_3           conda-forge
+2026-09-21T17:06:58.3359260Z python-installer              1.0.1            pyh332efcf_0         conda-forge
+2026-09-21T17:06:58.3359420Z python-libarchive-c           5.3              pyhe01879c_1         conda-forge
+2026-09-21T17:06:58.3359590Z python_abi                    3.12             9_cp312              conda-forge
+2026-09-21T17:06:58.3359690Z pytz                          2026.3.post1     pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3359800Z pyyaml                        6.0.3            py312h04c11ed_1      conda-forge
+2026-09-21T17:06:58.3359970Z rattler-build                 0.76.1           h74d5219_0           conda-forge
+2026-09-21T17:06:58.3360080Z rattler-build-conda-compat    1.4.19           pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3360190Z readchar                      4.2.2            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3360350Z readline                      8.3              h8b90a29_1           conda-forge
+2026-09-21T17:06:58.3360460Z referencing                   0.37.0           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3360570Z reproc                        14.2.8.post0     hdca3b7d_0           conda-forge
+2026-09-21T17:06:58.3360760Z reproc-cpp                    14.2.8.post0     h2fd3d4c_0           conda-forge
+2026-09-21T17:06:58.3360870Z requests                      2.34.2           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3361040Z requests-toolbelt             1.0.0            pyhd8ed1ab_1         conda-forge
+2026-09-21T17:06:58.3361190Z rich                          15.0.0           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3361360Z ripgrep                       15.2.0           hc2d82ec_1           conda-forge
+2026-09-21T17:06:58.3361480Z rpds-py                       2026.6.3         py312ha80e978_2      conda-forge
+2026-09-21T17:06:58.3361660Z ruamel.yaml                   0.19.1           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3361780Z ruamel.yaml.clib              0.2.15           py312hbd136b4_5      conda-forge
+2026-09-21T17:06:58.3362060Z semver                        3.1.0            pyh5ded981_0         conda-forge
+2026-09-21T17:06:58.3362170Z setuptools                    84.0.0           pyh332efcf_0         conda-forge
+2026-09-21T17:06:58.3362340Z shellingham                   1.5.4            pyhd8ed1ab_2         conda-forge
+2026-09-21T17:06:58.3362450Z shyaml                        0.6.2            pyhd3deb0d_0         conda-forge
+2026-09-21T17:06:58.3362620Z sigtool-codesign              0.1.3            h98dc951_1           conda-forge
+2026-09-21T17:06:58.3362740Z simdjson                      4.6.11           hfbe1efa_0           conda-forge
+2026-09-21T17:06:58.3362900Z six                           1.17.0           pyhe01879c_1         conda-forge
+2026-09-21T17:06:58.3363020Z sniffio                       1.3.1            pyhd8ed1ab_2         conda-forge
+2026-09-21T17:06:58.3368940Z soupsieve                     2.9.2            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3369120Z spdlog                        1.17.0           h760df91_2           conda-forge
+2026-09-21T17:06:58.3369230Z tapi                          1600.0.11.8      hb561403_4           conda-forge
+2026-09-21T17:06:58.3369340Z tk                            8.6.13           hbeba79b_4           conda-forge
+2026-09-21T17:06:58.3369440Z tomli                         2.4.1            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3369540Z tomli-w                       1.2.0            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3369650Z tomlkit                       0.15.1           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3369750Z tqdm                          4.70.1           pyhfa0c392_0         conda-forge
+2026-09-21T17:06:58.3369890Z traitlets                     5.16.1           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3369990Z truststore                    0.10.4           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3370100Z typer                         0.27.2           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3370210Z typing-extensions             4.16.0           h69aa097_0           conda-forge
+2026-09-21T17:06:58.3370320Z typing-inspection             0.4.4            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3370430Z typing_extensions             4.16.0           pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3370530Z tzdata                        2026c            h151e31d_0           conda-forge
+2026-09-21T17:06:58.3370640Z unearth                       0.18.3           pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3370740Z urllib3                       2.8.0            pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3370840Z wheel                         0.48.0           pyhd8ed1ab_0         conda-forge
+2026-09-21T17:06:58.3370950Z wrapt                         2.4.1            py312hbd136b4_0      conda-forge
+2026-09-21T17:06:58.3371050Z xorg-libxau                   1.0.12           hb001647_2           conda-forge
+2026-09-21T17:06:58.3371150Z xorg-libxdmcp                 1.1.5            hb001647_2           conda-forge
+2026-09-21T17:06:58.3371280Z yaml                          0.2.5            h74c22ad_3           conda-forge
+2026-09-21T17:06:58.3371370Z yaml-cpp                      0.8.0            h784d473_1           conda-forge
+2026-09-21T17:06:58.3371480Z zipp                          4.1.0            pyhcf101f3_0         conda-forge
+2026-09-21T17:06:58.3371580Z zlib-ng                       2.3.3            h31dac16_1           conda-forge
+2026-09-21T17:06:58.3371680Z zstandard                     0.25.0           py312hbd136b4_4      conda-forge
+2026-09-21T17:06:58.3371780Z zstd                          1.5.7            hf451053_7           conda-forge
+2026-09-21T17:06:58.4191410Z ++ [[ azure == \a\z\u\r\e ]]
+2026-09-21T17:06:58.4199060Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4199620Z +++ sed s#/Users/runner/.yarn/bin:##g
+2026-09-21T17:06:58.4235340Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4243520Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4243900Z +++ sed s#/Users/runner/Library/Android/sdk/tools:##g
+2026-09-21T17:06:58.4267770Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4273690Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4274300Z +++ sed s#/Users/runner/Library/Android/sdk/platform-tools:##g
+2026-09-21T17:06:58.4297530Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4304900Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4305790Z +++ sed s#/Users/runner/Library/Android/sdk/ndk-bundle:##g
+2026-09-21T17:06:58.4326910Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4333260Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4334340Z +++ sed s#/usr/local/lib/ruby/gems/2.7.0/bin:##g
+2026-09-21T17:06:58.4357850Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4365720Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4366080Z +++ sed s#/usr/local/opt/ruby@2.7/bin:##g
+2026-09-21T17:06:58.4387550Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4393400Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4394380Z +++ sed s#/Users/runner/.cargo/bin:##g
+2026-09-21T17:06:58.4416840Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4423540Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4424330Z +++ sed s#/usr/local/opt/curl/bin:##g
+2026-09-21T17:06:58.4447620Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4453760Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4454900Z +++ sed s#/usr/local/opt/pipx_bin##g
+2026-09-21T17:06:58.4476640Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4483340Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4483880Z +++ sed s#/Users/runner/.dotnet/tools:##g
+2026-09-21T17:06:58.4506320Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4513190Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4514050Z +++ sed s#/Users/runner/.ghcup/bin:##g
+2026-09-21T17:06:58.4535310Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4544030Z +++ echo /Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4544410Z +++ sed s#/Users/runner/hostedtoolcache/stack/2.7.3/x64:##g
+2026-09-21T17:06:58.4568530Z ++ PATH=/Users/runner/miniforge3/bin:/Users/runner/miniforge3/condabin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+2026-09-21T17:06:58.4568900Z ++ export PATH
+2026-09-21T17:06:58.4571910Z ##[endgroup]
+2026-09-21T17:06:58.4573560Z + echo -e '\n\nMaking the build clobber file'
+2026-09-21T17:06:58.4573810Z 
+2026-09-21T17:06:58.4573920Z 
+2026-09-21T17:06:58.4574100Z Making the build clobber file
+2026-09-21T17:06:58.4574250Z + make_build_number ./ ./recipe ./.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:59.2269060Z + [[ -f LICENSE.txt ]]
+2026-09-21T17:06:59.2269450Z + cp LICENSE.txt recipe/recipe-scripts-license.txt
+2026-09-21T17:06:59.2301580Z + [[ 0 == 1 ]]
+2026-09-21T17:06:59.2301820Z + CONDA_SUBDIR=osx-arm64
+2026-09-21T17:06:59.2302060Z + conda-build ./recipe -m ./.ci_support/osx_arm64_python3.13.____cp313.yaml --suppress-variables --clobber-file ./.ci_support/clobber_osx_arm64_python3.13.____cp313.yaml --extra-meta flow_run_id=azure_20260921.2.1 remote_url=https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock sha=3f558677a039f433317772b74d993f79b2b07db9
+2026-09-21T17:06:59.6429850Z Adding in variants from internal_defaults
+2026-09-21T17:06:59.6430230Z Adding in variants from /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:06:59.7268330Z WARNING: Number of parsed outputs does not match detected raw metadata blocks. Identified output block may be wrong! If you are using Jinja conditionals to include or exclude outputs, consider using `skip: true  # [condition]` instead.
+2026-09-21T17:06:59.9521040Z Attempting to finalize metadata for cf-autotick-bot-test-package
+2026-09-21T17:07:25.4326300Z Reloading output folder: ...working... done
+2026-09-21T17:07:25.4622350Z Getting pinned dependencies: ...working... done
+2026-09-21T17:07:29.4696310Z Reloading output folder: ...working... done
+2026-09-21T17:07:29.4844840Z Getting pinned dependencies: ...working... done
+2026-09-21T17:07:29.5125910Z BUILD START: ['cf-autotick-bot-test-package-0.14-py313h39782a4_0.conda']
+2026-09-21T17:07:30.2677020Z Reloading output folder: ...working... done
+2026-09-21T17:07:30.2817040Z Solving environment (_h_env): ...working... done
+2026-09-21T17:07:30.2932490Z 
+2026-09-21T17:07:30.2933020Z ## Package Plan ##
+2026-09-21T17:07:30.2933360Z 
+2026-09-21T17:07:30.2933980Z   environment location: /Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/_h_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_
+2026-09-21T17:07:30.2934400Z 
+2026-09-21T17:07:30.2934510Z 
+2026-09-21T17:07:30.2934690Z The following NEW packages will be INSTALLED:
+2026-09-21T17:07:30.2934820Z 
+2026-09-21T17:07:30.2934940Z     bzip2:           1.0.8-h4e30115_10          conda-forge
+2026-09-21T17:07:30.2935140Z     ca-certificates: 2026.7.22-hbd8a1cb_0       conda-forge
+2026-09-21T17:07:30.2935350Z     icu:             78.3-py310h579977c_2       conda-forge
+2026-09-21T17:07:30.2935590Z     libcxx:          23.1.1-h55c6f16_0          conda-forge
+2026-09-21T17:07:30.2935790Z     libexpat:        2.8.1-hf6b4638_1           conda-forge
+2026-09-21T17:07:30.2935970Z     libffi:          3.7.0-h47dc5ef_1           conda-forge
+2026-09-21T17:07:30.2936130Z     liblzma:         5.8.3-h8088a28_1           conda-forge
+2026-09-21T17:07:30.2936310Z     libmpdec:        4.0.0-h84a0fba_2           conda-forge
+2026-09-21T17:07:30.2936510Z     libpython:       3.13.15-hb350d79_103_cp313 conda-forge
+2026-09-21T17:07:30.2936700Z     libsqlite:       3.53.4-hca69786_1          conda-forge
+2026-09-21T17:07:30.2936880Z     libzlib:         1.3.2-h8088a28_3           conda-forge
+2026-09-21T17:07:30.2937070Z     ncurses:         6.6-he64c551_1             conda-forge
+2026-09-21T17:07:30.2937230Z     openssl:         3.6.4-h55eecbc_0           conda-forge
+2026-09-21T17:07:30.2937410Z     pip:             26.2.1-pyh145f28c_0        conda-forge
+2026-09-21T17:07:30.2937540Z     python:          3.13.15-hb59dee6_103_cp313 conda-forge
+2026-09-21T17:07:30.2937720Z     python_abi:      3.13-9_cp313               conda-forge
+2026-09-21T17:07:30.2937880Z     readline:        8.3-h8b90a29_1             conda-forge
+2026-09-21T17:07:30.2938060Z     setuptools:      84.0.0-pyh332efcf_0        conda-forge
+2026-09-21T17:07:30.2938240Z     tk:              8.6.13-hbeba79b_4          conda-forge
+2026-09-21T17:07:30.2938420Z     tzdata:          2026c-h151e31d_0           conda-forge
+2026-09-21T17:07:30.2938520Z 
+2026-09-21T17:07:31.0238540Z Preparing transaction: ...working... done
+2026-09-21T17:07:31.9842630Z Verifying transaction: ...working... done
+2026-09-21T17:07:34.7494380Z Executing transaction: ...working... WARNING:conda.conda_pypi.main:
+2026-09-21T17:07:34.7494960Z   Did you know? You can install many PyPI packages with conda
+2026-09-21T17:07:34.7495130Z   using the conda-pypi beta. Get started:
+2026-09-21T17:07:34.7495340Z     https://docs.conda.io/projects/conda/en/stable/new-features.html
+2026-09-21T17:07:34.7495430Z 
+2026-09-21T17:07:34.7495530Z done
+2026-09-21T17:07:35.5192810Z Reloading output folder: ...working... done
+2026-09-21T17:07:35.5258820Z Solving environment (_test_env): ...working... done
+2026-09-21T17:07:35.5350300Z Source cache directory is: /Users/runner/miniforge3/conda-bld/src_cache
+2026-09-21T17:07:35.5350580Z Downloading source to cache: v0.14_f6c45d5788.tar.gz
+2026-09-21T17:07:35.5352210Z Downloading https://github.com/regro/cf-autotick-bot-test-package/archive/v0.14.tar.gz
+2026-09-21T17:07:36.4563450Z Success
+2026-09-21T17:07:36.4664420Z Extracting download
+2026-09-21T17:07:36.5867290Z 
+2026-09-21T17:07:36.5868070Z Rendered as:
+2026-09-21T17:07:36.5868800Z ```yaml
+2026-09-21T17:07:36.5869160Z package:
+2026-09-21T17:07:36.5869340Z   name: cf-autotick-bot-test-package
+2026-09-21T17:07:36.5869530Z   version: '0.14'
+2026-09-21T17:07:36.5869690Z source:
+2026-09-21T17:07:36.5869890Z   url: https://github.com/regro/cf-autotick-bot-test-package/archive/v0.14.tar.gz
+2026-09-21T17:07:36.5870080Z   sha256: f6c45d5788f51dbe1cc55e1010f3e9ebd18b6c0f21907fc35499468a59827eef
+2026-09-21T17:07:36.5870290Z build:
+2026-09-21T17:07:36.5870460Z   number: '0'
+2026-09-21T17:07:36.5870640Z requirements:
+2026-09-21T17:07:36.5870780Z   host:
+2026-09-21T17:07:36.5870950Z     - bzip2 1.0.8 h4e30115_10
+2026-09-21T17:07:36.5871130Z     - ca-certificates 2026.7.22 hbd8a1cb_0
+2026-09-21T17:07:36.5871290Z     - icu 78.3 py310h579977c_2
+2026-09-21T17:07:36.5871470Z     - libcxx 23.1.1 h55c6f16_0
+2026-09-21T17:07:36.5871640Z     - libexpat 2.8.1 hf6b4638_1
+2026-09-21T17:07:36.5871810Z     - libffi 3.7.0 h47dc5ef_1
+2026-09-21T17:07:36.5872000Z     - liblzma 5.8.3 h8088a28_1
+2026-09-21T17:07:36.5872160Z     - libmpdec 4.0.0 h84a0fba_2
+2026-09-21T17:07:36.5872370Z     - libpython 3.13.15 hb350d79_103_cp313
+2026-09-21T17:07:36.5872560Z     - libsqlite 3.53.4 hca69786_1
+2026-09-21T17:07:36.5872730Z     - libzlib 1.3.2 h8088a28_3
+2026-09-21T17:07:36.5872910Z     - ncurses 6.6 he64c551_1
+2026-09-21T17:07:36.5873090Z     - openssl 3.6.4 h55eecbc_0
+2026-09-21T17:07:36.5873270Z     - pip 26.2.1 pyh145f28c_0
+2026-09-21T17:07:36.5873430Z     - python 3.13.15 hb59dee6_103_cp313
+2026-09-21T17:07:36.5873610Z     - python_abi 3.13 9_cp313
+2026-09-21T17:07:36.5873780Z     - readline 8.3 h8b90a29_1
+2026-09-21T17:07:36.5873950Z     - setuptools 84.0.0 pyh332efcf_0
+2026-09-21T17:07:36.5874100Z     - tk 8.6.13 hbeba79b_4
+2026-09-21T17:07:36.5874270Z     - tzdata 2026c h151e31d_0
+2026-09-21T17:07:36.5874430Z   run:
+2026-09-21T17:07:36.5874580Z     - python >=3.13,<3.14.0a0
+2026-09-21T17:07:36.5874770Z     - python_abi 3.13.* *_cp313
+2026-09-21T17:07:36.5874960Z test:
+2026-09-21T17:07:36.5875080Z   commands:
+2026-09-21T17:07:36.5875240Z     - echo "works!"
+2026-09-21T17:07:36.5883250Z about:
+2026-09-21T17:07:36.5883460Z   home: https://github.com/conda-forge/conda-forge-bot
+2026-09-21T17:07:36.5883580Z   license: BSD-3-Clause
+2026-09-21T17:07:36.5883680Z   license_family: BSD
+2026-09-21T17:07:36.5883780Z   license_file: LICENSE
+2026-09-21T17:07:36.5883890Z   summary: testing feedstock for the regro-cf-autotick-bot
+2026-09-21T17:07:36.5884000Z extra:
+2026-09-21T17:07:36.5884090Z   recipe-maintainers:
+2026-09-21T17:07:36.5884190Z     - conda-forge-daemon
+2026-09-21T17:07:36.5884280Z   final: true
+2026-09-21T17:07:36.5884380Z   copy_test_source_files: true
+2026-09-21T17:07:36.5884480Z ```
+2026-09-21T17:07:36.5884520Z 
+2026-09-21T17:07:36.5884670Z source tree in: /Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/work
+2026-09-21T17:07:36.6785340Z Packaging cf-autotick-bot-test-package
+2026-09-21T17:07:36.6812560Z Packaging cf-autotick-bot-test-package-0.14-py313h39782a4_0
+2026-09-21T17:07:36.6908020Z WARNING: No files or script found for output cf-autotick-bot-test-package
+2026-09-21T17:07:36.8005350Z number of files: 0
+2026-09-21T17:07:36.8503580Z Fixing permissions
+2026-09-21T17:07:36.8523880Z Adding the following extra-meta data to about.json: {'flow_run_id': 'azure_20260921.2.1', 'remote_url': 'https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock', 'sha': '3f558677a039f433317772b74d993f79b2b07db9'}
+2026-09-21T17:07:37.0506870Z Packaged license file/s.
+2026-09-21T17:07:37.0567790Z INFO :: Time taken to mark (prefix)
+2026-09-21T17:07:37.0568220Z         0 replacements in 0 files was 0.00 seconds
+2026-09-21T17:07:37.5657920Z TEST START: /Users/runner/miniforge3/conda-bld/osx-arm64/cf-autotick-bot-test-package-0.14-py313h39782a4_0.conda
+2026-09-21T17:07:37.5918270Z Adding in variants from /var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T/tmpe9hmaujz/info/recipe/conda_build_config.yaml
+2026-09-21T17:07:37.5918670Z Adding in variants from config.variant
+2026-09-21T17:07:37.6168450Z Renaming work directory '/Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/work' to '/Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/work_moved_cf-autotick-bot-test-package-0.14-py313h39782a4_0_osx-arm64'
+2026-09-21T17:07:37.6169270Z shutil.move(work)=/Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/work, dest=/Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/work_moved_cf-autotick-bot-test-package-0.14-py313h39782a4_0_osx-arm64)
+2026-09-21T17:07:39.2441850Z Reloading output folder: ...working... done
+2026-09-21T17:07:39.2442460Z Solving environment (_test_env): ...working... done
+2026-09-21T17:07:39.2442610Z 
+2026-09-21T17:07:39.2442770Z ## Package Plan ##
+2026-09-21T17:07:39.2442900Z 
+2026-09-21T17:07:39.2443120Z   environment location: /Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/_test_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_place
+2026-09-21T17:07:39.2443470Z 
+2026-09-21T17:07:39.2443830Z 
+2026-09-21T17:07:39.2444340Z The following NEW packages will be INSTALLED:
+2026-09-21T17:07:39.2444510Z 
+2026-09-21T17:07:39.2444900Z     bzip2:                        1.0.8-h4e30115_10          conda-forge
+2026-09-21T17:07:39.2445140Z     ca-certificates:              2026.7.22-hbd8a1cb_0       conda-forge
+2026-09-21T17:07:39.2445350Z     cf-autotick-bot-test-package: 0.14-py313h39782a4_0       local      
+2026-09-21T17:07:39.2445720Z     icu:                          78.3-py310h579977c_2       conda-forge
+2026-09-21T17:07:39.2445920Z     libcxx:                       23.1.1-h55c6f16_0          conda-forge
+2026-09-21T17:07:39.2446120Z     libexpat:                     2.8.1-hf6b4638_1           conda-forge
+2026-09-21T17:07:39.2446460Z     libffi:                       3.7.0-h47dc5ef_1           conda-forge
+2026-09-21T17:07:39.2447200Z     liblzma:                      5.8.3-h8088a28_1           conda-forge
+2026-09-21T17:07:39.2447400Z     libmpdec:                     4.0.0-h84a0fba_2           conda-forge
+2026-09-21T17:07:39.2447590Z     libpython:                    3.13.15-hb350d79_103_cp313 conda-forge
+2026-09-21T17:07:39.2447920Z     libsqlite:                    3.53.4-hca69786_1          conda-forge
+2026-09-21T17:07:39.2448170Z     libzlib:                      1.3.2-h8088a28_3           conda-forge
+2026-09-21T17:07:39.2448330Z     ncurses:                      6.6-he64c551_1             conda-forge
+2026-09-21T17:07:39.2448500Z     openssl:                      3.6.4-h55eecbc_0           conda-forge
+2026-09-21T17:07:39.2448670Z     python:                       3.13.15-hb59dee6_103_cp313 conda-forge
+2026-09-21T17:07:39.2448880Z     python_abi:                   3.13-9_cp313               conda-forge
+2026-09-21T17:07:39.2449650Z     readline:                     8.3-h8b90a29_1             conda-forge
+2026-09-21T17:07:39.2450690Z     tk:                           8.6.13-hbeba79b_4          conda-forge
+2026-09-21T17:07:39.2450930Z     tzdata:                       2026c-h151e31d_0           conda-forge
+2026-09-21T17:07:39.2451060Z 
+2026-09-21T17:07:39.4167710Z Preparing transaction: ...working... done
+2026-09-21T17:07:40.1200600Z Verifying transaction: ...working... done
+2026-09-21T17:07:41.3529800Z Executing transaction: ...working... done
+2026-09-21T17:07:41.3922620Z export PREFIX=/Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/_test_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_place
+2026-09-21T17:07:41.3923480Z export SRC_DIR=/Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/test_tmp
+2026-09-21T17:07:41.9495800Z + echo 'works!'
+2026-09-21T17:07:41.9496110Z + exit 0
+2026-09-21T17:07:41.9496250Z works!
+2026-09-21T17:07:43.4931610Z 
+2026-09-21T17:07:43.4941100Z Resource usage statistics from testing cf-autotick-bot-test-package:
+2026-09-21T17:07:43.4949580Z    Process count: 2
+2026-09-21T17:07:43.4973270Z    CPU time: Sys=0:00:00.0, User=0:00:00.0
+2026-09-21T17:07:43.4974430Z    Memory: 14.2M
+2026-09-21T17:07:43.4975240Z    Disk usage: 24B
+2026-09-21T17:07:43.4975980Z    Time elapsed: 0:00:02.1
+2026-09-21T17:07:43.4977230Z 
+2026-09-21T17:07:43.4977740Z 
+2026-09-21T17:07:43.4978480Z TEST END: /Users/runner/miniforge3/conda-bld/osx-arm64/cf-autotick-bot-test-package-0.14-py313h39782a4_0.conda
+2026-09-21T17:07:43.5255890Z Renaming work directory '/Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/work' to '/Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/work_moved_cf-autotick-bot-test-package-0.14-py313h39782a4_0_osx-arm64_main_build_loop'
+2026-09-21T17:07:43.5261990Z shutil.move(work)=/Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/work, dest=/Users/runner/miniforge3/conda-bld/cf-autotick-bot-test-package_1790010419706/work_moved_cf-autotick-bot-test-package-0.14-py313h39782a4_0_osx-arm64_main_build_loop)
+2026-09-21T17:07:43.8248190Z # Automatic uploading is disabled
+2026-09-21T17:07:43.8319010Z # If you want to upload package(s) to anaconda.org later, type:
+2026-09-21T17:07:43.8332100Z 
+2026-09-21T17:07:43.8341440Z 
+2026-09-21T17:07:43.8344310Z # To have conda build upload to anaconda.org automatically, use
+2026-09-21T17:07:43.8344790Z # conda config --set anaconda_upload yes
+2026-09-21T17:07:43.8345130Z anaconda upload \
+2026-09-21T17:07:43.8345500Z     /Users/runner/miniforge3/conda-bld/osx-arm64/cf-autotick-bot-test-package-0.14-py313h39782a4_0.conda
+2026-09-21T17:07:43.8346690Z anaconda_upload is not set.  Not uploading wheels: []
+2026-09-21T17:07:43.8446530Z 
+2026-09-21T17:07:43.8447350Z INFO :: The inputs making up the hashes for the built packages are as follows:
+2026-09-21T17:07:43.8447720Z {
+2026-09-21T17:07:43.8447980Z   "cf-autotick-bot-test-package-0.14-py313h39782a4_0.conda": {
+2026-09-21T17:07:43.8448160Z     "recipe": {
+2026-09-21T17:07:43.8448310Z       "channel_targets": "conda-forge main",
+2026-09-21T17:07:43.8448470Z       "python": "3.13.* *_cp313",
+2026-09-21T17:07:43.8448610Z       "target_platform": "osx-arm64"
+2026-09-21T17:07:43.8448740Z     }
+2026-09-21T17:07:43.8448870Z   }
+2026-09-21T17:07:43.8448980Z }
+2026-09-21T17:07:43.8449060Z 
+2026-09-21T17:07:43.8449110Z 
+2026-09-21T17:07:43.8449250Z ####################################################################################
+2026-09-21T17:07:43.8449380Z Resource usage summary:
+2026-09-21T17:07:43.8449470Z 
+2026-09-21T17:07:43.8449600Z Total time: 0:00:44.2
+2026-09-21T17:07:43.8449740Z CPU usage: sys=0:00:00.0, user=0:00:00.0
+2026-09-21T17:07:43.8449900Z Maximum memory usage observed: 14.2M
+2026-09-21T17:07:43.8450060Z Total disk usage observed (not including envs): 24B
+2026-09-21T17:07:48.6465560Z ##[group]Inspecting artifacts
+2026-09-21T17:07:48.6466010Z + command -v inspect_artifacts
+2026-09-21T17:07:48.6466570Z + inspect_artifacts --recipe-dir ./recipe -m ./.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:07:48.9252750Z Adding in variants from internal_defaults
+2026-09-21T17:07:48.9253120Z Adding in variants from /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:07:49.0049690Z WARNING: Number of parsed outputs does not match detected raw metadata blocks. Identified output block may be wrong! If you are using Jinja conditionals to include or exclude outputs, consider using `skip: true  # [condition]` instead.
+2026-09-21T17:07:49.4364240Z -----------------------------------------------------------------
+2026-09-21T17:07:49.4364720Z osx-arm64/cf-autotick-bot-test-package-0.14-py313h39782a4_0.conda
+2026-09-21T17:07:49.4365210Z -----------------------------------------------------------------
+2026-09-21T17:07:49.4365390Z -- Size: 6.6KB
+2026-09-21T17:07:49.4365580Z -- SHA256: 66ada16d91adf621803ad2a0420b362cbfa9b8036b95693dc8ff231fe9ffb7b4
+2026-09-21T17:07:49.4365780Z -- Contents:
+2026-09-21T17:07:49.4373740Z ?rw-r--r-- 0/0       8990 2026-09-21 17:07:37 info/about.json 
+2026-09-21T17:07:49.4374290Z ?rw-r--r-- 0/0          0 2026-09-21 17:07:37 info/files 
+2026-09-21T17:07:49.4374630Z ?rw-r--r-- 0/0          0 2026-09-21 17:07:37 info/git 
+2026-09-21T17:07:49.4374930Z ?rw-r--r-- 0/0        107 2026-09-21 17:07:36 info/hash_input.json 
+2026-09-21T17:07:49.4375230Z ?rw-r--r-- 0/0        350 2026-09-21 17:07:36 info/index.json 
+2026-09-21T17:07:49.4375510Z ?rw-rw-r-- 0/0       1526 2020-08-20 17:42:49 info/licenses/LICENSE 
+2026-09-21T17:07:49.4375800Z ?rw-r--r-- 0/0         39 2026-09-21 17:07:37 info/paths.json 
+2026-09-21T17:07:49.4376090Z ?rw-r--r-- 0/0       1519 2026-09-21 17:05:29 info/recipe/LICENSE 
+2026-09-21T17:07:49.4376400Z ?rw-r--r-- 0/0        699 2026-09-21 17:07:37 info/recipe/conda_build_config.yaml 
+2026-09-21T17:07:49.4376710Z ?rw-r--r-- 0/0       1717 2026-09-21 17:07:37 info/recipe/meta.yaml 
+2026-09-21T17:07:49.4376990Z ?rw-r--r-- 0/0        787 2026-09-21 17:05:29 info/recipe/meta.yaml.template 
+2026-09-21T17:07:49.4377330Z ?rw-r--r-- 0/0       1520 2026-09-21 17:06:59 info/recipe/recipe-scripts-license.txt 
+2026-09-21T17:07:49.4377630Z ?rw-r--r-- 0/0         34 2026-09-21 17:07:37 info/test/run_test.sh 
+2026-09-21T17:07:49.5619180Z ##[endgroup]
+2026-09-21T17:07:49.5621620Z ##[group]Validating outputs
+2026-09-21T17:07:49.5622790Z + validate_recipe_outputs cf-autotick-bot-test-package-feedstock
+2026-09-21T17:07:50.3094960Z Adding in variants from internal_defaults
+2026-09-21T17:07:50.3095440Z Adding in variants from /Users/runner/work/1/s/.ci_support/osx_arm64_python3.13.____cp313.yaml
+2026-09-21T17:07:50.3882850Z WARNING: Number of parsed outputs does not match detected raw metadata blocks. Identified output block may be wrong! If you are using Jinja conditionals to include or exclude outputs, consider using `skip: true  # [condition]` instead.
+2026-09-21T17:07:50.8434610Z validation results:
+2026-09-21T17:07:50.8435330Z {
+2026-09-21T17:07:50.8435680Z   "osx-arm64/cf-autotick-bot-test-package-0.14-py313h39782a4_0.conda": true
+2026-09-21T17:07:50.8436020Z }
+2026-09-21T17:07:50.8436340Z NOTE: Any outputs marked as False are not allowed for this feedstock. See https://conda-forge.org/docs/maintainer/infrastructure/#output-validation-and-feedstock-tokens for information on how to address this error.
+2026-09-21T17:07:50.9718060Z ##[endgroup]
+2026-09-21T17:07:50.9720980Z ##[group]Uploading packages
+2026-09-21T17:07:50.9722170Z + [[ True != \F\a\l\s\e ]]
+2026-09-21T17:07:50.9722310Z + [[ True == \F\a\l\s\e ]]
+2026-09-21T17:07:50.9726110Z ##[endgroup]
+2026-09-21T17:07:50.9761720Z 
+2026-09-21T17:07:50.9812100Z ##[section]Finishing: Run OSX build
+2026-09-21T17:07:50.9831410Z ##[section]Starting: Checkout conda-forge/cf-autotick-bot-test-package-feedstock@refs/pull/2053/merge to s
+2026-09-21T17:07:50.9834970Z ==============================================================================
+2026-09-21T17:07:50.9835100Z Task         : Get sources
+2026-09-21T17:07:50.9835260Z Description  : Get sources from a repository. Supports Git, TfsVC, and SVN repositories.
+2026-09-21T17:07:50.9835400Z Version      : 1.0.0
+2026-09-21T17:07:50.9835450Z Author       : Microsoft
+2026-09-21T17:07:50.9835520Z Help         : [More Information](https://go.microsoft.com/fwlink/?LinkId=798199)
+2026-09-21T17:07:50.9835670Z ==============================================================================
+2026-09-21T17:07:51.1391950Z Cleaning any cached credential from repository: conda-forge/cf-autotick-bot-test-package-feedstock (GitHub)
+2026-09-21T17:07:51.1438950Z ##[section]Finishing: Checkout conda-forge/cf-autotick-bot-test-package-feedstock@refs/pull/2053/merge to s
+2026-09-21T17:07:51.1458450Z ##[section]Starting: Finalize Job
+2026-09-21T17:07:51.1466000Z TestResultLogParser: JasmineTestResultParser : Starting jasmine test result parser.
+2026-09-21T17:07:51.1466100Z TestResultLogParser: JestTestResultParser : Starting jest test result parser.
+2026-09-21T17:07:51.1466190Z TestResultLogParser: MochaTestResultParser : Starting mocha test result parser.
+2026-09-21T17:07:51.1466310Z TestResultLogParser: PythonTestResultParser : Starting python test result parser.
+2026-09-21T17:07:51.2178420Z TestResultLogParser: Waiting for log plugin to finish, pending process 22 log lines.
+2026-09-21T17:07:51.2180700Z Cleaning up task key
+2026-09-21T17:07:51.2181650Z Start cleaning up orphan processes.
+2026-09-21T17:07:52.7661140Z ##[section]Finishing: Finalize Job
+2026-09-21T17:07:52.7679770Z ##[section]Finishing: osx osx_arm64_python3.13.____cp313

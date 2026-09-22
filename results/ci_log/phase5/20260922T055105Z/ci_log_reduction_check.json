@@ -1,0 +1,12 @@
+{
+ "purpose": "Isolate CI-log compression's real effect on the 21 real-PR cases: compare E with ci_log='full' (uncompressed, this file's data) against E+CI ci_log='evidence_preserving' (results/ci_log/phase5/20260922T055105Z/runs, arm dedup_budget_prcap_noschema_cilog).",
+ "arm_full_ci": "dedup_budget_prcap_noschema",
+ "arm_compressed_ci": "dedup_budget_prcap_noschema_cilog",
+ "run_dir_full_ci": "runs_e_full_ci",
+ "n_trials_each": 42,
+ "n_errors": 0,
+ "method": "per-case sorted list of provider input_tokens_actual compared for exact equality between the two arms",
+ "result": "input_tokens_actual identical (sorted-list equality) in all 21/21 cases",
+ "ci_log_reduction_pct": 0.0,
+ "interpretation": "ci_log.py's routine-line-collapsing rule found nothing to collapse in the 8000-character tail slices of these real GitLab CI job traces; contrasts with the synthetic dataset's 97.52% and phase 2's real-log corpus (hosted 7.02%, local 17.06%)."
+}

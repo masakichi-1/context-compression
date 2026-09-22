@@ -1,0 +1,56 @@
+.........................F.                                              [100%]
+================================== FAILURES ===================================
+_______ test_reobservation_changes_the_next_decision_not_a_blind_repeat _______
+
+    @pytestmark_g1
+    def test_reobservation_changes_the_next_decision_not_a_blind_repeat():
+        """B. Re-observation test: after the first action, relocate the target.
+        FAIL if the loop just repeats the same action -- the second DECIDE must
+        react to the NEW perceived position (different heading_error sign/magnitude
+        than a naive repeat of the first action would imply)."""
+        world = ClosedLoopWorld(seeded_scene(21, distance_range=(1.1, 1.3),
+                                             bearing_range=(0.15, 0.20), distractor=False))
+        cfg = LoopConfig(max_cycles=4)
+        ctl = ClosedLoopController(world, cfg)
+        seen: list[Observation] = []
+        moved = {"done": False}
+    
+        def relocate_once(cycle: int, controller: ClosedLoopController) -> None:
+            if not moved["done"]:
+                # move the box to the OPPOSITE side -- if decide() ignored the new
+                # observation, the next turn would keep the old (now wrong) sign
+                gt = controller.world.target_gt_xyz("red_box")
+                controller.world.move_target("red_box", (float(gt[0]), float(-gt[1]) - 0.35))
+                moved["done"] = True
+    
+        orig_observe = ctl.observe
+    
+        def spying_observe(index, slug, label):
+            o = orig_observe(index, slug, label)
+            seen.append(o)
+            return o
+    
+        ctl.observe = spying_observe
+        try:
+            plan = ctl.plan_for("go to the red box", "red_box")
+            result = ctl.run(plan, seed=21, after_action=relocate_once)
+        finally:
+            ctl.close()
+    
+        assert len(seen) >= 2
+        before, after = seen[0], seen[1]
+>       assert before.seen and after.seen
+E       AssertionError: assert (True and False)
+E        +  where True = Observation(index=0, sim_time=0.0, n_detections=1, detections=[{'label': 'box', 'instance_id': 'box_0', 'bbox': [114, ...g_error=0.1837, target_gt_world=[1.2359, 0.2253, 0.83], target_pos_error=0.0589, upright=True, tilt=0.0, pelvis_z=0.79).seen
+E        +  and   False = Observation(index=1, sim_time=5.65, n_detections=0, detections=[], target_slug='red_box', target_label='box', seen=Fal...error=None, target_gt_world=[1.2359, -0.5753, 0.83], target_pos_error=None, upright=True, tilt=0.0355, pelvis_z=0.7164).seen
+
+tests\test_closed_loop.py:322: AssertionError
+============================== warnings summary ===============================
+tests/test_closed_loop.py: 11 warnings
+  C:\Users\dev\Desktop\HumanoidAI\humanoid_ai\closed_loop.py:631: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+    progress_m=round(float(dxy @ h), 4), lateral_m=round(float(np.cross(h, dxy)), 4),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_closed_loop.py::test_reobservation_changes_the_next_decision_not_a_blind_repeat
+1 failed, 26 passed, 11 warnings in 175.57s (0:02:55)

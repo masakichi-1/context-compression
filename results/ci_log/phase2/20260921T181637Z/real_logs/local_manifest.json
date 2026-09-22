@@ -1,0 +1,89 @@
+{
+ "logs": [
+  {
+   "log_id": "L01",
+   "group": "local_runner",
+   "source": "C:\\Users\\dev\\Desktop\\HumanoidAI\\out\\closed_loop_pytest.log",
+   "produced_by": "pytest -q (HumanoidAI closed-loop tests)",
+   "truth": "failed",
+   "truth_source": "last pytest summary line of the log",
+   "lines": 57,
+   "chars": 3340,
+   "sha256": "1a15a95be0e33fd88719748db2772dae04c1f1b63ab7f143f38948374048dfaf",
+   "file_modified": "2026-09-09T14:59:11Z"
+  },
+  {
+   "log_id": "L02",
+   "group": "local_runner",
+   "source": "C:\\Users\\dev\\Desktop\\HumanoidAI\\out\\full_suite_navigate_fix.log",
+   "produced_by": "pytest -q full suite (HumanoidAI)",
+   "truth": "failed",
+   "truth_source": "last pytest summary line of the log",
+   "lines": 88,
+   "chars": 5050,
+   "sha256": "7cd01a0093d8715c58eb4520a38d97427bc219749307f4032c10c9a1db9a1464",
+   "file_modified": "2026-09-08T23:17:38Z"
+  },
+  {
+   "log_id": "L03",
+   "group": "local_runner",
+   "source": "C:\\Users\\dev\\Desktop\\HumanoidAI\\out\\lexicon_dict_synonym_full_pytest.log",
+   "produced_by": "pytest -q full suite (HumanoidAI)",
+   "truth": "failed",
+   "truth_source": "last pytest summary line of the log",
+   "lines": 68,
+   "chars": 4067,
+   "sha256": "ad7c1a13e448fedb335e6d1c49a6ebc40c4ff3c41a943e286825f10b6972601e",
+   "file_modified": "2026-09-09T05:56:31Z"
+  },
+  {
+   "log_id": "L04",
+   "group": "local_runner",
+   "source": "C:\\Users\\dev\\Desktop\\HumanoidAI\\out\\phase8_full_regression.log",
+   "produced_by": "pytest -q full regression (HumanoidAI)",
+   "truth": "failed",
+   "truth_source": "last pytest summary line of the log",
+   "lines": 401,
+   "chars": 18800,
+   "sha256": "070d700978c17f33b50b63144733f891217b14de3c48f9921448d6f05363661d",
+   "file_modified": "2026-09-13T04:05:46Z"
+  },
+  {
+   "log_id": "L05",
+   "group": "local_runner",
+   "source": "C:\\Users\\dev\\Desktop\\HumanoidAI\\out\\rlm_v2_action_boost_full_pytest.log",
+   "produced_by": "pytest -q full suite (HumanoidAI)",
+   "truth": "failed",
+   "truth_source": "last pytest summary line of the log",
+   "lines": 118,
+   "chars": 6271,
+   "sha256": "00815457c8a2db35c8658ee15a7e7892ad5276b459241a126af0cfeb9c02c4af",
+   "file_modified": "2026-09-09T10:03:12Z"
+  },
+  {
+   "log_id": "L06",
+   "group": "local_runner",
+   "source": "C:\\Users\\dev\\Desktop\\HumanoidAI\\out\\manipulation_e2e_run.log",
+   "produced_by": "python script run, crashed with a Traceback (HumanoidAI)",
+   "truth": "failed",
+   "truth_source": "reading of the log: it ends in an unhandled Traceback, so the run did not finish",
+   "lines": 141,
+   "chars": 10823,
+   "sha256": "ff5f6874814408b60235688647ca05266b79f4487c6ec7d8722f43ef158caa61",
+   "file_modified": "2026-09-12T17:40:31Z"
+  },
+  {
+   "log_id": "L07",
+   "group": "local_runner",
+   "source": "C:\\Users\\dev\\Desktop\\AI-Software\\context-compression (pytest -v, run now)",
+   "produced_by": "pytest -v of this project's own suite, run for this experiment",
+   "truth": "passed",
+   "truth_source": "last pytest summary line of the log (process exit code 0)",
+   "lines": 413,
+   "chars": 42195,
+   "sha256": "af7926ac01f9e494f216f43dbe19f0fa832d13fca3e713d6812d050e90f576ed",
+   "file_modified": "2026-09-21T18:28:42Z",
+   "exit_code": 0
+  }
+ ]
+}

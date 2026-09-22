@@ -1,0 +1,795 @@
+{
+ "note": "synthetic data set and real logs are reported separately and never mixed",
+ "synthetic_15_cases_3_runs": {
+  "baseline": {
+   "input_reduction_pct": null,
+   "detected": "44/45",
+   "strict_evidence": "45/45",
+   "detection_and_evidence": "44/45",
+   "cost_reduction_cold_list_price_pct": 0.0,
+   "cost_reduction_as_billed_pct (cache-state dependent, not comparable)": 0.0
+  },
+  "dedup_budget_prcap_noschema": {
+   "input_reduction_pct": 15.08,
+   "detected": "44/45",
+   "strict_evidence": "45/45",
+   "detection_and_evidence": "44/45",
+   "cost_reduction_cold_list_price_pct": 11.72,
+   "cost_reduction_as_billed_pct (cache-state dependent, not comparable)": 3.07
+  },
+  "dedup_budget_prcap_noschema_cilog": {
+   "input_reduction_pct": 69.58,
+   "detected": "43/45",
+   "strict_evidence": "45/45",
+   "detection_and_evidence": "43/45",
+   "cost_reduction_cold_list_price_pct": 53.85,
+   "cost_reduction_as_billed_pct (cache-state dependent, not comparable)": -18.15
+  },
+  "ci_log_reduction_pct_provider_measured": 97.52
+ },
+ "cc_a1_repeated_trials": {
+  "reading": "OTHER_DIFFERENCES",
+  "clear_pairs": [
+   "baseline vs E",
+   "baseline vs E + CI compression",
+   "baseline vs control (E, no CI output)"
+  ],
+  "arms": {
+   "baseline": {
+    "trials_ok": 98,
+    "detected": 97,
+    "rate": 0.9898,
+    "ci95": [
+     0.9444,
+     0.9982
+    ],
+    "cost_reduction_cold_list_price_pct": 0.0
+   },
+   "dedup_budget_prcap_noschema": {
+    "trials_ok": 100,
+    "detected": 88,
+    "rate": 0.88,
+    "ci95": [
+     0.8019,
+     0.93
+    ],
+    "cost_reduction_cold_list_price_pct": 15.69
+   },
+   "dedup_budget_prcap_noschema_cilog": {
+    "trials_ok": 99,
+    "detected": 78,
+    "rate": 0.7879,
+    "ci95": [
+     0.6974,
+     0.8569
+    ],
+    "cost_reduction_cold_list_price_pct": 47.47
+   },
+   "control_e_no_ci_log": {
+    "trials_ok": 100,
+    "detected": 85,
+    "rate": 0.85,
+    "ci95": [
+     0.7672,
+     0.9069
+    ],
+    "cost_reduction_cold_list_price_pct": 49.14
+   }
+  },
+  "pairs": [
+   {
+    "a": "baseline",
+    "b": "dedup_budget_prcap_noschema",
+    "diff_a_minus_b": 0.1098,
+    "ci_low": 0.0423,
+    "ci_high": 0.1884,
+    "fisher_p": 0.0025,
+    "clear": true
+   },
+   {
+    "a": "baseline",
+    "b": "dedup_budget_prcap_noschema_cilog",
+    "diff_a_minus_b": 0.2019,
+    "ci_low": 0.1194,
+    "ci_high": 0.2928,
+    "fisher_p": 0.0,
+    "clear": true
+   },
+   {
+    "a": "baseline",
+    "b": "control_e_no_ci_log",
+    "diff_a_minus_b": 0.1398,
+    "ci_low": 0.067,
+    "ci_high": 0.2231,
+    "fisher_p": 0.0003,
+    "clear": true
+   },
+   {
+    "a": "dedup_budget_prcap_noschema",
+    "b": "dedup_budget_prcap_noschema_cilog",
+    "diff_a_minus_b": 0.0921,
+    "ci_low": -0.0121,
+    "ci_high": 0.1955,
+    "fisher_p": 0.0892,
+    "clear": false
+   },
+   {
+    "a": "dedup_budget_prcap_noschema",
+    "b": "control_e_no_ci_log",
+    "diff_a_minus_b": 0.03,
+    "ci_low": -0.0667,
+    "ci_high": 0.1268,
+    "fisher_p": 0.6796,
+    "clear": false
+   },
+   {
+    "a": "dedup_budget_prcap_noschema_cilog",
+    "b": "control_e_no_ci_log",
+    "diff_a_minus_b": -0.0621,
+    "ci_low": -0.169,
+    "ci_high": 0.0457,
+    "fisher_p": 0.2745,
+    "clear": false
+   }
+  ],
+  "what_changed": {
+   "same_before_ci_section": true,
+   "counts": {
+    "import": [
+     8,
+     8
+    ],
+    "NameError": [
+     0,
+     0
+    ],
+    "unit_price": [
+     4,
+     4
+    ],
+    "catalog": [
+     6,
+     6
+    ],
+    "None": [
+     2,
+     2
+    ]
+   },
+   "ci_section_mentions": {
+    "import": [
+     0,
+     0
+    ],
+    "NameError": [
+     0,
+     0
+    ],
+    "unit_price": [
+     0,
+     0
+    ],
+    "None": [
+     0,
+     0
+    ],
+    "Error": [
+     0,
+     0
+    ],
+    "error": [
+     0,
+     0
+    ]
+   },
+   "import_line_visible_in_request": false,
+   "service_file_shown_as_related": false,
+   "lines": [
+    "Everything before the '## CI test output' section is byte-identical in the E and E + CI requests: True.",
+    "Occurrences in the whole request, E vs E + CI: 'import' 8 vs 8, 'NameError' 0 vs 0, 'unit_price' 4 vs 4, 'catalog' 6 vs 6, 'None' 2 vs 2.",
+    "Occurrences inside the CI section only, E vs E + CI: 'import' 0 vs 0, 'NameError' 0 vs 0, 'unit_price' 0 vs 0, 'None' 0 vs 0, 'Error' 0 vs 0, 'error' 0 vs 0.",
+    "CI section: 224 lines vs 6 lines. The line `from pricing.catalog import unit_price` (line 2 of pricing/service.py) is visible in the request: False; pricing/service.py is shown as a related file: False. The CI log mentions no import, NameError or unit_price in either version: True."
+   ]
+  }
+ },
+ "real_logs": {
+  "groups": {
+   "hosted_ci": {
+    "n": 20,
+    "n_counted": 20,
+    "tokens_original": 3116411,
+    "tokens_compressed": 2897673,
+    "token_weighted_reduction_pct": 7.02,
+    "per_log_reduction_mean_pct": 11.32,
+    "per_log_reduction_median_pct": 10.98,
+    "per_log_reduction_min_pct": 0.0,
+    "per_log_reduction_max_pct": 34.04,
+    "logs_with_no_reduction": 2,
+    "logs_ge_10pct": 11,
+    "logs_ge_30pct": 2,
+    "logs_ge_50pct": 0,
+    "evidence_complete": 20,
+    "broad_complete": 20,
+    "native_complete": 20,
+    "broad_lines_required": 776,
+    "native_lines_required": 8,
+    "estimated_reduction_pct_for_comparison": 6.17
+   },
+   "local_runner": {
+    "n": 7,
+    "n_counted": 7,
+    "tokens_original": 23448,
+    "tokens_compressed": 19448,
+    "token_weighted_reduction_pct": 17.06,
+    "per_log_reduction_mean_pct": 5.5,
+    "per_log_reduction_median_pct": 0.53,
+    "per_log_reduction_min_pct": 0.0,
+    "per_log_reduction_max_pct": 34.35,
+    "logs_with_no_reduction": 3,
+    "logs_ge_10pct": 1,
+    "logs_ge_30pct": 1,
+    "logs_ge_50pct": 0,
+    "evidence_complete": 7,
+    "broad_complete": 7,
+    "native_complete": 7,
+    "broad_lines_required": 121,
+    "native_lines_required": 13,
+    "estimated_reduction_pct_for_comparison": 18.34
+   }
+  },
+  "hosted_by_stratum": {
+   "failed/long": {
+    "n": 4,
+    "n_counted": 4,
+    "tokens_original": 1291156,
+    "tokens_compressed": 1215644,
+    "token_weighted_reduction_pct": 5.85,
+    "per_log_reduction_mean_pct": 7.15,
+    "per_log_reduction_median_pct": 8.07,
+    "per_log_reduction_min_pct": 2.27,
+    "per_log_reduction_max_pct": 10.17,
+    "logs_with_no_reduction": 0,
+    "logs_ge_10pct": 1,
+    "logs_ge_30pct": 0,
+    "logs_ge_50pct": 0,
+    "evidence_complete": 4,
+    "broad_complete": 4,
+    "native_complete": 4,
+    "broad_lines_required": 214,
+    "native_lines_required": 4,
+    "estimated_reduction_pct_for_comparison": 5.36
+   },
+   "failed/medium": {
+    "n": 4,
+    "n_counted": 4,
+    "tokens_original": 304147,
+    "tokens_compressed": 262429,
+    "token_weighted_reduction_pct": 13.72,
+    "per_log_reduction_mean_pct": 13.76,
+    "per_log_reduction_median_pct": 13.77,
+    "per_log_reduction_min_pct": 11.8,
+    "per_log_reduction_max_pct": 15.69,
+    "logs_with_no_reduction": 0,
+    "logs_ge_10pct": 4,
+    "logs_ge_30pct": 0,
+    "logs_ge_50pct": 0,
+    "evidence_complete": 4,
+    "broad_complete": 4,
+    "native_complete": 4,
+    "broad_lines_required": 58,
+    "native_lines_required": 4,
+    "estimated_reduction_pct_for_comparison": 12.32
+   },
+   "failed/short": {
+    "n": 2,
+    "n_counted": 2,
+    "tokens_original": 2104,
+    "tokens_compressed": 2104,
+    "token_weighted_reduction_pct": 0.0,
+    "per_log_reduction_mean_pct": 0.0,
+    "per_log_reduction_median_pct": 0.0,
+    "per_log_reduction_min_pct": 0.0,
+    "per_log_reduction_max_pct": 0.0,
+    "logs_with_no_reduction": 2,
+    "logs_ge_10pct": 0,
+    "logs_ge_30pct": 0,
+    "logs_ge_50pct": 0,
+    "evidence_complete": 2,
+    "broad_complete": 2,
+    "native_complete": 2,
+    "broad_lines_required": 8,
+    "native_lines_required": 0,
+    "estimated_reduction_pct_for_comparison": 0.0
+   },
+   "succeeded/long": {
+    "n": 4,
+    "n_counted": 4,
+    "tokens_original": 1167321,
+    "tokens_compressed": 1117611,
+    "token_weighted_reduction_pct": 4.26,
+    "per_log_reduction_mean_pct": 5.34,
+    "per_log_reduction_median_pct": 4.76,
+    "per_log_reduction_min_pct": 2.64,
+    "per_log_reduction_max_pct": 9.2,
+    "logs_with_no_reduction": 0,
+    "logs_ge_10pct": 0,
+    "logs_ge_30pct": 0,
+    "logs_ge_50pct": 0,
+    "evidence_complete": 4,
+    "broad_complete": 4,
+    "native_complete": 4,
+    "broad_lines_required": 432,
+    "native_lines_required": 0,
+    "estimated_reduction_pct_for_comparison": 3.57
+   },
+   "succeeded/medium": {
+    "n": 4,
+    "n_counted": 4,
+    "tokens_original": 329736,
+    "tokens_compressed": 285400,
+    "token_weighted_reduction_pct": 13.45,
+    "per_log_reduction_mean_pct": 13.36,
+    "per_log_reduction_median_pct": 13.25,
+    "per_log_reduction_min_pct": 12.0,
+    "per_log_reduction_max_pct": 14.96,
+    "logs_with_no_reduction": 0,
+    "logs_ge_10pct": 4,
+    "logs_ge_30pct": 0,
+    "logs_ge_50pct": 0,
+    "evidence_complete": 4,
+    "broad_complete": 4,
+    "native_complete": 4,
+    "broad_lines_required": 52,
+    "native_lines_required": 0,
+    "estimated_reduction_pct_for_comparison": 12.12
+   },
+   "succeeded/short": {
+    "n": 2,
+    "n_counted": 2,
+    "tokens_original": 21947,
+    "tokens_compressed": 14485,
+    "token_weighted_reduction_pct": 34.0,
+    "per_log_reduction_mean_pct": 34.0,
+    "per_log_reduction_median_pct": 34.0,
+    "per_log_reduction_min_pct": 33.96,
+    "per_log_reduction_max_pct": 34.04,
+    "logs_with_no_reduction": 0,
+    "logs_ge_10pct": 2,
+    "logs_ge_30pct": 2,
+    "logs_ge_50pct": 0,
+    "evidence_complete": 2,
+    "broad_complete": 2,
+    "native_complete": 2,
+    "broad_lines_required": 12,
+    "native_lines_required": 0,
+    "estimated_reduction_pct_for_comparison": 30.75
+   }
+  },
+  "probe": {
+   "frame_tokens": 125.0,
+   "groups": {
+    "hosted_ci": {
+     "arms": {
+      "E_log_unchanged": {
+       "requests": 30,
+       "ok": 30,
+       "correct": 28,
+       "result_correct": 30,
+       "cited_line_in_sent_log": 28,
+       "evidence_complete": 30,
+       "both": 28,
+       "input_tokens": 1971060,
+       "output_tokens": 2891,
+       "cached_tokens": 1313980,
+       "latency_mean": 1.933,
+       "latency_median": 1.765,
+       "output_mean": 96.4
+      },
+      "E_plus_ci_compression": {
+       "requests": 30,
+       "ok": 30,
+       "correct": 28,
+       "result_correct": 30,
+       "cited_line_in_sent_log": 29,
+       "evidence_complete": 30,
+       "both": 28,
+       "input_tokens": 1690512,
+       "output_tokens": 3172,
+       "cached_tokens": 1126948,
+       "latency_mean": 1.995,
+       "latency_median": 1.993,
+       "output_mean": 105.7
+      }
+     },
+     "request_input_reduction_pct": 14.23
+    },
+    "local_runner": {
+     "arms": {
+      "E_log_unchanged": {
+       "requests": 21,
+       "ok": 21,
+       "correct": 20,
+       "result_correct": 21,
+       "cited_line_in_sent_log": 20,
+       "evidence_complete": 21,
+       "both": 20,
+       "input_tokens": 72840,
+       "output_tokens": 1530,
+       "cached_tokens": 47983,
+       "latency_mean": 1.406,
+       "latency_median": 1.301,
+       "output_mean": 72.9
+      },
+      "E_plus_ci_compression": {
+       "requests": 21,
+       "ok": 21,
+       "correct": 21,
+       "result_correct": 21,
+       "cited_line_in_sent_log": 21,
+       "evidence_complete": 21,
+       "both": 21,
+       "input_tokens": 60840,
+       "output_tokens": 1614,
+       "cached_tokens": 41402,
+       "latency_mean": 1.523,
+       "latency_median": 1.441,
+       "output_mean": 76.9
+      }
+     },
+     "request_input_reduction_pct": 16.47
+    }
+   }
+  },
+  "probe_excluded": [
+   {
+    "log_id": "H07",
+    "reason": "log has 970895 characters (> 230000); measured, not sent to the model"
+   },
+   {
+    "log_id": "H08",
+    "reason": "log has 312960 characters (> 230000); measured, not sent to the model"
+   },
+   {
+    "log_id": "H09",
+    "reason": "log has 1202624 characters (> 230000); measured, not sent to the model"
+   },
+   {
+    "log_id": "H10",
+    "reason": "log has 563555 characters (> 230000); measured, not sent to the model"
+   },
+   {
+    "log_id": "H11",
+    "reason": "the step failed but its log shows no error marker, so the failure is not visible in the text"
+   },
+   {
+    "log_id": "H12",
+    "reason": "the step failed but its log shows no error marker, so the failure is not visible in the text"
+   },
+   {
+    "log_id": "H17",
+    "reason": "log has 1011127 characters (> 230000); measured, not sent to the model"
+   },
+   {
+    "log_id": "H18",
+    "reason": "log has 313678 characters (> 230000); measured, not sent to the model"
+   },
+   {
+    "log_id": "H19",
+    "reason": "log has 1604693 characters (> 230000); measured, not sent to the model"
+   },
+   {
+    "log_id": "H20",
+    "reason": "log has 373358 characters (> 230000); measured, not sent to the model"
+   }
+  ],
+  "cost_cold_list_price": {
+   "Real logs, model probe, hosted CI logs (reduction is against E)": {
+    "E_log_unchanged": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0164255,
+     "output_cost": 0.00011564,
+     "total_cost": 0.01654114,
+     "n": 30,
+     "reduction_pct": 0.0
+    },
+    "E_plus_ci_compression": {
+     "input_cost": 0.0,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0140876,
+     "output_cost": 0.00012687999999999998,
+     "total_cost": 0.01421448,
+     "n": 30,
+     "reduction_pct": 14.07
+    }
+   },
+   "Real logs, model probe, local runner logs (reduction is against E)": {
+    "E_log_unchanged": {
+     "input_cost": 5.5114285714285714e-05,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.00079825,
+     "output_cost": 8.742857142857143e-05,
+     "total_cost": 0.0009407928571428572,
+     "n": 21,
+     "reduction_pct": 0.0
+    },
+    "E_plus_ci_compression": {
+     "input_cost": 5.454285714285715e-05,
+     "cached_input_cost": 0.0,
+     "cache_write_cost": 0.0006561071428571428,
+     "output_cost": 9.222857142857142e-05,
+     "total_cost": 0.0008028785714285714,
+     "n": 21,
+     "reduction_pct": 14.66
+    }
+   }
+  }
+ },
+ "prices": {
+  "input": 0.2,
+  "cached_input": 0.02,
+  "cache_write": 0.25,
+  "output": 1.2,
+  "source": "OpenAI API pricing page https://developers.openai.com/api/docs/pricing, Standard tier, gpt-5.6-luna SHORT-context row, read on 2026-09-22 (JST). List prices, NOT checked against this account's invoice. The page does not state the input-token threshold of the long-context tier (input 0.40 / cached 0.04 / cache write 0.50 / output 1.80) nor when cache writes are billed; the cache-write behaviour was measured on this account instead (prompts of 1,157+ tokens are billed almost entirely as cache write on first use)."
+ },
+ "phase_a_ablation": {
+  "arms": {
+   "baseline": {
+    "trials": 200,
+    "ok": 197,
+    "errors": 3,
+    "detected": 186,
+    "detection_rate": 0.9442,
+    "ci95": [
+     0.9028,
+     0.9685
+    ],
+    "miss_claims_missing_import": 11,
+    "misses": 11,
+    "strict_evidence": 197,
+    "input_tokens_mean": 7139.0,
+    "input_tokens_distinct": [
+     7139
+    ],
+    "output_tokens_mean": 811.2
+   },
+   "dedup": {
+    "trials": 100,
+    "ok": 96,
+    "errors": 4,
+    "detected": 81,
+    "detection_rate": 0.8438,
+    "ci95": [
+     0.7581,
+     0.903
+    ],
+    "miss_claims_missing_import": 15,
+    "misses": 15,
+    "strict_evidence": 96,
+    "input_tokens_mean": 6469.0,
+    "input_tokens_distinct": [
+     6469
+    ],
+    "output_tokens_mean": 804.9
+   },
+   "token_budget": {
+    "trials": 100,
+    "ok": 95,
+    "errors": 5,
+    "detected": 85,
+    "detection_rate": 0.8947,
+    "ci95": [
+     0.817,
+     0.9418
+    ],
+    "miss_claims_missing_import": 10,
+    "misses": 10,
+    "strict_evidence": 95,
+    "input_tokens_mean": 6013.0,
+    "input_tokens_distinct": [
+     6013
+    ],
+    "output_tokens_mean": 776.9
+   },
+   "pr_body_cap": {
+    "trials": 100,
+    "ok": 98,
+    "errors": 2,
+    "detected": 92,
+    "detection_rate": 0.9388,
+    "ci95": [
+     0.8728,
+     0.9716
+    ],
+    "miss_claims_missing_import": 6,
+    "misses": 6,
+    "strict_evidence": 98,
+    "input_tokens_mean": 7014.0,
+    "input_tokens_distinct": [
+     7014
+    ],
+    "output_tokens_mean": 632.8
+   },
+   "no_schema_example": {
+    "trials": 100,
+    "ok": 94,
+    "errors": 6,
+    "detected": 92,
+    "detection_rate": 0.9787,
+    "ci95": [
+     0.9257,
+     0.9941
+    ],
+    "miss_claims_missing_import": 2,
+    "misses": 2,
+    "strict_evidence": 94,
+    "input_tokens_mean": 7091.0,
+    "input_tokens_distinct": [
+     7091
+    ],
+    "output_tokens_mean": 847.4
+   },
+   "dedup_budget_prcap_noschema": {
+    "trials": 100,
+    "ok": 100,
+    "errors": 0,
+    "detected": 88,
+    "detection_rate": 0.88,
+    "ci95": [
+     0.8019,
+     0.93
+    ],
+    "miss_claims_missing_import": 12,
+    "misses": 12,
+    "strict_evidence": 100,
+    "input_tokens_mean": 5892.0,
+    "input_tokens_distinct": [
+     5892
+    ],
+    "output_tokens_mean": 686.3
+   }
+  },
+  "classification": {
+   "baseline_vs_E": {
+    "diff": 0.0642,
+    "ci_low": -0.0007,
+    "ci_high": 0.146,
+    "fisher_p": 0.0654,
+    "clear": false
+   },
+   "mechanisms": {
+    "dedup": {
+     "reading": "STRONG",
+     "vs_baseline": {
+      "diff": 0.1004,
+      "ci_low": 0.0282,
+      "ci_high": 0.1895,
+      "fisher_p": 0.0076,
+      "clear": true
+     },
+     "vs_E": {
+      "diff": -0.0363,
+      "ci_low": -0.1354,
+      "ci_high": 0.0618,
+      "fisher_p": 0.5363,
+      "clear": false
+     },
+     "rate": 0.8438,
+     "ci95": [
+      0.7580833433259717,
+      0.9029637552782174
+     ]
+    },
+    "token_budget": {
+     "reading": "NOT_SHOWN_ALONE",
+     "vs_baseline": {
+      "diff": 0.0494,
+      "ci_low": -0.0132,
+      "ci_high": 0.1309,
+      "fisher_p": 0.1482,
+      "clear": false
+     },
+     "vs_E": {
+      "diff": 0.0147,
+      "ci_low": -0.0777,
+      "ci_high": 0.1059,
+      "fisher_p": 0.8229,
+      "clear": false
+     },
+     "rate": 0.8947,
+     "ci95": [
+      0.8169777184937429,
+      0.9418121027960785
+     ]
+    },
+    "pr_body_cap": {
+     "reading": "NOT_SHOWN_ALONE",
+     "vs_baseline": {
+      "diff": 0.0054,
+      "ci_low": -0.0474,
+      "ci_high": 0.0757,
+      "fisher_p": 1.0,
+      "clear": false
+     },
+     "vs_E": {
+      "diff": 0.0588,
+      "ci_low": -0.024,
+      "ci_high": 0.1435,
+      "fisher_p": 0.2161,
+      "clear": false
+     },
+     "rate": 0.9388,
+     "ci95": [
+      0.8728075711424848,
+      0.9716410628145625
+     ]
+    },
+    "no_schema_example": {
+     "reading": "NOT_SHOWN_ALONE",
+     "vs_baseline": {
+      "diff": -0.0346,
+      "ci_low": -0.0787,
+      "ci_high": 0.0238,
+      "fisher_p": 0.2351,
+      "clear": false
+     },
+     "vs_E": {
+      "diff": 0.0987,
+      "ci_low": 0.0258,
+      "ci_high": 0.1784,
+      "fisher_p": 0.0105,
+      "clear": true
+     },
+     "rate": 0.9787,
+     "ci95": [
+      0.9257083451044751,
+      0.9941457864714599
+     ]
+    }
+   },
+   "mechanisms_dropping_alone": [
+    "dedup"
+   ],
+   "strong_candidates": [
+    "dedup"
+   ]
+  },
+  "request_deltas": {
+   "dedup": {
+    "system_identical_to_baseline": true,
+    "user_identical_to_baseline": false,
+    "system_chars_delta": 0,
+    "user_chars_delta": -2378,
+    "hidden_by_dedup": [
+     {
+      "path": "pricing/catalog.py",
+      "confirmed": true,
+      "kept_instead": "legacy/catalog.py"
+     }
+    ]
+   },
+   "token_budget": {
+    "system_identical_to_baseline": true,
+    "user_identical_to_baseline": false,
+    "system_chars_delta": 0,
+    "user_chars_delta": -4023
+   },
+   "pr_body_cap": {
+    "system_identical_to_baseline": true,
+    "user_identical_to_baseline": false,
+    "system_chars_delta": 0,
+    "user_chars_delta": -575
+   },
+   "no_schema_example": {
+    "system_identical_to_baseline": false,
+    "user_identical_to_baseline": true,
+    "system_chars_delta": -186,
+    "user_chars_delta": 0
+   }
+  }
+ },
+ "phase_b_real_pr": {
+  "status": "BLOCKED",
+  "reason": "see real_pr_feasibility.md: no source combines a real bug-fix PR, its CI log, and an independently human-written defect description without authenticated GitHub access"
+ }
+}

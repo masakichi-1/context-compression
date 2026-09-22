@@ -1,0 +1,64 @@
+{
+ "runs": [
+  "Run1",
+  "Run2",
+  "Run3"
+ ],
+ "n_runs": 3,
+ "arms": {
+  "baseline": {
+   "letter": "A",
+   "n": 45,
+   "n_strict_recorded": 45,
+   "input_tokens_mean": 6029.0,
+   "reduction_per_run_pct": [
+    null,
+    null,
+    null
+   ],
+   "reduction_mean_pct": null,
+   "detected": 44,
+   "detection_n": 45,
+   "evidence_as_before": 45,
+   "evidence_strict": 45,
+   "both": 44,
+   "strict_n": 45,
+   "lost_kinds": {},
+   "cases_losing_evidence_strict": [],
+   "cases_losing_evidence_as_before": [],
+   "output_tokens_mean": 346.0,
+   "latency_s_mean": 3.882
+  },
+  "dedup_budget_prcap_noschema": {
+   "letter": "E",
+   "n": 45,
+   "n_strict_recorded": 45,
+   "input_tokens_mean": 5119.6,
+   "reduction_per_run_pct": [
+    15.08,
+    15.08,
+    15.08
+   ],
+   "reduction_mean_pct": 15.08,
+   "detected": 45,
+   "detection_n": 45,
+   "evidence_as_before": 45,
+   "evidence_strict": 45,
+   "both": 45,
+   "strict_n": 45,
+   "lost_kinds": {},
+   "cases_losing_evidence_strict": [],
+   "cases_losing_evidence_as_before": [],
+   "output_tokens_mean": 419.4,
+   "latency_s_mean": 4.859
+  }
+ },
+ "best_reduction_with_strict_evidence_and_no_detection_loss": [
+  15.08,
+  "dedup_budget_prcap_noschema"
+ ],
+ "best_reduction_with_strict_evidence_only": [
+  15.08,
+  "dedup_budget_prcap_noschema"
+ ]
+}

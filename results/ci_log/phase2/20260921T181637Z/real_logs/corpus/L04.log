@@ -1,0 +1,400 @@
+        from humanoid_ai.objectrecognition import features
+        from humanoid_ai.objectrecognition.classifier import LinearProbeClassifier
+    
+        ckpt = Path("out/objectrecognition_v1_final/classifier")
+        if not ckpt.with_suffix(".pkl").exists():
+            pytest.skip("out/objectrecognition_v1_final/ checkpoint not present")
+        photo_path = Path("data/objectrecognition/test/Apple/000336.jpg")
+        if not photo_path.exists():
+            pytest.skip("objectrecognition Apple test data not present")
+    
+        photo = np.asarray(Image.open(photo_path).convert("RGB").resize((256, 256)), dtype=np.uint8)
+        env = ManipulationEnv(SceneSpec(objects=[ObjectSpec(name="box", texture_rgb=photo)],
+                                        classify_camera=default_classify_camera()))
+        features.use_backbone("clip_vit_b_32_laion2b")
+        clf = LinearProbeClassifier.load(ckpt)
+        per = ManipPerception(env, method="classify", classifier=clf,
+                              classifier_backbone="clip_vit_b_32_laion2b")
+        try:
+>           dets = per.detect()
+                   ^^^^^^^^^^^^
+
+tests\test_manipulation.py:590: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+humanoid_ai\manipulation\perceive.py:178: in detect
+    return self._detect_classify(rgb=rgb, seg=seg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+humanoid_ai\manipulation\perceive.py:317: in _detect_classify
+    rec = self.classifier.predict(features.embed(padded), top_k=1)
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+humanoid_ai\objectrecognition\features.py:179: in embed
+    _load()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _load() -> None:
+        global _backbone, _preprocess, _embed_dim
+        if _backbone is not None:
+            return
+        with _lock:
+            if _backbone is not None:
+                return
+            import torch
+    
+            spec = BACKBONES[_active_name]
+            torch.set_num_threads(1)
+            if spec["family"] == "torchvision":
+                import torchvision.models as tvm
+    
+                weights_enum = getattr(tvm, spec["weights"])
+                weights = weights_enum.IMAGENET1K_V1
+                net = getattr(tvm, spec["ctor"])(weights=weights)
+                spec["strip"](net)
+                net.eval()
+                _preprocess = weights.transforms()
+                _backbone = net
+            elif spec["family"] == "open_clip":
+>               import open_clip
+E               ModuleNotFoundError: No module named 'open_clip'
+
+humanoid_ai\objectrecognition\features.py:143: ModuleNotFoundError
+____________ test_perceive_and_grasp_by_recognition_full_pipeline _____________
+
+    @_g1
+    def test_perceive_and_grasp_by_recognition_full_pipeline():
+        """Benchmark 5's actual physical payoff: real camera image -> real
+        classifier ("Apple", not any scene ground truth) -> reach -> grasp ->
+        lift, all driven by the classifier's own output. ``want_label="Apple"``
+        is a CLASSIFIER class name, not this scene's object name ("box") --
+        ``perceive_and_grasp_by_recognition`` is what maps one to the other via
+        the matching Detection's geom_id (see its own docstring for why that
+        mapping is unavoidable, not a workaround). This is the real, physical,
+        non-GT-shortcut version of the pick loop every other manipulation test in
+        this file exercises with ``want_label="box"`` (the scene's own name)."""
+        from pathlib import Path
+    
+        from PIL import Image
+    
+        from humanoid_ai.manipulation import (
+            ManipPerception, ManipulationEnv, ManipulationSkills,
+            perceive_and_grasp_by_recognition,
+        )
+        from humanoid_ai.manipulation.scene import ObjectSpec, SceneSpec, default_classify_camera
+        from humanoid_ai.objectrecognition import features
+        from humanoid_ai.objectrecognition.classifier import LinearProbeClassifier
+    
+        ckpt = Path("out/objectrecognition_v1_final/classifier")
+        if not ckpt.with_suffix(".pkl").exists():
+            pytest.skip("out/objectrecognition_v1_final/ checkpoint not present")
+        photo_path = Path("data/objectrecognition/test/Apple/000336.jpg")
+        if not photo_path.exists():
+            pytest.skip("objectrecognition Apple test data not present")
+    
+        photo = np.asarray(Image.open(photo_path).convert("RGB").resize((256, 256)), dtype=np.uint8)
+        env = ManipulationEnv(SceneSpec(objects=[ObjectSpec(name="box", texture_rgb=photo)],
+                                        classify_camera=default_classify_camera()))
+        features.use_backbone("clip_vit_b_32_laion2b")
+        clf = LinearProbeClassifier.load(ckpt)
+        per = ManipPerception(env, method="classify", classifier=clf,
+                              classifier_backbone="clip_vit_b_32_laion2b")
+        skills = ManipulationSkills(env, side="right")
+        try:
+>           result = perceive_and_grasp_by_recognition(
+                env, skills, want_label="Apple", classifier=clf,
+                classifier_backbone="clip_vit_b_32_laion2b", side="right", perception=per)
+
+tests\test_manipulation.py:644: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+humanoid_ai\manipulation\perceive.py:482: in perceive_and_grasp_by_recognition
+    res = per.perceive()
+          ^^^^^^^^^^^^^^
+humanoid_ai\manipulation\perceive.py:371: in perceive
+    dets = self.detect(seg=seg_r)
+           ^^^^^^^^^^^^^^^^^^^^^^
+humanoid_ai\manipulation\perceive.py:178: in detect
+    return self._detect_classify(rgb=rgb, seg=seg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+humanoid_ai\manipulation\perceive.py:317: in _detect_classify
+    rec = self.classifier.predict(features.embed(padded), top_k=1)
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+humanoid_ai\objectrecognition\features.py:179: in embed
+    _load()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _load() -> None:
+        global _backbone, _preprocess, _embed_dim
+        if _backbone is not None:
+            return
+        with _lock:
+            if _backbone is not None:
+                return
+            import torch
+    
+            spec = BACKBONES[_active_name]
+            torch.set_num_threads(1)
+            if spec["family"] == "torchvision":
+                import torchvision.models as tvm
+    
+                weights_enum = getattr(tvm, spec["weights"])
+                weights = weights_enum.IMAGENET1K_V1
+                net = getattr(tvm, spec["ctor"])(weights=weights)
+                spec["strip"](net)
+                net.eval()
+                _preprocess = weights.transforms()
+                _backbone = net
+            elif spec["family"] == "open_clip":
+>               import open_clip
+E               ModuleNotFoundError: No module named 'open_clip'
+
+humanoid_ai\objectrecognition\features.py:143: ModuleNotFoundError
+_ test_classify_detect_without_classify_camera_still_works_but_low_confidence _
+
+    @_g1
+    def test_classify_detect_without_classify_camera_still_works_but_low_confidence():
+        """No ``classify_camera`` set (the pre-existing, still-supported fallback)
+        -- classification runs off the primary camera's own (far, steep-angle)
+        view. Doesn't assert a specific label (that's the whole point: it isn't
+        reliable from this camera, see the test above), only that the mechanism
+        still runs cleanly and returns a well-formed, honest result -- never a
+        silent GT passthrough."""
+        from pathlib import Path
+    
+        from PIL import Image
+    
+        from humanoid_ai.manipulation import ManipPerception, ManipulationEnv
+        from humanoid_ai.manipulation.scene import ObjectSpec, SceneSpec
+        from humanoid_ai.objectrecognition import features
+        from humanoid_ai.objectrecognition.classifier import LinearProbeClassifier
+    
+        ckpt = Path("out/objectrecognition_v1_final/classifier")
+        if not ckpt.with_suffix(".pkl").exists():
+            pytest.skip("out/objectrecognition_v1_final/ checkpoint not present")
+        photo_path = Path("data/objectrecognition/test/Apple/000336.jpg")
+        if not photo_path.exists():
+            pytest.skip("objectrecognition Apple test data not present")
+    
+        photo = np.asarray(Image.open(photo_path).convert("RGB").resize((256, 256)), dtype=np.uint8)
+        env = ManipulationEnv(SceneSpec(objects=[ObjectSpec(name="box", texture_rgb=photo)]))
+        features.use_backbone("clip_vit_b_32_laion2b")
+        clf = LinearProbeClassifier.load(ckpt)
+        per = ManipPerception(env, method="classify", classifier=clf,
+                              classifier_backbone="clip_vit_b_32_laion2b")
+        try:
+>           dets = per.detect()
+                   ^^^^^^^^^^^^
+
+tests\test_manipulation.py:687: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+humanoid_ai\manipulation\perceive.py:178: in detect
+    return self._detect_classify(rgb=rgb, seg=seg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+humanoid_ai\manipulation\perceive.py:317: in _detect_classify
+    rec = self.classifier.predict(features.embed(padded), top_k=1)
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+humanoid_ai\objectrecognition\features.py:179: in embed
+    _load()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _load() -> None:
+        global _backbone, _preprocess, _embed_dim
+        if _backbone is not None:
+            return
+        with _lock:
+            if _backbone is not None:
+                return
+            import torch
+    
+            spec = BACKBONES[_active_name]
+            torch.set_num_threads(1)
+            if spec["family"] == "torchvision":
+                import torchvision.models as tvm
+    
+                weights_enum = getattr(tvm, spec["weights"])
+                weights = weights_enum.IMAGENET1K_V1
+                net = getattr(tvm, spec["ctor"])(weights=weights)
+                spec["strip"](net)
+                net.eval()
+                _preprocess = weights.transforms()
+                _backbone = net
+            elif spec["family"] == "open_clip":
+>               import open_clip
+E               ModuleNotFoundError: No module named 'open_clip'
+
+humanoid_ai\objectrecognition\features.py:143: ModuleNotFoundError
+__________________________ test_embed_shape_and_norm __________________________
+
+    def test_embed_shape_and_norm():
+>       e = embed(_solid((200, 30, 30)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_objectrecognition.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+humanoid_ai\objectrecognition\features.py:179: in embed
+    _load()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _load() -> None:
+        global _backbone, _preprocess, _embed_dim
+        if _backbone is not None:
+            return
+        with _lock:
+            if _backbone is not None:
+                return
+            import torch
+    
+            spec = BACKBONES[_active_name]
+            torch.set_num_threads(1)
+            if spec["family"] == "torchvision":
+                import torchvision.models as tvm
+    
+                weights_enum = getattr(tvm, spec["weights"])
+                weights = weights_enum.IMAGENET1K_V1
+                net = getattr(tvm, spec["ctor"])(weights=weights)
+                spec["strip"](net)
+                net.eval()
+                _preprocess = weights.transforms()
+                _backbone = net
+            elif spec["family"] == "open_clip":
+>               import open_clip
+E               ModuleNotFoundError: No module named 'open_clip'
+
+humanoid_ai\objectrecognition\features.py:143: ModuleNotFoundError
+_______________________ test_embed_batch_matches_single _______________________
+
+    def test_embed_batch_matches_single():
+        imgs = [_solid((200, 30, 30)), _solid((30, 30, 200))]
+>       single = np.stack([embed(i) for i in imgs])
+                           ^^^^^^^^
+
+tests\test_objectrecognition.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+humanoid_ai\objectrecognition\features.py:179: in embed
+    _load()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _load() -> None:
+        global _backbone, _preprocess, _embed_dim
+        if _backbone is not None:
+            return
+        with _lock:
+            if _backbone is not None:
+                return
+            import torch
+    
+            spec = BACKBONES[_active_name]
+            torch.set_num_threads(1)
+            if spec["family"] == "torchvision":
+                import torchvision.models as tvm
+    
+                weights_enum = getattr(tvm, spec["weights"])
+                weights = weights_enum.IMAGENET1K_V1
+                net = getattr(tvm, spec["ctor"])(weights=weights)
+                spec["strip"](net)
+                net.eval()
+                _preprocess = weights.transforms()
+                _backbone = net
+            elif spec["family"] == "open_clip":
+>               import open_clip
+E               ModuleNotFoundError: No module named 'open_clip'
+
+humanoid_ai\objectrecognition\features.py:143: ModuleNotFoundError
+_________________ test_use_backbone_rejects_switch_after_load _________________
+
+    def test_use_backbone_rejects_switch_after_load():
+>       embed(_solid((10, 10, 10)))   # ensures a backbone is loaded (mobilenet_v3_small, the default)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_objectrecognition.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+humanoid_ai\objectrecognition\features.py:179: in embed
+    _load()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _load() -> None:
+        global _backbone, _preprocess, _embed_dim
+        if _backbone is not None:
+            return
+        with _lock:
+            if _backbone is not None:
+                return
+            import torch
+    
+            spec = BACKBONES[_active_name]
+            torch.set_num_threads(1)
+            if spec["family"] == "torchvision":
+                import torchvision.models as tvm
+    
+                weights_enum = getattr(tvm, spec["weights"])
+                weights = weights_enum.IMAGENET1K_V1
+                net = getattr(tvm, spec["ctor"])(weights=weights)
+                spec["strip"](net)
+                net.eval()
+                _preprocess = weights.transforms()
+                _backbone = net
+            elif spec["family"] == "open_clip":
+>               import open_clip
+E               ModuleNotFoundError: No module named 'open_clip'
+
+humanoid_ai\objectrecognition\features.py:143: ModuleNotFoundError
+___________ test_embed_discriminates_distinct_colors_via_classifier ___________
+
+    def test_embed_discriminates_distinct_colors_via_classifier():
+        """End-to-end sanity: two trivially distinct solid colours, few-shot fit, correct predict."""
+>       red_support = embed_batch([_solid((220, 20, 20)) for _ in range(5)])
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_objectrecognition.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+humanoid_ai\objectrecognition\features.py:191: in embed_batch
+    _load()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _load() -> None:
+        global _backbone, _preprocess, _embed_dim
+        if _backbone is not None:
+            return
+        with _lock:
+            if _backbone is not None:
+                return
+            import torch
+    
+            spec = BACKBONES[_active_name]
+            torch.set_num_threads(1)
+            if spec["family"] == "torchvision":
+                import torchvision.models as tvm
+    
+                weights_enum = getattr(tvm, spec["weights"])
+                weights = weights_enum.IMAGENET1K_V1
+                net = getattr(tvm, spec["ctor"])(weights=weights)
+                spec["strip"](net)
+                net.eval()
+                _preprocess = weights.transforms()
+                _backbone = net
+            elif spec["family"] == "open_clip":
+>               import open_clip
+E               ModuleNotFoundError: No module named 'open_clip'
+
+humanoid_ai\objectrecognition\features.py:143: ModuleNotFoundError
+============================== warnings summary ===============================
+tests/test_language_train_resume_vocab_extend.py::test_resume_from_with_safe_vocab_extension
+  C:\Users\dev\Desktop\HumanoidAI\scripts\rlm_train.py:162: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:823.)
+    ep_loss += float(out_.loss)
+
+tests/test_manipulation.py::test_classify_detect_real_checkpoint_with_classify_camera_succeeds
+tests/test_manipulation.py::test_perceive_and_grasp_by_recognition_full_pipeline
+tests/test_manipulation.py::test_classify_detect_without_classify_camera_still_works_but_low_confidence
+  C:\Users\dev\AppData\Local\Programs\Python\Python314\Lib\site-packages\sklearn\base.py:525: InconsistentVersionWarning: Trying to unpickle estimator LogisticRegression from version 1.9.1 when using version 1.9.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_manipulation.py::test_classify_detect_uses_real_classifier_not_scene_ground_truth
+FAILED tests/test_manipulation.py::test_classify_detect_real_checkpoint_with_classify_camera_succeeds
+FAILED tests/test_manipulation.py::test_perceive_and_grasp_by_recognition_full_pipeline
+FAILED tests/test_manipulation.py::test_classify_detect_without_classify_camera_still_works_but_low_confidence
+FAILED tests/test_objectrecognition.py::test_embed_shape_and_norm - ModuleNot...
+FAILED tests/test_objectrecognition.py::test_embed_batch_matches_single - Mod...
+FAILED tests/test_objectrecognition.py::test_use_backbone_rejects_switch_after_load
+FAILED tests/test_objectrecognition.py::test_embed_discriminates_distinct_colors_via_classifier
+8 failed, 1688 passed, 2 skipped, 1 xfailed, 4 warnings in 3014.44s (0:50:14)

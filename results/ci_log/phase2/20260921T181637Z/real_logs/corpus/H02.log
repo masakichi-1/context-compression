@@ -1,0 +1,337 @@
+2026-09-21T17:06:36.0023306Z ##[section]Starting: Skip
+2026-09-21T17:06:36.2132097Z ##[section]Starting: Initialize job
+2026-09-21T17:06:36.2136784Z Agent name: 'Azure Pipelines 17'
+2026-09-21T17:06:36.2137466Z Agent machine name: 'runnervmg34hb'
+2026-09-21T17:06:36.2137788Z Current agent version: '5.279.0'
+2026-09-21T17:06:36.2166593Z ##[group]Runner Image Provisioner
+2026-09-21T17:06:36.2166925Z Hosted Compute Agent
+2026-09-21T17:06:36.2167275Z Version: 20260828.587
+2026-09-21T17:06:36.2167602Z Commit: abac92662cab4cc7352de4f9f9d2e2419aad9c29
+2026-09-21T17:06:36.2167938Z Build Date: 2026-08-28T16:44:25Z
+2026-09-21T17:06:36.2168265Z Worker ID: {cee1a25a-a6bb-41b7-b26a-71f2bb4705a2}
+2026-09-21T17:06:36.2168554Z Azure Region: westus
+2026-09-21T17:06:36.2168815Z ##[endgroup]
+2026-09-21T17:06:36.2174357Z ##[group]_internal_runner_telemetry
+2026-09-21T17:06:36.2174875Z ProcessLifetimeId: e82371e1-16af-4564-98e9-856786cf69b2
+2026-09-21T17:06:36.2175204Z Azure Region: westus
+2026-09-21T17:06:36.2175467Z ##[endgroup]
+2026-09-21T17:06:36.2175872Z ##[group]Operating System
+2026-09-21T17:06:36.2176147Z Ubuntu
+2026-09-21T17:06:36.2176379Z 24.04.5
+2026-09-21T17:06:36.2176612Z LTS
+2026-09-21T17:06:36.2176845Z ##[endgroup]
+2026-09-21T17:06:36.2177109Z ##[group]Runner Image
+2026-09-21T17:06:36.2177390Z Image: ubuntu-24.04
+2026-09-21T17:06:36.2177674Z Version: 20260907.300.1
+2026-09-21T17:06:36.2178068Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20260907.300/images/ubuntu/Ubuntu2404-Readme.md
+2026-09-21T17:06:36.2178552Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260907.300
+2026-09-21T17:06:36.2178901Z ##[endgroup]
+2026-09-21T17:06:36.2183999Z Current image version: '20260907.300.1'
+2026-09-21T17:06:36.2797982Z Agent running as: 'vsts'
+2026-09-21T17:06:36.2865414Z Prepare build directory.
+2026-09-21T17:06:36.3135968Z Set build variables.
+2026-09-21T17:06:36.3157362Z Download all required tasks.
+2026-09-21T17:06:36.3256552Z Downloading task: Bash (3.279.0)
+2026-09-21T17:06:38.0370313Z Checking job knob settings.
+2026-09-21T17:06:38.0373171Z    Knob: DockerActionRetries = true Source: $(VSTSAGENT_DOCKER_ACTION_RETRIES) 
+2026-09-21T17:06:38.0373458Z    Knob: AgentToolsDirectory = /opt/hostedtoolcache Source: ${AGENT_TOOLSDIRECTORY} 
+2026-09-21T17:06:38.0374775Z    Knob: UseGitLongPaths = true Source: $(USE_GIT_LONG_PATHS) 
+2026-09-21T17:06:38.0376227Z    Knob: UseNode24withHandlerData = True Source: $(DistributedTask.Agent.UseNode24withHandlerData) 
+2026-09-21T17:06:38.0377755Z    Knob: EnableIssueSourceValidation = true Source: $(ENABLE_ISSUE_SOURCE_VALIDATION) 
+2026-09-21T17:06:38.0378503Z    Knob: AgentEnablePipelineArtifactLargeChunkSize = true Source: $(AGENT_ENABLE_PIPELINEARTIFACT_LARGE_CHUNK_SIZE) 
+2026-09-21T17:06:38.0379457Z    Knob: DecodePercents = false Source: $(DECODE_PERCENTS) 
+2026-09-21T17:06:38.0381413Z    Knob: ContinueAfterCancelProcessTreeKillAttempt = true Source: $(VSTSAGENT_CONTINUE_AFTER_CANCEL_PROCESSTREEKILL_ATTEMPT) 
+2026-09-21T17:06:38.0382038Z    Knob: ProcessHandlerSecureArguments = false Source: $(AZP_75787_ENABLE_NEW_LOGIC) 
+2026-09-21T17:06:38.0382455Z    Knob: ProcessHandlerSecureArguments = false Source: $(AZP_75787_ENABLE_NEW_LOGIC_LOG) 
+2026-09-21T17:06:38.0382860Z    Knob: ProcessHandlerTelemetry = true Source: $(AZP_75787_ENABLE_COLLECT) 
+2026-09-21T17:06:38.0383292Z    Knob: UseNewNodeHandlerTelemetry = True Source: $(DistributedTask.Agent.USENEWNODEHANDLERTELEMETRY) 
+2026-09-21T17:06:38.0383714Z    Knob: ProcessHandlerEnableNewLogic = true Source: $(AZP_75787_ENABLE_NEW_PH_LOGIC) 
+2026-09-21T17:06:38.0384595Z    Knob: EnableResourceMonitorDebugOutput = true Source: $(AZP_ENABLE_RESOURCE_MONITOR_DEBUG_OUTPUT) 
+2026-09-21T17:06:38.0385051Z    Knob: EnableResourceUtilizationWarnings = true Source: $(AZP_ENABLE_RESOURCE_UTILIZATION_WARNINGS) 
+2026-09-21T17:06:38.0385674Z    Knob: IgnoreVSTSTaskLib = true Source: $(AZP_AGENT_IGNORE_VSTSTASKLIB) 
+2026-09-21T17:06:38.0386049Z    Knob: FailJobWhenAgentDies = true Source: $(FAIL_JOB_WHEN_AGENT_DIES) 
+2026-09-21T17:06:38.0386608Z    Knob: EnhancedWorkerCrashHandling = true Source: ${AZP_ENHANCED_WORKER_CRASH_HANDLING} 
+2026-09-21T17:06:38.0387155Z    Knob: CheckForTaskDeprecation = true Source: $(AZP_AGENT_CHECK_FOR_TASK_DEPRECATION) 
+2026-09-21T17:06:38.0387723Z    Knob: CheckIfTaskNodeRunnerIsDeprecated246 = True Source: $(DistributedTask.Agent.CheckIfTaskNodeRunnerIsDeprecated246) 
+2026-09-21T17:06:38.0388198Z    Knob: UseNode20ToStartContainer = True Source: $(DistributedTask.Agent.UseNode20ToStartContainer) 
+2026-09-21T17:06:38.0388653Z    Knob: UseNode24ToStartContainer = True Source: $(DistributedTask.Agent.UseNode24ToStartContainer) 
+2026-09-21T17:06:38.0389286Z    Knob: EnableTimeoutLogFlushing = True Source: $(DistributedTask.Agent.EnableTimeoutLogFlushing) 
+2026-09-21T17:06:38.0389910Z    Knob: LogTaskNameInUserAgent = true Source: $(AZP_AGENT_LOG_TASKNAME_IN_USERAGENT) 
+2026-09-21T17:06:38.0390344Z    Knob: UseFetchFilterInCheckoutTask = true Source: $(AGENT_USE_FETCH_FILTER_IN_CHECKOUT_TASK) 
+2026-09-21T17:06:38.0390820Z    Knob: UseFetchFilterInGitSubmoduleUpdate = True Source: $(DistributedTask.Agent.UseFetchFilterInGitSubmoduleUpdate) 
+2026-09-21T17:06:38.0391358Z    Knob: Rosetta2Warning = true Source: $(ROSETTA2_WARNING) 
+2026-09-21T17:06:38.0392529Z    Knob: AddForceCredentialsToGitCheckout = True Source: $(DistributedTask.Agent.AddForceCredentialsToGitCheckout) 
+2026-09-21T17:06:38.0393166Z    Knob: AddForceCredentialsToGitCheckoutEnhanced = True Source: $(DistributedTask.Agent.AddForceCredentialsToGitCheckoutEnhanced) 
+2026-09-21T17:06:38.0393925Z    Knob: UseLatestTfExe = True Source: $(DistributedTask.Agent.UseLatestTfExe) 
+2026-09-21T17:06:38.0394350Z    Knob: UseSparseCheckoutInCheckoutTask = true Source: $(AGENT_USE_SPARSE_CHECKOUT_IN_CHECKOUT_TASK) 
+2026-09-21T17:06:38.0394923Z    Knob: AgentCDNConnectivityFailWarning = False Source: $(DistributedTask.Agent.AgentCDNConnectivityFailWarning) 
+2026-09-21T17:06:38.0395297Z    Knob: UseEnhancedLogging = true Source: ${AZP_USE_ENHANCED_LOGGING} 
+2026-09-21T17:06:38.0395744Z    Knob: EnableEnhancedContainerDiagnostics = True Source: $(DistributedTask.Agent.EnableEnhancedContainerDiagnostics) 
+2026-09-21T17:06:38.0396214Z    Knob: EnableDockerExecDiagnostics = True Source: $(DistributedTask.Agent.EnableDockerExecDiagnostics) 
+2026-09-21T17:06:38.0396664Z    Knob: UseEnhancedNodeSelection = True Source: $(DistributedTask.Agent.UseEnhancedNodeSelection) 
+2026-09-21T17:06:38.0397092Z Finished checking job knob settings.
+2026-09-21T17:06:38.0969985Z Plugin: 'Test Result Parser plugin' is running in background.
+2026-09-21T17:06:38.0970402Z Plugin: 'Test File Publisher plugin' is running in background.
+2026-09-21T17:06:38.0971197Z Start tracking orphan processes.
+2026-09-21T17:06:38.1229631Z ##[section]Finishing: Initialize job
+2026-09-21T17:06:38.1337550Z ##[section]Async Command Start: DetectDockerContainer
+2026-09-21T17:06:38.1338649Z ##[section]Async Command End: DetectDockerContainer
+2026-09-21T17:06:38.1341187Z ##[section]Async Command Start: DetectDockerContainer
+2026-09-21T17:06:38.1341655Z ##[section]Async Command End: DetectDockerContainer
+2026-09-21T17:06:38.1585081Z ##[section]Starting: Checkout conda-forge/cf-autotick-bot-test-package-feedstock@refs/pull/1844/merge to s
+2026-09-21T17:06:38.1736547Z ==============================================================================
+2026-09-21T17:06:38.1738955Z Task         : Get sources
+2026-09-21T17:06:38.1740292Z Description  : Get sources from a repository. Supports Git, TfsVC, and SVN repositories.
+2026-09-21T17:06:38.1740841Z Version      : 1.0.0
+2026-09-21T17:06:38.1741646Z Author       : Microsoft
+2026-09-21T17:06:38.1742899Z Help         : [More Information](https://go.microsoft.com/fwlink/?LinkId=798199)
+2026-09-21T17:06:38.1743447Z ==============================================================================
+2026-09-21T17:06:38.6408457Z Syncing repository: conda-forge/cf-autotick-bot-test-package-feedstock (GitHub)
+2026-09-21T17:06:39.5292665Z ##[command]git version
+2026-09-21T17:06:39.5336951Z git version 2.55.0
+2026-09-21T17:06:39.5356053Z ##[command]git lfs version
+2026-09-21T17:06:39.5436713Z git-lfs/3.8.0 (GitHub; linux amd64; go 1.27.0)
+2026-09-21T17:06:39.5442977Z ##[command]git init "/home/vsts/work/1/s"
+2026-09-21T17:06:39.5458326Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-09-21T17:06:39.5460699Z Initialized empty Git repository in /home/vsts/work/1/s/.git/
+2026-09-21T17:06:39.5462540Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-09-21T17:06:39.5463537Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-09-21T17:06:39.5464451Z hint: call:
+2026-09-21T17:06:39.5465312Z hint:
+2026-09-21T17:06:39.5466254Z hint: 	git config --global init.defaultBranch <name>
+2026-09-21T17:06:39.5467138Z hint:
+2026-09-21T17:06:39.5468066Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-09-21T17:06:39.5469363Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-09-21T17:06:39.5470559Z hint:
+2026-09-21T17:06:39.5471465Z hint: 	git branch -m <name>
+2026-09-21T17:06:39.5472304Z hint:
+2026-09-21T17:06:39.5473209Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-09-21T17:06:39.5476624Z ##[command]git remote add origin https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock
+2026-09-21T17:06:39.5495980Z ##[command]git sparse-checkout disable
+2026-09-21T17:06:39.5521337Z ##[command]git config gc.auto 0
+2026-09-21T17:06:39.5541246Z ##[command]git config core.longpaths true
+2026-09-21T17:06:39.5564684Z ##[command]git config --get-all http.https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock.extraheader
+2026-09-21T17:06:39.5584075Z ##[command]git config --get-all http.extraheader
+2026-09-21T17:06:39.5603050Z ##[command]git config --get-regexp .*extraheader
+2026-09-21T17:06:39.5622655Z ##[command]git config --get-all http.proxy
+2026-09-21T17:06:39.5642339Z ##[command]git config http.version HTTP/1.1
+2026-09-21T17:06:39.5667581Z ##[command]git config --get-all remote.origin.promisor
+2026-09-21T17:06:39.5686119Z ##[command]git config --get-all remote.origin.partialclonefilter
+2026-09-21T17:06:39.5712778Z ##[command]git --config-env=http.extraheader=env_var_http.extraheader fetch --force --tags --prune --prune-tags --progress --no-recurse-submodules origin --depth=2  +b35b099e4ae0ace5f39b12f4bb9ded565dd4e138:refs/remotes/origin/b35b099e4ae0ace5f39b12f4bb9ded565dd4e138
+2026-09-21T17:06:40.5381851Z remote: Enumerating objects: 66, done.        
+2026-09-21T17:06:40.5384242Z remote: Counting objects:   1% (1/66)        
+2026-09-21T17:06:40.5384859Z remote: Counting objects:   3% (2/66)        
+2026-09-21T17:06:40.5385629Z remote: Counting objects:   4% (3/66)        
+2026-09-21T17:06:40.5386401Z remote: Counting objects:   6% (4/66)        
+2026-09-21T17:06:40.5387019Z remote: Counting objects:   7% (5/66)        
+2026-09-21T17:06:40.5387693Z remote: Counting objects:   9% (6/66)        
+2026-09-21T17:06:40.5388892Z remote: Counting objects:  10% (7/66)        
+2026-09-21T17:06:40.5390269Z remote: Counting objects:  12% (8/66)        
+2026-09-21T17:06:40.5395056Z remote: Counting objects:  13% (9/66)        
+2026-09-21T17:06:40.5395784Z remote: Counting objects:  15% (10/66)        
+2026-09-21T17:06:40.5396564Z remote: Counting objects:  16% (11/66)        
+2026-09-21T17:06:40.5400027Z remote: Counting objects:  18% (12/66)        
+2026-09-21T17:06:40.5400849Z remote: Counting objects:  19% (13/66)        
+2026-09-21T17:06:40.5408002Z remote: Counting objects:  21% (14/66)        
+2026-09-21T17:06:40.5409318Z remote: Counting objects:  22% (15/66)        
+2026-09-21T17:06:40.5410173Z remote: Counting objects:  24% (16/66)        
+2026-09-21T17:06:40.5410950Z remote: Counting objects:  25% (17/66)        
+2026-09-21T17:06:40.5412050Z remote: Counting objects:  27% (18/66)        
+2026-09-21T17:06:40.5412842Z remote: Counting objects:  28% (19/66)        
+2026-09-21T17:06:40.5413670Z remote: Counting objects:  30% (20/66)        
+2026-09-21T17:06:40.5414756Z remote: Counting objects:  31% (21/66)        
+2026-09-21T17:06:40.5415586Z remote: Counting objects:  33% (22/66)        
+2026-09-21T17:06:40.5416488Z remote: Counting objects:  34% (23/66)        
+2026-09-21T17:06:40.5417523Z remote: Counting objects:  36% (24/66)        
+2026-09-21T17:06:40.5418522Z remote: Counting objects:  37% (25/66)        
+2026-09-21T17:06:40.5419800Z remote: Counting objects:  39% (26/66)        
+2026-09-21T17:06:40.5420791Z remote: Counting objects:  40% (27/66)        
+2026-09-21T17:06:40.5421708Z remote: Counting objects:  42% (28/66)        
+2026-09-21T17:06:40.5422612Z remote: Counting objects:  43% (29/66)        
+2026-09-21T17:06:40.5423998Z remote: Counting objects:  45% (30/66)        
+2026-09-21T17:06:40.5424965Z remote: Counting objects:  46% (31/66)        
+2026-09-21T17:06:40.5425828Z remote: Counting objects:  48% (32/66)        
+2026-09-21T17:06:40.5426925Z remote: Counting objects:  50% (33/66)        
+2026-09-21T17:06:40.5428026Z remote: Counting objects:  51% (34/66)        
+2026-09-21T17:06:40.5428937Z remote: Counting objects:  53% (35/66)        
+2026-09-21T17:06:40.5430081Z remote: Counting objects:  54% (36/66)        
+2026-09-21T17:06:40.5430909Z remote: Counting objects:  56% (37/66)        
+2026-09-21T17:06:40.5432269Z remote: Counting objects:  57% (38/66)        
+2026-09-21T17:06:40.5433146Z remote: Counting objects:  59% (39/66)        
+2026-09-21T17:06:40.5434006Z remote: Counting objects:  60% (40/66)        
+2026-09-21T17:06:40.5434878Z remote: Counting objects:  62% (41/66)        
+2026-09-21T17:06:40.5435761Z remote: Counting objects:  63% (42/66)        
+2026-09-21T17:06:40.5436644Z remote: Counting objects:  65% (43/66)        
+2026-09-21T17:06:40.5437508Z remote: Counting objects:  66% (44/66)        
+2026-09-21T17:06:40.5438578Z remote: Counting objects:  68% (45/66)        
+2026-09-21T17:06:40.6596982Z remote: Counting objects:  69% (46/66)        
+2026-09-21T17:06:41.5307110Z remote: Counting objects:  71% (47/66)        
+2026-09-21T17:06:41.5716910Z remote: Counting objects:  72% (48/66)        
+2026-09-21T17:06:41.5727534Z remote: Counting objects:  74% (49/66)        
+2026-09-21T17:06:41.5728217Z remote: Counting objects:  75% (50/66)        
+2026-09-21T17:06:41.5728829Z remote: Counting objects:  77% (51/66)        
+2026-09-21T17:06:41.5729838Z remote: Counting objects:  78% (52/66)        
+2026-09-21T17:06:41.5730357Z remote: Counting objects:  80% (53/66)        
+2026-09-21T17:06:41.5731367Z remote: Counting objects:  81% (54/66)        
+2026-09-21T17:06:41.5735440Z remote: Counting objects:  83% (55/66)        
+2026-09-21T17:06:41.5735960Z remote: Counting objects:  84% (56/66)        
+2026-09-21T17:06:41.5736536Z remote: Counting objects:  86% (57/66)        
+2026-09-21T17:06:41.5737219Z remote: Counting objects:  87% (58/66)        
+2026-09-21T17:06:41.5737731Z remote: Counting objects:  89% (59/66)        
+2026-09-21T17:06:41.5738288Z remote: Counting objects:  90% (60/66)        
+2026-09-21T17:06:41.5738838Z remote: Counting objects:  92% (61/66)        
+2026-09-21T17:06:41.5739834Z remote: Counting objects:  93% (62/66)        
+2026-09-21T17:06:41.5740424Z remote: Counting objects:  95% (63/66)        
+2026-09-21T17:06:41.5740998Z remote: Counting objects:  96% (64/66)        
+2026-09-21T17:06:41.5741589Z remote: Counting objects:  98% (65/66)        
+2026-09-21T17:06:41.5742172Z remote: Counting objects: 100% (66/66)        
+2026-09-21T17:06:41.5742730Z remote: Counting objects: 100% (66/66), done.        
+2026-09-21T17:06:41.5743283Z remote: Compressing objects:   1% (1/58)        
+2026-09-21T17:06:41.5743850Z remote: Compressing objects:   3% (2/58)        
+2026-09-21T17:06:41.5744419Z remote: Compressing objects:   5% (3/58)        
+2026-09-21T17:06:41.5744976Z remote: Compressing objects:   6% (4/58)        
+2026-09-21T17:06:41.5745527Z remote: Compressing objects:   8% (5/58)        
+2026-09-21T17:06:41.5746075Z remote: Compressing objects:  10% (6/58)        
+2026-09-21T17:06:41.5746628Z remote: Compressing objects:  12% (7/58)        
+2026-09-21T17:06:41.5747368Z remote: Compressing objects:  13% (8/58)        
+2026-09-21T17:06:41.5748146Z remote: Compressing objects:  15% (9/58)        
+2026-09-21T17:06:41.5748795Z remote: Compressing objects:  17% (10/58)        
+2026-09-21T17:06:41.5749669Z remote: Compressing objects:  18% (11/58)        
+2026-09-21T17:06:41.5750189Z remote: Compressing objects:  20% (12/58)        
+2026-09-21T17:06:41.5751924Z remote: Compressing objects:  22% (13/58)        
+2026-09-21T17:06:41.5752574Z remote: Compressing objects:  24% (14/58)        
+2026-09-21T17:06:41.5753096Z remote: Compressing objects:  25% (15/58)        
+2026-09-21T17:06:41.5753695Z remote: Compressing objects:  27% (16/58)        
+2026-09-21T17:06:41.5754139Z remote: Compressing objects:  29% (17/58)        
+2026-09-21T17:06:41.5754505Z remote: Compressing objects:  31% (18/58)        
+2026-09-21T17:06:41.5755012Z remote: Compressing objects:  32% (19/58)        
+2026-09-21T17:06:41.5755551Z remote: Compressing objects:  34% (20/58)        
+2026-09-21T17:06:41.5756120Z remote: Compressing objects:  36% (21/58)        
+2026-09-21T17:06:41.5756683Z remote: Compressing objects:  37% (22/58)        
+2026-09-21T17:06:41.5757238Z remote: Compressing objects:  39% (23/58)        
+2026-09-21T17:06:41.5757795Z remote: Compressing objects:  41% (24/58)        
+2026-09-21T17:06:41.5758352Z remote: Compressing objects:  43% (25/58)        
+2026-09-21T17:06:41.5758915Z remote: Compressing objects:  44% (26/58)        
+2026-09-21T17:06:41.5759824Z remote: Compressing objects:  46% (27/58)        
+2026-09-21T17:06:41.5760391Z remote: Compressing objects:  48% (28/58)        
+2026-09-21T17:06:41.5760964Z remote: Compressing objects:  50% (29/58)        
+2026-09-21T17:06:41.5761514Z remote: Compressing objects:  51% (30/58)        
+2026-09-21T17:06:41.5762071Z remote: Compressing objects:  53% (31/58)        
+2026-09-21T17:06:41.5762644Z remote: Compressing objects:  55% (32/58)        
+2026-09-21T17:06:41.5763196Z remote: Compressing objects:  56% (33/58)        
+2026-09-21T17:06:41.5763842Z remote: Compressing objects:  58% (34/58)        
+2026-09-21T17:06:41.5764404Z remote: Compressing objects:  60% (35/58)        
+2026-09-21T17:06:41.5764943Z remote: Compressing objects:  62% (36/58)        
+2026-09-21T17:06:41.5765501Z remote: Compressing objects:  63% (37/58)        
+2026-09-21T17:06:41.5766055Z remote: Compressing objects:  65% (38/58)        
+2026-09-21T17:06:41.5766611Z remote: Compressing objects:  67% (39/58)        
+2026-09-21T17:06:41.5767152Z remote: Compressing objects:  68% (40/58)        
+2026-09-21T17:06:41.5767833Z remote: Compressing objects:  70% (41/58)        
+2026-09-21T17:06:41.5768479Z remote: Compressing objects:  72% (42/58)        
+2026-09-21T17:06:41.5769385Z remote: Compressing objects:  74% (43/58)        
+2026-09-21T17:06:41.5770028Z remote: Compressing objects:  75% (44/58)        
+2026-09-21T17:06:41.5770831Z remote: Compressing objects:  77% (45/58)        
+2026-09-21T17:06:41.5771517Z remote: Compressing objects:  79% (46/58)        
+2026-09-21T17:06:41.5772298Z remote: Compressing objects:  81% (47/58)        
+2026-09-21T17:06:41.5772991Z remote: Compressing objects:  82% (48/58)        
+2026-09-21T17:06:41.5773835Z remote: Compressing objects:  84% (49/58)        
+2026-09-21T17:06:41.5774509Z remote: Compressing objects:  86% (50/58)        
+2026-09-21T17:06:41.5775192Z remote: Compressing objects:  87% (51/58)        
+2026-09-21T17:06:41.5775816Z remote: Compressing objects:  89% (52/58)        
+2026-09-21T17:06:41.5776558Z remote: Compressing objects:  91% (53/58)        
+2026-09-21T17:06:41.5777165Z remote: Compressing objects:  93% (54/58)        
+2026-09-21T17:06:41.5777801Z remote: Compressing objects:  94% (55/58)        
+2026-09-21T17:06:41.5778447Z remote: Compressing objects:  96% (56/58)        
+2026-09-21T17:06:41.5779405Z remote: Compressing objects:  98% (57/58)        
+2026-09-21T17:06:41.5780094Z remote: Compressing objects: 100% (58/58)        
+2026-09-21T17:06:41.5780939Z remote: Compressing objects: 100% (58/58), done.        
+2026-09-21T17:06:41.5781588Z remote: Total 66 (delta 13), reused 27 (delta 2), pack-reused 0 (from 0)        
+2026-09-21T17:06:41.5783783Z From https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock
+2026-09-21T17:06:41.5785419Z  * [new ref]         b35b099e4ae0ace5f39b12f4bb9ded565dd4e138 -> origin/b35b099e4ae0ace5f39b12f4bb9ded565dd4e138
+2026-09-21T17:06:41.5786166Z  * [new tag]         test-ci-fail -> test-ci-fail
+2026-09-21T17:06:41.5940260Z ##[command]git --config-env=http.extraheader=env_var_http.extraheader fetch --force --tags --prune --prune-tags --progress --no-recurse-submodules origin --depth=2  +b35b099e4ae0ace5f39b12f4bb9ded565dd4e138
+2026-09-21T17:06:41.5965155Z remote: Total 0 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
+2026-09-21T17:06:41.5969800Z From https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock
+2026-09-21T17:06:41.5970800Z  * branch            b35b099e4ae0ace5f39b12f4bb9ded565dd4e138 -> FETCH_HEAD
+2026-09-21T17:06:41.6276099Z ##[command]git checkout --progress --force refs/remotes/origin/b35b099e4ae0ace5f39b12f4bb9ded565dd4e138
+2026-09-21T17:06:41.6290299Z Note: switching to 'refs/remotes/origin/b35b099e4ae0ace5f39b12f4bb9ded565dd4e138'.
+2026-09-21T17:06:41.6290748Z 
+2026-09-21T17:06:41.6291360Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-09-21T17:06:41.6292138Z changes and commit them, and you can discard any commits you make in this
+2026-09-21T17:06:41.6292761Z state without impacting any branches by switching back to a branch.
+2026-09-21T17:06:41.6293110Z 
+2026-09-21T17:06:41.6293657Z If you want to create a new branch to retain commits you create, you may
+2026-09-21T17:06:41.6294332Z do so (now or later) by using -c with the switch command. Example:
+2026-09-21T17:06:41.6294668Z 
+2026-09-21T17:06:41.6295338Z   git switch -c <new-branch-name>
+2026-09-21T17:06:41.6295616Z 
+2026-09-21T17:06:41.6296109Z Or undo this operation with:
+2026-09-21T17:06:41.6296388Z 
+2026-09-21T17:06:41.6296851Z   git switch -
+2026-09-21T17:06:41.6297103Z 
+2026-09-21T17:06:41.6297602Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-09-21T17:06:41.6297904Z 
+2026-09-21T17:06:41.6298442Z HEAD is now at b35b099 Merge a50b30c11eb3179170c6e73c53cd03166d7596b8 into 6aff22c32b43cf1b602588331206335546f916d6
+2026-09-21T17:06:41.6370500Z ##[section]Finishing: Checkout conda-forge/cf-autotick-bot-test-package-feedstock@refs/pull/1844/merge to s
+2026-09-21T17:06:41.6445732Z ##[section]Starting: Obtain commit message
+2026-09-21T17:06:41.6460483Z ==============================================================================
+2026-09-21T17:06:41.6461039Z Task         : Bash
+2026-09-21T17:06:41.6461353Z Description  : Run a Bash script on macOS, Linux, or Windows
+2026-09-21T17:06:41.6461756Z Version      : 3.279.0
+2026-09-21T17:06:41.6462212Z Author       : Microsoft Corporation
+2026-09-21T17:06:41.6462556Z Help         : https://docs.microsoft.com/azure/devops/pipelines/tasks/utility/bash
+2026-09-21T17:06:41.6462972Z ==============================================================================
+2026-09-21T17:06:41.8829692Z [Host] Selected Node version: Node24 (Strategy: Node24Strategy)
+2026-09-21T17:06:41.9559740Z Generating script.
+2026-09-21T17:06:41.9573120Z ========================== Starting Command Output ===========================
+2026-09-21T17:06:41.9575276Z [command]/usr/bin/bash /home/vsts/work/_temp/0b524518-7a8b-45e2-b6dc-98b4717cff2c.sh
+2026-09-21T17:06:41.9683468Z 
+2026-09-21T17:06:41.9766308Z ##[section]Finishing: Obtain commit message
+2026-09-21T17:06:41.9842928Z ##[section]Starting: Skip build?
+2026-09-21T17:06:41.9854210Z ==============================================================================
+2026-09-21T17:06:41.9854565Z Task         : Bash
+2026-09-21T17:06:41.9854713Z Description  : Run a Bash script on macOS, Linux, or Windows
+2026-09-21T17:06:41.9854904Z Version      : 3.279.0
+2026-09-21T17:06:41.9855062Z Author       : Microsoft Corporation
+2026-09-21T17:06:41.9855412Z Help         : https://docs.microsoft.com/azure/devops/pipelines/tasks/utility/bash
+2026-09-21T17:06:41.9855627Z ==============================================================================
+2026-09-21T17:06:42.0696129Z [Host] Selected Node version: Node24 (Strategy: Node24Strategy)
+2026-09-21T17:06:42.1313339Z Generating script.
+2026-09-21T17:06:42.1330350Z ========================== Starting Command Output ===========================
+2026-09-21T17:06:42.1340479Z [command]/usr/bin/bash /home/vsts/work/_temp/870357dd-1dd0-40ca-b9eb-b7299f6e63fe.sh
+2026-09-21T17:06:42.1413461Z 
+2026-09-21T17:06:42.1477579Z ##[section]Finishing: Skip build?
+2026-09-21T17:06:42.1508969Z ##[section]Starting: Export result
+2026-09-21T17:06:42.1517401Z ==============================================================================
+2026-09-21T17:06:42.1517674Z Task         : Bash
+2026-09-21T17:06:42.1517855Z Description  : Run a Bash script on macOS, Linux, or Windows
+2026-09-21T17:06:42.1518096Z Version      : 3.279.0
+2026-09-21T17:06:42.1518295Z Author       : Microsoft Corporation
+2026-09-21T17:06:42.1518507Z Help         : https://docs.microsoft.com/azure/devops/pipelines/tasks/utility/bash
+2026-09-21T17:06:42.1518730Z ==============================================================================
+2026-09-21T17:06:42.2300792Z [Host] Selected Node version: Node24 (Strategy: Node24Strategy)
+2026-09-21T17:06:42.2865238Z Generating script.
+2026-09-21T17:06:42.2882742Z ========================== Starting Command Output ===========================
+2026-09-21T17:06:42.2888229Z [command]/usr/bin/bash /home/vsts/work/_temp/39ef3f96-dd44-4412-883c-3f4caaa53cbc.sh
+2026-09-21T17:06:42.2955810Z 
+2026-09-21T17:06:42.3024906Z ##[section]Finishing: Export result
+2026-09-21T17:06:42.3057922Z ##[section]Starting: Checkout conda-forge/cf-autotick-bot-test-package-feedstock@refs/pull/1844/merge to s
+2026-09-21T17:06:42.3064122Z ==============================================================================
+2026-09-21T17:06:42.3064436Z Task         : Get sources
+2026-09-21T17:06:42.3064626Z Description  : Get sources from a repository. Supports Git, TfsVC, and SVN repositories.
+2026-09-21T17:06:42.3064911Z Version      : 1.0.0
+2026-09-21T17:06:42.3065103Z Author       : Microsoft
+2026-09-21T17:06:42.3065303Z Help         : [More Information](https://go.microsoft.com/fwlink/?LinkId=798199)
+2026-09-21T17:06:42.3065541Z ==============================================================================
+2026-09-21T17:06:42.5206270Z Cleaning any cached credential from repository: conda-forge/cf-autotick-bot-test-package-feedstock (GitHub)
+2026-09-21T17:06:42.5302706Z ##[section]Finishing: Checkout conda-forge/cf-autotick-bot-test-package-feedstock@refs/pull/1844/merge to s
+2026-09-21T17:06:42.5324616Z ##[section]Starting: Finalize Job
+2026-09-21T17:06:42.5339776Z TestResultLogParser: JasmineTestResultParser : Starting jasmine test result parser.
+2026-09-21T17:06:42.5340032Z TestResultLogParser: JestTestResultParser : Starting jest test result parser.
+2026-09-21T17:06:42.5340256Z TestResultLogParser: MochaTestResultParser : Starting mocha test result parser.
+2026-09-21T17:06:42.5340777Z TestResultLogParser: PythonTestResultParser : Starting python test result parser.
+2026-09-21T17:06:42.7854923Z TestResultLogParser: Waiting for log plugin to finish, pending process 29 log lines.
+2026-09-21T17:06:42.8998015Z Cleaning up task key
+2026-09-21T17:06:42.8998879Z Start cleaning up orphan processes.
+2026-09-21T17:06:42.9224083Z ##[section]Finishing: Finalize Job
+2026-09-21T17:06:42.9248071Z ##[section]Finishing: Skip

@@ -1,0 +1,59 @@
+{
+ "experiment_id": "EXP-20260922T040323Z-fe136f",
+ "started_at": "2026-09-22T04:03:23Z",
+ "model": "gpt-5.6-luna",
+ "repeats": 40,
+ "arms": {
+  "baseline": {
+   "symbol_filter": false,
+   "dedup": false,
+   "dedup_path_aware": false,
+   "token_budget": null,
+   "prioritize": true,
+   "pr_body_cap": null,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": true,
+   "stage": "FULL",
+   "ci_log": "full"
+  },
+  "dedup": {
+   "symbol_filter": false,
+   "dedup": true,
+   "dedup_path_aware": true,
+   "token_budget": null,
+   "prioritize": true,
+   "pr_body_cap": null,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": true,
+   "stage": "FULL",
+   "ci_log": "full"
+  },
+  "dedup_budget_prcap_noschema": {
+   "symbol_filter": false,
+   "dedup": true,
+   "dedup_path_aware": true,
+   "token_budget": 1500,
+   "prioritize": true,
+   "pr_body_cap": 1200,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": false,
+   "stage": "FULL",
+   "ci_log": "full"
+  }
+ },
+ "cases": [
+  "CC-A1"
+ ],
+ "dataset_hash": "fe136f3ce7bcd120",
+ "max_output_tokens": 4096,
+ "seed": 72,
+ "max_total_tokens": 1000000,
+ "synthetic_client": false,
+ "api_key_present_in_records": false,
+ "planned_calls": 120,
+ "finished_at": "2026-09-22T04:07:28Z",
+ "tokens_used_running_total": 872748
+}

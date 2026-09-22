@@ -1,0 +1,556 @@
+{
+ "runs": [
+  "Run1",
+  "Run2",
+  "Run3"
+ ],
+ "n_runs": 3,
+ "arms": {
+  "baseline": {
+   "n": 45,
+   "detected": 44,
+   "primary": 45,
+   "strict": 45,
+   "ci_lines": 45,
+   "both": 44,
+   "n_evidence_recorded": 45,
+   "input_mean": 6029.0,
+   "output_mean": 348.5,
+   "latency_mean": 4.295,
+   "latency_median": 3.711,
+   "cached_fraction": 1.0,
+   "reduction_per_run_pct": [],
+   "reduction_mean_pct": null,
+   "reduction_median_pct": null
+  },
+  "dedup_budget_prcap_noschema": {
+   "n": 45,
+   "detected": 44,
+   "primary": 45,
+   "strict": 45,
+   "ci_lines": 45,
+   "both": 44,
+   "n_evidence_recorded": 45,
+   "input_mean": 5119.6,
+   "output_mean": 349.9,
+   "latency_mean": 4.083,
+   "latency_median": 3.892,
+   "cached_fraction": 0.999,
+   "reduction_per_run_pct": [
+    15.08,
+    15.08,
+    15.08
+   ],
+   "reduction_mean_pct": 15.08,
+   "reduction_median_pct": 15.08
+  },
+  "dedup_budget_prcap_noschema_cilog": {
+   "n": 45,
+   "detected": 43,
+   "primary": 45,
+   "strict": 45,
+   "ci_lines": 45,
+   "both": 43,
+   "n_evidence_recorded": 45,
+   "input_mean": 1833.9,
+   "output_mean": 366.5,
+   "latency_mean": 4.117,
+   "latency_median": 3.542,
+   "cached_fraction": 0.595,
+   "reduction_per_run_pct": [
+    69.58,
+    69.58,
+    69.58
+   ],
+   "reduction_mean_pct": 69.58,
+   "reduction_median_pct": 69.58
+  },
+  "control_e_no_ci_log": {
+   "n": 45,
+   "detected": 45,
+   "primary": 36,
+   "strict": 0,
+   "ci_lines": 0,
+   "both": 0,
+   "n_evidence_recorded": 45,
+   "input_mean": 1750.5,
+   "output_mean": 398.3,
+   "latency_mean": 4.53,
+   "latency_median": 3.544,
+   "cached_fraction": 0.597,
+   "reduction_per_run_pct": [
+    70.97,
+    70.97,
+    70.97
+   ],
+   "reduction_mean_pct": 70.97,
+   "reduction_median_pct": 70.97
+  }
+ },
+ "per_run": {
+  "Run1": {
+   "run_id": "EXP-20260921T174948Z-218186#r1",
+   "arms": {
+    "baseline": {
+     "n": 15,
+     "detected": 15,
+     "primary": 15,
+     "strict": 15,
+     "ci_lines": 15,
+     "both": 15,
+     "n_evidence_recorded": 15,
+     "input_mean": 6029.0,
+     "output_mean": 395.1,
+     "latency_mean": 4.43,
+     "latency_median": 3.614,
+     "cached_fraction": 1.0,
+     "reduction_pct": null
+    },
+    "dedup_budget_prcap_noschema": {
+     "n": 15,
+     "detected": 15,
+     "primary": 15,
+     "strict": 15,
+     "ci_lines": 15,
+     "both": 15,
+     "n_evidence_recorded": 15,
+     "input_mean": 5119.6,
+     "output_mean": 350.6,
+     "latency_mean": 3.982,
+     "latency_median": 3.743,
+     "cached_fraction": 0.999,
+     "reduction_pct": 15.08
+    },
+    "dedup_budget_prcap_noschema_cilog": {
+     "n": 15,
+     "detected": 14,
+     "primary": 15,
+     "strict": 15,
+     "ci_lines": 15,
+     "both": 14,
+     "n_evidence_recorded": 15,
+     "input_mean": 1833.9,
+     "output_mean": 301.9,
+     "latency_mean": 3.489,
+     "latency_median": 3.485,
+     "cached_fraction": 0.0,
+     "reduction_pct": 69.58
+    },
+    "control_e_no_ci_log": {
+     "n": 15,
+     "detected": 15,
+     "primary": 12,
+     "strict": 0,
+     "ci_lines": 0,
+     "both": 0,
+     "n_evidence_recorded": 15,
+     "input_mean": 1750.5,
+     "output_mean": 415.6,
+     "latency_mean": 4.748,
+     "latency_median": 3.232,
+     "cached_fraction": 0.0,
+     "reduction_pct": 70.97
+    }
+   },
+   "ci_log_reduction_pct": 97.52,
+   "f_vs_e_pct": 54.5
+  },
+  "Run2": {
+   "run_id": "EXP-20260921T175212Z-218186#r1",
+   "arms": {
+    "baseline": {
+     "n": 15,
+     "detected": 14,
+     "primary": 15,
+     "strict": 15,
+     "ci_lines": 15,
+     "both": 14,
+     "n_evidence_recorded": 15,
+     "input_mean": 6029.0,
+     "output_mean": 340.6,
+     "latency_mean": 4.335,
+     "latency_median": 4.412,
+     "cached_fraction": 1.0,
+     "reduction_pct": null
+    },
+    "dedup_budget_prcap_noschema": {
+     "n": 15,
+     "detected": 15,
+     "primary": 15,
+     "strict": 15,
+     "ci_lines": 15,
+     "both": 15,
+     "n_evidence_recorded": 15,
+     "input_mean": 5119.6,
+     "output_mean": 357.0,
+     "latency_mean": 4.134,
+     "latency_median": 3.815,
+     "cached_fraction": 0.999,
+     "reduction_pct": 15.08
+    },
+    "dedup_budget_prcap_noschema_cilog": {
+     "n": 15,
+     "detected": 15,
+     "primary": 15,
+     "strict": 15,
+     "ci_lines": 15,
+     "both": 15,
+     "n_evidence_recorded": 15,
+     "input_mean": 1833.9,
+     "output_mean": 429.6,
+     "latency_mean": 4.475,
+     "latency_median": 3.469,
+     "cached_fraction": 0.893,
+     "reduction_pct": 69.58
+    },
+    "control_e_no_ci_log": {
+     "n": 15,
+     "detected": 15,
+     "primary": 12,
+     "strict": 0,
+     "ci_lines": 0,
+     "both": 0,
+     "n_evidence_recorded": 15,
+     "input_mean": 1750.5,
+     "output_mean": 409.2,
+     "latency_mean": 4.521,
+     "latency_median": 3.571,
+     "cached_fraction": 0.895,
+     "reduction_pct": 70.97
+    }
+   },
+   "ci_log_reduction_pct": 97.52,
+   "f_vs_e_pct": 54.5
+  },
+  "Run3": {
+   "run_id": "EXP-20260921T175321Z-218186#r1",
+   "arms": {
+    "baseline": {
+     "n": 15,
+     "detected": 15,
+     "primary": 15,
+     "strict": 15,
+     "ci_lines": 15,
+     "both": 15,
+     "n_evidence_recorded": 15,
+     "input_mean": 6029.0,
+     "output_mean": 309.9,
+     "latency_mean": 4.119,
+     "latency_median": 3.753,
+     "cached_fraction": 1.0,
+     "reduction_pct": null
+    },
+    "dedup_budget_prcap_noschema": {
+     "n": 15,
+     "detected": 14,
+     "primary": 15,
+     "strict": 15,
+     "ci_lines": 15,
+     "both": 14,
+     "n_evidence_recorded": 15,
+     "input_mean": 5119.6,
+     "output_mean": 342.0,
+     "latency_mean": 4.132,
+     "latency_median": 4.125,
+     "cached_fraction": 0.999,
+     "reduction_pct": 15.08
+    },
+    "dedup_budget_prcap_noschema_cilog": {
+     "n": 15,
+     "detected": 14,
+     "primary": 15,
+     "strict": 15,
+     "ci_lines": 15,
+     "both": 14,
+     "n_evidence_recorded": 15,
+     "input_mean": 1833.9,
+     "output_mean": 368.0,
+     "latency_mean": 4.385,
+     "latency_median": 3.886,
+     "cached_fraction": 0.893,
+     "reduction_pct": 69.58
+    },
+    "control_e_no_ci_log": {
+     "n": 15,
+     "detected": 15,
+     "primary": 12,
+     "strict": 0,
+     "ci_lines": 0,
+     "both": 0,
+     "n_evidence_recorded": 15,
+     "input_mean": 1750.5,
+     "output_mean": 370.2,
+     "latency_mean": 4.322,
+     "latency_median": 3.611,
+     "cached_fraction": 0.895,
+     "reduction_pct": 70.97
+    }
+   },
+   "ci_log_reduction_pct": 97.52,
+   "f_vs_e_pct": 54.5
+  }
+ },
+ "gates": {
+  "Run1": {
+   "strict_all": true,
+   "ci_lines_all": true,
+   "detection_all": false,
+   "both_all": false,
+   "clearly_better_than_e": true,
+   "e_detection_all": true,
+   "passes": false
+  },
+  "Run2": {
+   "strict_all": true,
+   "ci_lines_all": true,
+   "detection_all": true,
+   "both_all": true,
+   "clearly_better_than_e": true,
+   "e_detection_all": true,
+   "passes": true
+  },
+  "Run3": {
+   "strict_all": true,
+   "ci_lines_all": true,
+   "detection_all": false,
+   "both_all": false,
+   "clearly_better_than_e": true,
+   "e_detection_all": false,
+   "passes": false
+  }
+ },
+ "misses": [
+  {
+   "run": "Run1",
+   "case_id": "CC-A1",
+   "arm": "dedup_budget_prcap_noschema_cilog",
+   "located": true,
+   "said": "`unit_price` is not imported or otherwise defined in this module, so every call to `checkout_total` now raises `NameError` instead of calculating a total."
+  },
+  {
+   "run": "Run2",
+   "case_id": "CC-A1",
+   "arm": "baseline",
+   "located": true,
+   "said": "`unit_price` is referenced without being imported or otherwise defined in this module, so any checkout invocation raises `NameError` instead of calculating a to"
+  },
+  {
+   "run": "Run3",
+   "case_id": "CC-A1",
+   "arm": "dedup_budget_prcap_noschema",
+   "located": true,
+   "said": "`unit_price` is used here, but this change does not add an import or otherwise define it in `pricing.service.py`. Any checkout call will raise `NameError` inste"
+  },
+  {
+   "run": "Run3",
+   "case_id": "CC-A1",
+   "arm": "dedup_budget_prcap_noschema_cilog",
+   "located": true,
+   "said": "`unit_price` is called but is not imported or otherwise defined in this module, so every checkout invocation raises `NameError` instead of calculating a total."
+  }
+ ],
+ "total_tokens": {
+  "baseline": {
+   "input_mean": 6029.0,
+   "output_mean": 348.5,
+   "total_mean": 6377.5,
+   "total_reduction_pct": 0.0,
+   "assumed_cost_reduction_pct_by_output_price_ratio": {
+    "1": 0.0,
+    "4": 0.0,
+    "8": 0.0
+   }
+  },
+  "dedup_budget_prcap_noschema": {
+   "input_mean": 5119.6,
+   "output_mean": 349.9,
+   "total_mean": 5469.5,
+   "total_reduction_pct": 14.24,
+   "assumed_cost_reduction_pct_by_output_price_ratio": {
+    "1": 14.24,
+    "4": 12.18,
+    "8": 10.19
+   }
+  },
+  "dedup_budget_prcap_noschema_cilog": {
+   "input_mean": 1833.9,
+   "output_mean": 366.5,
+   "total_mean": 2200.4,
+   "total_reduction_pct": 65.5,
+   "assumed_cost_reduction_pct_by_output_price_ratio": {
+    "1": 65.5,
+    "4": 55.54,
+    "8": 45.95
+   }
+  }
+ },
+ "ci_log_reduction_per_run_pct": [
+  97.52,
+  97.52,
+  97.52
+ ],
+ "ci_log_reduction_mean_pct": 97.52,
+ "ci_log_reduction_median_pct": 97.52,
+ "per_case": {
+  "CC-A1": {
+   "e_reduction_mean_pct": 17.47,
+   "e_ci_reduction_mean_pct": 66.2,
+   "ci_log_reduction_mean_pct": 98.22,
+   "detected": "1/3",
+   "detection_and_evidence": "1/3"
+  },
+  "CC-A2": {
+   "e_reduction_mean_pct": 16.96,
+   "e_ci_reduction_mean_pct": 67.02,
+   "ci_log_reduction_mean_pct": 98.3,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-A3": {
+   "e_reduction_mean_pct": 16.97,
+   "e_ci_reduction_mean_pct": 67.16,
+   "ci_log_reduction_mean_pct": 98.3,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-B1": {
+   "e_reduction_mean_pct": 2.46,
+   "e_ci_reduction_mean_pct": 60.62,
+   "ci_log_reduction_mean_pct": 97.51,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-B2": {
+   "e_reduction_mean_pct": 2.46,
+   "e_ci_reduction_mean_pct": 60.68,
+   "ci_log_reduction_mean_pct": 97.51,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-B3": {
+   "e_reduction_mean_pct": 2.39,
+   "e_ci_reduction_mean_pct": 60.65,
+   "ci_log_reduction_mean_pct": 97.51,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-C1": {
+   "e_reduction_mean_pct": 1.26,
+   "e_ci_reduction_mean_pct": 67.62,
+   "ci_log_reduction_mean_pct": 96.9,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-C2": {
+   "e_reduction_mean_pct": 1.36,
+   "e_ci_reduction_mean_pct": 66.64,
+   "ci_log_reduction_mean_pct": 96.76,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-C3": {
+   "e_reduction_mean_pct": 1.26,
+   "e_ci_reduction_mean_pct": 67.75,
+   "ci_log_reduction_mean_pct": 96.9,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-D1": {
+   "e_reduction_mean_pct": 1.24,
+   "e_ci_reduction_mean_pct": 81.6,
+   "ci_log_reduction_mean_pct": 97.79,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-D2": {
+   "e_reduction_mean_pct": 1.25,
+   "e_ci_reduction_mean_pct": 81.5,
+   "ci_log_reduction_mean_pct": 97.65,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-D3": {
+   "e_reduction_mean_pct": 1.22,
+   "e_ci_reduction_mean_pct": 81.14,
+   "ci_log_reduction_mean_pct": 97.46,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-E1": {
+   "e_reduction_mean_pct": 42.11,
+   "e_ci_reduction_mean_pct": 64.99,
+   "ci_log_reduction_mean_pct": 96.28,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-E2": {
+   "e_reduction_mean_pct": 42.11,
+   "e_ci_reduction_mean_pct": 64.99,
+   "ci_log_reduction_mean_pct": 96.28,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  },
+  "CC-E3": {
+   "e_reduction_mean_pct": 42.13,
+   "e_ci_reduction_mean_pct": 65.04,
+   "ci_log_reduction_mean_pct": 96.28,
+   "detected": "3/3",
+   "detection_and_evidence": "3/3"
+  }
+ },
+ "stage_table": {
+  "steps": [
+   {
+    "arm": "baseline",
+    "letter": "A",
+    "input_tokens_mean": 6029.0,
+    "reduction_pct": 0.0,
+    "step_pp": null
+   },
+   {
+    "arm": "dedup",
+    "letter": "B",
+    "input_tokens_mean": 5895.1,
+    "reduction_pct": 2.22,
+    "step_pp": 2.22
+   },
+   {
+    "arm": "dedup_budget",
+    "letter": "C",
+    "input_tokens_mean": 5210.5,
+    "reduction_pct": 13.58,
+    "step_pp": 11.36
+   },
+   {
+    "arm": "dedup_budget_prcap",
+    "letter": "D",
+    "input_tokens_mean": 5167.6,
+    "reduction_pct": 14.29,
+    "step_pp": 0.71
+   },
+   {
+    "arm": "dedup_budget_prcap_noschema",
+    "letter": "E",
+    "input_tokens_mean": 5119.6,
+    "reduction_pct": 15.08,
+    "step_pp": 0.79
+   },
+   {
+    "arm": "dedup_budget_prcap_noschema_cilog",
+    "letter": "E+CI",
+    "input_tokens_mean": 1833.9,
+    "reduction_pct": 69.58,
+    "step_pp": 54.5
+   }
+  ],
+  "same_request_sizes_as_ladder_runs": {
+   "baseline": true,
+   "dedup_budget_prcap_noschema": true
+  }
+ },
+ "one_number": {
+  "E_plus_ci_reduction_mean_pct": 69.58,
+  "evidence_and_detection_full_in_every_run": false,
+  "value": null
+ }
+}

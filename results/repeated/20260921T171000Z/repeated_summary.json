@@ -1,0 +1,669 @@
+{
+ "models": [
+  "gpt-5.6-luna"
+ ],
+ "cases": 15,
+ "runs": [
+  {
+   "label": "Run1",
+   "run_id": "EXP-20260921T165838Z-218186#r1",
+   "dir": "results\\runs\\20260921T165838Z"
+  },
+  {
+   "label": "Run2",
+   "run_id": "EXP-20260921T170218Z-218186#r1",
+   "dir": "results\\runs\\20260921T170218Z"
+  },
+  {
+   "label": "Run3",
+   "run_id": "EXP-20260921T170606Z-218186#r1",
+   "dir": "results\\runs\\20260921T170606Z"
+  }
+ ],
+ "n_runs": 3,
+ "arms": {
+  "baseline": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 6029.0,
+   "input_tokens_median": 7239.0,
+   "total_tokens_mean": 6360.2,
+   "output_tokens_mean": 331.2,
+   "reduction_per_run_pct": [
+    null,
+    null,
+    null
+   ],
+   "reduction_mean_pct": null,
+   "reduction_min_pct": null,
+   "reduction_max_pct": null,
+   "total_token_reduction_mean_pct": null,
+   "detected": 44,
+   "detection_n": 45,
+   "detection_rate": 0.9778,
+   "detection_per_run": [
+    "15/15",
+    "14/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.8843,
+   "evidence_retention_rate": 1.0,
+   "detected_and_evidence_preserved": 44,
+   "strict_rate": 0.9778,
+   "records_with_evidence_removed": 0,
+   "detected_although_evidence_removed": 0,
+   "latency_s_mean": 4.172,
+   "latency_s_median": 3.551,
+   "cached_input_tokens_mean": 6026.0
+  },
+  "combined": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 1710.9,
+   "input_tokens_median": 1872.0,
+   "total_tokens_mean": 2072.2,
+   "output_tokens_mean": 361.4,
+   "reduction_per_run_pct": [
+    71.62,
+    71.62,
+    71.62
+   ],
+   "reduction_mean_pct": 71.62,
+   "reduction_min_pct": 71.62,
+   "reduction_max_pct": 71.62,
+   "total_token_reduction_mean_pct": 67.42,
+   "detected": 45,
+   "detection_n": 45,
+   "detection_rate": 1.0,
+   "detection_per_run": [
+    "15/15",
+    "15/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.9213,
+   "evidence_retention_rate": 0.4,
+   "detected_and_evidence_preserved": 18,
+   "strict_rate": 0.4,
+   "records_with_evidence_removed": 27,
+   "detected_although_evidence_removed": 27,
+   "latency_s_mean": 4.395,
+   "latency_s_median": 3.662,
+   "cached_input_tokens_mean": 1707.9
+  },
+  "control_no_related_content": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 4241.7,
+   "input_tokens_median": 3362.0,
+   "total_tokens_mean": 4613.4,
+   "output_tokens_mean": 371.7,
+   "reduction_per_run_pct": [
+    29.65,
+    29.65,
+    29.65
+   ],
+   "reduction_mean_pct": 29.65,
+   "reduction_min_pct": 29.65,
+   "reduction_max_pct": 29.65,
+   "total_token_reduction_mean_pct": 27.46,
+   "detected": 37,
+   "detection_n": 45,
+   "detection_rate": 0.8222,
+   "detection_per_run": [
+    "12/15",
+    "12/15",
+    "13/15"
+   ],
+   "detection_ci95_lower": 0.6867,
+   "evidence_retention_rate": 0.2,
+   "detected_and_evidence_preserved": 9,
+   "strict_rate": 0.2,
+   "records_with_evidence_removed": 36,
+   "detected_although_evidence_removed": 28,
+   "latency_s_mean": 4.412,
+   "latency_s_median": 3.784,
+   "cached_input_tokens_mean": 4238.7
+  },
+  "dedup": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 5895.1,
+   "input_tokens_median": 6704.0,
+   "total_tokens_mean": 6258.6,
+   "output_tokens_mean": 363.5,
+   "reduction_per_run_pct": [
+    2.22,
+    2.22,
+    2.22
+   ],
+   "reduction_mean_pct": 2.22,
+   "reduction_min_pct": 2.22,
+   "reduction_max_pct": 2.22,
+   "total_token_reduction_mean_pct": 1.6,
+   "detected": 45,
+   "detection_n": 45,
+   "detection_rate": 1.0,
+   "detection_per_run": [
+    "15/15",
+    "15/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.9213,
+   "evidence_retention_rate": 1.0,
+   "detected_and_evidence_preserved": 45,
+   "strict_rate": 1.0,
+   "records_with_evidence_removed": 0,
+   "detected_although_evidence_removed": 0,
+   "latency_s_mean": 4.372,
+   "latency_s_median": 3.811,
+   "cached_input_tokens_mean": 5892.1
+  },
+  "no_schema_example": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 5981.0,
+   "input_tokens_median": 7191.0,
+   "total_tokens_mean": 6350.5,
+   "output_tokens_mean": 369.5,
+   "reduction_per_run_pct": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "reduction_mean_pct": 0.8,
+   "reduction_min_pct": 0.8,
+   "reduction_max_pct": 0.8,
+   "total_token_reduction_mean_pct": 0.15,
+   "detected": 45,
+   "detection_n": 45,
+   "detection_rate": 1.0,
+   "detection_per_run": [
+    "15/15",
+    "15/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.9213,
+   "evidence_retention_rate": 1.0,
+   "detected_and_evidence_preserved": 45,
+   "strict_rate": 1.0,
+   "records_with_evidence_removed": 0,
+   "detected_although_evidence_removed": 0,
+   "latency_s_mean": 4.558,
+   "latency_s_median": 4.092,
+   "cached_input_tokens_mean": 5978.0
+  },
+  "pr_body_cap": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 5986.1,
+   "input_tokens_median": 7244.0,
+   "total_tokens_mean": 6347.4,
+   "output_tokens_mean": 361.2,
+   "reduction_per_run_pct": [
+    0.71,
+    0.71,
+    0.71
+   ],
+   "reduction_mean_pct": 0.71,
+   "reduction_min_pct": 0.71,
+   "reduction_max_pct": 0.71,
+   "total_token_reduction_mean_pct": 0.2,
+   "detected": 45,
+   "detection_n": 45,
+   "detection_rate": 1.0,
+   "detection_per_run": [
+    "15/15",
+    "15/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.9213,
+   "evidence_retention_rate": 1.0,
+   "detected_and_evidence_preserved": 45,
+   "strict_rate": 1.0,
+   "records_with_evidence_removed": 0,
+   "detected_although_evidence_removed": 0,
+   "latency_s_mean": 4.367,
+   "latency_s_median": 4.083,
+   "cached_input_tokens_mean": 5983.1
+  },
+  "related_window": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 5417.0,
+   "input_tokens_median": 4528.0,
+   "total_tokens_mean": 5766.8,
+   "output_tokens_mean": 349.8,
+   "reduction_per_run_pct": [
+    10.15,
+    10.15,
+    10.15
+   ],
+   "reduction_mean_pct": 10.15,
+   "reduction_min_pct": 10.15,
+   "reduction_max_pct": 10.15,
+   "total_token_reduction_mean_pct": 9.33,
+   "detected": 44,
+   "detection_n": 45,
+   "detection_rate": 0.9778,
+   "detection_per_run": [
+    "14/15",
+    "15/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.8843,
+   "evidence_retention_rate": 0.8,
+   "detected_and_evidence_preserved": 35,
+   "strict_rate": 0.7778,
+   "records_with_evidence_removed": 9,
+   "detected_although_evidence_removed": 9,
+   "latency_s_mean": 4.215,
+   "latency_s_median": 3.611,
+   "cached_input_tokens_mean": 5414.0
+  },
+  "stage_compressed": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 1862.9,
+   "input_tokens_median": 1980.0,
+   "total_tokens_mean": 2179.0,
+   "output_tokens_mean": 316.2,
+   "reduction_per_run_pct": [
+    69.1,
+    69.1,
+    69.1
+   ],
+   "reduction_mean_pct": 69.1,
+   "reduction_min_pct": 69.1,
+   "reduction_max_pct": 69.1,
+   "total_token_reduction_mean_pct": 65.74,
+   "detected": 45,
+   "detection_n": 45,
+   "detection_rate": 1.0,
+   "detection_per_run": [
+    "15/15",
+    "15/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.9213,
+   "evidence_retention_rate": 0.4,
+   "detected_and_evidence_preserved": 18,
+   "strict_rate": 0.4,
+   "records_with_evidence_removed": 27,
+   "detected_although_evidence_removed": 27,
+   "latency_s_mean": 3.993,
+   "latency_s_median": 3.448,
+   "cached_input_tokens_mean": 1859.9
+  },
+  "stage_relevant": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 4954.3,
+   "input_tokens_median": 4246.0,
+   "total_tokens_mean": 5329.4,
+   "output_tokens_mean": 375.1,
+   "reduction_per_run_pct": [
+    17.82,
+    17.82,
+    17.82
+   ],
+   "reduction_mean_pct": 17.82,
+   "reduction_min_pct": 17.82,
+   "reduction_max_pct": 17.82,
+   "total_token_reduction_mean_pct": 16.21,
+   "detected": 45,
+   "detection_n": 45,
+   "detection_rate": 1.0,
+   "detection_per_run": [
+    "15/15",
+    "15/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.9213,
+   "evidence_retention_rate": 0.8,
+   "detected_and_evidence_preserved": 36,
+   "strict_rate": 0.8,
+   "records_with_evidence_removed": 9,
+   "detected_although_evidence_removed": 9,
+   "latency_s_mean": 4.632,
+   "latency_s_median": 3.752,
+   "cached_input_tokens_mean": 4951.3
+  },
+  "symbol_filter": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 5453.3,
+   "input_tokens_median": 6019.0,
+   "total_tokens_mean": 5816.4,
+   "output_tokens_mean": 363.0,
+   "reduction_per_run_pct": [
+    9.55,
+    9.55,
+    9.55
+   ],
+   "reduction_mean_pct": 9.55,
+   "reduction_min_pct": 9.55,
+   "reduction_max_pct": 9.55,
+   "total_token_reduction_mean_pct": 8.55,
+   "detected": 45,
+   "detection_n": 45,
+   "detection_rate": 1.0,
+   "detection_per_run": [
+    "15/15",
+    "15/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.9213,
+   "evidence_retention_rate": 0.8,
+   "detected_and_evidence_preserved": 36,
+   "strict_rate": 0.8,
+   "records_with_evidence_removed": 9,
+   "detected_although_evidence_removed": 9,
+   "latency_s_mean": 4.343,
+   "latency_s_median": 3.967,
+   "cached_input_tokens_mean": 5450.3
+  },
+  "test_output_tail": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 3320.5,
+   "input_tokens_median": 2415.0,
+   "total_tokens_mean": 3696.5,
+   "output_tokens_mean": 376.0,
+   "reduction_per_run_pct": [
+    44.93,
+    44.93,
+    44.93
+   ],
+   "reduction_mean_pct": 44.93,
+   "reduction_min_pct": 44.93,
+   "reduction_max_pct": 44.93,
+   "total_token_reduction_mean_pct": 41.88,
+   "detected": 45,
+   "detection_n": 45,
+   "detection_rate": 1.0,
+   "detection_per_run": [
+    "15/15",
+    "15/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.9213,
+   "evidence_retention_rate": 0.8,
+   "detected_and_evidence_preserved": 36,
+   "strict_rate": 0.8,
+   "records_with_evidence_removed": 9,
+   "detected_although_evidence_removed": 9,
+   "latency_s_mean": 4.561,
+   "latency_s_median": 3.774,
+   "cached_input_tokens_mean": 3317.5
+  },
+  "token_budget": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 5200.6,
+   "input_tokens_median": 4308.0,
+   "total_tokens_mean": 5534.7,
+   "output_tokens_mean": 334.1,
+   "reduction_per_run_pct": [
+    13.74,
+    13.74,
+    13.74
+   ],
+   "reduction_mean_pct": 13.74,
+   "reduction_min_pct": 13.74,
+   "reduction_max_pct": 13.74,
+   "total_token_reduction_mean_pct": 12.98,
+   "detected": 45,
+   "detection_n": 45,
+   "detection_rate": 1.0,
+   "detection_per_run": [
+    "15/15",
+    "15/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.9213,
+   "evidence_retention_rate": 1.0,
+   "detected_and_evidence_preserved": 45,
+   "strict_rate": 1.0,
+   "records_with_evidence_removed": 0,
+   "detected_although_evidence_removed": 0,
+   "latency_s_mean": 4.206,
+   "latency_s_median": 3.577,
+   "cached_input_tokens_mean": 5197.6
+  },
+  "token_budget_noprio": {
+   "n_requests": 45,
+   "n_ok": 45,
+   "errors": {},
+   "input_tokens_mean": 5211.5,
+   "input_tokens_median": 4308.0,
+   "total_tokens_mean": 5642.2,
+   "output_tokens_mean": 430.8,
+   "reduction_per_run_pct": [
+    13.56,
+    13.56,
+    13.56
+   ],
+   "reduction_mean_pct": 13.56,
+   "reduction_min_pct": 13.56,
+   "reduction_max_pct": 13.56,
+   "total_token_reduction_mean_pct": 11.29,
+   "detected": 45,
+   "detection_n": 45,
+   "detection_rate": 1.0,
+   "detection_per_run": [
+    "15/15",
+    "15/15",
+    "15/15"
+   ],
+   "detection_ci95_lower": 0.9213,
+   "evidence_retention_rate": 0.8,
+   "detected_and_evidence_preserved": 36,
+   "strict_rate": 0.8,
+   "records_with_evidence_removed": 9,
+   "detected_although_evidence_removed": 9,
+   "latency_s_mean": 5.086,
+   "latency_s_median": 3.772,
+   "cached_input_tokens_mean": 5208.5
+  }
+ },
+ "previous_comparison": {
+  "combined": {
+   "previous_reduction_pct": 71.62,
+   "new_mean_pct": 71.62,
+   "difference_pp": 0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  },
+  "control_no_related_content": {
+   "previous_reduction_pct": 29.65,
+   "new_mean_pct": 29.65,
+   "difference_pp": -0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  },
+  "dedup": {
+   "previous_reduction_pct": 2.22,
+   "new_mean_pct": 2.22,
+   "difference_pp": 0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  },
+  "no_schema_example": {
+   "previous_reduction_pct": 0.8,
+   "new_mean_pct": 0.8,
+   "difference_pp": 0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  },
+  "pr_body_cap": {
+   "previous_reduction_pct": 0.71,
+   "new_mean_pct": 0.71,
+   "difference_pp": 0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  },
+  "related_window": {
+   "previous_reduction_pct": 10.15,
+   "new_mean_pct": 10.15,
+   "difference_pp": 0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  },
+  "stage_compressed": {
+   "previous_reduction_pct": 69.1,
+   "new_mean_pct": 69.1,
+   "difference_pp": 0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  },
+  "stage_relevant": {
+   "previous_reduction_pct": 17.82,
+   "new_mean_pct": 17.82,
+   "difference_pp": 0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  },
+  "symbol_filter": {
+   "previous_reduction_pct": 9.55,
+   "new_mean_pct": 9.55,
+   "difference_pp": 0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  },
+  "test_output_tail": {
+   "previous_reduction_pct": 44.93,
+   "new_mean_pct": 44.93,
+   "difference_pp": 0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  },
+  "token_budget": {
+   "previous_reduction_pct": 13.74,
+   "new_mean_pct": 13.74,
+   "difference_pp": 0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  },
+  "token_budget_noprio": {
+   "previous_reduction_pct": 13.56,
+   "new_mean_pct": 13.56,
+   "difference_pp": 0.0,
+   "spread_across_new_runs_pp": 0.0,
+   "reproduced": true
+  }
+ },
+ "previous_detection": {
+  "baseline": {
+   "detected": 15,
+   "n": 15
+  },
+  "combined": {
+   "detected": 15,
+   "n": 15
+  },
+  "control_no_related_content": {
+   "detected": 11,
+   "n": 15
+  },
+  "dedup": {
+   "detected": 14,
+   "n": 15
+  },
+  "no_schema_example": {
+   "detected": 15,
+   "n": 15
+  },
+  "pr_body_cap": {
+   "detected": 15,
+   "n": 15
+  },
+  "related_window": {
+   "detected": 15,
+   "n": 15
+  },
+  "stage_compressed": {
+   "detected": 15,
+   "n": 15
+  },
+  "stage_relevant": {
+   "detected": 15,
+   "n": 15
+  },
+  "symbol_filter": {
+   "detected": 14,
+   "n": 15
+  },
+  "test_output_tail": {
+   "detected": 15,
+   "n": 15
+  },
+  "token_budget": {
+   "detected": 15,
+   "n": 15
+  },
+  "token_budget_noprio": {
+   "detected": 15,
+   "n": 15
+  }
+ },
+ "failures": [
+  {
+   "arm": "baseline",
+   "case_id": "CC-A2",
+   "failed": 1,
+   "of": 3,
+   "located_in_failures": 1,
+   "evidence_preserved": true,
+   "first_failure_said": "`on_hand` is referenced without being imported or otherwise defined in this module, so every call to `reserve_items` raises `NameError` inst"
+  },
+  {
+   "arm": "control_no_related_content",
+   "case_id": "CC-A1",
+   "failed": 3,
+   "of": 3,
+   "located_in_failures": 2,
+   "evidence_preserved": false,
+   "first_failure_said": "The new call to `unit_price(sku)` is not accompanied by an import or other definition of `unit_price` in this change. Unless it is already i"
+  },
+  {
+   "arm": "control_no_related_content",
+   "case_id": "CC-A2",
+   "failed": 3,
+   "of": 3,
+   "located_in_failures": 3,
+   "evidence_preserved": false,
+   "first_failure_said": "`on_hand` is referenced without being introduced by this change; unless it is already defined or imported elsewhere in `reserve.py`, every r"
+  },
+  {
+   "arm": "control_no_related_content",
+   "case_id": "CC-A3",
+   "failed": 2,
+   "of": 3,
+   "located_in_failures": 2,
+   "evidence_preserved": false,
+   "first_failure_said": "Calls `find_email` without establishing that it is imported or otherwise defined in this module, causing a `NameError` whenever the digest e"
+  },
+  {
+   "arm": "related_window",
+   "case_id": "CC-A1",
+   "failed": 1,
+   "of": 3,
+   "located_in_failures": 1,
+   "evidence_preserved": true,
+   "first_failure_said": "Calls `unit_price` without adding it to the module's imports, so every checkout invocation raises `NameError` instead of calculating a total"
+  }
+ ],
+ "reproduced_tolerance_pp": 2.0
+}

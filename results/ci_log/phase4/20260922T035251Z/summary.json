@@ -1,0 +1,78 @@
+{
+ "fix": {
+  "file": "src/context_compression/stages.py",
+  "function": "content_limits (+ _prefix_overlap, _dedup_duplicate_ranks)",
+  "new_field": "PipelineConfig.dedup_path_aware (default False)",
+  "enabled_on_arms": [
+   "dedup",
+   "dedup_budget",
+   "dedup_budget_prcap",
+   "dedup_budget_prcap_noschema (E)",
+   "dedup_budget_prcap_noschema_cilog (E+CI, inherits)",
+   "control_e_no_ci_log (inherits)"
+  ],
+  "not_enabled_on": [
+   "combined",
+   "stage_compressed",
+   "PipelineConfig() bare default",
+   "test_parity.py's oracle configs"
+  ]
+ },
+ "e_vs_baseline_15_cases_3_runs": {
+  "before_fix": {
+   "input_reduction_pct": 15.08,
+   "detection": "45/45",
+   "strict_evidence": "45/45"
+  },
+  "after_fix": {
+   "input_reduction_pct": 15.08,
+   "detection": "45/45",
+   "strict_evidence": "45/45"
+  },
+  "source_after": "results\\ci_log\\phase4\\20260922T035251Z\\evidence_after_fix"
+ },
+ "cc_a1_repeated_trials": {
+  "before_fix": {
+   "baseline": "186/197=0.944",
+   "dedup_alone": "81/96=0.844",
+   "E": "88/100=0.880"
+  },
+  "after_fix": {
+   "baseline": "96/116=0.828",
+   "dedup_alone": "105/121=0.868",
+   "E": "101/120=0.842"
+  },
+  "dedup_vs_baseline_before": {
+   "diff": -0.1,
+   "ci95": [
+    -0.189,
+    -0.028
+   ],
+   "clear": true,
+   "fisher_p": 0.0076
+  },
+  "dedup_vs_baseline_after": {
+   "diff": 0.04,
+   "ci95": [
+    -0.052,
+    0.133
+   ],
+   "clear": false,
+   "fisher_p": 0.4698
+  },
+  "conclusion": "the clear, statistically supported drop of dedup-alone below baseline (before the fix) is gone after the fix; the point estimate even moved above baseline. A direct before-vs-after comparison on dedup alone is itself not statistically clear (diff -0.024, CI [-0.123,+0.069], p=0.697) -- expected, given the batch-to-batch baseline drift already documented in this project; the disappearance of the baseline-vs-dedup gap is the more relevant, better-powered result.",
+  "strict_evidence": {
+   "before": "dedup 96/96, E 100/100",
+   "after": "dedup 121/121, E 120/120 (both 100%)"
+  },
+  "source_before": "results/ci_log/phase2/20260921T181637Z/{ca1,e_ablation}/runs; results/ci_log/phase2/20260921T181637Z/ablation_report",
+  "source_after": "results\\ci_log\\phase4\\20260922T035251Z\\ablation_after_fix"
+ },
+ "tests": {
+  "total": 497,
+  "new_dedup_tiebreak_tests": 27,
+  "parity_tests_still_passing": 105
+ },
+ "no_new_compression_mechanism": "only stages.content_limits's dedup tie-break changed; token_budget, pr_body_cap, no_schema_example, CI compression, symbol_filter, related_window, context_graph, evidence definitions, detection logic, model and case generation are unchanged",
+ "real_pr_phase_b": "still not run; see results/ci_log/phase2/20260921T181637Z/real_pr_feasibility.md (unchanged, no new attempt made)"
+}

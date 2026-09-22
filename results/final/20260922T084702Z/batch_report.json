@@ -1,0 +1,20 @@
+{
+ "purpose": "Small-scale verification (section 4 of the task) that Batch API and Prompt Caching do not change results vs the existing synchronous path.",
+ "cases_used": ["RPR-05", "RPR-10"],
+ "arms_used": ["baseline", "dedup_budget_prcap_noschema_cilog"],
+ "repeats": 2,
+ "sync_run_dir": "results/final/verify_sync",
+ "batch_run_dir": "results/final/verify_batch",
+ "batch_id": "batch_6ab24038ab988190a6f0c84fbd921169",
+ "batch_status": "completed",
+ "n_requests": 8,
+ "n_errors_sync": 0,
+ "n_errors_batch": 0,
+ "input_tokens_identical_sync_vs_batch": true,
+ "input_tokens_identical_note": "Verified for all 8 (case, arm, repeat) pairs: sync input_tokens_actual == batch input_tokens_actual, exactly, every pair. Tokenization/request construction is unaffected by execution path.",
+ "prompt_caching_observed_in_batch": true,
+ "prompt_caching_note": "Each (case, arm) pair's two repeats show the same write-then-read pattern in BOTH sync and batch runs: whichever physical call happens first is billed as a cache write (cache_write_tokens == input_tokens_actual roughly, cached_input_tokens == 0), and the second identical call is a cache read (cached_input_tokens == the first call's write, cache_write_tokens == 0). This confirms OpenAI's Batch API requests are prompt-cache-eligible too, not just synchronous ones -- a new finding for this project, not previously checked.",
+ "output_tokens_and_detection_differ_between_sync_and_batch": true,
+ "output_tokens_and_detection_note": "Expected, not a defect: gpt-5.x takes no temperature here, so every call (sync or batch) is an independent stochastic sample. 2 of 8 pairs show a different `detected` outcome between the sync and batch call of the SAME request (RPR-10's E arm: sync True/True, batch False/False) -- the same order of sampling variance already documented throughout this project between any two independent repeats, unrelated to which execution path was used.",
+ "conclusion": "Batch API is safe to use for evaluation: token counts (the basis for every compression measurement in this project) are identical to the synchronous path; detection/output vary only as much as ordinary sampling noise already does between any two repeats."
+}

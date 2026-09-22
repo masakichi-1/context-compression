@@ -1,0 +1,165 @@
+{
+ "n_cases": 21,
+ "arms": [
+  "baseline",
+  "dedup_budget_prcap_noschema_cilog",
+  "control_e_no_ci_log"
+ ],
+ "e_arm_used": "dedup_budget_prcap_noschema_cilog",
+ "ci_control_arm_used": "control_e_no_ci_log",
+ "per_arm": {
+  "baseline": {
+   "n_ok": 42,
+   "n_error": 0,
+   "input_tokens": {
+    "mean": 39836,
+    "median": 16866.0,
+    "min": 2946,
+    "max": 139910,
+    "n": 42
+   },
+   "output_tokens": {
+    "mean": 1046.6190476190477,
+    "median": 853.0,
+    "min": 108,
+    "max": 2682,
+    "n": 42
+   },
+   "total_tokens": {
+    "mean": 40882.619047619046,
+    "median": 17307.5,
+    "min": 4073,
+    "max": 141044,
+    "n": 42
+   },
+   "latency_s": {
+    "mean": 12.945807142857143,
+    "median": 10.634350000000001,
+    "min": 2.1587,
+    "max": 31.9989,
+    "n": 42
+   },
+   "detection_rate": [
+    33,
+    42
+   ],
+   "strict_evidence_rate": [
+    42,
+    42
+   ],
+   "broad_evidence_rate": [
+    0,
+    0
+   ],
+   "detection_and_strict_evidence_rate": [
+    33,
+    42
+   ]
+  },
+  "dedup_budget_prcap_noschema_cilog": {
+   "n_ok": 42,
+   "n_error": 0,
+   "input_tokens": {
+    "mean": 5997.333333333333,
+    "median": 5746.0,
+    "min": 2898,
+    "max": 8799,
+    "n": 42
+   },
+   "output_tokens": {
+    "mean": 1066.8333333333333,
+    "median": 677.5,
+    "min": 110,
+    "max": 2690,
+    "n": 42
+   },
+   "total_tokens": {
+    "mean": 7064.166666666667,
+    "median": 7209.5,
+    "min": 3951,
+    "max": 10513,
+    "n": 42
+   },
+   "latency_s": {
+    "mean": 18.171564285714286,
+    "median": 12.4434,
+    "min": 2.5225,
+    "max": 44.6918,
+    "n": 42
+   },
+   "detection_rate": [
+    32,
+    42
+   ],
+   "strict_evidence_rate": [
+    38,
+    42
+   ],
+   "broad_evidence_rate": [
+    0,
+    0
+   ],
+   "detection_and_strict_evidence_rate": [
+    28,
+    42
+   ]
+  },
+  "control_e_no_ci_log": {
+   "n_ok": 42,
+   "n_error": 0,
+   "input_tokens": {
+    "mean": 3260.285714285714,
+    "median": 3737.0,
+    "min": 755,
+    "max": 5815,
+    "n": 42
+   },
+   "output_tokens": {
+    "mean": 1021.3333333333334,
+    "median": 673.0,
+    "min": 153,
+    "max": 3014,
+    "n": 42
+   },
+   "total_tokens": {
+    "mean": 4281.619047619048,
+    "median": 4213.5,
+    "min": 1244,
+    "max": 8641,
+    "n": 42
+   },
+   "latency_s": {
+    "mean": 17.19827619047619,
+    "median": 11.95105,
+    "min": 3.5369,
+    "max": 50.2728,
+    "n": 42
+   },
+   "detection_rate": [
+    33,
+    42
+   ],
+   "strict_evidence_rate": [
+    0,
+    42
+   ],
+   "broad_evidence_rate": [
+    0,
+    0
+   ],
+   "detection_and_strict_evidence_rate": [
+    0,
+    42
+   ]
+  }
+ },
+ "n_errors_total": 0,
+ "input_reduction_pct_mean_basis": 84.94494092445693,
+ "ci_section_tokens_mean_E": 2782.5476190476193,
+ "detection_diff_E_minus_baseline_pp": -2.3809523809523836,
+ "detection_diff_95ci_pp": [
+  -20.020780256458792,
+  15.43105668678762
+ ],
+ "detection_fisher_p": 1.0
+}

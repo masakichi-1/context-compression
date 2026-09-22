@@ -1,0 +1,87 @@
+........................................................................ [  6%]
+........F............................................................... [ 13%]
+........................................................................ [ 19%]
+........................................................................ [ 26%]
+........................................................................ [ 33%]
+........................................................................ [ 39%]
+..s..................................................................... [ 46%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 79%]
+........................................................................ [ 86%]
+...........................................x..........................s. [ 92%]
+........................................................................ [ 99%]
+.....                                                                    [100%]
+================================== FAILURES ===================================
+__________________ test_batch_trace_parallel_matches_serial ___________________
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\dev\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dev\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\pool.py", line 48, in mapstar
+    return list(map(*args))
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\dev\Desktop\HumanoidAI\scripts\diag_99d_obs_map.py", line 229, in _trace_worker
+    return {seed: trace_rollout(cfg, pol, seed) for seed in seeds}
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dev\Desktop\HumanoidAI\scripts\diag_99d_obs_map.py", line 138, in trace_rollout
+    env = ResidualWalkEnv(cfg)
+          ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dev\Desktop\HumanoidAI\humanoid_ai\rl\residual_env.py", line 320, in __init__
+    self._init_pose()
+  File "C:\Users\dev\Desktop\HumanoidAI\humanoid_ai\rl\residual_env.py", line 347, in _init_pose
+    tg0 = wc.targets(0.0)
+          ^^^^^^^^^^^^^^^
+  File "C:\Users\dev\Desktop\HumanoidAI\humanoid_ai\gait\walk.py", line 267, in targets
+    i = min(int(round(t / self.dt)), len(self.com) - 1)
+                                         ^^^^^^^^
+AttributeError: 'WalkController' object has no attribute 'com'
+"""
+
+The above exception was the direct cause of the following exception:
+
+    def test_batch_trace_parallel_matches_serial():
+        cfg = _make_cfg(_99D_FLAGS, n_plan_steps=4)
+        seeds = [0, 1, 2, 3]
+        serial = batch_trace(cfg, None, seeds, workers=1)
+>       parallel = batch_trace(cfg, None, seeds, workers=2)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_diag_99d_obs_map.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts\diag_99d_obs_map.py:244: in batch_trace
+    parts = pool.map(_trace_worker, jobs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\pool.py:367: in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <multiprocessing.pool.MapResult object at 0x000001DE568FB5F0>
+timeout = None
+
+    def get(self, timeout=None):
+        self.wait(timeout)
+        if not self.ready():
+            raise TimeoutError
+        if self._success:
+            return self._value
+        else:
+>           raise self._value
+E           AttributeError: 'WalkController' object has no attribute 'com'
+
+..\..\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\pool.py:774: AttributeError
+============================== warnings summary ===============================
+tests/test_language_train_resume_vocab_extend.py::test_resume_from_with_safe_vocab_extension
+  C:\Users\dev\Desktop\HumanoidAI\scripts\rlm_train.py:162: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+    ep_loss += float(out_.loss)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_diag_99d_obs_map.py::test_batch_trace_parallel_matches_serial
+1 failed, 1081 passed, 2 skipped, 1 xfailed, 1 warning in 1598.94s (0:26:38)

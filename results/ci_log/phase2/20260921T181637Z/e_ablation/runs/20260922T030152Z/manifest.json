@@ -1,0 +1,80 @@
+{
+ "experiment_id": "EXP-20260922T030152Z-fe136f",
+ "started_at": "2026-09-22T03:01:52Z",
+ "model": "gpt-5.6-luna",
+ "repeats": 100,
+ "arms": {
+  "baseline": {
+   "symbol_filter": false,
+   "dedup": false,
+   "token_budget": null,
+   "prioritize": true,
+   "pr_body_cap": null,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": true,
+   "stage": "FULL",
+   "ci_log": "full"
+  },
+  "dedup": {
+   "symbol_filter": false,
+   "dedup": true,
+   "token_budget": null,
+   "prioritize": true,
+   "pr_body_cap": null,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": true,
+   "stage": "FULL",
+   "ci_log": "full"
+  },
+  "token_budget": {
+   "symbol_filter": false,
+   "dedup": false,
+   "token_budget": 1500,
+   "prioritize": true,
+   "pr_body_cap": null,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": true,
+   "stage": "FULL",
+   "ci_log": "full"
+  },
+  "pr_body_cap": {
+   "symbol_filter": false,
+   "dedup": false,
+   "token_budget": null,
+   "prioritize": true,
+   "pr_body_cap": 1200,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": true,
+   "stage": "FULL",
+   "ci_log": "full"
+  },
+  "no_schema_example": {
+   "symbol_filter": false,
+   "dedup": false,
+   "token_budget": null,
+   "prioritize": true,
+   "pr_body_cap": null,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": false,
+   "stage": "FULL",
+   "ci_log": "full"
+  }
+ },
+ "cases": [
+  "CC-A1"
+ ],
+ "dataset_hash": "fe136f3ce7bcd120",
+ "max_output_tokens": 4096,
+ "seed": 51,
+ "max_total_tokens": 3600000,
+ "synthetic_client": false,
+ "api_key_present_in_records": false,
+ "planned_calls": 500,
+ "finished_at": "2026-09-22T03:22:29Z",
+ "tokens_used_running_total": 3628806
+}

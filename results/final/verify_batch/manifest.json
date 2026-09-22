@@ -1,0 +1,51 @@
+{
+ "experiment_id": "BATCH-20260922T084543Z-a80e5f",
+ "started_at": "2026-09-22T08:45:45Z",
+ "model": "gpt-5.6-luna",
+ "repeats": 2,
+ "arms": {
+  "baseline": {
+   "symbol_filter": false,
+   "dedup": false,
+   "dedup_path_aware": false,
+   "token_budget": null,
+   "prioritize": true,
+   "pr_body_cap": null,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": true,
+   "stage": "FULL",
+   "ci_log": "full"
+  },
+  "dedup_budget_prcap_noschema_cilog": {
+   "symbol_filter": false,
+   "dedup": true,
+   "dedup_path_aware": true,
+   "token_budget": 1500,
+   "prioritize": true,
+   "pr_body_cap": 1200,
+   "test_output_tail": null,
+   "related_window": null,
+   "schema_example": false,
+   "stage": "FULL",
+   "ci_log": "evidence_preserving"
+  }
+ },
+ "cases": [
+  "RPR-05",
+  "RPR-10"
+ ],
+ "dataset_hash": "a80e5f6a0323e8ae",
+ "max_output_tokens": 4096,
+ "execution": "batch",
+ "input_file_id": "file-MXtRxq4GoB6Z6ax58UfCHg",
+ "batch_id": "batch_6ab24038ab988190a6f0c84fbd921169",
+ "completion_window": "24h",
+ "batch_status": "completed",
+ "planned_calls": 8,
+ "api_key_present_in_records": false,
+ "timed_out_waiting": false,
+ "finished_at": "2026-09-22T08:49:31Z",
+ "records_written": 8,
+ "records_missing_or_errored": 0
+}

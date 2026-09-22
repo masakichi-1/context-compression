@@ -1,0 +1,224 @@
+{
+ "batches": 2,
+ "arms": {
+  "baseline": {
+   "trials": 100,
+   "ok": 98,
+   "errors": 2,
+   "detected": 97,
+   "detection_rate": 0.9898,
+   "ci95": [
+    0.9444,
+    0.9982
+   ],
+   "miss_claims_missing_import": 1,
+   "misses": 1,
+   "responses_claiming_missing_import": 5,
+   "strict_evidence": 98,
+   "ci_line_evidence": 98,
+   "input_tokens_mean": 7139.0,
+   "input_tokens_distinct": [
+    7139
+   ],
+   "output_tokens_mean": 782.7,
+   "latency_mean": 7.768,
+   "latency_median": 6.317,
+   "cached_share": 1.0
+  },
+  "dedup_budget_prcap_noschema": {
+   "trials": 100,
+   "ok": 100,
+   "errors": 0,
+   "detected": 88,
+   "detection_rate": 0.88,
+   "ci95": [
+    0.8019,
+    0.93
+   ],
+   "miss_claims_missing_import": 12,
+   "misses": 12,
+   "responses_claiming_missing_import": 24,
+   "strict_evidence": 100,
+   "ci_line_evidence": 100,
+   "input_tokens_mean": 5892.0,
+   "input_tokens_distinct": [
+    5892
+   ],
+   "output_tokens_mean": 686.3,
+   "latency_mean": 6.889,
+   "latency_median": 6.085,
+   "cached_share": 0.999
+  },
+  "dedup_budget_prcap_noschema_cilog": {
+   "trials": 100,
+   "ok": 99,
+   "errors": 1,
+   "detected": 78,
+   "detection_rate": 0.7879,
+   "ci95": [
+    0.6974,
+    0.8569
+   ],
+   "miss_claims_missing_import": 21,
+   "misses": 21,
+   "responses_claiming_missing_import": 37,
+   "strict_evidence": 99,
+   "ci_line_evidence": 99,
+   "input_tokens_mean": 2413.0,
+   "input_tokens_distinct": [
+    2413
+   ],
+   "output_tokens_mean": 689.6,
+   "latency_mean": 6.848,
+   "latency_median": 6.005,
+   "cached_share": 0.999
+  },
+  "control_e_no_ci_log": {
+   "trials": 100,
+   "ok": 100,
+   "errors": 0,
+   "detected": 85,
+   "detection_rate": 0.85,
+   "ci95": [
+    0.7672,
+    0.9069
+   ],
+   "miss_claims_missing_import": 15,
+   "misses": 15,
+   "responses_claiming_missing_import": 34,
+   "strict_evidence": 0,
+   "ci_line_evidence": 0,
+   "input_tokens_mean": 2350.0,
+   "input_tokens_distinct": [
+    2350
+   ],
+   "output_tokens_mean": 664.8,
+   "latency_mean": 6.757,
+   "latency_median": 6.266,
+   "cached_share": 0.999
+  }
+ },
+ "classification": {
+  "reading": "OTHER_DIFFERENCES",
+  "pairs": [
+   {
+    "a": "baseline",
+    "b": "dedup_budget_prcap_noschema",
+    "diff_a_minus_b": 0.1098,
+    "ci_low": 0.0423,
+    "ci_high": 0.1884,
+    "fisher_p": 0.0025,
+    "clear": true
+   },
+   {
+    "a": "baseline",
+    "b": "dedup_budget_prcap_noschema_cilog",
+    "diff_a_minus_b": 0.2019,
+    "ci_low": 0.1194,
+    "ci_high": 0.2928,
+    "fisher_p": 0.0,
+    "clear": true
+   },
+   {
+    "a": "baseline",
+    "b": "control_e_no_ci_log",
+    "diff_a_minus_b": 0.1398,
+    "ci_low": 0.067,
+    "ci_high": 0.2231,
+    "fisher_p": 0.0003,
+    "clear": true
+   },
+   {
+    "a": "dedup_budget_prcap_noschema",
+    "b": "dedup_budget_prcap_noschema_cilog",
+    "diff_a_minus_b": 0.0921,
+    "ci_low": -0.0121,
+    "ci_high": 0.1955,
+    "fisher_p": 0.0892,
+    "clear": false
+   },
+   {
+    "a": "dedup_budget_prcap_noschema",
+    "b": "control_e_no_ci_log",
+    "diff_a_minus_b": 0.03,
+    "ci_low": -0.0667,
+    "ci_high": 0.1268,
+    "fisher_p": 0.6796,
+    "clear": false
+   },
+   {
+    "a": "dedup_budget_prcap_noschema_cilog",
+    "b": "control_e_no_ci_log",
+    "diff_a_minus_b": -0.0621,
+    "ci_low": -0.169,
+    "ci_high": 0.0457,
+    "fisher_p": 0.2745,
+    "clear": false
+   }
+  ],
+  "clear_pairs": [
+   "baseline vs E",
+   "baseline vs E + CI compression",
+   "baseline vs control (E, no CI output)"
+  ]
+ },
+ "what_changed": {
+  "same_before_ci_section": true,
+  "counts": {
+   "import": [
+    8,
+    8
+   ],
+   "NameError": [
+    0,
+    0
+   ],
+   "unit_price": [
+    4,
+    4
+   ],
+   "catalog": [
+    6,
+    6
+   ],
+   "None": [
+    2,
+    2
+   ]
+  },
+  "ci_section_mentions": {
+   "import": [
+    0,
+    0
+   ],
+   "NameError": [
+    0,
+    0
+   ],
+   "unit_price": [
+    0,
+    0
+   ],
+   "None": [
+    0,
+    0
+   ],
+   "Error": [
+    0,
+    0
+   ],
+   "error": [
+    0,
+    0
+   ]
+  },
+  "import_line_visible_in_request": false,
+  "service_file_shown_as_related": false,
+  "lines": [
+   "Everything before the '## CI test output' section is byte-identical in the E and E + CI requests: True.",
+   "Occurrences in the whole request, E vs E + CI: 'import' 8 vs 8, 'NameError' 0 vs 0, 'unit_price' 4 vs 4, 'catalog' 6 vs 6, 'None' 2 vs 2.",
+   "Occurrences inside the CI section only, E vs E + CI: 'import' 0 vs 0, 'NameError' 0 vs 0, 'unit_price' 0 vs 0, 'None' 0 vs 0, 'Error' 0 vs 0, 'error' 0 vs 0.",
+   "CI section: 224 lines vs 6 lines. The line `from pricing.catalog import unit_price` (line 2 of pricing/service.py) is visible in the request: False; pricing/service.py is shown as a related file: False. The CI log mentions no import, NameError or unit_price in either version: True."
+  ]
+ }
+}

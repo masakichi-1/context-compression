@@ -1,0 +1,251 @@
+{
+ "phase_a_ablation_of_E": {
+  "cases": "CC-A1 only",
+  "arms": {
+   "baseline": {
+    "trials": 200,
+    "ok": 197,
+    "errors": 3,
+    "detected": 186,
+    "detection_rate": 0.9442,
+    "ci95": [
+     0.9028,
+     0.9685
+    ],
+    "miss_claims_missing_import": 11,
+    "misses": 11,
+    "strict_evidence": 197,
+    "input_tokens_mean": 7139.0,
+    "input_tokens_distinct": [
+     7139
+    ],
+    "output_tokens_mean": 811.2
+   },
+   "dedup": {
+    "trials": 100,
+    "ok": 96,
+    "errors": 4,
+    "detected": 81,
+    "detection_rate": 0.8438,
+    "ci95": [
+     0.7581,
+     0.903
+    ],
+    "miss_claims_missing_import": 15,
+    "misses": 15,
+    "strict_evidence": 96,
+    "input_tokens_mean": 6469.0,
+    "input_tokens_distinct": [
+     6469
+    ],
+    "output_tokens_mean": 804.9
+   },
+   "token_budget": {
+    "trials": 100,
+    "ok": 95,
+    "errors": 5,
+    "detected": 85,
+    "detection_rate": 0.8947,
+    "ci95": [
+     0.817,
+     0.9418
+    ],
+    "miss_claims_missing_import": 10,
+    "misses": 10,
+    "strict_evidence": 95,
+    "input_tokens_mean": 6013.0,
+    "input_tokens_distinct": [
+     6013
+    ],
+    "output_tokens_mean": 776.9
+   },
+   "pr_body_cap": {
+    "trials": 100,
+    "ok": 98,
+    "errors": 2,
+    "detected": 92,
+    "detection_rate": 0.9388,
+    "ci95": [
+     0.8728,
+     0.9716
+    ],
+    "miss_claims_missing_import": 6,
+    "misses": 6,
+    "strict_evidence": 98,
+    "input_tokens_mean": 7014.0,
+    "input_tokens_distinct": [
+     7014
+    ],
+    "output_tokens_mean": 632.8
+   },
+   "no_schema_example": {
+    "trials": 100,
+    "ok": 94,
+    "errors": 6,
+    "detected": 92,
+    "detection_rate": 0.9787,
+    "ci95": [
+     0.9257,
+     0.9941
+    ],
+    "miss_claims_missing_import": 2,
+    "misses": 2,
+    "strict_evidence": 94,
+    "input_tokens_mean": 7091.0,
+    "input_tokens_distinct": [
+     7091
+    ],
+    "output_tokens_mean": 847.4
+   },
+   "dedup_budget_prcap_noschema": {
+    "trials": 100,
+    "ok": 100,
+    "errors": 0,
+    "detected": 88,
+    "detection_rate": 0.88,
+    "ci95": [
+     0.8019,
+     0.93
+    ],
+    "miss_claims_missing_import": 12,
+    "misses": 12,
+    "strict_evidence": 100,
+    "input_tokens_mean": 5892.0,
+    "input_tokens_distinct": [
+     5892
+    ],
+    "output_tokens_mean": 686.3
+   }
+  },
+  "classification": {
+   "baseline_vs_E": {
+    "diff": 0.0642,
+    "ci_low": -0.0007,
+    "ci_high": 0.146,
+    "fisher_p": 0.0654,
+    "clear": false
+   },
+   "mechanisms": {
+    "dedup": {
+     "reading": "STRONG",
+     "vs_baseline": {
+      "diff": 0.1004,
+      "ci_low": 0.0282,
+      "ci_high": 0.1895,
+      "fisher_p": 0.0076,
+      "clear": true
+     },
+     "vs_E": {
+      "diff": -0.0363,
+      "ci_low": -0.1354,
+      "ci_high": 0.0618,
+      "fisher_p": 0.5363,
+      "clear": false
+     },
+     "rate": 0.8438,
+     "ci95": [
+      0.7580833433259717,
+      0.9029637552782174
+     ]
+    },
+    "token_budget": {
+     "reading": "NOT_SHOWN_ALONE",
+     "vs_baseline": {
+      "diff": 0.0494,
+      "ci_low": -0.0132,
+      "ci_high": 0.1309,
+      "fisher_p": 0.1482,
+      "clear": false
+     },
+     "vs_E": {
+      "diff": 0.0147,
+      "ci_low": -0.0777,
+      "ci_high": 0.1059,
+      "fisher_p": 0.8229,
+      "clear": false
+     },
+     "rate": 0.8947,
+     "ci95": [
+      0.8169777184937429,
+      0.9418121027960785
+     ]
+    },
+    "pr_body_cap": {
+     "reading": "NOT_SHOWN_ALONE",
+     "vs_baseline": {
+      "diff": 0.0054,
+      "ci_low": -0.0474,
+      "ci_high": 0.0757,
+      "fisher_p": 1.0,
+      "clear": false
+     },
+     "vs_E": {
+      "diff": 0.0588,
+      "ci_low": -0.024,
+      "ci_high": 0.1435,
+      "fisher_p": 0.2161,
+      "clear": false
+     },
+     "rate": 0.9388,
+     "ci95": [
+      0.8728075711424848,
+      0.9716410628145625
+     ]
+    },
+    "no_schema_example": {
+     "reading": "NOT_SHOWN_ALONE",
+     "vs_baseline": {
+      "diff": -0.0346,
+      "ci_low": -0.0787,
+      "ci_high": 0.0238,
+      "fisher_p": 0.2351,
+      "clear": false
+     },
+     "vs_E": {
+      "diff": 0.0987,
+      "ci_low": 0.0258,
+      "ci_high": 0.1784,
+      "fisher_p": 0.0105,
+      "clear": true
+     },
+     "rate": 0.9787,
+     "ci95": [
+      0.9257083451044751,
+      0.9941457864714599
+     ]
+    }
+   },
+   "mechanisms_dropping_alone": [
+    "dedup"
+   ],
+   "strong_candidates": [
+    "dedup"
+   ]
+  },
+  "verified_mechanism_dedup_cc_a1": [
+   {
+    "path": "pricing/catalog.py",
+    "confirmed": true,
+    "kept_instead": "legacy/catalog.py"
+   }
+  ],
+  "conclusion": "dedup alone is the only mechanism with a clear drop from baseline that is not clearly different from E (STRONG); no_schema_example alone shows no drop and is clearly higher than E, so the earlier untested hypothesis is not supported by this data.",
+  "source_run_dirs": [
+   "results\\ci_log\\phase2\\20260921T181637Z\\ca1\\runs\\20260921T181637Z",
+   "results\\ci_log\\phase2\\20260921T181637Z\\ca1\\runs\\20260921T182236Z",
+   "results\\ci_log\\phase2\\20260921T181637Z\\e_ablation\\runs\\20260922T030152Z"
+  ],
+  "full_report": "results\\ci_log\\phase2\\20260921T181637Z\\ablation_report\\ablation_report.md"
+ },
+ "phase_b_real_pr": {
+  "status": "BLOCKED (stop condition 1: insufficient real PR data)",
+  "what_worked": "GitHub PR/issue text and diffs (unauthenticated public API)",
+  "what_did_not": "GitHub Actions logs (403 without auth); no repo checked combines an open-log CI with well-documented recent bug-fix PRs at usable n (conda-forge = recipes not logic bugs; pandas/scipy stopped using Azure; numpy has 1 usable build, no linked issue, no failing run to contrast)",
+  "details": "results\\ci_log\\phase2\\20260921T181637Z\\real_pr_feasibility.md"
+ },
+ "unchanged_from_phase_2": {
+  "real_ci_logs": "hosted 7.02% weighted / 17.06% local (see results/ci_log/phase2/.../real_logs/report/)",
+  "cost_cold_list_price": "synthetic E+CI -53.85%; real logs approx -14%",
+  "note": "not re-measured here; existing phase-2 files were not overwritten"
+ }
+}

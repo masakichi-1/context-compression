@@ -1,0 +1,95 @@
+2026-09-21T17:25:28.7199023Z ##[section]Starting: Prepare job osx
+2026-09-21T17:25:28.7586081Z Variables:
+2026-09-21T17:25:28.7586081Z ContinueOnError: False
+2026-09-21T17:25:28.7586081Z TimeoutInMinutes: 360
+2026-09-21T17:25:28.7586081Z CancelTimeoutInMinutes: 5
+2026-09-21T17:25:28.7586081Z Expand:
+2026-09-21T17:25:28.7586081Z   Matrix: 
+{
+  "osx_64_": {
+    "CONFIG": "osx_64_",
+    "UPLOAD_PACKAGES": "True"
+  },
+  "osx_arm64_": {
+    "CONFIG": "osx_arm64_",
+    "UPLOAD_PACKAGES": "True"
+  }
+}
+2026-09-21T17:25:28.7720412Z   ########## System Pipeline Decorator(s) ##########
+
+2026-09-21T17:25:28.7720412Z   Begin evaluating template 'system-pre-steps.yml'
+Evaluating: eq('true', variables['system.debugContext'])
+Expanded: eq('true', Null)
+Result: False
+Evaluating: resources['repositories']['self']
+Expanded: Object
+Result: True
+Evaluating: not(containsValue(job['steps']['*']['task']['id'], '6d15af64-176c-496d-b583-fd2ae21d4df4'))
+Expanded: not(containsValue(Object, '6d15af64-176c-496d-b583-fd2ae21d4df4'))
+Result: True
+Evaluating: resources['repositories']['self']['checkoutOptions']
+Result: Object
+Evaluating: pair['key']
+Result: 'clean'
+Evaluating: pair['value']
+Result: 'False'
+Evaluating: pair['key']
+Result: 'fetchDepth'
+Evaluating: pair['value']
+Result: '0'
+Evaluating: pair['key']
+Result: 'lfs'
+Evaluating: pair['value']
+Result: 'false'
+Finished evaluating template 'system-pre-steps.yml'
+********************************************************************************
+Template and static variable resolution complete. Final runtime YAML document:
+steps:
+- task: 6d15af64-176c-496d-b583-fd2ae21d4df4@1
+  inputs:
+    repository: self
+    clean: False
+    fetchDepth: '0'
+    lfs: false
+
+
+2026-09-21T17:25:28.7757272Z   ########## System Pipeline Decorator(s) ##########
+
+2026-09-21T17:25:28.7757272Z   Begin evaluating template 'system-pre-steps.yml'
+Evaluating: eq('true', variables['system.debugContext'])
+Expanded: eq('true', Null)
+Result: False
+Evaluating: resources['repositories']['self']
+Expanded: Object
+Result: True
+Evaluating: not(containsValue(job['steps']['*']['task']['id'], '6d15af64-176c-496d-b583-fd2ae21d4df4'))
+Expanded: not(containsValue(Object, '6d15af64-176c-496d-b583-fd2ae21d4df4'))
+Result: True
+Evaluating: resources['repositories']['self']['checkoutOptions']
+Result: Object
+Evaluating: pair['key']
+Result: 'clean'
+Evaluating: pair['value']
+Result: 'False'
+Evaluating: pair['key']
+Result: 'fetchDepth'
+Evaluating: pair['value']
+Result: '0'
+Evaluating: pair['key']
+Result: 'lfs'
+Evaluating: pair['value']
+Result: 'false'
+Finished evaluating template 'system-pre-steps.yml'
+********************************************************************************
+Template and static variable resolution complete. Final runtime YAML document:
+steps:
+- task: 6d15af64-176c-496d-b583-fd2ae21d4df4@1
+  inputs:
+    repository: self
+    clean: False
+    fetchDepth: '0'
+    lfs: false
+
+
+2026-09-21T17:25:28.7757272Z   MaxConcurrency: 0
+2026-09-21T17:25:28.7809253Z ##[section]Finishing: Prepare job osx

@@ -1,0 +1,67 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+..........s............................................................. [ 42%]
+........................................................................ [ 49%]
+........................................................................ [ 55%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+.................F.....................................x................ [ 91%]
+..........s............................................................. [ 98%]
+......................                                                   [100%]
+================================== FAILURES ===================================
+_________ test_prepare_trained_condition_dims_and_action_match[ankle] _________
+
+name = 'ankle'
+
+    @needs_combined_h
+    @pytest.mark.parametrize("name", TRAINED_CONDITIONS)
+    def test_prepare_trained_condition_dims_and_action_match(name):
+>       p = prepare_condition(name, CONDITIONS[name])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_rl_residual_obs_ablation.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts\rl_residual_obs_ablation.py:210: in prepare_condition
+    pm, ps = _measure_new_dim_stats(train_cfg, n_new)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\rl_residual_obs_ablation.py:160: in _measure_new_dim_stats
+    obs, _, term, trunc, _ = env.step(np.zeros(env.action_dim))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+humanoid_ai\rl\residual_env.py:461: in step
+    q_gait, q_base, tg, head = self._gait_command(t_fine, st_i)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+humanoid_ai\rl\residual_env.py:400: in _gait_command
+    q_gait, _ = wc.joint_targets(self.sim, tg)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+humanoid_ai\gait\walk.py:469: in joint_targets
+    res = inverse_kinematics(
+humanoid_ai\kinematics.py:97: in inverse_kinematics
+    d = _scratch(sim)
+        ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+sim = MujocoSim(model_path=WindowsPath('C:/Users/dev/Desktop/HumanoidAI/models/menagerie/unitree_g1/scene.xml'))
+
+    def _scratch(sim: MujocoSim) -> mujoco.MjData:
+>       d = mujoco.MjData(sim.model)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E       mujoco.FatalError: Could not allocate memory
+
+humanoid_ai\kinematics.py:20: FatalError
+============================== warnings summary ===============================
+tests/test_language_train_resume_vocab_extend.py::test_resume_from_with_safe_vocab_extension
+  C:\Users\dev\Desktop\HumanoidAI\scripts\rlm_train.py:162: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+    ep_loss += float(out_.loss)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_rl_residual_obs_ablation.py::test_prepare_trained_condition_dims_and_action_match[ankle]
+1 failed, 1170 passed, 2 skipped, 1 xfailed, 1 warning in 2420.29s (0:40:20)

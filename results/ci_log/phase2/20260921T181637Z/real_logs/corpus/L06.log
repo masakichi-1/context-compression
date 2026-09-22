@@ -1,0 +1,140 @@
+
+===== split=train (distance=5.0m, seeds=(0, 1)) =====
+[train/attribute_color_resolved           seed=0 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (83.3s)
+[train/attribute_color_resolved           seed=1 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (69.8s)
+[train/attribute_size_resolved            seed=0 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (71.2s)
+[train/attribute_size_resolved            seed=1 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (71.8s)
+[train/spatial_left_right_resolved        seed=0 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (72.0s)
+[train/spatial_left_right_resolved        seed=1 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (71.0s)
+[train/compound_color_relation_resolved   seed=0 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (68.8s)
+[train/compound_color_relation_resolved   seed=1 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=False place=False e2e=False (60.6s)
+[train/natural_region_size_resolved       seed=0 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (70.9s)
+[train/natural_region_size_resolved       seed=1 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (71.5s)
+[train/natural_polite_bring_resolved      seed=0 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (71.4s)
+[train/natural_polite_bring_resolved      seed=1 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (70.9s)
+[train/attribute_color_ambiguous          seed=0 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.4s)
+[train/attribute_color_ambiguous          seed=1 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.6s)
+[train/attribute_color_not_found          seed=0 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.6s)
+[train/attribute_color_not_found          seed=1 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.3s)
+[train/spatial_missing_landmark           seed=0 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.2s)
+[train/spatial_missing_landmark           seed=1 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.3s)
+
+===== PASS-BAR CHECK =====
+metric                        value      bar  verdict
+target_id_accuracy           1.0000  >= 0.95     PASS
+wrong_object_rate            0.0000  <= 0.01     PASS
+reach_success                1.0000  >= 0.95     PASS
+grasp_success                1.0000  >= 0.95     PASS
+lift_success                 1.0000  >= 0.95     PASS
+carry_success                0.9167  >= 0.90     PASS
+place_success                0.9167  >= 0.90     PASS
+e2e_success                  0.9444  >= 0.90     PASS
+
+===== split=val (distance=5.0m, seeds=(2,)) =====
+[val/attribute_color_resolved           seed=2 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (85.6s)
+[val/attribute_size_resolved            seed=2 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (78.5s)
+[val/spatial_left_right_resolved        seed=2 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (82.5s)
+[val/compound_color_relation_resolved   seed=2 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (87.8s)
+[val/natural_region_size_resolved       seed=2 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (97.8s)
+[val/natural_polite_bring_resolved      seed=2 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (79.3s)
+[val/attribute_color_ambiguous          seed=2 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.6s)
+[val/attribute_color_not_found          seed=2 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.3s)
+[val/spatial_missing_landmark           seed=2 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.3s)
+
+===== PASS-BAR CHECK =====
+metric                        value      bar  verdict
+target_id_accuracy           1.0000  >= 0.95     PASS
+wrong_object_rate            0.0000  <= 0.01     PASS
+reach_success                1.0000  >= 0.95     PASS
+grasp_success                1.0000  >= 0.95     PASS
+lift_success                 1.0000  >= 0.95     PASS
+carry_success                1.0000  >= 0.90     PASS
+place_success                1.0000  >= 0.90     PASS
+e2e_success                  1.0000  >= 0.90     PASS
+
+===== split=test (distance=5.0m, seeds=(3,)) =====
+[test/attribute_color_resolved           seed=3 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (76.0s)
+[test/attribute_size_resolved            seed=3 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (97.2s)
+[test/spatial_left_right_resolved        seed=3 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (76.6s)
+[test/compound_color_relation_resolved   seed=3 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (72.7s)
+[test/natural_region_size_resolved       seed=3 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (73.2s)
+[test/natural_polite_bring_resolved      seed=3 dist= 5.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (75.2s)
+[test/attribute_color_ambiguous          seed=3 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.8s)
+[test/attribute_color_not_found          seed=3 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.5s)
+[test/spatial_missing_landmark           seed=3 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.6s)
+
+===== PASS-BAR CHECK =====
+metric                        value      bar  verdict
+target_id_accuracy           1.0000  >= 0.95     PASS
+wrong_object_rate            0.0000  <= 0.01     PASS
+reach_success                1.0000  >= 0.95     PASS
+grasp_success                1.0000  >= 0.95     PASS
+lift_success                 1.0000  >= 0.95     PASS
+carry_success                1.0000  >= 0.90     PASS
+place_success                1.0000  >= 0.90     PASS
+e2e_success                  1.0000  >= 0.90     PASS
+
+===== split=holdout (distance=20.0m, seeds=(10,)) =====
+[holdout/attribute_color_resolved           seed=10 dist=20.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (245.8s)
+[holdout/attribute_size_resolved            seed=10 dist=20.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (239.8s)
+[holdout/spatial_left_right_resolved        seed=10 dist=20.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (241.0s)
+[holdout/compound_color_relation_resolved   seed=10 dist=20.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (242.3s)
+[holdout/natural_region_size_resolved       seed=10 dist=20.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (202.5s)
+[holdout/natural_polite_bring_resolved      seed=10 dist=20.0m] target_id=True wrong_obj=False reach=True grasp=True lift=True carry=True place=True e2e=True (185.2s)
+[holdout/attribute_color_ambiguous          seed=10 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.2s)
+[holdout/attribute_color_not_found          seed=10 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.0s)
+[holdout/spatial_missing_landmark           seed=10 ABSTAIN-CONTROL] abstain_correct=True e2e=True (1.0s)
+
+===== PASS-BAR CHECK =====
+metric                        value      bar  verdict
+target_id_accuracy           1.0000  >= 0.95     PASS
+wrong_object_rate            0.0000  <= 0.01     PASS
+reach_success                1.0000  >= 0.95     PASS
+grasp_success                1.0000  >= 0.95     PASS
+lift_success                 1.0000  >= 0.95     PASS
+carry_success                1.0000  >= 0.90     PASS
+place_success                1.0000  >= 0.90     PASS
+e2e_success                  1.0000  >= 0.90     PASS
+
+
+===== HEADLINE (train+val+test pooled) =====
+
+===== PASS-BAR CHECK =====
+metric                        value      bar  verdict
+target_id_accuracy           1.0000  >= 0.95     PASS
+wrong_object_rate            0.0000  <= 0.01     PASS
+reach_success                1.0000  >= 0.95     PASS
+grasp_success                1.0000  >= 0.95     PASS
+lift_success                 1.0000  >= 0.95     PASS
+carry_success                0.9583  >= 0.90     PASS
+place_success                0.9583  >= 0.90     PASS
+e2e_success                  0.9722  >= 0.90     PASS
+
+===== HOLDOUT (n=9, distance=20.0m) =====
+
+===== PASS-BAR CHECK =====
+metric                        value      bar  verdict
+target_id_accuracy           1.0000  >= 0.95     PASS
+wrong_object_rate            0.0000  <= 0.01     PASS
+reach_success                1.0000  >= 0.95     PASS
+grasp_success                1.0000  >= 0.95     PASS
+lift_success                 1.0000  >= 0.95     PASS
+carry_success                1.0000  >= 0.90     PASS
+place_success                1.0000  >= 0.90     PASS
+e2e_success                  1.0000  >= 0.90     PASS
+
+MOST IMPORTANT GATE (Target ID Accuracy>=0.95 AND Wrong-object rate<=0.01): PASS
+PHASE 5 OVERALL: PASS
+
+-- non-passing trials --
+  [train/compound_color_relation_resolved/seed=1] '�M�̉E�ɂ��鉩�F���J�b�v�������' expected='cup_target'/resolved -> carry: fell
+Traceback (most recent call last):
+  File "C:\Users\dev\Desktop\HumanoidAI\scripts\eval_manipulation_e2e.py", line 230, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\Users\dev\Desktop\HumanoidAI\scripts\eval_manipulation_e2e.py", line 224, in main
+    print(f"\nwrote per-split trials + summary -> {out_dir.relative_to(ROOT)}  "
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dev\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 682, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: 'out\\manipulation_e2e_trim' is not in the subpath of 'C:\\Users\\dev\\Desktop\\HumanoidAI'

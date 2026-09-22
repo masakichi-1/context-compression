@@ -1,0 +1,31 @@
+{
+ "purpose": "Confirm prompt caching is already handled automatically by the provider (section 3/4 of the task); no custom cache implementation was added.",
+ "structure_check": "See prompt_caching_analysis.md: the system message (fully common per schema_example setting, ~160-206 estimated tokens) is already sent first, before the case-specific user message. No reordering was possible or needed.",
+ "empirical_check_sync": {
+  "run_dir": "results/final/verify_sync",
+  "n_pairs": 4,
+  "pattern": "every (case, arm) pair's 2 repeats: whichever repeat executed first (not necessarily the one labelled repeat=1, since run order is shuffled) is billed as a cache WRITE (cache_write_tokens ~= input_tokens_actual, cached_input_tokens = 0); the second, identical call is a cache READ (cached_input_tokens = the first call's cache_write_tokens, cache_write_tokens = 0)",
+  "verified_for_every_pair": true
+ },
+ "empirical_check_batch": {
+  "run_dir": "results/final/verify_batch",
+  "batch_id": "batch_6ab24038ab988190a6f0c84fbd921169",
+  "n_pairs": 4,
+  "pattern": "same write-then-read pattern observed within the batch job itself",
+  "verified_for_every_pair": true,
+  "new_finding": "OpenAI Batch API requests are prompt-cache-eligible, same as synchronous requests -- not previously checked in this project."
+ },
+ "cost_effect_as_billed_per_request_mean_usd": {
+  "note": "cost.summarise() on the 4-request verify_sync/verify_batch arms, standard (non-batch) price file (results/ci_log/phase2/20260921T181637Z/prices_gpt-5.6-luna.json), as-billed basis (depends on the cache state actually hit, so NOT the basis for comparing baseline vs E -- see cost_report.md for the cold-basis comparison used there)",
+  "sync_baseline_mean": 0.000437,
+  "sync_e_ci_mean": 0.000515,
+  "batch_baseline_mean": 0.000598,
+  "batch_e_ci_mean": 0.000398
+ },
+ "batch_specific_pricing": {
+  "confirmed_on_pricing_page_2026_09_22": {"input_per_1M": 0.10, "output_per_1M": 0.60, "discount_vs_standard": "50%"},
+  "not_confirmed": ["cached_input batch rate", "cache_write batch rate"],
+  "file": "prices_gpt-5.6-luna_batch.json"
+ },
+ "conclusion": "No custom cache implementation added, per the task's own instruction not to duplicate what the API already does automatically. Caching behaves identically (write-then-read on exact repeats) whether requests go through the synchronous path or the Batch API."
+}

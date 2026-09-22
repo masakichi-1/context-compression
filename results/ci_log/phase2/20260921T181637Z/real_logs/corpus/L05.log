@@ -1,0 +1,117 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+...............................................F........................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+...........s............................................................ [ 42%]
+........................................................................ [ 49%]
+........................................................................ [ 55%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................x............... [ 91%]
+...........s............................................................ [ 98%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+_________ test_pipeline_recovers_terrain_class_from_generated_render __________
+
+    @_g1
+    def test_pipeline_recovers_terrain_class_from_generated_render():
+        from humanoid_ai.envperception import pointcloud as PC
+        from humanoid_ai.envperception.datagen import generate_sample, random_environment
+        from humanoid_ai.envperception.ground import fit_ground_plane
+        from humanoid_ai.envperception.heightmap import build_heightmap, fill_unknown
+        from humanoid_ai.envperception.steps import classify_terrain
+    
+        hits = 0
+        for s in range(12):
+>           bundle, gt = generate_sample(s, spec=random_environment(s))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_envperception.py:968: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+humanoid_ai\envperception\datagen.py:310: in generate_sample
+    scene, frame, seg_ids, rf = _render_once(spec)
+                                ^^^^^^^^^^^^^^^^^^
+humanoid_ai\envperception\datagen.py:291: in _render_once
+    rig = SensorRig(scene)
+          ^^^^^^^^^^^^^^^^
+humanoid_ai\envperception\sensors.py:76: in __init__
+    self._depth = mujoco.Renderer(self.model, height=self.height, width=self.width)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <mujoco.rendering.classic.renderer.Renderer object at 0x000001E599439C70>
+model = <mujoco._structs.MjModel object at 0x000001E634BECFF0>, height = 240
+width = 320, max_geom = 10000, font_scale = <mjtFontScale.mjFONTSCALE_150: 150>
+
+      def __init__(
+          self,
+          model: mujoco.MjModel,
+          height: int = 240,
+          width: int = 320,
+          max_geom: int = 10000,
+          font_scale: mujoco.mjtFontScale = mujoco.mjtFontScale.mjFONTSCALE_150,
+      ) -> None:
+        """Initializes a new `Renderer`.
+    
+        Args:
+          model: an MjModel instance.
+          height: image height in pixels.
+          width: image width in pixels.
+          max_geom: Optional integer specifying the maximum number of geoms that can
+            be rendered in the same scene. If None this will be chosen automatically
+            based on the estimated maximum number of renderable geoms in the model.
+          font_scale: Optional enum specifying the font scale for text.
+    
+        Raises:
+          ValueError: If `camera_id` is outside the valid range, or if `width` or
+            `height` exceed the dimensions of MuJoCo's offscreen framebuffer.
+        """
+        # Pre-initialize context attributes so __del__ -> close() is safe even if
+        # __init__ raises below before they are assigned. See #3213.
+        self._gl_context = None  # type: ignore
+        self._mjr_context = None
+    
+        buffer_width = model.vis.global_.offwidth
+        buffer_height = model.vis.global_.offheight
+        if width > buffer_width:
+          raise ValueError(f"""
+    Image width {width} > framebuffer width {buffer_width}. Either reduce the image
+    width or specify a larger offscreen framebuffer in the model XML using the
+    clause:
+    <visual>
+      <global offwidth="my_width"/>
+    </visual>""".lstrip())
+    
+        if height > buffer_height:
+          raise ValueError(f"""
+    Image height {height} > framebuffer height {buffer_height}. Either reduce the
+    image height or specify a larger offscreen framebuffer in the model XML using
+    the clause:
+    <visual>
+      <global offheight="my_height"/>
+    </visual>""".lstrip())
+    
+        self._width = width
+        self._height = height
+        self._model = model
+    
+>       self._scene = mujoco.MjvScene(model=model, maxgeom=max_geom)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       mujoco.FatalError: Could not allocate memory
+
+.venv\Lib\site-packages\mujoco\rendering\classic\renderer.py:81: FatalError
+============================== warnings summary ===============================
+tests/test_language_train_resume_vocab_extend.py::test_resume_from_with_safe_vocab_extension
+  C:\Users\dev\Desktop\HumanoidAI\scripts\rlm_train.py:162: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+    ep_loss += float(out_.loss)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_envperception.py::test_pipeline_recovers_terrain_class_from_generated_render
+1 failed, 1171 passed, 2 skipped, 1 xfailed, 1 warning in 2196.26s (0:36:36)

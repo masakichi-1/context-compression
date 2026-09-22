@@ -1,0 +1,7 @@
+{
+  "input": 0.20,
+  "cached_input": 0.02,
+  "cache_write": 0.25,
+  "output": 1.20,
+  "source": "OpenAI API pricing page https://developers.openai.com/api/docs/pricing, Standard tier, gpt-5.6-luna SHORT-context row, read on 2026-09-22 (JST). List prices, NOT checked against this account's invoice. The page does not state the input-token threshold of the long-context tier (input 0.40 / cached 0.04 / cache write 0.50 / output 1.80) nor when cache writes are billed; the cache-write behaviour was measured on this account instead (prompts of 1,157+ tokens are billed almost entirely as cache write on first use)."
+}

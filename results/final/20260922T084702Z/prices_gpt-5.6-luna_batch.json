@@ -1,0 +1,7 @@
+{
+  "input": 0.10,
+  "cached_input": 0.01,
+  "cache_write": 0.125,
+  "output": 0.60,
+  "source": "OpenAI API pricing page https://developers.openai.com/api/docs/pricing, Batch section, gpt-5.6-luna row, read on 2026-09-22 (JST). CONFIRMED on the page: input $0.10 and output $0.60 (exactly 50% of the standard-tier $0.20/$1.20). NOT confirmed on the page (the page does not state a batch-specific cached-input or cache-write rate): cached_input ($0.01) and cache_write ($0.125) here are an ASSUMPTION that the same 50% discount factor applies, by analogy with input/output -- not verified against the page or an invoice. Do not treat cached_input/cache_write as confirmed the way input/output are."
+}

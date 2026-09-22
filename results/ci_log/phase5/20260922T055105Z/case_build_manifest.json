@@ -1,0 +1,9 @@
+[
+ {
+  "case_id": "RPR-01",
+  "status": "ok",
+  "mr_web_url": "https://gitlab.gnome.org/GNOME/meld/-/merge_requests/167",
+  "repo_slice_files": 83,
+  "repo_slice_bytes": 728041
+ }
+]
