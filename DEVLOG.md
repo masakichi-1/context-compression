@@ -2,6 +2,18 @@
 
 Dated entries: built / results / bugs / next. Numbers are provider-reported usage unless marked ESTIMATE.
 
+## 2026-09-22 - Product brand name: SZYU (documentation only)
+
+Decided the public-facing product brand name: **SZYU — AI Context Compression Engine**. Added to the top
+of `README.md` as the project's formal name. `context-compression` remains the GitHub repository name and
+technical project name (package `context_compression`, CLI `python -m context_compression`, import paths,
+internal APIs) and is unchanged everywhere it is used in that sense. No compression algorithm, evaluation
+logic, test, or numeric result changed; no source-code identifier was renamed -- a repo-wide check found no
+pure display-only occurrence of the product name in source code (the only two hyphenated
+`context-compression` strings were the README title and a path example; a third-party-facing HTTP
+User-Agent string in `tools/build_real_pr_case.py` is a functional identifier, not a display name, and was
+left as-is).
+
 ## 2026-09-22 - Confirmed-file token-budget truncation fix (post-Final-Freeze root-cause fix)
 
 Preceded by a read-only investigation (reported in chat, not a file) that root-caused Final Freeze's

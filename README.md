@@ -1,5 +1,7 @@
 # context-compression
 
+**SZYU — AI Context Compression Engine**
+
 An independent Token / Context compression pipeline plus a reproducible
 harness that answers one question:
 
