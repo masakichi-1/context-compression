@@ -55,6 +55,7 @@ export class PlayerController {
   private lastHang = 0;
   private lastPush = 0;
   private lastPosture = 0;
+  private lastRestrain = 0;
 
   constructor(
     readonly horse: HorseData,
@@ -144,6 +145,7 @@ export class PlayerController {
     this.lastHang = hang;
     this.lastPush = input.push;
     this.lastPosture = input.posture;
+    this.lastRestrain = input.restrain;
 
     const metabolic =
       1 +
@@ -198,6 +200,11 @@ export class PlayerController {
 
   get pushing(): number {
     return this.lastPush;
+  }
+
+  /** Rein tension (抑え 0..1) applied last tick, for animation. */
+  get restraining(): number {
+    return this.lastRestrain;
   }
 
   /** Posture applied last tick (−1 upright .. 1 crouch), for animation. */

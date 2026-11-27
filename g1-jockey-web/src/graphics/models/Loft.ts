@@ -154,3 +154,28 @@ export function chainWeights(p: V3, chain: ChainSegment[], blend = 0.3): { idx: 
   }
   return { idx: [here, 0, 0, 0], w: [1, 0, 0, 0] };
 }
+
+/** Smooth a section list by inserting Catmull–Rom interpolated sections. */
+export function refine(s: Section[], k: number): Section[] {
+  const out: Section[] = [];
+  for (let i = 0; i < s.length - 1; i++) {
+    const p0 = s[Math.max(0, i - 1)]!;
+    const p1 = s[i]!;
+    const p2 = s[i + 1]!;
+    const p3 = s[Math.min(s.length - 1, i + 2)]!;
+    for (let j = 0; j < k; j++) {
+      const t = j / k;
+      const cr = (a: number, b: number, c: number, d: number) =>
+        0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+      out.push({
+        ...p1,
+        c: [0, 1, 2].map((q) => cr(p0.c[q]!, p1.c[q]!, p2.c[q]!, p3.c[q]!)) as V3,
+        w: Math.max(0.004, cr(p0.w, p1.w, p2.w, p3.w)),
+        h: Math.max(0.004, cr(p0.h, p1.h, p2.h, p3.h)),
+        mask: (p1.mask && p2.mask ? [0, 1, 2].map((q) => p1.mask![q]! + (p2.mask![q]! - p1.mask![q]!) * t) : p1.mask) as V3 | undefined,
+      });
+    }
+  }
+  out.push(s[s.length - 1]!);
+  return out;
+}

@@ -1,12 +1,19 @@
 import type { Group } from 'three';
 import { AssetManager } from '../AssetManager';
 
-let horse: Promise<Group | null> | null = null;
+/** The production models for races. A null model means it could not be loaded (recorded by AssetManager) → primitive fallback. */
+export interface RaceModels {
+  horse: Group | null;
+  jockey: Group | null;
+}
+
+let models: Promise<RaceModels> | null = null;
 let assets: AssetManager | null = null;
 
-/** The production horse model, loaded once per page (null if it cannot be loaded → primitive fallback). */
-export function loadHorseModel(): Promise<Group | null> {
+/** Loads the horse and jockey models once per page. */
+export function loadRaceModels(): Promise<RaceModels> {
   assets ??= new AssetManager(`${import.meta.env.BASE_URL}assets/`);
-  horse ??= assets.load('horses/horse.glb');
-  return horse;
+  const a = assets;
+  models ??= Promise.all([a.load('horses/horse.glb'), a.load('jockeys/jockey.glb')]).then(([horse, jockey]) => ({ horse, jockey }));
+  return models;
 }

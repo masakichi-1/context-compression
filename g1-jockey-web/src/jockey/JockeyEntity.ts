@@ -1,3 +1,4 @@
+import type { JockeySilks } from './Silks';
 import type { JockeySkills } from './JockeySkills';
 
 export interface JockeyData {
@@ -8,6 +9,8 @@ export interface JockeyData {
   skills: JockeySkills;
   /** Riding tendencies used by AI jockeys (0..100). Optional for the player. */
   style?: JockeyStyle;
+  /** 勝負服 (Phase 8-3). Optional: without it the renderer uses deterministic defaults from the id. */
+  silks?: JockeySilks;
 }
 
 export interface JockeyStyle {

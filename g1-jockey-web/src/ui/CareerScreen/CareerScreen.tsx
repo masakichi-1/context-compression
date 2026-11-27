@@ -8,6 +8,8 @@ import { useApp } from '../appStore';
 import { STYLE_JA } from '../RaceScreen/raceData';
 import css from '../screens.module.css';
 import { autosave } from './careerSession';
+import { SilksEditor, SilksPreview } from './SilksEditor';
+import { silksOf } from '../../jockey/Silks';
 
 const SKILL_JA: Record<string, string> = { restraint: '抑え', pushing: '追い', whip: 'ムチ', balance: 'バランス', rhythm: 'リズム', perception: '察知' };
 
@@ -16,6 +18,7 @@ export function CareerScreen() {
   const { career: cm, careerRev, saveStatus, touchCareer, go, requestRace } = useApp();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [editSilks, setEditSilks] = useState(false);
   void careerRev; // re-render trigger
   if (!cm) {
     return (
@@ -55,7 +58,28 @@ export function CareerScreen() {
         <span className={css.note} data-testid="save-status">{saveStatus ?? ''}</span>
       </div>
       <section className={css.panel} aria-label="騎手">
-        <strong>{p.name}</strong>
+        <div className={css.row} style={{ alignItems: 'center' }}>
+          <SilksPreview s={silksOf(p)} size={56} />
+          <strong>{p.name}</strong>
+          {!editSilks && (
+            <button className={css.secondary} onClick={() => setEditSilks(true)} data-testid="silks-edit">
+              勝負服を変更
+            </button>
+          )}
+        </div>
+        {editSilks && (
+          <SilksEditor
+            initial={silksOf(p)}
+            busy={busy !== null}
+            onCancel={() => setEditSilks(false)}
+            onSave={(silks) =>
+              void act('勝負服', () => {
+                cm.setPlayerSilks(silks);
+                setEditSilks(false);
+              })
+            }
+          />
+        )}
         {allowance > 0 && <span className={css.note}>（減量 {allowance}kg）</span>}
         <div className={css.row}>
           <span data-testid="career-record">{p.record.rides}戦 {p.record.wins}勝</span>

@@ -116,6 +116,7 @@ export function createCareer(o: NewCareerOptions): CareerState {
         isPlayer: false,
         skills: { ...j.skills },
         ...(j.style ? { style: { ...j.style } } : {}),
+        ...(j.silks ? { silks: { ...j.silks } } : {}),
         record: { rides: wins * 8, wins, places: wins * 2, gradedWins: Math.round(wins / 12), g1Wins: Math.round(wins / 40), earnings: wins * 900 },
         // spread last season's wins over the 52 weeks before the career starts
         recentWins: Array.from({ length: wins }, () => -rng.int(1, 52)),

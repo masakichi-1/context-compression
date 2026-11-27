@@ -1,5 +1,5 @@
 import { Bone, BufferGeometry, Float32BufferAttribute, Group, MeshStandardMaterial, Skeleton, SkinnedMesh, Uint16BufferAttribute } from 'three';
-import { chainWeights, loft, merge, v3, type ChainSegment, type MeshData, type Section, type V3 } from './Loft';
+import { chainWeights, loft, merge, refine, v3, type ChainSegment, type MeshData, type Section, type V3 } from './Loft';
 
 /**
  * Original horse model, built in code (Phase 8-1). Author: this project.
@@ -28,8 +28,12 @@ export const HORSE_BONES: [name: string, parent: string | null, pos: V3][] = [
   ['earR', 'head', [1.1, 2.15, -0.07]],
   ['bit', 'head', [1.47, 1.7, 0]],
   ['saddle', 'spine2', [0.18, 1.66, 0]],
-  ['stirrupL', 'saddle', [0.14, 1.12, 0.33]],
-  ['stirrupR', 'saddle', [0.14, 1.12, -0.33]],
+  // stirrup tread centres: outside the barrel at the girth line (racing irons are short)
+  ['stirrupL', 'saddle', [0.34, 1.4, 0.43]],
+  ['stirrupR', 'saddle', [0.34, 1.4, -0.43]],
+  // hand ends of the reins; the jockey animator moves them to the hands (rest: on the crest)
+  ['reinL', 'withers', [0.8, 1.97, 0.075]],
+  ['reinR', 'withers', [0.8, 1.97, -0.075]],
   ['tail1', 'pelvis', [-0.98, 1.36, 0]],
   ['tail2', 'tail1', [-1.1, 1.18, 0]],
   ['tail3', 'tail2', [-1.15, 0.95, 0]],
@@ -55,36 +59,14 @@ export interface BuildParams {
   bone: number;
 }
 
-const POS = Object.fromEntries(HORSE_BONES.map(([n, , p]) => [n, p])) as Record<string, V3>;
-
-/** Smooth a section list by inserting Catmull–Rom interpolated sections. */
-function refine(s: Section[], k: number): Section[] {
-  const out: Section[] = [];
-  for (let i = 0; i < s.length - 1; i++) {
-    const p0 = s[Math.max(0, i - 1)]!;
-    const p1 = s[i]!;
-    const p2 = s[i + 1]!;
-    const p3 = s[Math.min(s.length - 1, i + 2)]!;
-    for (let j = 0; j < k; j++) {
-      const t = j / k;
-      const cr = (a: number, b: number, c: number, d: number) =>
-        0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
-      out.push({
-        ...p1,
-        c: [0, 1, 2].map((q) => cr(p0.c[q]!, p1.c[q]!, p2.c[q]!, p3.c[q]!)) as V3,
-        w: Math.max(0.004, cr(p0.w, p1.w, p2.w, p3.w)),
-        h: Math.max(0.004, cr(p0.h, p1.h, p2.h, p3.h)),
-        mask: (p1.mask && p2.mask ? [0, 1, 2].map((q) => p1.mask![q]! + (p2.mask![q]! - p1.mask![q]!) * t) : p1.mask) as V3 | undefined,
-      });
-    }
-  }
-  out.push(s[s.length - 1]!);
-  return out;
-}
+export const HORSE_POS = Object.fromEntries(HORSE_BONES.map(([n, , p]) => [n, p])) as Record<string, V3>;
+const POS = HORSE_POS;
 
 interface Part {
   data: MeshData;
   chain: ChainSegment[];
+  /** Custom skin weights (e.g. reins blending linearly between two bones). */
+  weights?: (anchor: V3) => { idx: [number, number, number, number]; w: [number, number, number, number] };
 }
 
 function seg(bones: string[], names: string[], from: V3, to: V3, bone: string): ChainSegment {
@@ -259,8 +241,71 @@ export function horseParts(p: BuildParams, boneNames: string[]): { body: Part[];
       { data: girth, chain: bodyChain },
       { data: noseband, chain: headChain },
       { data: headpiece, chain: headChain },
+      ...stirrupsAndReins(boneNames),
     ],
   };
+}
+
+/** Stirrup leathers and irons (on the stirrup bones), reins from the bit rings to the rein bones. */
+function stirrupsAndReins(boneNames: string[]): Part[] {
+  const bi = (n: string) => boneNames.indexOf(n);
+  const out: Part[] = [];
+  const LEATHER: V3 = [0, 1, 0];
+  const IRON: V3 = [0, 0, 0.75];
+  const lerp = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  for (const side of [1, -1]) {
+    const S = side > 0 ? 'L' : 'R';
+    const tread = POS[`stirrup${S}`]!;
+    const top: V3 = [0.27, 1.6, 0.2 * side];
+    const ironTop: V3 = [tread[0], tread[1] + 0.1, tread[2]];
+    const leatherChain = [seg(boneNames, [], top, lerp(top, ironTop, 0.5), 'saddle'), seg(boneNames, [], lerp(top, ironTop, 0.5), ironTop, `stirrup${S}`)];
+    out.push({
+      chain: leatherChain,
+      data: loft(
+        [0, 0.25, 0.5, 0.75, 1].map((t) => ({ c: lerp(top, ironTop, t), w: 0.003, h: 0.016, n: 4, mask: LEATHER })),
+        6,
+        [1, 0, 0],
+        { start: true, end: true },
+      ),
+    });
+    // iron: an arch across the horse's side (the foot goes through it front to back)
+    const ring: Section[] = [];
+    for (let k = 0; k <= 16; k++) {
+      const a = -Math.PI / 2 + (k / 16) * Math.PI * 2;
+      ring.push({ c: [tread[0], tread[1] + 0.05 + 0.05 * Math.sin(a), tread[2] + 0.055 * Math.cos(a)], w: 0.007, h: 0.007, mask: IRON });
+    }
+    out.push({ chain: [seg(boneNames, [], tread, ironTop, `stirrup${S}`)], data: loft(ring, 6, [1, 0, 0]) });
+    out.push({
+      chain: [seg(boneNames, [], tread, ironTop, `stirrup${S}`)],
+      data: loft(
+        [
+          { c: [tread[0] - 0.025, tread[1] + 0.003, tread[2]], w: 0.056, h: 0.005, n: 4, mask: IRON },
+          { c: [tread[0] + 0.025, tread[1] + 0.003, tread[2]], w: 0.056, h: 0.005, n: 4, mask: IRON },
+        ],
+        8,
+        [0, 1, 0],
+        { start: true, end: true },
+      ),
+    });
+    // rein: bit ring → rein bone, weights blending linearly so it stays a taut line between them
+    const ringPos: V3 = [1.455, 1.705, 0.078 * side];
+    const end = POS[`rein${S}`]!;
+    const len = Math.hypot(end[0] - ringPos[0], end[1] - ringPos[1], end[2] - ringPos[2]);
+    out.push({
+      chain: [],
+      weights: (a) => {
+        const t = Math.max(0, Math.min(1, ((ringPos[0] - a[0]) * (ringPos[0] - end[0]) + (ringPos[1] - a[1]) * (ringPos[1] - end[1]) + (ringPos[2] - a[2]) * (ringPos[2] - end[2])) / (len * len)));
+        return { idx: [bi('bit'), bi(`rein${S}`), 0, 0], w: [1 - t, t, 0, 0] };
+      },
+      data: loft(
+        Array.from({ length: 13 }, (_, k) => ({ c: lerp(ringPos, end, k / 12), w: 0.011, h: 0.0035, n: 4, mask: LEATHER })),
+        6,
+        [0, 1, 0],
+        { start: true, end: true },
+      ),
+    });
+  }
+  return out;
 }
 
 function toGeometry(parts: Part[], morphs: Record<string, Part[]>): BufferGeometry {
@@ -269,7 +314,7 @@ function toGeometry(parts: Part[], morphs: Record<string, Part[]>): BufferGeomet
   const skinWeight: number[] = [];
   for (const part of parts) {
     for (const a of part.data.skinAnchors) {
-      const w = chainWeights(a, part.chain);
+      const w = part.weights ? part.weights(a) : chainWeights(a, part.chain);
       skinIndex.push(...w.idx);
       skinWeight.push(...w.w);
     }

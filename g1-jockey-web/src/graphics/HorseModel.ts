@@ -63,23 +63,72 @@ export function coatMaterial(spec: CoatSpec): MeshStandardMaterial {
   return mat;
 }
 
-/** Tack material: masks r = saddle cloth (per-horse colour), g = leather, b = white. */
-export function tackMaterial(cloth: number): MeshStandardMaterial {
+/** 3×5 bitmap digits for the saddle-cloth number (bit = row * 3 + col, row 0 at the top). */
+export const DIGIT_GLYPHS = [31599, 29850, 29671, 31207, 18925, 31183, 31695, 9383, 31727, 31215];
+
+/**
+ * Tack material: masks r = saddle cloth (per-horse colour), g = leather,
+ * b = white / steel. The cloth carries the horse number (ゼッケン) on both
+ * sides, drawn in the shader in bind-pose coordinates; 0 = no number.
+ */
+export function tackMaterial(cloth: number, number = 0): MeshStandardMaterial {
   const mat = new MeshStandardMaterial({ roughness: 0.7, vertexColors: true });
   mat.name = 'tack';
-  const u = { uCloth: { value: new Color(cloth) } };
+  const u = { uCloth: { value: new Color(cloth) }, uNumber: { value: number } };
   mat.userData.uniforms = u;
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vObjPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObjPos = position;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uCloth;')
+      .replace('#include <common>', `#include <common>
+uniform vec3 uCloth; uniform int uNumber; varying vec3 vObjPos;
+int glyph(int d) {
+  if (d == 0) return 31599;
+  if (d == 1) return 29850;
+  if (d == 2) return 29671;
+  if (d == 3) return 31207;
+  if (d == 4) return 18925;
+  if (d == 5) return 31183;
+  if (d == 6) return 31695;
+  if (d == 7) return 9383;
+  if (d == 8) return 31727;
+  if (d == 9) return 31215;
+  return 0;
+}
+// 1 inside a lit cell of the number, -1 outside the panel, 0 panel background
+float numberInk(vec2 q) {
+  // q: panel coordinates in metres, origin at the panel centre
+  if (abs(q.x) > 0.085 || abs(q.y) > 0.05) return -1.0;
+  int n = uNumber;
+  int digits = n >= 10 ? 2 : 1;
+  float cell = 0.014;
+  float w = float(digits * 4 - 1) * cell;
+  float cx = (q.x + 0.5 * w) / cell;
+  float cy = (0.5 * 5.0 * cell - q.y) / cell;
+  if (cx < 0.0 || cy < 0.0 || cy >= 5.0 || cx >= float(digits * 4 - 1)) return 0.0;
+  int col = int(cx);
+  int which = col / 4;
+  int c = col - which * 4;
+  if (c == 3) return 0.0;
+  int d = digits == 2 ? (which == 0 ? n / 10 : n - (n / 10) * 10) : n;
+  int bit = int(cy) * 3 + c;
+  return float((glyph(d) >> bit) & 1);
+}`)
       .replace(
         '#include <color_fragment>',
         `vec3 c = vec3(0.12, 0.08, 0.06) * vColor.g + uCloth * vColor.r + vec3(0.92) * vColor.b;
-         diffuseColor.rgb = c / max(1.0, vColor.r + vColor.g + vColor.b);`,
+         c /= max(1.0, vColor.r + vColor.g + vColor.b);
+         if (uNumber > 0 && vColor.r > 0.5 && abs(vObjPos.z) > 0.2) {
+           // panel on the rear of the cloth; mirrored on the off side so it reads from either side
+           float ink = numberInk(vec2((vObjPos.x + 0.02) * sign(vObjPos.z), vObjPos.y - 1.48));
+           if (ink >= 0.0) c = mix(vec3(0.95), vec3(0.03), ink);
+         }
+         diffuseColor.rgb = c;`,
       );
   };
-  mat.customProgramCacheKey = () => 'tack-masks-v1';
+  mat.customProgramCacheKey = () => 'tack-masks-v2';
   return mat;
 }
 
@@ -119,7 +168,7 @@ export interface HorseInstance {
 }
 
 /** Creates one horse from the loaded template: own skeleton, shared geometry, own materials and build. */
-export function instantiateHorse(template: Object3D, h: HorseData, clothColor: number): HorseInstance {
+export function instantiateHorse(template: Object3D, h: HorseData, clothColor: number, number = 0): HorseInstance {
   const object = cloneSkinned(template) as Group;
   const bones = new Map<string, Bone>();
   let body: SkinnedMesh | null = null;
@@ -130,13 +179,13 @@ export function instantiateHorse(template: Object3D, h: HorseData, clothColor: n
     if ((o as SkinnedMesh).isSkinnedMesh && o.name === 'horse_tack') tack = o as SkinnedMesh;
   });
   if (!body || !tack) throw new Error('horse model: missing horse_body / horse_tack meshes');
-  const missing = ['root', 'pelvis', 'withers', 'neck1', 'neck2', 'head', 'saddle', 'bit', 'LF_shoulder', 'RH_hoof', 'tail1'].filter((n) => !bones.has(n));
+  const missing = ['root', 'pelvis', 'withers', 'neck1', 'neck2', 'head', 'saddle', 'bit', 'stirrupL', 'stirrupR', 'reinL', 'reinR', 'LF_shoulder', 'RH_hoof', 'tail1'].filter((n) => !bones.has(n));
   if (missing.length) throw new Error(`horse model: missing bones ${missing.join(', ')}`);
   const coat = coatOf(h.coat);
   const b = body as SkinnedMesh;
   const t = tack as SkinnedMesh;
   b.material = coatMaterial(coat);
-  t.material = tackMaterial(clothColor);
+  t.material = tackMaterial(clothColor, number);
   const build = buildOf(h);
   for (const m of [b, t]) {
     const dict = m.morphTargetDictionary ?? {};

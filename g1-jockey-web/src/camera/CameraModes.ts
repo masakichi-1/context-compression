@@ -41,11 +41,14 @@ export interface CameraContext {
   time: number;
   /** Bob of the focus horse's back (m), for the POV. */
   bob: number;
+  /** The focus jockey's head (Phase 8-3), when a jockey model is shown: eye point and the horse's forward/up. */
+  rider?: { eye: Vec3; head: Vec3; forward: Vec3; up: Vec3 };
 }
 
-export type CameraModeId = 'jockeyPov' | 'chase' | 'side' | 'overhead' | 'broadcast' | 'finish' | 'replay';
+export type CameraModeId = 'rider' | 'jockeyPov' | 'chase' | 'side' | 'overhead' | 'broadcast' | 'finish' | 'replay';
 
 export const CAMERA_MODE_LABEL: Record<CameraModeId, string> = {
+  rider: '騎手追従',
   jockeyPov: '騎手視点',
   chase: '背後',
   side: '横追跡',
@@ -55,7 +58,8 @@ export const CAMERA_MODE_LABEL: Record<CameraModeId, string> = {
   replay: 'リプレイ',
 };
 
-export const CAMERA_MODES: readonly CameraModeId[] = ['jockeyPov', 'chase', 'side', 'overhead', 'broadcast', 'finish', 'replay'];
+/** Key 1 = the standard view: third person behind the jockey. */
+export const CAMERA_MODES: readonly CameraModeId[] = ['rider', 'jockeyPov', 'chase', 'side', 'overhead', 'broadcast', 'finish', 'replay'];
 
 export function forwardOf(heading: number): Vec3 {
   // world yaw = heading, forward = +X rotated about +Y
@@ -68,6 +72,20 @@ export function chasePose(c: CameraContext): CameraPose {
   const f = forwardOf(c.focus.heading);
   const pos = add(add(c.focus, f, -9), { x: 0, y: 3.2, z: 0 });
   return { position: pos, target: add(add(c.focus, f, 6), { x: 0, y: 1.4, z: 0 }), fov: 55 };
+}
+
+/**
+ * 騎手追従 (standard view): behind and above the jockey, looking past the
+ * jockey's back over the horse's head, neck and ears down the track.
+ */
+export function riderPose(c: CameraContext): CameraPose {
+  const f = forwardOf(c.focus.heading);
+  const head = c.rider?.head ?? { x: c.focus.x - f.x * 0.1, y: c.focus.y + 2.3, z: c.focus.z - f.z * 0.1 };
+  // high enough to see over the crouched jockey's helmet to the horse's ears
+  // slightly to the outside of the track so the horse's neck shows beside the jockey
+  const pos = add(add(add(head, f, -2.6), c.outwardAtFocus, 0.45), { x: 0, y: 1.45, z: 0 });
+  const target = add(add(head, f, 7), { x: 0, y: -1.1, z: 0 });
+  return { position: pos, target, fov: 60 };
 }
 
 export function sidePose(c: CameraContext): CameraPose {
@@ -109,6 +127,8 @@ import { jockeyPovPose } from './JockeyPOV';
 
 export function poseFor(mode: CameraModeId, c: CameraContext): CameraPose {
   switch (mode) {
+    case 'rider':
+      return riderPose(c);
     case 'jockeyPov':
       return jockeyPovPose(c);
     case 'chase':

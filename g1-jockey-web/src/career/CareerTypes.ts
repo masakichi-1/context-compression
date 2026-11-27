@@ -3,6 +3,7 @@ import type { HorseAbilities } from '../horse/HorseAttributes';
 import type { HorseData } from '../horse/HorseEntity';
 import type { JockeySkills } from '../jockey/JockeySkills';
 import type { JockeyStyle } from '../jockey/JockeyEntity';
+import type { JockeySilks } from '../jockey/Silks';
 
 /** Race classes from maiden to G1 (未勝利 → 1勝 → 2勝 → 3勝 → OP → G3 → G2 → G1). */
 export type RaceClass = 'maiden' | 'c1' | 'c2' | 'c3' | 'open' | 'g3' | 'g2' | 'g1';
@@ -78,6 +79,8 @@ export interface CareerJockey {
   isPlayer: boolean;
   skills: JockeySkills;
   style?: JockeyStyle;
+  /** 勝負服; optional so saves from before Phase 8-3 load unchanged. */
+  silks?: JockeySilks;
   record: JockeyRecord;
   /** Wins in the last 52 weeks (for reputation). */
   recentWins: number[];

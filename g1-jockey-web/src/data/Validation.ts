@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { silksSchema } from '../jockey/Silks';
 import type { HorseData } from '../horse/HorseEntity';
 import type { JockeyData } from '../jockey/JockeyEntity';
 import type { CourseData } from '../racing/RaceCourse';
@@ -53,6 +54,7 @@ export const jockeySchema = z.object({
   style: z
     .object({ aggression: ability, railPreference: ability, patience: ability, riskTolerance: ability })
     .optional(),
+  silks: silksSchema.optional(),
 }) satisfies z.ZodType<JockeyData>;
 
 const segment = z.discriminatedUnion('type', [

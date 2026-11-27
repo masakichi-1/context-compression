@@ -9,7 +9,7 @@ import { Renderer3D } from '../../graphics/Renderer3D';
 import { RaceManager, type RaceEntry } from '../../racing/RaceManager';
 import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
 import css from './Race3D.module.css';
-import { loadHorseModel } from '../../graphics/models/modelLibrary';
+import { loadRaceModels, type RaceModels } from '../../graphics/models/modelLibrary';
 import rcss from './RideTest.module.css';
 import { BUTTONS, fmt } from './RideTest';
 
@@ -46,14 +46,14 @@ export function Race3D({ repo, courseId, distance, going }: Props) {
   const [pick, setPick] = useState(4);
   const [spectate, setSpectate] = useState(false);
   const [quality, setQuality] = useState<GraphicsQuality>('medium');
-  const [camera, setCamera] = useState<CameraModeId>('chase');
+  const [camera, setCamera] = useState<CameraModeId>('rider');
   const [runId, setRunId] = useState(0);
   const [hud, setHud] = useState<Hud | null>(null);
   const [held, setHeld] = useState<ReadonlySet<RiderButton>>(new Set());
   const [error, setError] = useState<string | null>(null);
-  const horseModelRef = useRef<import('three').Group | null>(null);
+  const modelsRef = useRef<RaceModels>({ horse: null, jockey: null });
   useEffect(() => {
-    void loadHorseModel().then((m) => (horseModelRef.current = m));
+    void loadRaceModels().then((m) => (modelsRef.current = m));
   }, []);
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export function Race3D({ repo, courseId, distance, going }: Props) {
     const snaps = new SnapshotBuffer(race.states, (i) => race.riderVisual(i).phase);
     let renderer: Renderer3D;
     try {
-      renderer = new Renderer3D(canvasRef.current, race, snaps, GRAPHICS_PRESETS[quality], Math.max(0, me), horseModelRef.current);
+      renderer = new Renderer3D(canvasRef.current, race, snaps, GRAPHICS_PRESETS[quality], Math.max(0, me), modelsRef.current.horse, modelsRef.current.jockey);
     } catch (e) {
       setError(`3D描画を初期化できません（WebGL非対応の可能性）: ${e instanceof Error ? e.message : String(e)}`);
       return;

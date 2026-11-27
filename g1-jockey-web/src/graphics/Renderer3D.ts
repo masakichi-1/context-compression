@@ -11,18 +11,30 @@ import { HorseInstancer } from './HorseInstancer';
 import { HorseAnimator } from './HorseAnimator';
 import { instantiateHorse, type HorseInstance } from './HorseModel';
 import { JockeyRig } from './JockeyRenderer';
-import type { AnimationClip, Group } from 'three';
+import { JockeyAnimator, type RiderAnimInput } from './JockeyAnimator';
+import { instantiateJockey, type JockeyInstance } from './JockeyModel';
+import { LightingManager } from './LightingManager';
+import { SceneManager } from './SceneManager';
+import { silksOf } from '../jockey/Silks';
+import { Vector3, type AnimationClip, type Group } from 'three';
 
 /** A production horse in the scene (Phase 8): GLB model, its animator and its jockey. */
 export interface SceneHorse {
   model: HorseInstance;
   animator: HorseAnimator;
-  jockey: JockeyRig;
+  /** Production jockey (Phase 8-3) and its animator; null when the jockey model is not loaded. */
+  jockey: JockeyInstance | null;
+  rider: JockeyAnimator | null;
+  /** Primitive jockey, only when the jockey model is not loaded. */
+  rig: JockeyRig | null;
   lastSpeed: number;
   frame: number;
+  lastShows: number;
+  sinceShow: number;
+  sinceFinish: number;
+  /** Rider input of the last animated frame (tests, debugging). */
+  lastInput: RiderAnimInput | null;
 }
-import { LightingManager } from './LightingManager';
-import { SceneManager } from './SceneManager';
 
 const SILKS = [0xc0392b, 0x2471a3, 0xf1c40f, 0x27ae60, 0x8e44ad, 0xe67e22, 0x16a085, 0xd35400, 0x2c3e50, 0xe84393, 0x00b894, 0x6c5ce7];
 
@@ -63,6 +75,8 @@ export class RaceScene {
     aspect = 16 / 9,
     /** Loaded horse model template (GLB scene with gait clips in userData.clips); null = primitive fallback. */
     horseModel: Group | null = null,
+    /** Loaded jockey model template; null = primitive jockeys on the production horses. */
+    jockeyModel: Group | null = null,
   ) {
     this.world = new SceneManager(race.course, gfx);
     this.lighting = new LightingManager(this.world.scene, gfx);
@@ -72,17 +86,24 @@ export class RaceScene {
     this.horses = production
       ? race.runners.map((r, i) => {
           const cloth = BRACKET_COLORS[bracketOf(i + 1, n) - 1]!;
-          const model = instantiateHorse(horseModel, r.entry.horse, cloth);
+          // saddle cloth: bracket colour and the horse number (馬番)
+          const model = instantiateHorse(horseModel, r.entry.horse, cloth, i + 1);
+          this.world.scene.add(model.object);
+          let jockey: JockeyInstance | null = null;
+          let rider: JockeyAnimator | null = null;
+          let rig: JockeyRig | null = null;
+          if (jockeyModel) {
+            jockey = instantiateJockey(jockeyModel, silksOf(r.entry.jockey));
+            rider = new JockeyAnimator(model, jockey);
+          } else {
+            rig = new JockeyRig(this.kit.jockey, hashColor(r.entry.jockey.id), cloth);
+            model.bones.get('saddle')!.add(rig.root);
+          }
           model.object.traverse((o) => {
             o.castShadow = gfx.shadows;
           });
-          const jockey = new JockeyRig(this.kit.jockey, hashColor(r.entry.jockey.id), cloth);
-          jockey.root.traverse((o) => {
-            o.castShadow = gfx.shadows;
-          });
-          model.bones.get('saddle')!.add(jockey.root);
-          this.world.scene.add(model.object);
-          return { model, animator: new HorseAnimator(model.object, clips, model.bones), jockey, lastSpeed: 0, frame: i };
+          const h: SceneHorse = { model, animator: new HorseAnimator(model.object, clips, model.bones), jockey, rider, rig, lastSpeed: 0, frame: i, lastShows: 0, sinceShow: Infinity, sinceFinish: 0, lastInput: null };
+          return h;
         })
       : [];
     this.rigs = production
@@ -152,12 +173,45 @@ export class RaceScene {
         h.model.object.rotation.y = s.heading;
         const accel = dt > 0 ? (s.speed - h.lastSpeed) / dt : 0;
         h.lastSpeed = s.speed;
+        if (rv.showWhips > h.lastShows) h.sinceShow = 0;
+        else h.sinceShow += dt;
+        h.lastShows = rv.showWhips;
+        const runner = this.race.runners[i]!;
+        if (runner.finished) h.sinceFinish += dt;
+        const detail = dist < this.gfx.lodDetailDistance || i === this.focus;
         // distant horses animate every third frame (LOD); the focus horse always
         if (near || h.frame++ % 3 === 0) {
           h.animator.update({ gait: s.gait, speed: s.speed, phase: s.phase, strideLength: s.strideLength, fatigue: s.fatigue, composure: s.composure, push: rv.push, sinceWhip: this.sinceWhip[i]!, accel });
-          h.jockey.apply(pose.jockey);
+          if (h.rider) {
+            const input: RiderAnimInput = {
+              gait: s.gait,
+              speed: s.speed,
+              phase: s.phase,
+              fatigue: s.fatigue,
+              composure: s.composure,
+              push: rv.push,
+              restrain: rv.restrain,
+              posture: rv.posture,
+              sinceWhip: this.sinceWhip[i]!,
+              whipSide: rv.whipSide,
+              sinceShowWhip: h.sinceShow,
+              accel,
+              lateralAccel: sign * s.speed * s.speed * curvature,
+              finished: runner.finished,
+              sinceFinish: h.sinceFinish,
+              won: runner.finished && this.race.rankOf(i) === 1,
+              remaining: Math.max(0, this.race.setup.distance - state.courseProgress),
+            };
+            h.rider.update(input);
+            h.lastInput = input;
+          }
+          h.rig?.apply(pose.jockey);
         }
-        h.jockey.detail.visible = dist < this.gfx.lodDetailDistance || i === this.focus;
+        if (h.jockey) {
+          h.jockey.body.visible = detail;
+          h.jockey.lod1.visible = !detail;
+        }
+        if (h.rig) h.rig.detail.visible = detail;
         return;
       }
       const rig = rig0!;
@@ -179,8 +233,10 @@ export class RaceScene {
       z: group.reduce((a, g) => a + g.s.z, 0) / group.length,
     };
     const bob = 0.07 * Math.sin(2 * Math.PI * (focusSnap.phase - 0.55));
+    const rider = this.riderView(dt);
     this.cameras.update(
       {
+        ...(rider ? { rider } : {}),
         focus: focusSnap,
         leader: lead,
         groupCentre,
@@ -195,7 +251,39 @@ export class RaceScene {
     this.instancer.sync(this.rigs);
   }
 
+  /** Head and eyes of the focus jockey (production model), for the 騎手追従 and 騎手視点 cameras. */
+  riderView(dt = 0): { eye: Vec3; head: Vec3; forward: Vec3; up: Vec3 } | null {
+    const h = this.horses[this.focus];
+    if (!h?.jockey) return null;
+    const head = h.jockey.bones.get('head')!;
+    head.updateWorldMatrix(true, false);
+    const base = h.model.object.position;
+    const hp = new Vector3().setFromMatrixPosition(head.matrixWorld).sub(base);
+    // view point: a helmet camera at the front of the helmet top (in the head's own frame), so
+    // the view clears the horse's ears even in the deepest crouch
+    const eye = new Vector3(0.09, 0.22, 0).applyMatrix4(head.matrixWorld).sub(base);
+    // Smooth the head relative to the horse (not in world space): the stride bob and pumping are
+    // damped, but the camera never trails a fast horse.
+    if (!this.headOffset || this.headFocus !== this.focus || dt <= 0) {
+      this.headOffset = hp.clone();
+      this.eyeOffset = eye.clone();
+      this.headFocus = this.focus;
+    } else {
+      this.headOffset.lerp(hp, 1 - Math.exp(-dt / 0.18));
+      this.eyeOffset!.lerp(eye, 1 - Math.exp(-dt / 0.06));
+    }
+    const saddle = h.model.bones.get('saddle')!.matrixWorld;
+    const f = new Vector3().setFromMatrixColumn(saddle, 0).normalize();
+    const u = new Vector3().setFromMatrixColumn(saddle, 1).normalize();
+    const v3 = (v: Vector3): Vec3 => ({ x: v.x + base.x, y: v.y + base.y, z: v.z + base.z });
+    return { eye: v3(this.eyeOffset!), head: v3(this.headOffset), forward: { x: f.x, y: f.y, z: f.z }, up: { x: u.x, y: u.y, z: u.z } };
+  }
+  private headOffset: Vector3 | null = null;
+  private eyeOffset: Vector3 | null = null;
+  private headFocus = -1;
+
   dispose(): void {
+    for (const h of this.horses) h.jockey?.material.dispose();
     this.instancer.dispose();
     this.world.dispose();
     this.kit.dispose();
@@ -219,12 +307,13 @@ export class Renderer3D implements FrameRenderer {
     readonly gfx: GraphicsConfig = GRAPHICS_PRESETS.medium,
     focus = 0,
     private readonly horseModel: Group | null = null,
+    private readonly jockeyModel: Group | null = null,
   ) {
     this.gl = new WebGLRenderer({ canvas, antialias: gfx.antialias, powerPreference: 'high-performance' });
     this.gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, gfx.pixelRatioCap));
     this.gl.shadowMap.enabled = gfx.shadows;
     this.gl.shadowMap.type = PCFSoftShadowMap;
-    this.view = new RaceScene(race, snapshots, gfx, focus, canvas.clientWidth / Math.max(1, canvas.clientHeight), horseModel);
+    this.view = new RaceScene(race, snapshots, gfx, focus, canvas.clientWidth / Math.max(1, canvas.clientHeight), horseModel, jockeyModel);
     this.resize();
   }
 
@@ -232,7 +321,7 @@ export class Renderer3D implements FrameRenderer {
   setRace(race: RaceManager, snapshots: SnapshotBuffer, focus = 0): void {
     const mode = this.view.cameras.mode;
     this.view.dispose();
-    this.view = new RaceScene(race, snapshots, this.gfx, focus, this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight), this.horseModel);
+    this.view = new RaceScene(race, snapshots, this.gfx, focus, this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight), this.horseModel, this.jockeyModel);
     this.view.setCameraMode(mode);
     this.resize();
   }

@@ -35,7 +35,7 @@ export function reputation(j: CareerJockey, week: number): number {
 }
 
 export function asJockeyData(j: CareerJockey): JockeyData {
-  return { id: j.id, name: j.name, dataStatus: 'content', skills: { ...j.skills }, ...(j.style ? { style: { ...j.style } } : {}) };
+  return { id: j.id, name: j.name, dataStatus: 'content', skills: { ...j.skills }, ...(j.style ? { style: { ...j.style } } : {}), ...(j.silks ? { silks: { ...j.silks } } : {}) };
 }
 
 const NEXT: Record<HorseClass, HorseClass> = { maiden: 'c1', c1: 'c2', c2: 'c3', c3: 'open', open: 'open' };

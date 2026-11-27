@@ -71,14 +71,14 @@ test.describe('dev view', () => {
     await page.waitForTimeout(2500);
     const canvas = page.getByTestId('race3d-canvas');
     const shots: number[] = [];
-    for (const key of ['1', '2', '3', '4', '5', '6', '7']) {
+    for (const key of ['1', '2', '3', '4', '5', '6', '7', '8']) {
       await page.keyboard.press(key);
       await page.waitForTimeout(900);
       const t0 = Date.now();
       const png = await canvas.screenshot();
       shots.push(png.length);
       console.log(`camera ${key}: screenshot ${png.length} bytes in ${Date.now() - t0} ms`);
-      if (key === '2' || key === '5') await canvas.screenshot({ path: info.outputPath(`race3d-cam${key}.png`) });
+      if (key === '1' || key === '2' || key === '6') await canvas.screenshot({ path: info.outputPath(`race3d-cam${key}.png`) });
     }
     // A blank or single-colour canvas compresses to a tiny PNG; a rendered scene does not.
     expect(Math.min(...shots)).toBeGreaterThan(15_000);

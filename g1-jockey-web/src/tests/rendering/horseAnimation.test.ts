@@ -161,7 +161,7 @@ describe('Phase 8-2: production horses in a race', () => {
     // every horse wears its own saddle cloth colour by bracket and carries a jockey on the saddle
     const cloths = new Set(scene.horses.map((h) => (h.model.tack.material as unknown as { userData: { uniforms: { uCloth: { value: { getHex(): number } } } } }).userData.uniforms.uCloth.value.getHex()));
     expect(cloths.size).toBe(8);
-    expect(scene.horses.every((h) => h.jockey.root.parent?.name === 'saddle')).toBe(true);
+    expect(scene.horses.every((h) => h.rig?.root.parent?.name === 'saddle')).toBe(true);
     scene.dispose();
   });
 

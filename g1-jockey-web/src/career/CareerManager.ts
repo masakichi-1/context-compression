@@ -48,6 +48,8 @@ export interface RideOutcome {
 const SHARE = [1, 0.4, 0.25, 0.15, 0.1];
 
 /** Career loop (spec §12): weekly offers → rides → results → relations / growth → next week. */
+import { silksSchema, type JockeySilks } from '../jockey/Silks';
+
 export class CareerManager {
   constructor(
     public state: CareerState,
@@ -62,6 +64,11 @@ export class CareerManager {
 
   get player() {
     return this.state.jockeys.find((j) => j.id === this.state.playerId)!;
+  }
+
+  /** 勝負服 of the player (validated; stored in the save, shown on the 3D jockey). */
+  setPlayerSilks(silks: JockeySilks): void {
+    this.player.silks = silksSchema.parse(silks);
   }
 
   /** Builds this week's races, bookings and the player's offers. */

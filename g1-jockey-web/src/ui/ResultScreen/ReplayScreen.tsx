@@ -8,7 +8,7 @@ import type { RaceManager } from '../../racing/RaceManager';
 import { buildReplay } from '../../simulation/RaceReplay';
 import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
 import { useApp } from '../appStore';
-import { loadHorseModel } from '../../graphics/models/modelLibrary';
+import { loadRaceModels, type RaceModels } from '../../graphics/models/modelLibrary';
 import type { Group } from 'three';
 import css from '../RaceScreen/RaceScreen.module.css';
 
@@ -24,17 +24,17 @@ export function ReplayScreen({ repo }: { repo: DataRepository }) {
   const [camera, setCamera] = useState<CameraModeId>('replay');
   const [speed, setSpeed] = useState(1);
   const [time, setTime] = useState(0);
-  const [horseModel, setHorseModel] = useState<Group | null | undefined>(undefined);
+  const [models, setModels] = useState<RaceModels | undefined>(undefined);
   useEffect(() => {
     let live = true;
-    void loadHorseModel().then((m) => live && setHorseModel(m));
+    void loadRaceModels().then((m) => live && setModels(m));
     return () => {
       live = false;
     };
   }, []);
 
   useEffect(() => {
-    if (!lastRace || !canvasRef.current || horseModel === undefined) return;
+    if (!lastRace || !canvasRef.current || models === undefined) return;
     const data = lastRace.replay;
     const focus = Math.max(0, data.spec.playerIndex);
     let race: RaceManager;
@@ -53,7 +53,7 @@ export function ReplayScreen({ repo }: { repo: DataRepository }) {
         // fast-forward headless until the leader has `toRemaining` metres to go
         while (!race.isFinished && Math.max(...race.states.map((s) => s.courseProgress)) < data.spec.distance - toRemaining) engine.runTicks(30);
       }
-      if (!renderer) renderer = new Renderer3D(canvasRef.current!, race, snaps, GRAPHICS_PRESETS[settings.quality], focus, horseModel);
+      if (!renderer) renderer = new Renderer3D(canvasRef.current!, race, snaps, GRAPHICS_PRESETS[settings.quality], focus, models.horse, models.jockey);
       else renderer.setRace(race, snaps, focus);
       renderer.view.setCameraMode(camera);
       engine.addRenderer(renderer);
@@ -81,7 +81,7 @@ export function ReplayScreen({ repo }: { repo: DataRepository }) {
       renderer?.dispose();
       ctlRef.current = null;
     };
-  }, [lastRace, horseModel]);
+  }, [lastRace, models]);
 
   if (!lastRace) {
     return (

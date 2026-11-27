@@ -9,7 +9,7 @@ import { handFeelLabel } from '../../horse/HandFeel';
 import { evaluateRide, potentialTime } from '../../jockey/RidingEvaluation';
 import { Renderer3D } from '../../graphics/Renderer3D';
 import { AudioManager } from '../../audio/AudioManager';
-import { loadHorseModel } from '../../graphics/models/modelLibrary';
+import { loadRaceModels, type RaceModels } from '../../graphics/models/modelLibrary';
 import type { Group } from 'three';
 import { InputRecorder, RaceRecorder, buildRace } from '../../simulation/RaceReplay';
 import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
@@ -33,17 +33,17 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
   const rendererRef = useRef<Renderer3D | null>(null);
   const [hud, setHud] = useState<HudData | null>(null);
   const [banner, setBanner] = useState<string | null>(String(COUNTDOWN));
-  const [camera, setCamera] = useState<CameraModeId>('chase');
+  const [camera, setCamera] = useState<CameraModeId>('rider');
   const [paused, setPaused] = useState(false);
   const audio = useRef(new AudioManager()).current;
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cfg = DIFFICULTY_PRESETS[settings.difficulty];
   /** undefined = still loading; null = unavailable (primitive fallback). */
-  const [horseModel, setHorseModel] = useState<Group | null | undefined>(undefined);
+  const [models, setModels] = useState<RaceModels | undefined>(undefined);
   useEffect(() => {
     let live = true;
-    void loadHorseModel().then((m) => live && setHorseModel(m));
+    void loadRaceModels().then((m) => live && setModels(m));
     return () => {
       live = false;
     };
@@ -51,7 +51,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || horseModel === undefined) return;
+    if (!canvas || models === undefined) return;
     const req = raceRequest ?? { spec: specFromSettings(repo, settings, `race-${Date.now()}`), repo, mode: 'quick' as const };
     const raceRepo = req.repo;
     const spec = req.spec;
@@ -63,7 +63,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     const telemetry = new RaceRecorder(race);
     let renderer: Renderer3D;
     try {
-      renderer = new Renderer3D(canvas, race, snaps, GRAPHICS_PRESETS[urlQuality() ?? settings.quality], me, horseModel);
+      renderer = new Renderer3D(canvas, race, snaps, GRAPHICS_PRESETS[urlQuality() ?? settings.quality], me, models.horse, models.jockey);
     } catch (e) {
       setError(`3D描画を初期化できませんでした（WebGL が使えない可能性があります）: ${e instanceof Error ? e.message : String(e)}`);
       return;
@@ -205,7 +205,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
       rendererRef.current = null;
     };
     // The race is built once per mount from the settings at that time.
-  }, [horseModel]);
+  }, [models]);
 
   function togglePause() {
     const e = engineRef.current;
@@ -237,7 +237,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
         </button>
         {raceRequest?.mode !== 'career' && <button onClick={() => go('setup')}>レースをやめる</button>}
         {raceRequest?.title && <span>{raceRequest.title}</span>}
-        {CAMERA_MODES.slice(0, 6).map((m, i) => (
+        {CAMERA_MODES.slice(0, 7).map((m, i) => (
           <button key={m} aria-pressed={camera === m} onClick={() => chooseCamera(m)}>
             {i + 1} {CAMERA_MODE_LABEL[m]}
           </button>

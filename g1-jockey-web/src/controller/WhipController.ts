@@ -30,6 +30,9 @@ export class WhipController {
   /** Lateral steer from swerving away from the whip (-1..1 range units). */
   swerve = 0;
   strikes = 0;
+  /** Side of the last strike and number of 見せムチ (visual only). */
+  lastSide: 'left' | 'right' = 'right';
+  shows = 0;
 
   constructor(
     private readonly cfg: RidingConfig,
@@ -45,6 +48,7 @@ export class WhipController {
 
     if (input.whip) {
       this.strikes++;
+      this.lastSide = input.whip;
       const fresh = 1 - Math.min(1, this.habituation);
       const reserve = Math.min(1, ctx.stamina / 0.15); // an empty horse barely responds
       const eff = fresh * (0.5 + 0.5 * ctx.responseN) * (0.7 + 0.3 * ctx.whipSkillN) * (0.3 + 0.7 * reserve);
@@ -59,6 +63,7 @@ export class WhipController {
       this.swerve += sign * c.whipSwerve * (1 - 0.6 * ctx.whipSkillN);
     }
     if (input.showWhip) {
+      this.shows++;
       this.boost += c.showWhipBoost * (1 - 0.5 * Math.min(1, this.habituation));
       this.habituation += c.showWhipHabituation;
       ev.refocus = c.showWhipRefocus;

@@ -4,6 +4,9 @@ import { CameraTransition, followPose } from '../camera/CameraTransition';
 
 /** Follow smoothing time constant per mode (s); 0 = rigid. */
 const FOLLOW_TAU: Record<CameraModeId, number> = {
+  // rigid: these follow the jockey's head, already smoothed relative to the horse (world-space
+  // smoothing would trail the camera behind a galloping horse by speed × tau)
+  rider: 0,
   jockeyPov: 0,
   chase: 0.12,
   side: 0.15,
@@ -26,7 +29,7 @@ export class CameraController {
   private readonly transition = new CameraTransition(0.8);
   private modeTime = 0;
 
-  constructor(aspect: number, mode: CameraModeId = 'chase') {
+  constructor(aspect: number, mode: CameraModeId = 'rider') {
     this.camera = new PerspectiveCamera(55, aspect, 0.1, 3000);
     this._mode = mode;
   }

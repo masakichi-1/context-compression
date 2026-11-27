@@ -86,6 +86,16 @@ interface Runner {
  * limits and drafting → simultaneous physics step → contact resolution →
  * finish judging. AI jockeys plan at aiHz via `aiStep`.
  */
+export interface RiderVisual {
+  phase: number;
+  push: number;
+  posture: number;
+  restrain: number;
+  whipStrikes: number;
+  whipSide: 'left' | 'right';
+  showWhips: number;
+}
+
 export class RaceManager implements SimulationSystem {
   readonly course: RaceCourse;
   readonly runners: Runner[];
@@ -175,10 +185,10 @@ export class RaceManager implements SimulationSystem {
     for (const r of order) if (!r.finished) this.ranks[r.index] = place++;
   }
 
-  /** Read-only rider-layer values the renderer animates (stride phase, push, posture, whip strikes). */
-  riderVisual(index: number): { phase: number; push: number; posture: number; whipStrikes: number } {
+  /** What the rider is doing, for animation (read-only view of the controller). */
+  riderVisual(index: number): RiderVisual {
     const c = this.runners[index]!.ctrl;
-    return { phase: c.rhythm.phase, push: c.pushing, posture: c.posture, whipStrikes: c.whip.strikes };
+    return { phase: c.rhythm.phase, push: c.pushing, posture: c.posture, restrain: c.restraining, whipStrikes: c.whip.strikes, whipSide: c.whip.lastSide, showWhips: c.whip.shows };
   }
 
   rankOf(index: number): number {

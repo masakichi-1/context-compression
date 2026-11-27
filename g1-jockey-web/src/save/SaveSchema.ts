@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { CareerState } from '../career/CareerTypes';
 import { horseSchema } from '../data/Validation';
+import { silksSchema } from '../jockey/Silks';
 
 const ability = z.number().min(0).max(100);
 const skills = z.object({ restraint: ability, pushing: ability, whip: ability, balance: ability, rhythm: ability, perception: ability });
@@ -24,6 +25,7 @@ export const careerStateSchema = z.object({
       isPlayer: z.boolean(),
       skills,
       style: z.object({ aggression: ability, railPreference: ability, patience: ability, riskTolerance: ability }).optional(),
+      silks: silksSchema.optional(),
       record: jockeyRecord,
       recentWins: z.array(z.number().int()),
     }),

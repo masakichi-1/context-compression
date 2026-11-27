@@ -59,3 +59,30 @@ test('career: new career → ride an offer live → result → next week → rel
   await expect(page.getByTestId('achievements')).toContainText('初騎乗');
   expect(realErrors(errors)).toEqual([]);
 });
+
+/** Phase 8-3: the player's 勝負服 are edited in the career and kept in the save. */
+test('career: change the player silks → saved → still there after a reload', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/?quality=low');
+  await page.getByTestId('to-career-mode').click();
+  await page.getByTestId('career-name').fill('勝負服テスト');
+  await page.getByTestId('career-new').click();
+  await expect(page.getByTestId('career-week')).toHaveText('第1年 1週');
+  await page.getByTestId('silks-edit').click();
+  await page.getByTestId('silks-body').selectOption('#00843d');
+  await page.getByTestId('silks-bodyPattern').selectOption('cross');
+  await page.getByTestId('silks-bodyPatternColor').selectOption('#ffffff');
+  await page.getByTestId('silks-cap').selectOption('#ffd100');
+  await page.getByTestId('silks-save').click();
+  await expect(page.getByTestId('silks-editor')).toHaveCount(0);
+  await expect(page.getByTestId('save-status')).toContainText('保存');
+  await page.reload();
+  await page.getByTestId('to-career-mode').click();
+  await page.getByTestId('career-continue').click();
+  await expect(page.getByTestId('career-week')).toHaveText('第1年 1週');
+  await page.getByTestId('silks-edit').click();
+  await expect(page.getByTestId('silks-body')).toHaveValue('#00843d');
+  await expect(page.getByTestId('silks-bodyPattern')).toHaveValue('cross');
+  await expect(page.getByTestId('silks-cap')).toHaveValue('#ffd100');
+  expect(realErrors(errors)).toEqual([]);
+});
