@@ -5,6 +5,8 @@ import { TitleScreen } from './TitleScreen/TitleScreen';
 import { RaceSetup } from './RaceScreen/RaceSetup';
 import { ResultScreen } from './ResultScreen/ResultScreen';
 import { PhysicsLab } from './DevTools/PhysicsLab';
+import { CareerScreen } from './CareerScreen/CareerScreen';
+import { CareerStart } from './CareerScreen/CareerStart';
 import css from './screens.module.css';
 
 // Three.js is only downloaded for the 3D screens.
@@ -47,5 +49,9 @@ export function App() {
       return <ResultScreen repo={repo} />;
     case 'replay':
       return <Suspense fallback={loading}><ReplayScreen repo={repo} /></Suspense>;
+    case 'careerStart':
+      return <CareerStart repo={repo} />;
+    case 'career':
+      return <CareerScreen />;
   }
 }

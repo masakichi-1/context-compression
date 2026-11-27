@@ -1,0 +1,24 @@
+{
+  "dataStatus": "sample",
+  "note": "架空の重賞日程（開発用サンプル）。week は年内の週（1〜52）。",
+  "features": [
+    { "week": 3, "name": "白樺ステークス", "raceClass": "g3", "courseId": "sample-toto-turf", "distance": 1600 },
+    { "week": 6, "name": "西浜記念", "raceClass": "g3", "courseId": "sample-nishihama-dirt", "distance": 1400 },
+    { "week": 9, "name": "早春カップ", "raceClass": "g2", "courseId": "sample-toto-turf", "distance": 2000 },
+    { "week": 11, "name": "若駒ステークス", "raceClass": "g3", "courseId": "sample-toto-turf", "distance": 1800 },
+    { "week": 14, "name": "若葉グランプリ", "raceClass": "g1", "courseId": "sample-toto-turf", "distance": 2000 },
+    { "week": 17, "name": "春光杯", "raceClass": "g1", "courseId": "sample-toto-turf", "distance": 3000 },
+    { "week": 19, "name": "新緑賞", "raceClass": "g2", "courseId": "sample-toto-turf", "distance": 1400 },
+    { "week": 22, "name": "東都カップ", "raceClass": "g1", "courseId": "sample-toto-turf", "distance": 2400 },
+    { "week": 25, "name": "夏至ステークス", "raceClass": "g3", "courseId": "sample-toto-turf", "distance": 1200 },
+    { "week": 28, "name": "浜風記念", "raceClass": "g3", "courseId": "sample-nishihama-dirt", "distance": 1800 },
+    { "week": 31, "name": "盛夏ステークス", "raceClass": "g3", "courseId": "sample-toto-turf", "distance": 2000 },
+    { "week": 35, "name": "秋風カップ", "raceClass": "g2", "courseId": "sample-toto-turf", "distance": 2200 },
+    { "week": 38, "name": "紅葉ステークス", "raceClass": "g2", "courseId": "sample-toto-turf", "distance": 1800 },
+    { "week": 41, "name": "砂塵チャンピオンズ", "raceClass": "g1", "courseId": "sample-nishihama-dirt", "distance": 1800 },
+    { "week": 43, "name": "銀河杯", "raceClass": "g1", "courseId": "sample-toto-turf", "distance": 2000 },
+    { "week": 46, "name": "霜月ステークス", "raceClass": "g3", "courseId": "sample-toto-turf", "distance": 1600 },
+    { "week": 48, "name": "冬晴れ記念", "raceClass": "g2", "courseId": "sample-toto-turf", "distance": 2500 },
+    { "week": 51, "name": "暁光グランプリ", "raceClass": "g1", "courseId": "sample-toto-turf", "distance": 2500 }
+  ]
+}

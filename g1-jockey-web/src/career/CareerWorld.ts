@@ -1,0 +1,153 @@
+import { RandomGenerator } from '../core/RandomGenerator';
+import type { HorseAbilities, RunningStyle } from '../horse/HorseAttributes';
+import type { HorseData } from '../horse/HorseEntity';
+import type { JockeyData } from '../jockey/JockeyEntity';
+import type { CareerHorse, CareerJockey, CareerState, GrowthType, HorseClass, Owner, OwnerPolicy, Trainer } from './CareerTypes';
+
+export const CAREER_VERSION = 1;
+
+const SYL = ['ア', 'カ', 'サ', 'タ', 'ナ', 'ハ', 'マ', 'ヤ', 'ラ', 'ワ', 'キ', 'シ', 'チ', 'ニ', 'ヒ', 'ミ', 'リ', 'ク', 'ス', 'ツ', 'ヌ', 'フ', 'ム', 'ユ', 'ル', 'ケ', 'セ', 'テ', 'ネ', 'ヘ', 'メ', 'レ', 'コ', 'ソ', 'ト', 'ノ', 'ホ', 'モ', 'ヨ', 'ロ'];
+const TAIL = ['ー', 'ン', 'ッ', ''];
+const SURNAMES = ['青山', '石田', '内田', '遠藤', '小川', '片山', '北村', '久保', '近藤', '坂本', '島田', '杉山', '高木', '谷口', '中島', '野村', '橋本', '福田', '前田', '松井', '宮本', '森田', '山本', '吉川'];
+const OWNER_NAMES = ['サンライズ', 'ノーザン', 'グリーン', 'ブルースカイ', 'ミラクル', 'スターダスト', 'ホワイトベル', 'ゴールド', 'シルバー', 'フォレスト', 'オーシャン', 'レインボー'];
+
+function horseName(rng: RandomGenerator, used: Set<string>): string {
+  for (;;) {
+    const n = 3 + rng.int(0, 4);
+    let s = '';
+    for (let i = 0; i < n; i++) s += rng.pick(SYL) + (rng.chance(0.25) ? rng.pick(TAIL) : '');
+    if (s.length <= 9 && !used.has(s)) {
+      used.add(s);
+      return s;
+    }
+  }
+}
+
+const CLASS_LEVEL: Record<HorseClass, number> = { maiden: 50, c1: 55, c2: 59, c3: 63, open: 67 };
+
+/** Generates one horse for a class; `level` shifts its overall ability. */
+export function generateHorse(rng: RandomGenerator, serial: number, horseClass: HorseClass, ageYears: number, owners: Owner[], trainers: Trainer[], used: Set<string>, levelBoost = 0): CareerHorse {
+  const style: RunningStyle = rng.pick(['front', 'stalker', 'stalker', 'midpack', 'midpack', 'closer'] as const);
+  const lvl = CLASS_LEVEL[horseClass] + levelBoost + rng.gaussian(0, 2.5);
+  const a = (off = 0, sd = 5) => Math.round(Math.max(20, Math.min(98, lvl + off + rng.gaussian(0, sd))));
+  const off = { front: [3, 4, -4], stalker: [1, 1, 0], midpack: [0, 0, 2], closer: [0, -2, 6] }[style];
+  const peak: HorseAbilities = {
+    speed: a(off[0]), acceleration: a(off[1]), endurance: a(0, 7), burst: a(off[2]), power: a(0, 8),
+    guts: rng.int(35, 85), handling: rng.int(35, 85), balance: a(0, 8), temperament: rng.int(15, 85),
+    pitchAptitude: rng.int(25, 75), strideAptitude: rng.int(25, 75), fatigueResistance: a(-4, 7),
+  };
+  const growth = rng.pick(['early', 'normal', 'normal', 'late', 'sustained'] as const satisfies readonly GrowthType[]);
+  const data: HorseData = {
+    id: `ch-${String(serial).padStart(4, '0')}`,
+    name: horseName(rng, used),
+    sex: rng.pick(['colt', 'filly', 'gelding'] as const),
+    age: ageYears,
+    coat: rng.pick(['bay', 'dark bay', 'chestnut', 'grey', 'black']),
+    dataStatus: 'content',
+    abilities: peak,
+    aptitudes: {
+      surface: { turf: rng.int(55, 95), dirt: rng.int(30, 85) },
+      heavyGoing: rng.int(25, 85),
+      distance: { min: 1200, max: 2400 },
+      runningStyle: style,
+    },
+    lateralBias: Math.round(rng.gaussian(0, 0.18) * 100) / 100,
+    quirks: { idling: rng.int(5, 75), whipResponse: rng.int(30, 85) },
+  };
+  return {
+    data,
+    peak,
+    growth,
+    ageWeeks0: Math.round(ageYears * 52 + rng.int(0, 40)),
+    ownerId: rng.pick(owners).id,
+    trainerId: rng.pick(trainers).id,
+    horseClass,
+    record: { starts: 0, wins: 0, places: 0, earnings: 0 },
+    fatigue: rng.range(0, 0.3),
+    condition: 0.5,
+    mainJockeyId: null,
+    playerRides: 0,
+    retired: false,
+  };
+}
+
+export interface NewCareerOptions {
+  seed: string;
+  player: { name: string; skills: JockeyData['skills'] };
+  /** AI jockeys (rivals), e.g. the sample AI jockey data. */
+  aiJockeys: JockeyData[];
+}
+
+/** Creates the world of a new career (spec §12-1 新人騎手スタート). Deterministic per seed. */
+export function createCareer(o: NewCareerOptions): CareerState {
+  const rng = new RandomGenerator(`career:${o.seed}`);
+  const trainers: Trainer[] = SURNAMES.slice(0, 8).map((s, i) => ({ id: `tr-${i + 1}`, name: `${s}厩舎`, strictness: Math.round(rng.range(0.3, 0.9) * 100) / 100 }));
+  const owners: Owner[] = OWNER_NAMES.slice(0, 10).map((s, i) => ({
+    id: `ow-${i + 1}`,
+    name: `${s}ホースクラブ`,
+    policy: rng.pick(['loyal', 'results', 'results', 'bigName'] as const satisfies readonly OwnerPolicy[]),
+  }));
+  const used = new Set<string>();
+  let serial = 1;
+  const horses: CareerHorse[] = [];
+  const plan: [HorseClass, number][] = [['maiden', 54], ['c1', 40], ['c2', 28], ['c3', 18], ['open', 24]];
+  for (const [cls, n] of plan) {
+    for (let i = 0; i < n; i++) {
+      const age = cls === 'maiden' ? 3 : rng.int(3, 6);
+      const boost = cls === 'open' && i < 8 ? 5 : 0; // a few genuine G1 horses
+      horses.push(generateHorse(rng, serial++, cls, age, owners, trainers, used, boost));
+    }
+  }
+  const jockeys: CareerJockey[] = [
+    {
+      id: 'player',
+      name: o.player.name,
+      isPlayer: true,
+      skills: { ...o.player.skills },
+      record: { rides: 0, wins: 0, places: 0, gradedWins: 0, g1Wins: 0, earnings: 0 },
+      recentWins: [],
+    },
+    ...o.aiJockeys.map((j) => {
+      const sk = Object.values(j.skills).reduce((a, b) => a + b, 0) / 6;
+      const wins = Math.round(Math.max(0, (sk - 40) * 2.2 + rng.gaussian(0, 8)));
+      return {
+        id: j.id,
+        name: j.name.replace('（サンプルAI騎手）', ''),
+        isPlayer: false,
+        skills: { ...j.skills },
+        ...(j.style ? { style: { ...j.style } } : {}),
+        record: { rides: wins * 8, wins, places: wins * 2, gradedWins: Math.round(wins / 12), g1Wins: Math.round(wins / 40), earnings: wins * 900 },
+        // spread last season's wins over the 52 weeks before the career starts
+        recentWins: Array.from({ length: wins }, () => -rng.int(1, 52)),
+      } satisfies CareerJockey;
+    }),
+  ];
+  // Top open horses already have established AI main jockeys.
+  const topAi = [...jockeys.filter((j) => !j.isPlayer)].sort((a, b) => b.record.wins - a.record.wins).slice(0, 8);
+  horses
+    .filter((h) => h.horseClass === 'open')
+    .slice(0, 8)
+    .forEach((h, i) => (h.mainJockeyId = topAi[i % topAi.length]!.id));
+  return {
+    version: CAREER_VERSION,
+    seed: o.seed,
+    week: 0,
+    playerId: 'player',
+    homeTrainerId: trainers[0]!.id,
+    jockeys,
+    horses,
+    trainers,
+    owners,
+    trust: {
+      trainers: Object.fromEntries(trainers.map((t, i) => [t.id, i === 0 ? 60 : 30])),
+      owners: Object.fromEntries(owners.map((w) => [w.id, 30])),
+    },
+    races: [],
+    offers: [],
+    done: [],
+    history: [],
+    achievements: [],
+    rivalry: Object.fromEntries(o.aiJockeys.map((j) => [j.id, { score: 0, ahead: 0, behind: 0 }])),
+    nextHorseSerial: serial,
+  };
+}

@@ -1,0 +1,93 @@
+import { z } from 'zod';
+import type { CareerState } from '../career/CareerTypes';
+import { horseSchema } from '../data/Validation';
+
+const ability = z.number().min(0).max(100);
+const skills = z.object({ restraint: ability, pushing: ability, whip: ability, balance: ability, rhythm: ability, perception: ability });
+const raceClass = z.enum(['maiden', 'c1', 'c2', 'c3', 'open', 'g3', 'g2', 'g1']);
+const record = z.object({ starts: z.number().int().min(0), wins: z.number().int().min(0), places: z.number().int().min(0), earnings: z.number().min(0) });
+const jockeyRecord = z.object({
+  rides: z.number().int().min(0), wins: z.number().int().min(0), places: z.number().int().min(0),
+  gradedWins: z.number().int().min(0), g1Wins: z.number().int().min(0), earnings: z.number().min(0),
+});
+
+export const careerStateSchema = z.object({
+  version: z.number().int().min(1),
+  seed: z.string(),
+  week: z.number().int().min(0),
+  playerId: z.string(),
+  homeTrainerId: z.string(),
+  jockeys: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      isPlayer: z.boolean(),
+      skills,
+      style: z.object({ aggression: ability, railPreference: ability, patience: ability, riskTolerance: ability }).optional(),
+      record: jockeyRecord,
+      recentWins: z.array(z.number().int()),
+    }),
+  ),
+  horses: z.array(
+    z.object({
+      data: horseSchema,
+      peak: horseSchema.shape.abilities,
+      growth: z.enum(['early', 'normal', 'late', 'sustained']),
+      ageWeeks0: z.number().int(),
+      ownerId: z.string(),
+      trainerId: z.string(),
+      horseClass: z.enum(['maiden', 'c1', 'c2', 'c3', 'open']),
+      record,
+      fatigue: z.number().min(0).max(1),
+      condition: z.number().min(0).max(1),
+      mainJockeyId: z.string().nullable(),
+      playerRides: z.number().int().min(0),
+      retired: z.boolean(),
+    }),
+  ),
+  trainers: z.array(z.object({ id: z.string(), name: z.string(), strictness: z.number().min(0).max(1) })),
+  owners: z.array(z.object({ id: z.string(), name: z.string(), policy: z.enum(['loyal', 'results', 'bigName']) })),
+  trust: z.object({ trainers: z.record(z.string(), z.number().min(0).max(100)), owners: z.record(z.string(), z.number().min(0).max(100)) }),
+  races: z.array(
+    z.object({
+      id: z.string(), week: z.number().int(), name: z.string(), raceClass, courseId: z.string(), distance: z.number().positive(),
+      going: z.enum(['firm', 'good', 'yielding', 'soft']), horseIds: z.array(z.string()), jockeyIds: z.array(z.string()),
+      instructions: z.array(z.enum(['front', 'settle', 'closer', 'free'])), seed: z.string(),
+    }),
+  ),
+  offers: z.array(z.object({ raceId: z.string(), horseId: z.string(), status: z.enum(['open', 'accepted', 'declined']) })),
+  done: z.array(z.string()),
+  history: z.array(
+    z.object({
+      week: z.number().int(), raceId: z.string(), raceName: z.string(), raceClass, horseId: z.string(), horseName: z.string(),
+      place: z.number().int().min(1), fieldSize: z.number().int().min(1), evaluation: z.number().nullable(),
+      trainerTrustDelta: z.number(), ownerTrustDelta: z.number(), instructionFollowed: z.boolean().nullable(), auto: z.boolean(),
+    }),
+  ),
+  achievements: z.array(z.object({ id: z.string(), week: z.number().int() })),
+  rivalry: z.record(z.string(), z.object({ score: z.number(), ahead: z.number().int(), behind: z.number().int() })),
+  nextHorseSerial: z.number().int().min(1),
+}) satisfies z.ZodType<CareerState>;
+
+/** One save slot as stored. */
+export interface SaveRecord {
+  slot: string;
+  /** Format version of `career` (CareerState.version). */
+  version: number;
+  savedAt: string;
+  /** FNV-1a hash of the serialized career, to detect corruption. */
+  checksum: string;
+  /** Serialized CareerState. */
+  career: string;
+  /** Short summary for the load menu. */
+  summary: { week: number; wins: number; rides: number; playerName: string };
+}
+
+export function checksum(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}

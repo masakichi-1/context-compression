@@ -10,7 +10,7 @@ const DISTANCES = [1000, 1200, 1400, 1600, 1800, 2000, 2400, 3000];
 const GOINGS: Going[] = ['firm', 'good', 'yielding', 'soft'];
 
 export function RaceSetup({ repo }: { repo: DataRepository }) {
-  const { settings, setSettings, go } = useApp();
+  const { settings, setSettings, go, requestRace } = useApp();
   const horses = fieldHorses(repo);
   const jockeys = playerJockeys(repo);
   return (
@@ -81,7 +81,16 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
         </div>
       </section>
       <div className={css.row}>
-        <button className={css.primary} onClick={() => go('race')} data-testid="setup-start">出走する</button>
+        <button
+          className={css.primary}
+          onClick={() => {
+            requestRace(null); // a quick race from these settings
+            go('race');
+          }}
+          data-testid="setup-start"
+        >
+          出走する
+        </button>
         <button className={css.secondary} onClick={() => go('title')}>戻る</button>
       </div>
     </main>

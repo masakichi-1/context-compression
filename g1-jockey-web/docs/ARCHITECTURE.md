@@ -47,16 +47,17 @@ config ← core ← horse ← physics ← controller ← simulation
 | `physics/` | **実装済 (Phase 1, 3)** | HorseProfile, GaitModel, StaminaModel, FatigueModel, TurningModel, TerrainModel, HorsePhysics, ContactModel, DraftingModel |
 | `racing/` | **実装済 (Phase 3)** | TrackGeometry, RaceCourse, RaceManager, PackFormation, OvertakingSystem, FinishJudge, RaceResult（RacePosition は RaceManager の順位計算に統合） |
 | `ai/` | **実装済 (Phase 3)** | JockeyAI, PerceptionSystem, PersonalityModel, TacticalPlanner, PathPlanner, DecisionEngine。RivalrySystem は Phase 6、HorseAI は `horse/HorseTemperament` が担う |
-| `horse/` | 一部実装 | HorseAttributes, HorseEntity, **HorseTemperament（折り合い・掛かり・ソラ, Phase 2）**, **HandFeel（手応え, Phase 2）**。Condition/Development は Phase 6 |
+| `horse/` | **実装済** | HorseAttributes, HorseEntity, HorseTemperament（折り合い・掛かり・ソラ）, HandFeel（手応え）, HorseDevelopment（成長・衰え, Phase 6）, HorseCondition（調子・疲労, Phase 6）。HorseRegistry は DataRepository が担う |
 | `data/` | 一部実装 | Validation（Zod）, DataRepository（馬・コース・騎手） |
 | `simulation/` | **実装済** | SoloRun（物理単走）, RiddenRun（騎手付き単走）, RaceSnapshot（描画補間）, RaceReplay（記録・入力履歴・決定論的リプレイ, Phase 5）。SimulationManager / RaceState は RaceManager + GameEngine が担う |
 | `ui/DevTools/` | 開発用 | 3Dレース、18頭レース（2D）、単走テスト、物理プラン比較（ゲーム画面ではない） |
 | `controller/` | **実装済 (Phase 2)** | PlayerController, ReinsController, WhipController, RhythmController, BalanceController, InputMapper |
-| `jockey/` | 一部実装 | JockeySkills, JockeyEntity, **RidingEvaluation（騎乗評価, Phase 5）**。JockeyExperience は Phase 6 |
+| `jockey/` | **実装済** | JockeySkills, JockeyEntity, RidingEvaluation（騎乗評価）, JockeyExperience（技術の成長, Phase 6） |
 | `graphics/` | **実装済 (Phase 4)** | Renderer3D（RaceScene + WebGL）, SceneManager, HorseRenderer, JockeyRenderer, AnimationController, CameraController, LightingManager, AssetManager。モデルは仮（docs/GRAPHICS_SPEC.md） |
 | `camera/` | **実装済 (Phase 4)** | CameraModes（7モード）, JockeyPOV, ChaseCamera, BroadcastCamera, CameraTransition |
-| `ui/` | **実装済 (Phase 5)** | TitleScreen, RaceScreen（設定・レース・操作）, HUD, ResultScreen（結果・評価・リプレイ）, appStore（Zustand）。CareerScreen / HorseScreen / SettingsScreen は Phase 6 |
+| `ui/` | **実装済 (Phase 5, 6)** | TitleScreen, RaceScreen（設定・レース・操作）, HUD, ResultScreen（結果・評価・キャリアへの影響・リプレイ）, CareerScreen（開始・続きから・ダッシュボード）, appStore（Zustand）。HorseScreen / SettingsScreen は独立画面にせず、馬の情報は依頼カード、設定はレース設定画面に統合 |
 | `audio/` | 未着手 | 仕様書のロードマップに独立Phaseなし。Phase 7 で検討 |
-| `career/`, `save/` | 未着手 | Phase 6 |
+| `career/` | **実装済 (Phase 6)** | CareerManager, CareerWorld, CalendarManager, RaceEntryManager, RideOfferManager, TrainerRelations, OwnerRelations, RivalManager, AchievementManager, CareerProgression, QuickRaceModel（docs/CAREER_SPEC.md） |
+| `save/` | **実装済 (Phase 6)** | SaveManager（IndexedDB）, SaveSchema（Zod・チェックサム）, MigrationManager, BackupManager |
 
 空ディレクトリには `.gitkeep` のみ置いてある（スタブ実装は置かない）。

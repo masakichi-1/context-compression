@@ -34,7 +34,7 @@ export function ReplayScreen({ repo }: { repo: DataRepository }) {
     let lastUi = 0;
     const start = (toRemaining: number | null) => {
       engine?.stop();
-      race = buildReplay(data, repo);
+      race = buildReplay(data, lastRace.repo ?? repo);
       snaps = new SnapshotBuffer(race.states, (i) => race.riderVisual(i).phase);
       engine = new GameEngine();
       engine.addSystem(race);

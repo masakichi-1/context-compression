@@ -1,0 +1,134 @@
+import { RandomGenerator } from '../core/RandomGenerator';
+import { MAX_FATIGUE_TO_RACE } from '../horse/HorseCondition';
+import type { RaceSlot } from './CalendarManager';
+import { apprenticeAllowance, horseRating, reputation } from './CareerProgression';
+import type { CareerHorse, CareerJockey, CareerRace, CareerState, HorseClass, RaceClass } from './CareerTypes';
+import { instructionFor } from './TrainerRelations';
+
+export const FIELD_SIZE = 14;
+
+/**
+ * Minimum reputation the connections accept for a jockey they have no
+ * relationship with, by race class — a rookie does not get G1 rides.
+ * Being the horse's main jockey (主戦) overrides it.
+ */
+export const MIN_REPUTATION: Record<RaceClass, number> = { maiden: -99, c1: -99, c2: 2, c3: 5, open: 8, g3: 14, g2: 19, g1: 26 };
+/** Chance an AI jockey is available for a given race (riding elsewhere otherwise). */
+export const AI_AVAILABILITY = 0.62;
+
+const horseClassFor = (rc: RaceClass): HorseClass => (rc === 'maiden' || rc === 'c1' || rc === 'c2' || rc === 'c3' ? rc : 'open');
+
+/** Picks the field for a race slot: eligible, rested horses of the right class (spec §12 出走). */
+export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGenerator): CareerHorse[] {
+  const cls = horseClassFor(slot.raceClass);
+  const eligible = state.horses.filter((h) => !h.retired && h.horseClass === cls && h.fatigue <= MAX_FATIGUE_TO_RACE);
+  const scored = eligible.map((h) => {
+    const r = horseRating(h, state.week);
+    // Graded races take the best; others are a mix, depending on each stable's plans.
+    const noise = slot.raceClass === 'g1' ? rng.gaussian(0, 2) : slot.raceClass === 'g2' || slot.raceClass === 'g3' ? rng.gaussian(0, 4) : rng.gaussian(0, 12);
+    return { h, s: r + 0.002 * h.record.earnings + noise };
+  });
+  scored.sort((a, b) => b.s - a.s);
+  return scored.slice(0, FIELD_SIZE).map((x) => x.h);
+}
+
+/** How much a horse's connections want a given jockey (owner policy, trust, record). */
+export function jockeyDesirability(state: CareerState, h: CareerHorse, j: CareerJockey, rng: RandomGenerator): number {
+  const owner = state.owners.find((o) => o.id === h.ownerId)!;
+  const rep = reputation(j, state.week);
+  let trust: number;
+  if (j.isPlayer) {
+    trust =
+      0.25 * ((state.trust.trainers[h.trainerId] ?? 30) + (state.trust.owners[h.ownerId] ?? 30)) -
+      15 +
+      5 * Math.min(3, h.playerRides) +
+      7 * apprenticeAllowance(j); // the weight allowance is why trainers book apprentices
+  } else {
+    trust = 5;
+  }
+  const repW = owner.policy === 'bigName' ? 1.5 : 1;
+  const trustW = owner.policy === 'loyal' ? 1.5 : 1;
+  return repW * rep + trustW * trust + rng.gaussian(0, 6);
+}
+
+/**
+ * Builds a race: field, gate draw, jockey bookings and trainer instructions.
+ * Better horses choose first; a main jockey (主戦) rides if available; other
+ * AI jockeys are only sometimes available, so a rookie gets the leftover rides.
+ */
+export function buildCareerRace(state: CareerState, slot: RaceSlot, index: number): CareerRace | null {
+  const playerRep = reputation(state.jockeys.find((j) => j.isPlayer)!, state.week);
+  const id = `w${state.week}-r${index + 1}`;
+  const rng = new RandomGenerator(`${state.seed}:${id}`);
+  const field = selectField(state, slot, rng);
+  if (field.length < 6) return null;
+  const available = new Set(state.jockeys.filter((j) => j.isPlayer || rng.chance(AI_AVAILABILITY)).map((j) => j.id));
+  const booked = new Map<string, string>(); // horseId -> jockeyId
+  const order = [...field].sort((a, b) => horseRating(b, state.week) - horseRating(a, state.week));
+  for (const h of order) {
+    if (h.mainJockeyId && available.has(h.mainJockeyId)) {
+      booked.set(h.data.id, h.mainJockeyId);
+      available.delete(h.mainJockeyId);
+      continue;
+    }
+    // The home stable (所属厩舎) gives its own apprentice its lower-grade rides.
+    const lowerGrade = slot.raceClass === 'maiden' || slot.raceClass === 'c1' || slot.raceClass === 'c2';
+    if (lowerGrade && h.trainerId === state.homeTrainerId && available.has(state.playerId)) {
+      booked.set(h.data.id, state.playerId);
+      available.delete(state.playerId);
+      continue;
+    }
+    const cands = state.jockeys.filter(
+      (j) => available.has(j.id) && (!j.isPlayer || playerRep >= MIN_REPUTATION[slot.raceClass] || h.mainJockeyId === j.id),
+    );
+    if (cands.length === 0) {
+      // nobody free: a jockey from outside the roster is not modelled; use any AI not in this race
+      const busy = new Set(booked.values());
+      const any = state.jockeys.find((j) => !j.isPlayer && !busy.has(j.id));
+      if (any) booked.set(h.data.id, any.id);
+      continue;
+    }
+    let best = cands[0]!;
+    let bestScore = -Infinity;
+    for (const j of cands) {
+      const sc = jockeyDesirability(state, h, j, rng);
+      if (sc > bestScore) {
+        best = j;
+        bestScore = sc;
+      }
+    }
+    booked.set(h.data.id, best.id);
+    available.delete(best.id);
+  }
+  const gates = [...field];
+  for (let i = gates.length - 1; i > 0; i--) {
+    const k = rng.int(0, i);
+    [gates[i], gates[k]] = [gates[k]!, gates[i]!];
+  }
+  const runners = gates.filter((h) => booked.has(h.data.id));
+  return {
+    id,
+    week: state.week,
+    name: slot.name,
+    raceClass: slot.raceClass,
+    courseId: slot.courseId,
+    distance: slot.distance,
+    going: slot.going,
+    horseIds: runners.map((h) => h.data.id),
+    jockeyIds: runners.map((h) => booked.get(h.data.id)!),
+    instructions: runners.map((h) => instructionFor(h, rng)),
+    seed: `${state.seed}:${id}`,
+  };
+}
+
+/** If the player turns a ride down, the connections book the best available AI jockey instead. */
+export function rebookWithoutPlayer(state: CareerState, race: CareerRace, horseId: string): void {
+  const i = race.horseIds.indexOf(horseId);
+  if (i < 0 || race.jockeyIds[i] !== state.playerId) return;
+  const rng = new RandomGenerator(`${race.seed}:rebook`);
+  const busy = new Set(race.jockeyIds);
+  const h = state.horses.find((x) => x.data.id === horseId)!;
+  const cands = state.jockeys.filter((j) => !j.isPlayer && !busy.has(j.id));
+  cands.sort((a, b) => jockeyDesirability(state, h, b, rng) - jockeyDesirability(state, h, a, rng));
+  race.jockeyIds[i] = cands[0]?.id ?? race.jockeyIds[i]!;
+}

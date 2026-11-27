@@ -33,7 +33,8 @@ export function deriveProfile(horse: HorseData, day: HorseRaceDay, cfg: PhysicsC
   const a = horse.abilities;
   const n = normalizeAbility;
   const condition = Math.min(1, Math.max(0, day.condition));
-  const vMax = (cfg.topSpeedBase + cfg.topSpeedRange * n(a.speed)) * (1 + cfg.conditionSpeedEffect * (condition - 0.5));
+  const kg = day.weightDelta ?? 0;
+  const vMax = (cfg.topSpeedBase + cfg.topSpeedRange * n(a.speed)) * (1 + cfg.conditionSpeedEffect * (condition - 0.5)) * (1 - cfg.weightSpeedEffect * kg);
   const strideBias = (n(a.strideAptitude) - n(a.pitchAptitude));
   const topStrideLength = cfg.topStrideLength * (1 + cfg.strideAptitudeEffect * strideBias);
   const enduranceN = n(a.endurance);
@@ -49,7 +50,8 @@ export function deriveProfile(horse: HorseData, day: HorseRaceDay, cfg: PhysicsC
     ),
     reserve:
       (cfg.reserveBase + cfg.reserveEndurance * enduranceN + cfg.reserveBurst * n(a.burst) + cfg.reserveSpeed * n(a.speed)) *
-      (1 + cfg.conditionReserveEffect * (condition - 0.5)),
+      (1 + cfg.conditionReserveEffect * (condition - 0.5)) *
+      (1 - cfg.weightReserveEffect * kg),
     baseDrain: cfg.baseDrain * (1.25 - cfg.baseDrainEnduranceRelief * enduranceN),
     speedN: n(a.speed),
     burstN: n(a.burst),

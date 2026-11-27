@@ -32,6 +32,8 @@ export interface HorseRaceDay {
   condition: number;
   /** 0..1 */
   motivation: number;
+  /** Weight carried relative to the standard (kg); negative = lighter, e.g. an apprentice allowance (減量). */
+  weightDelta?: number;
 }
 
 export const NORMAL_RACE_DAY: HorseRaceDay = { condition: 0.5, motivation: 0.5 };

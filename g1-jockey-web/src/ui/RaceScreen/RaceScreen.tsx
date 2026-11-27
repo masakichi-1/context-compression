@@ -13,7 +13,7 @@ import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
 import { buildOutline, drawTrack } from '../DevTools/trackCanvas';
 import { Banner, Hud, type HudData } from '../HUD/Hud';
 import { hintFor } from '../HUD/hints';
-import { urlSpeed, useApp } from '../appStore';
+import { urlQuality, urlSpeed, useApp } from '../appStore';
 import { KEY_GUIDE, TouchPad } from './Controls';
 import css from './RaceScreen.module.css';
 import { specFromSettings } from './raceData';
@@ -22,7 +22,7 @@ const COUNTDOWN = 3;
 
 /** The race (spec §13, Phase 5): 3D view, HUD layer, controls, countdown, finish, then results. */
 export function RaceScreen({ repo }: { repo: DataRepository }) {
-  const { settings, go, finishRace } = useApp();
+  const { settings, go, finishRace, raceRequest, career, touchCareer } = useApp();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const miniRef = useRef<HTMLCanvasElement>(null);
   const mapper = useRef(new InputMapper()).current;
@@ -38,16 +38,18 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const spec = specFromSettings(repo, settings, `race-${Date.now()}`);
+    const req = raceRequest ?? { spec: specFromSettings(repo, settings, `race-${Date.now()}`), repo, mode: 'quick' as const };
+    const raceRepo = req.repo;
+    const spec = req.spec;
     const me = spec.playerIndex;
     const recorder = new InputRecorder();
-    const race = buildRace(spec, repo, recorder.wrap((_v, dt) => mapper.sample(dt)));
+    const race = buildRace(spec, raceRepo, recorder.wrap((_v, dt) => mapper.sample(dt)));
     race.holdAtGate = true;
     const snaps = new SnapshotBuffer(race.states, (i) => race.riderVisual(i).phase);
     const telemetry = new RaceRecorder(race);
     let renderer: Renderer3D;
     try {
-      renderer = new Renderer3D(canvas, race, snaps, GRAPHICS_PRESETS[settings.quality], me);
+      renderer = new Renderer3D(canvas, race, snaps, GRAPHICS_PRESETS[urlQuality() ?? settings.quality], me);
     } catch (e) {
       setError(`3D描画を初期化できませんでした（WebGL が使えない可能性があります）: ${e instanceof Error ? e.message : String(e)}`);
       return;
@@ -94,15 +96,27 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
           finishing = true;
           engine.stop();
           const result = race.result();
-          const mine = result.runners.find((x) => x.index === me)!;
-          const horse = repo.horse(spec.entries[me]!.horseId);
-          const pot = potentialTime(horse, undefined, repo.course(spec.courseId), spec.distance, spec.going);
           const samples = telemetry.samples[me]!;
+          let evaluation;
+          let outcome;
+          if (req.mode === 'career' && career && req.raceId) {
+            evaluation = career.evaluate(req.raceId, result, samples);
+            outcome = career.applyPlayerRace(req.raceId, result, evaluation, false);
+            touchCareer();
+          } else {
+            const mine = result.runners.find((x) => x.index === me)!;
+            const horse = raceRepo.horse(spec.entries[me]!.horseId);
+            const pot = potentialTime(horse, spec.entries[me]!.day, raceRepo.course(spec.courseId), spec.distance, spec.going);
+            evaluation = evaluateRide(mine, samples, spec.distance, pot);
+          }
           finishRace({
             replay: { spec, inputs: recorder.inputs },
+            repo: raceRepo,
             result,
             playerTelemetry: samples,
-            evaluation: evaluateRide(mine, samples, spec.distance, pot),
+            evaluation,
+            ...(outcome ? { career: outcome } : {}),
+            ...(req.title ? { title: req.title } : {}),
           });
           return;
         }
@@ -193,7 +207,8 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     <div className={css.screen}>
       <div className={css.bar}>
         <button onClick={togglePause} data-testid="race-pause">{paused ? '再開' : '一時停止'}</button>
-        <button onClick={() => go('setup')}>レースをやめる</button>
+        {raceRequest?.mode !== 'career' && <button onClick={() => go('setup')}>レースをやめる</button>}
+        {raceRequest?.title && <span>{raceRequest.title}</span>}
         {CAMERA_MODES.slice(0, 6).map((m, i) => (
           <button key={m} aria-pressed={camera === m} onClick={() => chooseCamera(m)}>
             {i + 1} {CAMERA_MODE_LABEL[m]}
@@ -204,6 +219,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
         <canvas ref={canvasRef} className={css.canvas} data-testid="race-canvas" />
         {hud && <Hud d={hud} cfg={cfg} miniRef={miniRef} />}
         {banner && <Banner text={banner} />}
+        {raceRequest?.instruction && hud && hud.time < 8 && <Banner text={`調教師の指示: ${raceRequest.instruction}`} />}
         {paused && <Banner text="一時停止中" />}
         {error && <Banner text={error} />}
       </div>

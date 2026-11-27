@@ -14,6 +14,9 @@ export interface PhysicsConfig {
   conditionSpeedEffect: number;
   /** condition scales the reserve by 1 + conditionReserveEffect * (condition - 0.5). */
   conditionReserveEffect: number;
+  /** Top speed / reserve change per kg of extra weight carried (fractions). */
+  weightSpeedEffect: number;
+  weightReserveEffect: number;
   /** Gallop entry speed and stride/frequency there. */
   gallopMinSpeed: number;
   gallopMinFrequency: number;
@@ -122,6 +125,8 @@ export const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
   topSpeedRange: 3.0,
   conditionSpeedEffect: 0.06,
   conditionReserveEffect: 0.1,
+  weightSpeedEffect: 0.0012,
+  weightReserveEffect: 0.004,
   gallopMinSpeed: 9,
   gallopMinFrequency: 1.95,
   topStrideLength: 7.2,

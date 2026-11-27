@@ -1,0 +1,292 @@
+import { GameEngine } from '../core/GameEngine';
+import { RandomGenerator } from '../core/RandomGenerator';
+import { DataRepository } from '../data/DataRepository';
+import { raceFatigue, weeklyRecovery } from '../horse/HorseCondition';
+import { gainExperience } from '../jockey/JockeyExperience';
+import { evaluateRide, potentialTime, type RidingEvaluationResult } from '../jockey/RidingEvaluation';
+import type { CourseData } from '../racing/RaceCourse';
+import type { RaceResult, RunnerResult } from '../racing/RaceResult';
+import { RaceRecorder, buildRace, type RaceSpec } from '../simulation/RaceReplay';
+import { checkAchievements } from './AchievementManager';
+import type { CalendarManager } from './CalendarManager';
+import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, reputation, yearEnd } from './CareerProgression';
+import { WEEKS_PER_YEAR, isGraded, type CareerRace, type CareerState, type Instruction, PRIZE } from './CareerTypes';
+import { createCareer, type NewCareerOptions } from './CareerWorld';
+import { considerMainJockey, ownerTrustDelta } from './OwnerRelations';
+import { quickRace, type QuickPlacing } from './QuickRaceModel';
+import { buildCareerRace, rebookWithoutPlayer } from './RaceEntryManager';
+import { offersFor } from './RideOfferManager';
+import { updateRivalry } from './RivalManager';
+import { followedInstruction, trainerTrustDelta } from './TrainerRelations';
+
+export interface CareerContext {
+  calendar: CalendarManager;
+  courses: CourseData[];
+}
+
+export interface PlayerRide {
+  race: CareerRace;
+  horseId: string;
+  horseName: string;
+  instruction: Instruction;
+}
+
+/** What changed for the player after a ride (shown on the result screen). */
+export interface RideOutcome {
+  place: number;
+  fieldSize: number;
+  trainerTrustDelta: number;
+  ownerTrustDelta: number;
+  instructionFollowed: boolean | null;
+  becameMainJockey: boolean;
+  lostMainJockey: boolean;
+  newAchievements: string[];
+  skillsBefore: CareerState['jockeys'][number]['skills'];
+  skillsAfter: CareerState['jockeys'][number]['skills'];
+}
+
+const SHARE = [1, 0.4, 0.25, 0.15, 0.1];
+
+/** Career loop (spec §12): weekly offers → rides → results → relations / growth → next week. */
+export class CareerManager {
+  constructor(
+    public state: CareerState,
+    readonly ctx: CareerContext,
+  ) {
+    if (state.races.length === 0 && state.done.length === 0) this.prepareWeek();
+  }
+
+  static newCareer(o: NewCareerOptions, ctx: CareerContext): CareerManager {
+    return new CareerManager(createCareer(o), ctx);
+  }
+
+  get player() {
+    return this.state.jockeys.find((j) => j.id === this.state.playerId)!;
+  }
+
+  /** Builds this week's races, bookings and the player's offers. */
+  prepareWeek(): void {
+    const slots = this.ctx.calendar.racesForWeek(this.state.week);
+    this.state.races = slots.map((s, i) => buildCareerRace(this.state, s, i)).filter((r): r is CareerRace => r !== null);
+    this.state.offers = offersFor(this.state, this.state.races);
+    this.state.done = [];
+  }
+
+  race(id: string): CareerRace {
+    const r = this.state.races.find((x) => x.id === id);
+    if (!r) throw new Error(`CareerManager: unknown race ${id}`);
+    return r;
+  }
+
+  respond(raceId: string, accept: boolean): void {
+    const o = this.state.offers.find((x) => x.raceId === raceId);
+    if (!o || o.status !== 'open') return;
+    o.status = accept ? 'accepted' : 'declined';
+    if (!accept) rebookWithoutPlayer(this.state, this.race(raceId), o.horseId);
+  }
+
+  /** Accepted rides not yet run this week. */
+  pendingRides(): PlayerRide[] {
+    return this.state.offers
+      .filter((o) => o.status === 'accepted' && !this.state.done.includes(o.raceId))
+      .map((o) => {
+        const race = this.race(o.raceId);
+        const i = race.horseIds.indexOf(o.horseId);
+        return { race, horseId: o.horseId, horseName: this.horse(o.horseId).data.name, instruction: race.instructions[i]! };
+      });
+  }
+
+  horse(id: string) {
+    const h = this.state.horses.find((x) => x.data.id === id);
+    if (!h) throw new Error(`CareerManager: unknown horse ${id}`);
+    return h;
+  }
+
+  /** Data repository of the world as it is this week (current abilities), for the race engine. */
+  repository(): DataRepository {
+    const horses = this.state.races.flatMap((r) => r.horseIds).filter((v, i, a) => a.indexOf(v) === i).map((id) => horseDataAt(this.horse(id), this.state.week));
+    return DataRepository.fromRecords(horses, this.ctx.courses, this.state.jockeys.map(asJockeyData));
+  }
+
+  /** Race spec for the engine; the player's horse is player-ridden unless `auto`. */
+  raceSpec(raceId: string, auto = false): RaceSpec {
+    const race = this.race(raceId);
+    const pi = race.jockeyIds.indexOf(this.state.playerId);
+    return {
+      courseId: race.courseId,
+      distance: race.distance,
+      going: race.going,
+      seed: race.seed,
+      playerIndex: auto ? -1 : pi,
+      entries: race.horseIds.map((hid, i) => {
+        const j = this.state.jockeys.find((x) => x.id === race.jockeyIds[i])!;
+        return { horseId: hid, jockeyId: j.id, day: { condition: this.horse(hid).condition, motivation: 0.5, weightDelta: -apprenticeAllowance(j) } };
+      }),
+    };
+  }
+
+  /** おまかせ騎乗: the race is run in full, the player's horse ridden by an AI with the player's skills. */
+  autoRide(raceId: string): { result: RaceResult; evaluation: RidingEvaluationResult; outcome: RideOutcome } {
+    const race = this.race(raceId);
+    const repo = this.repository();
+    const rm = buildRace(this.raceSpec(raceId, true), repo);
+    const rec = new RaceRecorder(rm);
+    const engine = new GameEngine();
+    engine.addSystem(rm);
+    engine.addSystem(rec);
+    while (!rm.isFinished && engine.tick < 60 * 400) engine.runTicks(60);
+    const result = rm.result();
+    const pi = race.jockeyIds.indexOf(this.state.playerId);
+    const evaluation = this.evaluate(raceId, result, rec.samples[pi]!);
+    const outcome = this.applyPlayerRace(raceId, result, evaluation, true);
+    return { result, evaluation, outcome };
+  }
+
+  evaluate(raceId: string, result: RaceResult, samples: RaceRecorder['samples'][number]): RidingEvaluationResult {
+    const race = this.race(raceId);
+    const pi = race.jockeyIds.indexOf(this.state.playerId);
+    const runner = result.runners.find((x) => x.index === pi)!;
+    const horse = horseDataAt(this.horse(race.horseIds[pi]!), this.state.week);
+    const course = this.ctx.courses.find((c) => c.id === race.courseId)!;
+    const pot = potentialTime(horse, { condition: this.horse(race.horseIds[pi]!).condition, motivation: 0.5, weightDelta: -apprenticeAllowance(this.player) }, course, race.distance, race.going);
+    return evaluateRide(runner, samples, race.distance, pot);
+  }
+
+  /** Records a race the player rode (live or auto) and updates the career. */
+  applyPlayerRace(raceId: string, result: RaceResult, evaluation: RidingEvaluationResult | null, auto: boolean): RideOutcome {
+    const race = this.race(raceId);
+    const placings: QuickPlacing[] = result.runners.map((x) => ({ horseId: race.horseIds[x.index]!, jockeyId: race.jockeyIds[x.index]!, place: x.place, time: x.time }));
+    const pi = race.jockeyIds.indexOf(this.state.playerId);
+    const runner = result.runners.find((x) => x.index === pi) ?? null;
+    return this.applyResult(race, placings, { runner, evaluation, auto })!;
+  }
+
+  /** Headless: resolve a player's ride with the fast model (career simulation, tests). */
+  quickPlayerRace(raceId: string): RideOutcome {
+    const race = this.race(raceId);
+    return this.applyResult(race, quickRace(this.state, race), { runner: null, evaluation: null, auto: true })!;
+  }
+
+  /** Runs every race the player is not riding in with the fast model. */
+  simulateOtherRaces(): void {
+    const mine = new Set(this.state.offers.filter((o) => o.status === 'accepted').map((o) => o.raceId));
+    for (const r of this.state.races) {
+      if (this.state.done.includes(r.id) || mine.has(r.id)) continue;
+      // an offer left open counts as declined
+      const open = this.state.offers.find((o) => o.raceId === r.id && o.status === 'open');
+      if (open) this.respond(r.id, false);
+      this.applyResult(r, quickRace(this.state, r), null);
+    }
+  }
+
+  private applyResult(race: CareerRace, placings: QuickPlacing[], player: { runner: RunnerResult | null; evaluation: RidingEvaluationResult | null; auto: boolean } | null): RideOutcome | null {
+    const s = this.state;
+    const n = placings.length;
+    for (const p of placings) {
+      const h = this.horse(p.horseId);
+      const j = s.jockeys.find((x) => x.id === p.jockeyId)!;
+      const prize = Math.round(PRIZE[race.raceClass] * (SHARE[p.place - 1] ?? 0));
+      h.record.starts++;
+      h.record.earnings += prize;
+      j.record.rides++;
+      j.record.earnings += Math.round(prize * 0.05);
+      if (p.place === 1) {
+        h.record.wins++;
+        h.horseClass = promote(h.horseClass);
+        j.record.wins++;
+        j.recentWins.push(s.week);
+        if (isGraded(race.raceClass)) j.record.gradedWins++;
+        if (race.raceClass === 'g1') j.record.g1Wins++;
+      } else if (p.place <= 3) {
+        h.record.places++;
+        j.record.places++;
+      }
+      h.fatigue = Math.min(1, h.fatigue + raceFatigue(race.distance));
+      h.playerRides = p.jockeyId === s.playerId ? h.playerRides + 1 : 0;
+    }
+    updateRivalry(s, placings, race.raceClass);
+    s.done.push(race.id);
+    if (!player) return null;
+
+    const mine = placings.find((p) => p.jockeyId === s.playerId)!;
+    const h = this.horse(mine.horseId);
+    const trainer = s.trainers.find((t) => t.id === h.trainerId)!;
+    const owner = s.owners.find((o) => o.id === h.ownerId)!;
+    const instr = race.instructions[race.horseIds.indexOf(mine.horseId)]!;
+    const followed = followedInstruction(instr, player.runner, n);
+    const evalScore = player.evaluation?.overall ?? null;
+    // expected place = the horse's ability rank in this field
+    const ranked = [...race.horseIds].sort((a, b) => horseRating(this.horse(b), s.week) - horseRating(this.horse(a), s.week));
+    const expected = ranked.indexOf(mine.horseId) + 1;
+    const dT = trainerTrustDelta(trainer, mine.place, expected, n, evalScore, followed);
+    const dO = ownerTrustDelta(mine.place, expected, n, race.raceClass, evalScore);
+    s.trust.trainers[trainer.id] = clamp((s.trust.trainers[trainer.id] ?? 30) + dT);
+    s.trust.owners[owner.id] = clamp((s.trust.owners[owner.id] ?? 30) + dO);
+
+    const before = { ...this.player.skills };
+    this.player.skills = gainExperience(this.player.skills, race.raceClass, player.evaluation);
+
+    const rng = new RandomGenerator(`${race.seed}:main`);
+    const rivalRep = Math.max(...s.jockeys.filter((j) => !j.isPlayer).map((j) => reputation(j, s.week)));
+    const decision = considerMainJockey(
+      { horse: h, owner, ownerTrust: s.trust.owners[owner.id]!, trainerTrust: s.trust.trainers[trainer.id]!, playerRep: reputation(this.player, s.week), rivalRep, lastPlace: mine.place },
+      rng,
+    );
+    if (decision === 'appoint') h.mainJockeyId = s.playerId;
+    if (decision === 'dismiss') h.mainJockeyId = null;
+
+    s.history.push({
+      week: s.week,
+      raceId: race.id,
+      raceName: race.name,
+      raceClass: race.raceClass,
+      horseId: h.data.id,
+      horseName: h.data.name,
+      place: mine.place,
+      fieldSize: n,
+      evaluation: evalScore,
+      trainerTrustDelta: dT,
+      ownerTrustDelta: dO,
+      instructionFollowed: followed,
+      auto: player.auto,
+    });
+    return {
+      place: mine.place,
+      fieldSize: n,
+      trainerTrustDelta: dT,
+      ownerTrustDelta: dO,
+      instructionFollowed: followed,
+      becameMainJockey: decision === 'appoint',
+      lostMainJockey: decision === 'dismiss',
+      newAchievements: checkAchievements(s),
+      skillsBefore: before,
+      skillsAfter: { ...this.player.skills },
+    };
+  }
+
+  /** All races of the week are done (the player's rides must be run first). */
+  get weekComplete(): boolean {
+    return this.state.races.every((r) => this.state.done.includes(r.id));
+  }
+
+  /** Next week: recovery, ageing at the turn of the year, new bookings and offers. */
+  advanceWeek(): void {
+    if (this.pendingRides().length > 0) throw new Error('CareerManager: ride the accepted races first');
+    this.simulateOtherRaces();
+    const rng = new RandomGenerator(`${this.state.seed}:recovery:${this.state.week}`);
+    for (const h of this.state.horses) {
+      if (h.retired) continue;
+      const r = weeklyRecovery(h.fatigue, h.condition, rng);
+      h.fatigue = r.fatigue;
+      h.condition = r.condition;
+    }
+    this.state.week++;
+    if (this.state.week % WEEKS_PER_YEAR === 0) yearEnd(this.state, new RandomGenerator(`${this.state.seed}:year:${this.state.week}`));
+    checkAchievements(this.state);
+    this.prepareWeek();
+  }
+}
+
+function clamp(v: number): number {
+  return Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
+}

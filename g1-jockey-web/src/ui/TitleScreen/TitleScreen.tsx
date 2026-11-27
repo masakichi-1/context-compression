@@ -11,7 +11,7 @@ export function TitleScreen() {
       <div className={css.menu}>
         <button className={css.primary} onClick={() => go('setup')}>レースに出る</button>
         {last && <button className={css.secondary} onClick={() => go('result')}>前回のレース結果</button>}
-        <button className={css.secondary} disabled title="Phase 6 で実装予定">キャリアモード（準備中）</button>
+        <button className={css.primary} onClick={() => go('careerStart')} data-testid="to-career-mode">キャリアモード</button>
         <button className={css.secondary} onClick={() => go('dev')}>開発用ツール</button>
       </div>
       <p className={css.note}>開発中のバージョンです。馬・騎手・コースはすべて架空の開発用サンプルデータ、3Dモデルは仮のものです。</p>

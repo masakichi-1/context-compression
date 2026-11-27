@@ -1,0 +1,161 @@
+import type { Going } from '../core/Types';
+import type { HorseAbilities } from '../horse/HorseAttributes';
+import type { HorseData } from '../horse/HorseEntity';
+import type { JockeySkills } from '../jockey/JockeySkills';
+import type { JockeyStyle } from '../jockey/JockeyEntity';
+
+/** Race classes from maiden to G1 (未勝利 → 1勝 → 2勝 → 3勝 → OP → G3 → G2 → G1). */
+export type RaceClass = 'maiden' | 'c1' | 'c2' | 'c3' | 'open' | 'g3' | 'g2' | 'g1';
+export const RACE_CLASSES: readonly RaceClass[] = ['maiden', 'c1', 'c2', 'c3', 'open', 'g3', 'g2', 'g1'];
+export const RACE_CLASS_LABEL: Record<RaceClass, string> = {
+  maiden: '未勝利', c1: '1勝クラス', c2: '2勝クラス', c3: '3勝クラス', open: 'オープン', g3: 'GⅢ', g2: 'GⅡ', g1: 'GⅠ',
+};
+export const isGraded = (c: RaceClass) => c === 'g1' || c === 'g2' || c === 'g3';
+/** Horse classes (a horse's own class; graded races are run by open-class horses). */
+export type HorseClass = 'maiden' | 'c1' | 'c2' | 'c3' | 'open';
+export const PRIZE: Record<RaceClass, number> = { maiden: 550, c1: 800, c2: 1100, c3: 1500, open: 2400, g3: 4000, g2: 6000, g1: 15000 }; // 万円, winner
+
+export type GrowthType = 'early' | 'normal' | 'late' | 'sustained';
+export const GROWTH_LABEL: Record<GrowthType, string> = { early: '早熟', normal: '普通', late: '晩成', sustained: '持続' };
+
+export interface Record_ {
+  starts: number;
+  wins: number;
+  places: number; // 2nd–3rd
+  earnings: number;
+}
+
+export interface CareerHorse {
+  data: HorseData;
+  /** Abilities at peak; current abilities = peak × growth factor (HorseDevelopment). */
+  peak: HorseAbilities;
+  growth: GrowthType;
+  /** Age in weeks at career week 0. */
+  ageWeeks0: number;
+  ownerId: string;
+  trainerId: string;
+  horseClass: HorseClass;
+  record: Record_;
+  /** 0..1 — races raise it, rest lowers it; trainers do not run a tired horse. */
+  fatigue: number;
+  /** 0..1, 0.5 normal (調子). */
+  condition: number;
+  /** 主戦騎手 */
+  mainJockeyId: string | null;
+  /** Consecutive rides by the player on this horse. */
+  playerRides: number;
+  retired: boolean;
+}
+
+export type OwnerPolicy = 'loyal' | 'results' | 'bigName';
+export const OWNER_POLICY_LABEL: Record<OwnerPolicy, string> = { loyal: '信頼重視', results: '結果重視', bigName: '有名騎手志向' };
+
+export interface Trainer {
+  id: string;
+  name: string;
+  /** How strictly instructions are expected to be followed (0..1). */
+  strictness: number;
+}
+
+export interface Owner {
+  id: string;
+  name: string;
+  policy: OwnerPolicy;
+}
+
+export interface JockeyRecord {
+  rides: number;
+  wins: number;
+  places: number;
+  gradedWins: number;
+  g1Wins: number;
+  earnings: number;
+}
+
+export interface CareerJockey {
+  id: string;
+  name: string;
+  isPlayer: boolean;
+  skills: JockeySkills;
+  style?: JockeyStyle;
+  record: JockeyRecord;
+  /** Wins in the last 52 weeks (for reputation). */
+  recentWins: number[];
+}
+
+export type Instruction = 'front' | 'settle' | 'closer' | 'free';
+export const INSTRUCTION_LABEL: Record<Instruction, string> = {
+  front: '前目で運んでほしい',
+  settle: '折り合い重視で',
+  closer: '後ろから脚を溜めて',
+  free: '任せる',
+};
+
+export interface CareerRace {
+  id: string;
+  week: number;
+  name: string;
+  raceClass: RaceClass;
+  courseId: string;
+  distance: number;
+  going: Going;
+  /** Horse ids, gate order. */
+  horseIds: string[];
+  /** Jockey per horse (same order). */
+  jockeyIds: string[];
+  /** Trainer instructions per horse (same order). */
+  instructions: Instruction[];
+  seed: string;
+}
+
+export interface Offer {
+  raceId: string;
+  horseId: string;
+  status: 'open' | 'accepted' | 'declined';
+}
+
+export interface RideHistoryEntry {
+  week: number;
+  raceId: string;
+  raceName: string;
+  raceClass: RaceClass;
+  horseId: string;
+  horseName: string;
+  place: number;
+  fieldSize: number;
+  evaluation: number | null;
+  trainerTrustDelta: number;
+  ownerTrustDelta: number;
+  instructionFollowed: boolean | null;
+  auto: boolean;
+}
+
+export interface CareerState {
+  version: number;
+  seed: string;
+  week: number;
+  playerId: string;
+  /** The stable the player belongs to (所属厩舎): it gives its apprentice chances. */
+  homeTrainerId: string;
+  jockeys: CareerJockey[];
+  horses: CareerHorse[];
+  trainers: Trainer[];
+  owners: Owner[];
+  /** Player's trust with each trainer / owner, 0..100. */
+  trust: { trainers: Record<string, number>; owners: Record<string, number> };
+  /** This week's races and the player's offers. */
+  races: CareerRace[];
+  offers: Offer[];
+  /** Race ids already run this week. */
+  done: string[];
+  history: RideHistoryEntry[];
+  achievements: { id: string; week: number }[];
+  /** Rivalry score with each AI jockey (head-to-head intensity). */
+  rivalry: Record<string, { score: number; ahead: number; behind: number }>;
+  /** Fixed per-career for the next new-horse crop etc. */
+  nextHorseSerial: number;
+}
+
+export const WEEKS_PER_YEAR = 52;
+export const yearOf = (week: number) => Math.floor(week / WEEKS_PER_YEAR) + 1;
+export const weekOfYear = (week: number) => (week % WEEKS_PER_YEAR) + 1;
