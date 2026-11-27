@@ -36,7 +36,9 @@ export function mod(a: number, n: number): number {
  * Inner-rail reference line built from straights and constant-radius curves.
  *
  * Coordinates: course plane (x, y) with left turns counter-clockwise.
- * World mapping: world.x = x, world.z = y, world.y = elevation.
+ * World mapping (right-handed, Y up): world.x = x, world.z = −y, world.y = elevation.
+ * So seen from above a left-handed course runs counter-clockwise, and a
+ * horse's world yaw (rotation about +Y, forward = +X) equals its heading.
  * `lane` (offset d) is measured from the inner rail towards the outside.
  */
 export class TrackGeometry {
@@ -124,7 +126,7 @@ export class TrackGeometry {
     const loopS = mod(s, this.length);
     const b = this.segmentAt(loopS);
     const p = this.poseInSegment(b, loopS - b.start, d);
-    return { position: { x: p.x, y: elevation, z: p.y }, heading: mod(p.heading, TWO_PI) };
+    return { position: { x: p.x, y: elevation, z: -p.y }, heading: mod(p.heading, TWO_PI) };
   }
 
   /** Remaining distance from loop coordinate s to the next point where a straight begins (0 on a straight). */

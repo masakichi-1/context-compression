@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { GOING_LABEL_JA, type Going } from '../../core/Types';
 import { DataRepository } from '../../data/DataRepository';
 import { RidingPlans, runSolo, type SoloRunResult } from '../../simulation/SoloRun';
@@ -6,6 +6,9 @@ import { useLabStore, type LabPlan } from './labStore';
 import css from './PhysicsLab.module.css';
 import { RaceTest } from './RaceTest';
 import { RideTest } from './RideTest';
+
+// Three.js (~700 KB) is only downloaded when the 3D view is opened.
+const Race3D = lazy(() => import('./Race3D').then((m) => ({ default: m.Race3D })));
 
 const GOINGS: Going[] = ['firm', 'good', 'yielding', 'soft'];
 const DISTANCES = [1000, 1200, 1400, 1600, 1800, 2000, 2400, 2500, 3000, 3200];
@@ -21,7 +24,7 @@ const fmtTime = (t: number) =>
 export function PhysicsLab() {
   const [repo, setRepo] = useState<DataRepository | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'race' | 'ride' | 'plans'>('race');
+  const [tab, setTab] = useState<'race3d' | 'race' | 'ride' | 'plans'>('race3d');
   const st = useLabStore();
 
   useEffect(() => {
@@ -50,9 +53,9 @@ export function PhysicsLab() {
   return (
     <main className={css.page}>
       <h1 className={css.title}>G1 JOCKEY WEB</h1>
-      <p className={css.sub}>開発用ビュー（Phase 3：18頭レース・AI騎手）</p>
+      <p className={css.sub}>開発用ビュー（Phase 4：3D描画）</p>
       <div className={css.notice} role="note">
-        開発用ツール（2Dデバッグ表示）です。3D描画（Phase 4）、本番のHUD・レース画面（Phase 5）、キャリア（Phase 6）は未実装です。
+        開発用ツールです。3Dの馬・騎手は図形を組み合わせた仮モデルです。本番のHUD・レース画面（Phase 5）、キャリア（Phase 6）は未実装です。
         馬・コース・騎手は開発用サンプルデータ（架空）です。
       </div>
       {error && <p className={css.error} role="alert">データ読み込みエラー: {error}</p>}
@@ -97,10 +100,16 @@ export function PhysicsLab() {
           </div>
           </details>
           <div className={css.tabs} role="tablist">
-            <button role="tab" aria-selected={tab === 'race'} className={css.btn} onClick={() => setTab('race')}>18頭レース</button>
+            <button role="tab" aria-selected={tab === 'race3d'} className={css.btn} onClick={() => setTab('race3d')}>3Dレース</button>
+            <button role="tab" aria-selected={tab === 'race'} className={css.btn} onClick={() => setTab('race')}>18頭レース（2D）</button>
             <button role="tab" aria-selected={tab === 'ride'} className={css.btn} onClick={() => setTab('ride')}>単走テスト</button>
             <button role="tab" aria-selected={tab === 'plans'} className={css.btn} onClick={() => setTab('plans')}>物理プラン比較（騎手なし）</button>
           </div>
+          {tab === 'race3d' && (
+            <Suspense fallback={<p>3D描画を読み込み中…</p>}>
+              <Race3D repo={repo} courseId={st.courseId} distance={st.distance} going={st.going} />
+            </Suspense>
+          )}
           {tab === 'race' && <RaceTest repo={repo} courseId={st.courseId} distance={st.distance} going={st.going} />}
           {tab === 'ride' && (
             <RideTest repo={repo} horseId={st.horseId} courseId={st.courseId} distance={st.distance} going={st.going} />

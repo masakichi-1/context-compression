@@ -168,6 +168,12 @@ export class RaceManager implements SimulationSystem {
     for (const r of order) if (!r.finished) this.ranks[r.index] = place++;
   }
 
+  /** Read-only rider-layer values the renderer animates (stride phase, push, posture, whip strikes). */
+  riderVisual(index: number): { phase: number; push: number; posture: number; whipStrikes: number } {
+    const c = this.runners[index]!.ctrl;
+    return { phase: c.rhythm.phase, push: c.pushing, posture: c.posture, whipStrikes: c.whip.strikes };
+  }
+
   rankOf(index: number): number {
     return this.ranks[index]!;
   }

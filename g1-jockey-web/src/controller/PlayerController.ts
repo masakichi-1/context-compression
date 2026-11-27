@@ -54,6 +54,7 @@ export class PlayerController {
   private jink = 0;
   private lastHang = 0;
   private lastPush = 0;
+  private lastPosture = 0;
 
   constructor(
     readonly horse: HorseData,
@@ -142,6 +143,7 @@ export class PlayerController {
     const steer = input.rein * steerControl + hang + this.whip.swerve + this.jink;
     this.lastHang = hang;
     this.lastPush = input.push;
+    this.lastPosture = input.posture;
 
     const metabolic =
       1 +
@@ -196,6 +198,11 @@ export class PlayerController {
 
   get pushing(): number {
     return this.lastPush;
+  }
+
+  /** Posture applied last tick (−1 upright .. 1 crouch), for animation. */
+  get posture(): number {
+    return this.lastPosture;
   }
 }
 

@@ -8,6 +8,8 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
+    // The lazily loaded 3D chunk is dominated by three.js (~700 KB minified).
+    chunkSizeWarningLimit: 800,
   },
   test: {
     include: ['src/tests/**/*.test.ts'],

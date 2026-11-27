@@ -54,10 +54,38 @@ test.describe('dev view', () => {
     expect(errors).toEqual([]);
   });
 
+  test('3D race: WebGL renders the race, cameras switch, controls work', async ({ page }, info) => {
+    const errors = collectErrors(page);
+    await page.goto('/');
+    await page.getByTestId('race3d-start').click();
+    const hud = page.getByTestId('race3d-hud');
+    await expect(hud).toContainText('番手', { timeout: 15_000 });
+    await page.waitForTimeout(2500);
+    const canvas = page.getByTestId('race3d-canvas');
+    const shots: number[] = [];
+    for (const key of ['1', '2', '3', '4', '5', '6', '7']) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(900);
+      const png = await canvas.screenshot();
+      shots.push(png.length);
+      if (key === '2' || key === '5') await canvas.screenshot({ path: info.outputPath(`race3d-cam${key}.png`) });
+    }
+    // A blank or single-colour canvas compresses to a tiny PNG; a rendered scene does not.
+    expect(Math.min(...shots)).toBeGreaterThan(15_000);
+    await expect(page.getByRole('button', { name: /騎手視点/ })).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('button', { name: /リプレイ/ })).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.down('ArrowUp');
+    await page.waitForTimeout(500);
+    await page.keyboard.up('ArrowUp');
+    await expect(page.getByTestId('race3d-perf')).toContainText('fps');
+    expect(errors.filter((e) => !/GPU stall|GL Driver Message|WebGL/i.test(e))).toEqual([]);
+  });
+
   test('18-horse race: spectate a full race to the result table', async ({ page }) => {
     test.setTimeout(90_000);
     const errors = collectErrors(page);
     await page.goto('/');
+    await page.getByRole('tab', { name: /18頭レース/ }).click();
     await page.getByText('レース条件').click();
     await page.getByTestId('distance-select').selectOption('1000');
     await page.getByLabel('AIのみ（観戦）').check();
@@ -73,6 +101,7 @@ test.describe('dev view', () => {
   test('18-horse race: the player horse responds to controls', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/');
+    await page.getByRole('tab', { name: /18頭レース/ }).click();
     await page.getByTestId('race-start').click();
     const hud = page.getByTestId('race-hud');
     await expect(hud).toContainText('折り合い');
@@ -91,8 +120,8 @@ test.describe('dev view', () => {
     test(`layout has no horizontal page overflow (${vp.name})`, async ({ page }, info) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/');
-      await page.getByTestId('race-start').click();
-      await expect(page.getByTestId('race-hud')).toBeVisible();
+      await page.getByTestId('race3d-start').click();
+      await expect(page.getByTestId('race3d-hud')).toBeVisible({ timeout: 15_000 });
       await page.waitForTimeout(800);
       let overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);

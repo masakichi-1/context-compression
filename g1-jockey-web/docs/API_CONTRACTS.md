@@ -13,7 +13,8 @@
 | `stamina` | 0..1、レース中に増加しない |
 | `fatigue` | 0..1、レース中に減少しない |
 | `speed` | 常に `strideLength × strideFrequency` |
-| `position/velocity/acceleration` | `courseProgress`/`lane` から導出したワールド値 |
+| `position/velocity/acceleration` | `courseProgress`/`lane` から導出したワールド値（Y上、world.z = −コース平面y、左回りは上から見て反時計回り） |
+| `heading` | ワールドのヨー角（+Y軸回り、前方 = +X）。Three.js の `rotation.y` にそのまま使える |
 | `temperament`, `motivation`, `condition` | 入力値として保持 |
 | `composure` | (Phase 2) 折り合い 0..1 = 1 − 掛かり |
 | `handFeel` | (Phase 2) 騎手が感じる手応え 0..1（ノイズ込み） |

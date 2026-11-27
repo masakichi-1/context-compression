@@ -20,8 +20,8 @@ export function buildOutline(course: RaceCourse): Outline {
   for (let s = 0; s <= g.length; s += 4) {
     const a = g.pose(s, 0).position;
     const b = g.pose(s, course.width).position;
-    inner.push([a.x, -a.z]);
-    outer.push([b.x, -b.z]);
+    inner.push([a.x, a.z]);
+    outer.push([b.x, b.z]);
   }
   const fa = g.pose(course.data.finishLine, 0).position;
   const fb = g.pose(course.data.finishLine, course.width).position;
@@ -29,7 +29,7 @@ export function buildOutline(course: RaceCourse): Outline {
   return {
     inner,
     outer,
-    finish: [[fa.x, -fa.z], [fb.x, -fb.z]],
+    finish: [[fa.x, fa.z], [fb.x, fb.z]],
     minX: Math.min(...all.map((p) => p[0])),
     maxX: Math.max(...all.map((p) => p[0])),
     minY: Math.min(...all.map((p) => p[1])),
@@ -75,7 +75,7 @@ export function drawTrack(canvas: HTMLCanvasElement, o: Outline, horses: readonl
   line(o.finish);
   horses.forEach((s, i) => {
     if (i === opt.highlight) return;
-    const [hx, hy] = tx([s.position.x, -s.position.z]);
+    const [hx, hy] = tx([s.position.x, s.position.z]);
     ctx.fillStyle = muted;
     ctx.beginPath();
     ctx.arc(hx, hy, 8, 0, Math.PI * 2);
@@ -83,7 +83,7 @@ export function drawTrack(canvas: HTMLCanvasElement, o: Outline, horses: readonl
   });
   if (opt.highlight !== undefined && horses[opt.highlight]) {
     const s = horses[opt.highlight]!;
-    const [hx, hy] = tx([s.position.x, -s.position.z]);
+    const [hx, hy] = tx([s.position.x, s.position.z]);
     ctx.fillStyle = accent;
     ctx.beginPath();
     ctx.arc(hx, hy, 14, 0, Math.PI * 2);
