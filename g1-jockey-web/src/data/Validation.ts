@@ -64,6 +64,12 @@ const segment = z.discriminatedUnion('type', [
     radius: z.number().positive(),
     angleDeg: z.number().positive().max(360),
   }),
+  z.object({
+    type: z.literal('spiral'),
+    length: z.number().positive(),
+    fromRadius: z.number().positive().nullable(),
+    toRadius: z.number().positive().nullable(),
+  }),
 ]);
 
 export const courseSchema = z
