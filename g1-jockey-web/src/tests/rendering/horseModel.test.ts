@@ -2,7 +2,7 @@
 import { Vector3, type SkinnedMesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { AssetManager } from '../../graphics/AssetManager';
-import { COATS, buildOf, coatOf, instantiateHorse } from '../../graphics/HorseModel';
+import { COATS, buildOf, coatOf, instantiateHorse, markingsOf } from '../../graphics/HorseModel';
 import { HORSE_BONES } from '../../graphics/models/HorseModelBuilder';
 import { FIELD } from '../helpers/fixtures';
 import { horseTemplate, loadGlb } from '../helpers/models';
@@ -82,12 +82,49 @@ describe('runtime horses', () => {
     expect(a.body.material).not.toBe(b.body.material);
   });
 
-  it('has the six coats (鹿毛・黒鹿毛・青鹿毛・栗毛・芦毛・白毛) and maps data names to them', () => {
-    expect(Object.values(COATS).map((c) => c.label)).toEqual(['鹿毛', '黒鹿毛', '青鹿毛', '栗毛', '芦毛', '白毛']);
+  it('has the coats (鹿毛・黒鹿毛・青鹿毛・青毛・栗毛・栃栗毛・芦毛・白毛) and maps data names to them', () => {
+    expect(Object.values(COATS).map((c) => c.label)).toEqual(['鹿毛', '黒鹿毛', '青鹿毛', '青毛', '栗毛', '栃栗毛', '芦毛', '白毛']);
+    expect(coatOf('栃栗毛')).toBe(COATS['liver chestnut']);
+    // 栃栗毛: a dark chestnut with a light (flaxen) mane and tail
+    const liver = coatOf('liver chestnut');
+    const lum = (c: number) => ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255);
+    expect(lum(liver.hair!)).toBeGreaterThan(lum(liver.body) * 1.5);
     expect(coatOf('grey').dapple).toBeGreaterThan(0);
     expect(coatOf('栗毛')).toBe(COATS.chestnut);
     expect(coatOf('unknown')).toBe(COATS.bay);
     expect(coatOf('bay').points).not.toBe(coatOf('bay').body); // dark points on a bay
+  });
+
+  it('gives each horse its own white markings, always the same for the same horse', () => {
+    expect(markingsOf('h1')).toEqual(markingsOf('h1'));
+    const all = FIELD.map((h) => JSON.stringify(markingsOf(h.id)));
+    expect(new Set(all).size).toBeGreaterThan(9);
+    for (const h of FIELD) for (const s of markingsOf(h.id).socks) expect(s === 0 || (s >= 0.12 && s <= 0.42)).toBe(true);
+  });
+
+  it('has a distant LOD body on the same skeleton and material, and bounds that hold every gait pose', async () => {
+    const tpl = await horseTemplate();
+    const inst = instantiateHorse(tpl, FIELD[0]!, 0xff0000, 1);
+    expect(inst.lod1).not.toBeNull();
+    const near = inst.body.geometry.getAttribute('position').count;
+    const far = inst.lod1!.geometry.getAttribute('position').count;
+    expect(far).toBeLessThan(near * 0.5);
+    expect(inst.lod1!.skeleton.bones[0]).toBe(inst.body.skeleton.bones[0]);
+    expect(inst.lod1!.material).toBe(inst.body.material);
+    expect(inst.lod1!.visible).toBe(false);
+    // the fixed bounding sphere contains the body in the most stretched gallop poses
+    const { HorseAnimator } = await import('../../graphics/HorseAnimator');
+    const anim = new HorseAnimator(inst.object, tpl.userData.clips ?? (await loadGlb('horses/horse.glb')).animations, inst.bones);
+    const v = new Vector3();
+    for (const phase of [0, 0.25, 0.5, 0.75]) {
+      anim.update({ gait: 'gallop', speed: 18, phase, strideLength: 7.5, fatigue: 0, composure: 1, push: 1, sinceWhip: Infinity, accel: 0 });
+      inst.object.updateMatrixWorld(true);
+      const sphere = inst.body.boundingSphere!;
+      for (let i = 0; i < near; i += 7) {
+        inst.body.getVertexPosition(i, v);
+        expect(v.distanceTo(sphere.center)).toBeLessThan(sphere.radius);
+      }
+    }
   });
 
   it('detects a model without the required parts', async () => {

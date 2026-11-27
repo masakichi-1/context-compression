@@ -1,4 +1,4 @@
-import { Color, MeshStandardMaterial, Sphere, Vector3, type Bone, type Group, type Object3D, type SkinnedMesh } from 'three';
+import { Color, MeshPhysicalMaterial, Sphere, Vector3, type Bone, type Group, type Object3D, type SkinnedMesh } from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { BODY_PATTERNS, CAP_PATTERNS, SLEEVE_PATTERNS, type JockeySilks } from '../jockey/Silks';
 import { JOCKEY_BONES } from './models/JockeyModelBuilder';
@@ -10,8 +10,9 @@ import { JOCKEY_BONES } from './models/JockeyModelBuilder';
  * pattern moves with the cloth. One program for every jockey; per-jockey
  * colours are uniforms.
  */
-export function silksMaterial(s: JockeySilks): MeshStandardMaterial {
-  const mat = new MeshStandardMaterial({ roughness: 0.7, metalness: 0, vertexColors: true });
+export function silksMaterial(s: JockeySilks): MeshPhysicalMaterial {
+  // physical: the silks get a satin sheen; other parts have none
+  const mat = new MeshPhysicalMaterial({ roughness: 0.7, metalness: 0, vertexColors: true, sheen: 1, sheenRoughness: 0.32 });
   mat.name = 'jockey-silks';
   const u = {
     uBody: { value: new Color() },
@@ -34,14 +35,27 @@ export function silksMaterial(s: JockeySilks): MeshStandardMaterial {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${SILK_GLSL}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\nif (vRegion > 0.5) diffuseColor.rgb = silkColor(vRegion, vPat);')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vRegion > 0.5) roughnessFactor = 0.38;');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vRegion > 0.5) roughnessFactor = 0.42;')
+      // creases in the silks (and the breeches): a procedural height field bumps the normal
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        {
+          float hgt = creases(vPat, vRegion);
+          vec3 sx = dFdx(-vViewPosition);
+          vec3 sy = dFdy(-vViewPosition);
+          vec3 r1 = cross(sy, normal);
+          vec3 r2 = cross(normal, sx);
+          float det = dot(sx, r1);
+          vec3 grad = sign(det) * (dFdx(hgt) * r1 + dFdy(hgt) * r2);
+          normal = normalize(abs(det) * normal - grad);
+        }`)
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.sheenColor = vRegion > 0.5 ? mix(diffuseColor.rgb, vec3(1.0), 0.55) * 0.55 : vec3(0.0);');
   };
-  mat.customProgramCacheKey = () => 'jockey-silks-v2';
+  mat.customProgramCacheKey = () => 'jockey-silks-v3';
   return mat;
 }
 
 /** Change the silks of a jockey material (no recompile). */
-export function setSilks(mat: MeshStandardMaterial, s: JockeySilks): void {
+export function setSilks(mat: MeshPhysicalMaterial, s: JockeySilks): void {
   const u = mat.userData.uniforms as Record<string, { value: Color | number }>;
   (u.uBody!.value as Color).set(s.body);
   (u.uBodyPat!.value as Color).set(s.bodyPatternColor);
@@ -99,6 +113,13 @@ float capPattern(int m, vec3 p) {
   if (m == 4) return step(0.5, fract(atan(p.z, p.x) / 6.2831853 * 8.0));
   return 0.0;
 }
+// Fold height (m): loose silk wrinkles round the torso and along the sleeves, a few on the breeches.
+float creases(vec3 p, float region) {
+  if (region < 0.5) return p.y < 1.0 && p.y > 0.5 ? 0.0012 * sin(p.y * 90.0 + sin(p.z * 40.0) * 2.0) : 0.0;
+  if (region < 1.5) return 0.0028 * sin(p.y * 70.0 + 3.0 * sin(p.z * 23.0 + p.x * 17.0)) * (0.6 + 0.4 * sin(p.z * 31.0));
+  if (region < 2.5) return 0.0035 * sin((0.7 * p.x - 0.7 * p.y) * 95.0 + 2.5 * sin(p.z * 60.0));
+  return 0.0;
+}
 vec3 silkColor(float region, vec3 p) {
   if (region < 1.5) return mix(uBody, uBodyPat, bodyPattern(uBodyMode, p));
   if (region < 2.5) return mix(uSleeve, uSleevePat, sleevePattern(uSleeveMode, p));
@@ -112,7 +133,7 @@ export interface JockeyInstance {
   body: SkinnedMesh;
   lod1: SkinnedMesh;
   bones: Map<string, Bone>;
-  material: MeshStandardMaterial;
+  material: MeshPhysicalMaterial;
 }
 
 /** A jockey of its own (skeleton + material) sharing the template's geometry. */

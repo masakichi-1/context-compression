@@ -1,0 +1,513 @@
+import {
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  CylinderGeometry,
+  DoubleSide,
+  Group,
+  IcosahedronGeometry,
+  InstancedBufferAttribute,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  MeshStandardMaterial,
+  Object3D,
+  Quaternion,
+  SphereGeometry,
+  Vector3,
+} from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { DIGIT_GLYPHS } from '../HorseModel';
+import type { RaceCourse } from '../../racing/RaceCourse';
+
+/**
+ * The racecourse around the track (Phase 8-4), built from course data: rails,
+ * furlong poles with distance plates, the finish post, a grandstand with a
+ * crowd along the home straight, the big screen, an inner course, trees and
+ * distant hills. Static geometry is merged per material; repeated objects are
+ * instanced, so the whole venue is a few dozen draw calls.
+ */
+export interface VenueOptions {
+  /** 0..1: share of seats and apron that hold spectators (quality preset). */
+  crowd: number;
+  /** 0..1: share of the scenery trees drawn. */
+  trees: number;
+  /** Rail tube sampling step (m). */
+  step: number;
+}
+
+/** Course frame at s and lane: position, forward, up, and the outward (lane +1) direction. */
+export function frameAt(rc: RaceCourse, s: number, lane: number) {
+  const L = rc.geometry.length;
+  const ss = ((s % L) + L) % L;
+  const el = rc.elevationAt(ss);
+  const p = rc.geometry.pose(ss, lane, el);
+  const q = rc.geometry.pose(ss, lane + 1, el).position;
+  const pos = new Vector3(p.position.x, p.position.y, p.position.z);
+  const out = new Vector3(q.x - p.position.x, 0, q.z - p.position.z).normalize();
+  const fwd = new Vector3(Math.cos(p.heading), 0, -Math.sin(p.heading));
+  return { pos, fwd, out, up: new Vector3(0, 1, 0) };
+}
+
+/** Rng for the scenery layout (deterministic). */
+function rng(seed: number) {
+  let s = seed >>> 0 || 1;
+  return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+
+const mat = (hex: string, rough: number, metal = 0, name = '') => {
+  const m = new MeshStandardMaterial({ color: new Color(hex), roughness: rough, metalness: metal });
+  m.name = name;
+  return m;
+};
+
+/** A box spanning [f0,f1] along the course, [y0,y1] up and [o0,o1] outward from a course frame. */
+function frameBox(fr: ReturnType<typeof frameAt>, f0: number, f1: number, y0: number, y1: number, o0: number, o1: number): BufferGeometry {
+  const g = new BoxGeometry(Math.abs(f1 - f0), Math.abs(y1 - y0), Math.abs(o1 - o0));
+  const z = new Vector3().crossVectors(fr.fwd, fr.up).normalize();
+  const sgn = z.dot(fr.out) >= 0 ? 1 : -1;
+  const m = new Matrix4().makeBasis(fr.fwd, fr.up, z);
+  const c = fr.pos.clone().addScaledVector(fr.fwd, (f0 + f1) / 2).addScaledVector(fr.up, (y0 + y1) / 2).addScaledVector(z, (sgn * (o0 + o1)) / 2);
+  m.setPosition(c);
+  g.applyMatrix4(m);
+  return g;
+}
+
+/** The venue objects, each named (rails, railPosts, furlongPoles, finishPost, grandstand, screen, trees, hills). */
+export function buildVenue(rc: RaceCourse, opt: VenueOptions): Object3D[] {
+  return [buildRailTubes(rc, opt.step), buildRailPosts(rc), buildFurlongPoles(rc), buildFinishPost(rc), buildGrandstand(rc, opt.crowd), buildScreen(rc), buildTrees(rc, opt.trees), buildHills(rc)];
+}
+
+// ---------------------------------------------------------------- rails
+
+/** Lanes of the rails (m from the inner rail of the race track). */
+export function railLanes(rc: RaceCourse): number[] {
+  const lanes = [-0.4, rc.width + 0.4];
+  const inner = innerCourse(rc);
+  if (inner) lanes.push(inner.lane1 + 0.4, inner.lane0 - 0.4);
+  return lanes;
+}
+
+/** The second (inner) course of the venue: dirt inside a turf course, turf inside a dirt course; null if the bends are too tight. */
+export function innerCourse(rc: RaceCourse): { lane0: number; lane1: number; surface: 'turf' | 'dirt' } | null {
+  let minR = Infinity;
+  for (let s = 0; s < rc.geometry.length; s += 10) {
+    const r = rc.geometry.sample(s).railRadius;
+    if (r !== null) minR = Math.min(minR, r);
+  }
+  const lane1 = -9;
+  const lane0 = lane1 - Math.min(20, rc.width);
+  if (minR + lane0 < 40) return null;
+  return { lane0, lane1, surface: rc.surface === 'turf' ? 'dirt' : 'turf' };
+}
+
+function buildRailTubes(rc: RaceCourse, step: number): Mesh {
+  const L = rc.geometry.length;
+  const n = Math.ceil(L / step);
+  const ring = 8;
+  const geos: BufferGeometry[] = [];
+  const outer = rc.width + 0.4;
+  for (const lane of railLanes(rc)) {
+    // top rail (round), and a lower rail on the outer side of the race track
+    const rails: [number, number][] = [[1.0, 0.065]];
+    if (lane === outer) rails.push([0.5, 0.04]);
+    for (const [h, r] of rails) {
+      const pos = new Float32Array((n + 1) * ring * 3);
+      const idx: number[] = [];
+      for (let k = 0; k <= n; k++) {
+        const fr = frameAt(rc, Math.min(L, k * step), lane);
+        for (let j = 0; j < ring; j++) {
+          const a = (j / ring) * Math.PI * 2;
+          const p = fr.pos.clone().addScaledVector(fr.up, h + r * Math.sin(a)).addScaledVector(fr.out, r * Math.cos(a));
+          pos.set([p.x, p.y, p.z], (k * ring + j) * 3);
+          if (k < n) {
+            const i0 = k * ring + j;
+            const i1 = k * ring + ((j + 1) % ring);
+            idx.push(i0, i1, i0 + ring, i1, i1 + ring, i0 + ring);
+          }
+        }
+      }
+      const g = new BufferGeometry();
+      g.setAttribute('position', new BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      geos.push(g);
+    }
+  }
+  const m = new Mesh(mergeGeometries(geos), mat('#f6f6f2', 0.45, 0, 'rail'));
+  m.material.side = DoubleSide;
+  m.castShadow = true;
+  m.name = 'rails';
+  return m;
+}
+
+function buildRailPosts(rc: RaceCourse): InstancedMesh {
+  const spacing = 2.5;
+  const L = rc.geometry.length;
+  const lanes = railLanes(rc);
+  const per = Math.floor(L / spacing);
+  // six-sided and open: the rail covers the top (12 triangles a post, thousands of posts)
+  const geo = new CylinderGeometry(0.04, 0.05, 1.0, 6, 1, true);
+  geo.translate(0, 0.5, 0);
+  const posts = new InstancedMesh(geo, mat('#f2f2ee', 0.5, 0, 'railPost'), per * lanes.length);
+  posts.name = 'railPosts';
+  const m = new Matrix4();
+  let k = 0;
+  for (const lane of lanes) {
+    for (let i = 0; i < per; i++) {
+      const fr = frameAt(rc, i * spacing, lane);
+      posts.setMatrixAt(k++, m.makeTranslation(fr.pos.x, fr.pos.y, fr.pos.z));
+    }
+  }
+  posts.instanceMatrix.needsUpdate = true;
+  posts.castShadow = false; // thin lines in the shadow map, thousands of instances
+  return posts;
+}
+
+// ---------------------------------------------------------------- poles, finish post
+
+const GLYPH_GLSL = `int glyph(int d) {\n${DIGIT_GLYPHS.map((c, i) => `  if (d == ${i}) return ${c};`).join('\n')}\n  return 0;\n}
+float digits(vec2 uv, int n) {
+  int count = n >= 10 ? 2 : 1;
+  float w = float(count * 4 - 1);
+  vec2 g = vec2((uv.x - 0.5) * 7.0 + 0.5 * w, (0.5 - uv.y) * 7.0 + 2.5);
+  if (g.x < 0.0 || g.y < 0.0 || g.x >= w || g.y >= 5.0) return 0.0;
+  int col = int(g.x); int which = col / 4; int c = col - which * 4;
+  if (c == 3) return 0.0;
+  int d = count == 2 ? (which == 0 ? n / 10 : n - (n / 10) * 10) : n;
+  return float((glyph(d) >> (int(g.y) * 3 + c)) & 1);
+}`;
+
+function buildFurlongPoles(rc: RaceCourse): Group {
+  const g = new Group();
+  g.name = 'furlongPoles';
+  const count = Math.max(1, Math.floor(rc.distance / 200));
+  // red and white bands
+  const poleMat = mat('#ffffff', 0.5, 0, 'furlongPole');
+  poleMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = position.y;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vH;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mod(floor(vH / 0.3), 2.0) < 0.5 ? vec3(0.75, 0.05, 0.04) : vec3(0.92);');
+  };
+  poleMat.customProgramCacheKey = () => 'furlong-pole-v1';
+  const poleGeo = new CylinderGeometry(0.06, 0.07, 2.4, 10);
+  poleGeo.translate(0, 1.2, 0);
+  const poles = new InstancedMesh(poleGeo, poleMat, count);
+  // distance plates: remaining distance in hundreds of metres, readable from both sides
+  const plateGeo = new BoxGeometry(0.05, 0.62, 0.62);
+  const plateMat = mat('#ffffff', 0.4, 0, 'furlongPlate');
+  const nums = new Float32Array(count);
+  plateMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aNum;\nvarying float vNum;\nvarying vec3 vObjN;\nvarying vec2 vUvP;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvNum = aNum;\nvObjN = normal;\nvUvP = uv;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying float vNum; varying vec3 vObjN; varying vec2 vUvP;\n${GLYPH_GLSL}`)
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+         if (abs(vObjN.x) > 0.5) {
+           vec2 uv = vObjN.x > 0.0 ? vUvP : vec2(1.0 - vUvP.x, vUvP.y);
+           float edge = step(0.06, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
+           diffuseColor.rgb = edge < 0.5 ? vec3(0.7, 0.04, 0.03) : mix(vec3(0.93), vec3(0.7, 0.04, 0.03), digits(uv, int(vNum + 0.5)));
+         }`,
+      );
+  };
+  plateMat.customProgramCacheKey = () => 'furlong-plate-v1';
+  const plates = new InstancedMesh(plateGeo, plateMat, count);
+  const m = new Matrix4();
+  const q = new Quaternion();
+  for (let i = 0; i < count; i++) {
+    const remaining = (i + 1) * 200;
+    const fr = frameAt(rc, rc.loopS(rc.distance - remaining), -1.0);
+    poles.setMatrixAt(i, m.makeTranslation(fr.pos.x, fr.pos.y, fr.pos.z));
+    q.setFromUnitVectors(new Vector3(1, 0, 0), fr.fwd);
+    const top = fr.pos.clone().addScaledVector(fr.up, 2.65);
+    plates.setMatrixAt(i, m.compose(top, q, new Vector3(1, 1, 1)));
+    nums[i] = remaining / 100;
+  }
+  plateGeo.setAttribute('aNum', new InstancedBufferAttribute(nums, 1));
+  poles.instanceMatrix.needsUpdate = true;
+  plates.instanceMatrix.needsUpdate = true;
+  poles.castShadow = plates.castShadow = true;
+  g.add(poles, plates);
+  return g;
+}
+
+function buildFinishPost(rc: RaceCourse): Group {
+  const g = new Group();
+  g.name = 'finishPost';
+  const fr = frameAt(rc, rc.loopS(rc.distance), -1.4);
+  const white = mat('#f7f7f4', 0.4, 0, 'finishWhite');
+  const post = new Mesh(new CylinderGeometry(0.11, 0.13, 5.2, 16), white);
+  post.position.copy(fr.pos).addScaledVector(fr.up, 2.6);
+  // the round goal board: red and white rings, facing across the track to the stands
+  const discMat = mat('#ffffff', 0.35, 0, 'goalBoard');
+  discMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vDisc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDisc = position.xz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vDisc;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat r = length(vDisc) / 0.75;\ndiffuseColor.rgb = (r < 0.32 || (r > 0.62 && r < 0.86)) ? vec3(0.78, 0.04, 0.05) : vec3(0.95);');
+  };
+  discMat.customProgramCacheKey = () => 'goal-board-v1';
+  const disc = new Mesh(new CylinderGeometry(0.75, 0.75, 0.06, 40), discMat);
+  disc.position.copy(fr.pos).addScaledVector(fr.up, 5.0);
+  disc.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), fr.out);
+  // the matching post on the outer rail
+  const fo = frameAt(rc, rc.loopS(rc.distance), rc.width + 1.2);
+  const post2 = new Mesh(new CylinderGeometry(0.08, 0.1, 3.4, 12), white);
+  post2.position.copy(fo.pos).addScaledVector(fo.up, 1.7);
+  for (const m of [post, disc, post2]) m.castShadow = true;
+  g.add(post, disc, post2);
+  return g;
+}
+
+// ---------------------------------------------------------------- grandstand and crowd
+
+/** Where the stand is: along the home straight, outside the outer rail, finish line about two thirds along it. */
+export function standSpan(rc: RaceCourse): { s0: number; s1: number; lane: number } {
+  const f = rc.loopS(rc.distance);
+  return { s0: f - 170, s1: f + 70, lane: rc.width + 9 };
+}
+
+function buildGrandstand(rc: RaceCourse, crowdShare: number): Group {
+  const g = new Group();
+  g.name = 'grandstand';
+  const { s0, s1, lane } = standSpan(rc);
+  const step = 6;
+  const parts: Record<'concrete' | 'seat' | 'glass' | 'roof' | 'steel', BufferGeometry[]> = { concrete: [], seat: [], glass: [], roof: [], steel: [] };
+  const TIERS = 16;
+  const DEPTH = 0.85;
+  const RISE = 0.42;
+  const seatsAt: { fr: ReturnType<typeof frameAt>; f: number; y: number; o: number }[] = [];
+  const apron: { fr: ReturnType<typeof frameAt>; f: number; o: number }[] = [];
+  const rand = rng(11);
+  for (let s = s0; s < s1; s += step) {
+    const fr = frameAt(rc, s, lane);
+    const w0 = -0.02;
+    const w1 = step + 0.02;
+    parts.concrete.push(frameBox(fr, w0, w1, -0.2, 0.12, -9, 10)); // apron between rail and stand
+    parts.concrete.push(frameBox(fr, w0, w1, 0, 1.2, 10, 10.5)); // front wall
+    for (let i = 0; i < TIERS; i++) {
+      const o0 = 10.5 + i * DEPTH;
+      const y1 = 1.2 + (i + 1) * RISE;
+      parts.concrete.push(frameBox(fr, w0, w1, 0, y1, o0, o0 + DEPTH));
+      parts.seat.push(frameBox(fr, w0 + 0.15, w1 - 0.15, y1, y1 + 0.38, o0 + 0.45, o0 + 0.8));
+      for (let f = 0.3; f < step; f += 0.62) if (rand() < 0.97) seatsAt.push({ fr, f, y: y1 + 0.32, o: o0 + 0.5 });
+    }
+    const back = 10.5 + TIERS * DEPTH;
+    // the building behind the seats: glazed floors with slabs between
+    parts.concrete.push(frameBox(fr, w0, w1, 0, 23.5, back, back + 13));
+    for (let fl = 0; fl < 4; fl++) {
+      const y = 8.2 + fl * 3.6;
+      parts.glass.push(frameBox(fr, w0, w1, y, y + 2.9, back - 0.25, back));
+      parts.concrete.push(frameBox(fr, w0, w1, y + 2.9, y + 3.6, back - 0.45, back));
+    }
+    // roof, tilted up towards the track, on steel columns
+    parts.roof.push(frameBox(fr, w0, w1, 25.2, 25.8, 6, back + 13));
+    if (Math.round((s - s0) / step) % 3 === 0) parts.steel.push(frameBox(fr, 0, 0.5, 0, 25.4, back - 0.3, back + 0.2));
+    for (let f = 0.4; f < step; f += 0.75) for (let o = -7; o < 9.5; o += 0.9) if (rand() < 0.55 * crowdShare * (o > 2 ? 1 : 0.6)) apron.push({ fr, f: f + (rand() - 0.5) * 0.3, o: o + (rand() - 0.5) * 0.4 });
+  }
+  // end walls
+  for (const s of [s0, s1]) {
+    const fr = frameAt(rc, s, lane);
+    parts.concrete.push(frameBox(fr, -0.4, 0.4, 0, 25.2, 10, 10.5 + TIERS * DEPTH + 13));
+  }
+  const mats = {
+    concrete: mat('#cfccc4', 0.88, 0, 'standConcrete'),
+    seat: mat('#2d6a52', 0.6, 0, 'standSeat'),
+    glass: mat('#2f4352', 0.12, 0.6, 'standGlass'),
+    roof: mat('#ecebe7', 0.55, 0.1, 'standRoof'),
+    steel: mat('#8f969c', 0.35, 0.8, 'standSteel'),
+  };
+  for (const k of Object.keys(parts) as (keyof typeof parts)[]) {
+    const m = new Mesh(mergeGeometries(parts[k]), mats[k]);
+    m.name = `stand-${k}`;
+    // the sun's shadow map only covers the field (±36 m round the horses): the stand would be
+    // drawn into it every frame for nothing
+    m.castShadow = false;
+    m.receiveShadow = true;
+    g.add(m);
+  }
+  g.add(buildCrowd(seatsAt.filter(() => rand() < 0.75 * crowdShare), apron, rand));
+  return g;
+}
+
+/** Spectators: one instanced body and one instanced head mesh; shirts vary, everyone faces the track. */
+function buildCrowd(seated: { fr: ReturnType<typeof frameAt>; f: number; y: number; o: number }[], standing: { fr: ReturnType<typeof frameAt>; f: number; o: number }[], rand: () => number): Group {
+  const g = new Group();
+  g.name = 'crowd';
+  const n = seated.length + standing.length;
+  // light: seen from tens of metres away, ~60 triangles a person
+  const body = new CylinderGeometry(0.17, 0.2, 1, 6, 1, true);
+  body.translate(0, 0.5, 0);
+  const head = new SphereGeometry(0.11, 6, 4);
+  const bodies = new InstancedMesh(body, mat('#ffffff', 0.85, 0, 'crowdBody'), n);
+  const heads = new InstancedMesh(head, mat('#ffffff', 0.7, 0, 'crowdHead'), n);
+  const SHIRTS = ['#e9e7e1', '#1f2a44', '#3b3b3b', '#8a2b2b', '#2c5e8c', '#d8c08a', '#5b6b3a', '#f1f1f1', '#b5523a', '#6c7a89', '#202020', '#c7c7c7'];
+  const SKIN = ['#e0b896', '#c99a74', '#f0cfb0', '#a87a58'];
+  const m = new Matrix4();
+  const q = new Quaternion();
+  const c = new Color();
+  let k = 0;
+  const place = (fr: ReturnType<typeof frameAt>, f: number, y: number, o: number, h: number) => {
+    const z = new Vector3().crossVectors(fr.fwd, fr.up).normalize();
+    const sgn = z.dot(fr.out) >= 0 ? 1 : -1;
+    const p = fr.pos.clone().addScaledVector(fr.fwd, f).addScaledVector(fr.up, y).addScaledVector(z, sgn * o);
+    q.setFromAxisAngle(fr.up, Math.atan2(-fr.out.x, -fr.out.z) + (rand() - 0.5) * 0.6);
+    const w = 0.85 + rand() * 0.3;
+    bodies.setMatrixAt(k, m.compose(p, q, new Vector3(w, h, w)));
+    heads.setMatrixAt(k, m.compose(p.clone().addScaledVector(fr.up, h + 0.1), q, new Vector3(1, 1, 1)));
+    bodies.setColorAt(k, c.set(SHIRTS[Math.floor(rand() * SHIRTS.length)]!));
+    heads.setColorAt(k, c.set(SKIN[Math.floor(rand() * SKIN.length)]!));
+    k++;
+  };
+  for (const s of seated) place(s.fr, s.f, s.y - 0.3, s.o, 0.78);
+  for (const a of standing) place(a.fr, a.f, 0.12, a.o, 1.45 + rand() * 0.3);
+  bodies.count = heads.count = k;
+  bodies.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true;
+  g.add(bodies, heads);
+  return g;
+}
+
+// ---------------------------------------------------------------- infield screen, trees, hills
+
+function buildScreen(rc: RaceCourse): Group {
+  const g = new Group();
+  g.name = 'screen';
+  const inner = innerCourse(rc);
+  const lane = (inner ? inner.lane0 : -10) - 25;
+  const fr = frameAt(rc, rc.loopS(rc.distance) - 60, lane);
+  const parts = [frameBox(fr, -26, 26, 6, 18, -0.6, 0.6), frameBox(fr, -18, -16, 0, 6, -0.4, 0.4), frameBox(fr, 16, 18, 0, 6, -0.4, 0.4)];
+  const frame = new Mesh(mergeGeometries(parts), mat('#3a3f45', 0.5, 0.4, 'screenFrame'));
+  // the display, facing the stands (outward)
+  const panel = new Mesh(new BoxGeometry(50, 11, 0.1), mat('#0e1a24', 0.18, 0.2, 'screenPanel'));
+  const z = new Vector3().crossVectors(fr.fwd, fr.up).normalize();
+  const sgn = z.dot(fr.out) >= 0 ? 1 : -1;
+  panel.position.copy(fr.pos).addScaledVector(fr.up, 12).addScaledVector(z, sgn * 0.66);
+  panel.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(fr.fwd, fr.up, z));
+  (panel.material as MeshStandardMaterial).emissive = new Color('#1b3a52');
+  (panel.material as MeshStandardMaterial).emissiveIntensity = 0.6;
+  g.add(frame, panel);
+  return g;
+}
+
+/** Course bounds (x/z) for placing the scenery. */
+export function courseBounds(rc: RaceCourse): { cx: number; cz: number; r: number } {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (let s = 0; s < rc.geometry.length; s += 20) {
+    const p = rc.geometry.pose(s, rc.width).position;
+    minX = Math.min(minX, p.x);
+    maxX = Math.max(maxX, p.x);
+    minZ = Math.min(minZ, p.z);
+    maxZ = Math.max(maxZ, p.z);
+  }
+  return { cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2, r: Math.hypot(maxX - minX, maxZ - minZ) / 2 };
+}
+
+function buildTrees(rc: RaceCourse, share: number): Group {
+  const g = new Group();
+  g.name = 'trees';
+  const b = courseBounds(rc);
+  const rand = rng(7);
+  const spots: Vector3[] = [];
+  const stand = standSpan(rc);
+  const sa = frameAt(rc, stand.s0, stand.lane).pos;
+  const sb = frameAt(rc, stand.s1, stand.lane).pos;
+  const nearStand = (p: Vector3) => {
+    const ab = sb.clone().sub(sa);
+    const t = Math.max(0, Math.min(1, p.clone().sub(sa).dot(ab) / ab.lengthSq()));
+    return p.distanceTo(sa.clone().addScaledVector(ab, t)) < 70;
+  };
+  // a belt of trees round the outside of the venue, and clumps in the infield
+  for (let i = 0; i < Math.round(520 * share); i++) {
+    const a = rand() * Math.PI * 2;
+    const r = b.r + 60 + rand() * 260;
+    const p = new Vector3(b.cx + Math.cos(a) * r * 1.05, 0, b.cz + Math.sin(a) * r * 0.85);
+    if (!nearStand(p)) spots.push(p);
+  }
+  const inner = innerCourse(rc);
+  const keepIn = (inner ? inner.lane0 : -10) - 60;
+  for (let i = 0; i < Math.round(160 * share); i++) {
+    const s = rand() * rc.geometry.length;
+    const fr = frameAt(rc, s, keepIn - rand() * 40);
+    if (fr.pos.distanceTo(new Vector3(b.cx, 0, b.cz)) < b.r) spots.push(fr.pos.clone().setY(0));
+  }
+  const trunk = new CylinderGeometry(0.25, 0.35, 1, 6);
+  trunk.translate(0, 0.5, 0);
+  // a crown of several overlapping lumps, so trees are not balls
+  // (low-poly lumps: trees are only ever seen from a distance; ~240 vertices a tree)
+  const lumps = [
+    [0, 0, 0, 1],
+    [0.55, -0.15, 0.2, 0.72],
+    [-0.45, -0.2, -0.35, 0.74],
+    [0.1, 0.45, -0.1, 0.64],
+  ].map(([x, y, z, r]) => new IcosahedronGeometry(r!, 0).translate(x!, y!, z!));
+  const crown = mergeGeometries(lumps);
+  const trunks = new InstancedMesh(trunk, mat('#4b3a2a', 0.9, 0, 'treeTrunk'), spots.length);
+  const crowns = new InstancedMesh(crown, mat('#ffffff', 0.9, 0, 'treeCrown'), spots.length);
+  const m = new Matrix4();
+  const c = new Color();
+  const q = new Quaternion();
+  spots.forEach((p, i) => {
+    const h = 6 + rand() * 9;
+    const w = 3 + rand() * 3.5;
+    trunks.setMatrixAt(i, m.compose(p, q.identity(), new Vector3(1, h * 0.45, 1)));
+    q.setFromAxisAngle(new Vector3(0, 1, 0), rand() * 6.28);
+    crowns.setMatrixAt(i, m.compose(p.clone().setY(h * 0.45 + w * 0.7), q, new Vector3(w, w * (0.9 + rand() * 0.5), w)));
+    crowns.setColorAt(i, c.setHSL(0.24 + rand() * 0.08, 0.35 + rand() * 0.2, 0.17 + rand() * 0.1));
+  });
+  // far from the field and instanced (bounds cover every tree): no shadow pass
+  crowns.castShadow = trunks.castShadow = false;
+  g.add(trunks, crowns);
+  return g;
+}
+
+function buildHills(rc: RaceCourse): Mesh {
+  const b = courseBounds(rc);
+  const seg = 160;
+  const pos: number[] = [];
+  const col: number[] = [];
+  const idx: number[] = [];
+  const rand = rng(3);
+  const ph = [rand() * 6, rand() * 6, rand() * 6];
+  const near = new Color('#4f6a4a');
+  const far = new Color('#7d8fa3');
+  for (let i = 0; i <= seg; i++) {
+    const a = (i / seg) * Math.PI * 2;
+    const hgt = 40 + 55 * (0.5 + 0.5 * Math.sin(a * 3 + ph[0]!)) * (0.6 + 0.4 * Math.sin(a * 7 + ph[1]!)) + 18 * Math.sin(a * 17 + ph[2]!);
+    for (const [r, y, c] of [[b.r + 1100, -5, near], [b.r + 1500, Math.max(10, hgt), far]] as const) {
+      pos.push(b.cx + Math.cos(a) * r, y, b.cz + Math.sin(a) * r);
+      col.push(c.r, c.g, c.b);
+    }
+    if (i < seg) {
+      const k = i * 2;
+      idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 1, side: DoubleSide });
+  m.name = 'hills';
+  const mesh = new Mesh(g, m);
+  mesh.name = 'hills';
+  return mesh;
+}
+
+export function disposeTree(o: Object3D): void {
+  o.traverse((x) => {
+    const m = x as Mesh;
+    m.geometry?.dispose();
+    const mt = m.material;
+    if (Array.isArray(mt)) mt.forEach((y) => y.dispose());
+    else mt?.dispose();
+  });
+}

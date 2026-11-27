@@ -43,6 +43,8 @@ export interface CameraContext {
   bob: number;
   /** The focus jockey's head (Phase 8-3), when a jockey model is shown: eye point and the horse's forward/up. */
   rider?: { eye: Vec3; head: Vec3; forward: Vec3; up: Vec3 };
+  /** Where the TV camera is while the field passes the grandstand (a gantry under its roof), if it would block the usual position. */
+  broadcastPoint?: Vec3;
 }
 
 export type CameraModeId = 'rider' | 'jockeyPov' | 'chase' | 'side' | 'overhead' | 'broadcast' | 'finish' | 'replay';
@@ -101,7 +103,7 @@ export function overheadPose(c: CameraContext): CameraPose {
 export function broadcastPose(c: CameraContext): CameraPose {
   // A long-lens camera far outside the track, panning with the leading group.
   const out = c.outwardAtFocus;
-  const pos = add(add(c.groupCentre, out, 120), { x: 0, y: 18, z: 0 });
+  const pos = c.broadcastPoint ?? add(add(c.groupCentre, out, 120), { x: 0, y: 18, z: 0 });
   const dist = Math.hypot(pos.x - c.groupCentre.x, pos.z - c.groupCentre.z);
   // Frame roughly 36 m of track across the view (a long-lens TV shot of the leading group).
   const fov = Math.max(10, Math.min(35, (2 * Math.atan(18 / dist) * 180) / Math.PI));

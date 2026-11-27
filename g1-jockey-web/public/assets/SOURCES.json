@@ -1,0 +1,105 @@
+{
+  "textures/turf_detail.jpg": {
+    "asset": "leafy_grass",
+    "map": "Diffuse",
+    "url": "https://polyhaven.com/a/leafy_grass",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_diff_2k.jpg",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "licence": "CC0 1.0"
+  },
+  "textures/turf_normal.jpg": {
+    "asset": "leafy_grass",
+    "map": "nor_gl",
+    "url": "https://polyhaven.com/a/leafy_grass",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_nor_gl_2k.jpg",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "licence": "CC0 1.0"
+  },
+  "textures/ground_grass.jpg": {
+    "asset": "grass_ground",
+    "map": "Diffuse",
+    "url": "https://polyhaven.com/a/grass_ground",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "licence": "CC0 1.0"
+  },
+  "textures/dirt.jpg": {
+    "asset": "dirt",
+    "map": "Diffuse",
+    "url": "https://polyhaven.com/a/dirt",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt/dirt_diff_2k.jpg",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "licence": "CC0 1.0"
+  },
+  "textures/dirt_normal.jpg": {
+    "asset": "dirt",
+    "map": "nor_gl",
+    "url": "https://polyhaven.com/a/dirt",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt/dirt_nor_gl_2k.jpg",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "licence": "CC0 1.0"
+  },
+  "textures/leather.jpg": {
+    "asset": "brown_leather",
+    "map": "Diffuse",
+    "url": "https://polyhaven.com/a/brown_leather",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_leather/brown_leather_albedo_2k.jpg",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "licence": "CC0 1.0"
+  },
+  "textures/leather_normal.jpg": {
+    "asset": "brown_leather",
+    "map": "nor_gl",
+    "url": "https://polyhaven.com/a/brown_leather",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_leather/brown_leather_nor_gl_2k.jpg",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "licence": "CC0 1.0"
+  },
+  "textures/satin_normal.jpg": {
+    "asset": "crepe_satin",
+    "map": "nor_gl",
+    "url": "https://polyhaven.com/a/crepe_satin",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/crepe_satin/crepe_satin_nor_gl_1k.jpg",
+    "authors": [
+      "colormass",
+      "Rico Cilliers"
+    ],
+    "licence": "CC0 1.0"
+  },
+  "env/sky_1k.hdr": {
+    "asset": "kloofendal_48d_partly_cloudy_puresky",
+    "map": "hdri",
+    "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+    "download": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+    "authors": [
+      "Greg Zaal",
+      "Jarod Guest"
+    ],
+    "licence": "CC0 1.0"
+  },
+  "env/sky_4k.jpg": {
+    "asset": "kloofendal_48d_partly_cloudy_puresky",
+    "map": "hdri",
+    "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+    "download": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/kloofendal_48d_partly_cloudy_puresky_4k.hdr",
+    "authors": [
+      "Greg Zaal",
+      "Jarod Guest"
+    ],
+    "licence": "CC0 1.0"
+  }
+}

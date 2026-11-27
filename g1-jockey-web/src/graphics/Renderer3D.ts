@@ -1,4 +1,4 @@
-import { PCFSoftShadowMap, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, PCFSoftShadowMap, PMREMGenerator, WebGLRenderer, type Texture } from 'three';
 import type { CameraContext, CameraModeId, Vec3 } from '../camera/CameraModes';
 import { GRAPHICS_PRESETS, type GraphicsConfig } from '../config/GraphicsConfig';
 import type { FrameRenderer } from '../core/GameEngine';
@@ -16,6 +16,8 @@ import { instantiateJockey, type JockeyInstance } from './JockeyModel';
 import { LightingManager } from './LightingManager';
 import { SceneManager } from './SceneManager';
 import { silksOf } from '../jockey/Silks';
+import type { EnvTextures } from './environment/EnvAssets';
+import { frameAt, standSpan } from './environment/Venue';
 import { Vector3, type AnimationClip, type Group } from 'three';
 
 /** A production horse in the scene (Phase 8): GLB model, its animator and its jockey. */
@@ -77,9 +79,11 @@ export class RaceScene {
     horseModel: Group | null = null,
     /** Loaded jockey model template; null = primitive jockeys on the production horses. */
     jockeyModel: Group | null = null,
+    /** Environment textures (Phase 8-4); null = plain colours. */
+    readonly env: EnvTextures | null = null,
   ) {
-    this.world = new SceneManager(race.course, gfx);
-    this.lighting = new LightingManager(this.world.scene, gfx);
+    this.world = new SceneManager(race.course, gfx, env);
+    this.lighting = new LightingManager(this.world.scene, gfx, env);
     const n = race.runners.length;
     const clips = (horseModel?.userData.clips ?? []) as AnimationClip[];
     const production = horseModel !== null && clips.length > 0;
@@ -87,7 +91,7 @@ export class RaceScene {
       ? race.runners.map((r, i) => {
           const cloth = BRACKET_COLORS[bracketOf(i + 1, n) - 1]!;
           // saddle cloth: bracket colour and the horse number (馬番)
-          const model = instantiateHorse(horseModel, r.entry.horse, cloth, i + 1);
+          const model = instantiateHorse(horseModel, r.entry.horse, cloth, i + 1, env?.leather ?? null);
           this.world.scene.add(model.object);
           let jockey: JockeyInstance | null = null;
           let rider: JockeyAnimator | null = null;
@@ -211,6 +215,10 @@ export class RaceScene {
           h.jockey.body.visible = detail;
           h.jockey.lod1.visible = !detail;
         }
+        if (h.model.lod1) {
+          h.model.body.visible = detail;
+          h.model.lod1.visible = !detail;
+        }
         if (h.rig) h.rig.detail.visible = detail;
         return;
       }
@@ -234,9 +242,11 @@ export class RaceScene {
     };
     const bob = 0.07 * Math.sin(2 * Math.PI * (focusSnap.phase - 0.55));
     const rider = this.riderView(dt);
+    const broadcastPoint = this.broadcastPoint(order[0]!.p);
     this.cameras.update(
       {
         ...(rider ? { rider } : {}),
+        ...(broadcastPoint ? { broadcastPoint } : {}),
         focus: focusSnap,
         leader: lead,
         groupCentre,
@@ -249,6 +259,19 @@ export class RaceScene {
     );
     this.lighting.follow(focusSnap.x, focusSnap.y, focusSnap.z);
     this.instancer.sync(this.rigs);
+  }
+
+  /** The TV gantry under the grandstand roof while the leaders pass the stand (the usual far-outside camera would be inside it). */
+  private broadcastPoint(progress: number): Vec3 | null {
+    const rc = this.race.course;
+    const span = standSpan(rc);
+    const L = rc.geometry.length;
+    const s = rc.loopS(progress);
+    const rel = (x: number) => ((((x - span.s0) % L) + L) % L);
+    if (rel(s) > span.s1 - span.s0 + 90 && rel(s) < L - 100) return null;
+    const along = Math.min(span.s1 - span.s0, Math.max(0, rel(s) < L / 2 ? rel(s) : 0));
+    const fr = frameAt(rc, span.s0 + along, span.lane + 9);
+    return { x: fr.pos.x, y: fr.pos.y + 23, z: fr.pos.z };
   }
 
   /** Head and eyes of the focus jockey (production model), for the 騎手追従 and 騎手視点 cameras. */
@@ -308,20 +331,33 @@ export class Renderer3D implements FrameRenderer {
     focus = 0,
     private readonly horseModel: Group | null = null,
     private readonly jockeyModel: Group | null = null,
+    private readonly env: EnvTextures | null = null,
   ) {
     this.gl = new WebGLRenderer({ canvas, antialias: gfx.antialias, powerPreference: 'high-performance' });
     this.gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, gfx.pixelRatioCap));
     this.gl.shadowMap.enabled = gfx.shadows;
     this.gl.shadowMap.type = PCFSoftShadowMap;
-    this.view = new RaceScene(race, snapshots, gfx, focus, canvas.clientWidth / Math.max(1, canvas.clientHeight), horseModel, jockeyModel);
+    // filmic tone mapping: bright sky and sunlit coats without clipping to flat colour
+    this.gl.toneMapping = ACESFilmicToneMapping;
+    this.gl.toneMappingExposure = 1.0;
+    if (env && gfx.envLighting) {
+      const pm = new PMREMGenerator(this.gl);
+      this.envMap = pm.fromEquirectangular(env.hdr).texture;
+      pm.dispose();
+    }
+    this.view = new RaceScene(race, snapshots, gfx, focus, canvas.clientWidth / Math.max(1, canvas.clientHeight), horseModel, jockeyModel, env);
+    this.view.lighting.setEnvironment(this.envMap);
     this.resize();
   }
+
+  private readonly envMap: Texture | null = null;
 
   /** Swap in another race (e.g. replay seek) while keeping the WebGL context. */
   setRace(race: RaceManager, snapshots: SnapshotBuffer, focus = 0): void {
     const mode = this.view.cameras.mode;
     this.view.dispose();
-    this.view = new RaceScene(race, snapshots, this.gfx, focus, this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight), this.horseModel, this.jockeyModel);
+    this.view = new RaceScene(race, snapshots, this.gfx, focus, this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight), this.horseModel, this.jockeyModel, this.env);
+    this.view.lighting.setEnvironment(this.envMap);
     this.view.setCameraMode(mode);
     this.resize();
   }
@@ -353,6 +389,7 @@ export class Renderer3D implements FrameRenderer {
 
   dispose(): void {
     this.view.dispose();
+    this.envMap?.dispose();
     this.gl.dispose();
   }
 }

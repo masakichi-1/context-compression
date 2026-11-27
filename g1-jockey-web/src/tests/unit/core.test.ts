@@ -1,3 +1,4 @@
+import { DEFAULT_PERFORMANCE_CONFIG } from '../../config/PerformanceConfig';
 import { describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../../core/EventBus';
 import { FixedTimeStep } from '../../core/FixedTimeStep';
@@ -185,7 +186,9 @@ describe('GameEngine', () => {
     engine.frame(1 / 120);
     engine.frame(5);
     expect(alphas).toHaveLength(3);
-    expect(sim).toBe(1 + 8);
+    // 5 s would be 300 ticks: only the configured cap runs, the rest is dropped
+    expect(sim).toBe(1 + DEFAULT_PERFORMANCE_CONFIG.maxSimStepsPerFrame);
+    expect(DEFAULT_PERFORMANCE_CONFIG.maxSimStepsPerFrame).toBeLessThan(300);
   });
 
   it('validates config', () => {

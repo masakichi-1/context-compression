@@ -101,6 +101,10 @@ export class HorseAnimator {
     // Stride shortening when tired or striding short: pull leg rotations towards rest.
     const shorten = Math.min(0.6, 0.25 * i.fatigue + Math.max(0, (6.6 - i.strideLength) / 6.6) * (w.gallop + w.canter) * 0.5);
     if (shorten > 0) for (const b of this.legBones) b.quaternion.slerp(IDENTITY, shorten);
+    // 全力疾走: above ~16.5 m/s the stride opens out further (extrapolating the gallop pose away
+    // from rest) and the neck stretches long and low (visual only; the speed is the simulation's)
+    const sprint = smoothstepN(16.3, 18, i.speed) * (1 - Math.min(1, i.fatigue * 1.5));
+    if (sprint > 0) for (const b of this.legBones) b.quaternion.slerp(IDENTITY, -0.18 * sprint);
 
     const kakari = 1 - i.composure;
     const neck1 = this.b.get('neck1');
@@ -108,7 +112,7 @@ export class HorseAnimator {
     const head = this.b.get('head');
     const pelvis = this.b.get('pelvis');
     // fatigue lowers the head, 掛かり raises it and tucks the nose; leaning into acceleration
-    rotateZ(neck1, -0.14 * i.fatigue + 0.22 * kakari - 0.012 * Math.max(-3, Math.min(3, i.accel)));
+    rotateZ(neck1, -0.14 * i.fatigue + 0.22 * kakari - 0.012 * Math.max(-3, Math.min(3, i.accel)) - 0.07 * sprint);
     rotateZ(neck2, -0.06 * i.fatigue + 0.12 * kakari);
     rotateZ(head, -0.18 * kakari + 0.05 * i.fatigue);
     rotateZ(pelvis, -0.01 * Math.max(-3, Math.min(3, i.accel)));
@@ -124,6 +128,11 @@ export class HorseAnimator {
 }
 
 const ADDITIVE_BONES = ['neck1', 'neck2', 'head', 'pelvis', 'earL', 'earR', 'tail1'];
+
+function smoothstepN(a: number, b: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
 
 function rotateZ(bone: Bone | undefined, a: number): void {
   if (!bone || a === 0) return;

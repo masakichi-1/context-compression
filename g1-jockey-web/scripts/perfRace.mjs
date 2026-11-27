@@ -4,10 +4,10 @@
 import { chromium } from '@playwright/test';
 const secs = Number(process.argv[2] ?? '8');
 const b = await chromium.launch();
-for (const q of ['low', 'medium', 'high']) {
+for (const q of (process.env.QUAL ?? 'low,medium,high').split(',')) {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   p.on('console', (m) => m.type() === 'error' && console.log('console error:', m.text()));
-  await p.goto('http://localhost:4173/');
+  await p.goto(`http://localhost:4173/${process.env.Q ?? ''}`);
   await p.getByRole('button', { name: '開発用ツール' }).click();
   await p.getByLabel('画質').selectOption(q);
   await p.getByTestId('race3d-start').click();

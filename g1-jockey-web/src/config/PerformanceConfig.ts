@@ -9,7 +9,10 @@ export interface PerformanceConfig {
 
 export const DEFAULT_PERFORMANCE_CONFIG: PerformanceConfig = {
   simulationHz: 60,
-  maxSimStepsPerFrame: 8,
+  // Catch-up budget when frames are slow. A tick costs ~0.05 ms (18 horses), so 32 ticks
+  // (~1.6 ms) cannot cause a spiral of death, and the race keeps real time down to ~2 fps
+  // instead of turning into slow motion on a weak GPU (was 8: slow motion below 7.5 fps).
+  maxSimStepsPerFrame: 32,
   aiHz: 15,
   hudHz: 15,
 };

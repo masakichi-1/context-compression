@@ -42,7 +42,7 @@ export function generateHorse(rng: RandomGenerator, serial: number, horseClass: 
     name: horseName(rng, used),
     sex: rng.pick(['colt', 'filly', 'gelding'] as const),
     age: ageYears,
-    coat: rng.pick(['bay', 'dark bay', 'chestnut', 'grey', 'black']),
+    coat: rng.pick(['bay', 'bay', 'dark bay', 'chestnut', 'liver chestnut', 'grey', 'black', 'jet black']),
     dataStatus: 'content',
     abilities: peak,
     aptitudes: {

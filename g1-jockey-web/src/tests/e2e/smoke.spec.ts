@@ -131,6 +131,8 @@ test.describe('dev view', () => {
     test(`layout has no horizontal page overflow (${vp.name})`, async ({ page }, info) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await openDev(page);
+      // headless Chromium has no GPU (software WebGL): like the other 3D tests, render at 低
+      await page.getByLabel('画質').selectOption('low');
       await page.getByTestId('race3d-start').click();
       await expect(page.getByTestId('race3d-hud')).toBeVisible({ timeout: 15_000 });
       await page.waitForTimeout(800);

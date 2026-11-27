@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AmbientLight, Color, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, WebGLRenderer, type AnimationClip, type Group } from 'three';
+import { ACESFilmicToneMapping, AmbientLight, Color, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, WebGLRenderer, type AnimationClip, type Group, type Texture } from 'three';
+import { SKY_SUN, loadEnvTextures } from '../../graphics/environment/EnvAssets';
 import { AssetManager } from '../../graphics/AssetManager';
 import { COATS, instantiateHorse } from '../../graphics/HorseModel';
 import { HorseAnimator } from '../../graphics/HorseAnimator';
@@ -7,6 +8,7 @@ import { JockeyAnimator, type RiderAnimInput } from '../../graphics/JockeyAnimat
 import { instantiateJockey } from '../../graphics/JockeyModel';
 import { defaultSilks } from '../../jockey/Silks';
 import type { DataRepository } from '../../data/DataRepository';
+import { SceneShot } from './SceneShot';
 
 /** Riding animations to inspect (?subject=rider&pose=…): horse speed and rider state. */
 export const RIDER_POSES: Record<string, { label: string; speed: number; freq: number; input: Partial<RiderAnimInput> }> = {
@@ -34,6 +36,10 @@ export const RIDER_POSES: Record<string, { label: string; speed: number; freq: n
  *  - view=front|side|back|rear fixes the camera, one shows a single model.
  */
 export function ModelViewer({ repo }: { repo: DataRepository }) {
+  return new URLSearchParams(location.search).get('subject') === 'race' ? <SceneShot repo={repo} /> : <ModelStage repo={repo} />;
+}
+
+function ModelStage({ repo }: { repo: DataRepository }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState('読み込み中…');
   useEffect(() => {
@@ -46,16 +52,31 @@ export function ModelViewer({ repo }: { repo: DataRepository }) {
     const gl = new WebGLRenderer({ canvas, antialias: true });
     gl.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     gl.shadowMap.enabled = true;
+    gl.shadowMap.type = PCFSoftShadowMap;
+    gl.toneMapping = ACESFilmicToneMapping;
     const scene = new Scene();
     scene.background = new Color(0xbcd8ee);
-    scene.add(new HemisphereLight(0xeaf3ff, 0x5a6a44, 1.2), new AmbientLight(0xffffff, 0.15));
-    const sun = new DirectionalLight(0xfff2dd, 2.4);
-    sun.position.set(6, 10, 8);
+    const hemi = new HemisphereLight(0xeaf3ff, 0x5a6a44, 1.2);
+    scene.add(hemi, new AmbientLight(0xffffff, 0.15));
+    // the same sky, image-based light and sun as the races (Phase 8-4)
+    const sun = new DirectionalLight(0xfff1dc, 2.4);
+    sun.position.set(SKY_SUN.x * 12, SKY_SUN.y * 12, SKY_SUN.z * 12);
+    let leather: Texture | null = null;
+    const envReady = loadEnvTextures(`${import.meta.env.BASE_URL}assets/`).then((env) => {
+      if (!env || stop) return;
+      leather = env.leather;
+      scene.background = env.sky;
+      const pm = new PMREMGenerator(gl);
+      scene.environment = pm.fromEquirectangular(env.hdr).texture;
+      pm.dispose();
+      hemi.intensity = 0.35;
+      sun.intensity = 3.2;
+    });
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 });
     scene.add(sun);
-    const ground = new Mesh(new PlaneGeometry(60, 60), new MeshStandardMaterial({ color: 0x5f8f44, roughness: 1 }));
+    const ground = new Mesh(new PlaneGeometry(60, 60), new MeshStandardMaterial({ color: 0x3f6a2a, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
@@ -66,7 +87,7 @@ export function ModelViewer({ repo }: { repo: DataRepository }) {
     const shadows = (o: Group) => o.traverse((c) => (c.castShadow = true));
 
     if (subject === 'jockey') {
-      void assets.load('jockeys/jockey.glb').then((tpl) => {
+      void Promise.all([assets.load('jockeys/jockey.glb'), envReady]).then(([tpl]) => {
         if (!tpl) return setStatus('jockey.glb を読み込めませんでした');
         const ids = single ? ['silks-a'] : ['silks-a', 'silks-b', 'silks-c', 'silks-d', 'silks-e'];
         ids.forEach((id, i) => {
@@ -84,9 +105,9 @@ export function ModelViewer({ repo }: { repo: DataRepository }) {
     } else if (subject === 'rider') {
       const key = params.get('pose') ?? 'gallop';
       const pose = RIDER_POSES[key] ?? RIDER_POSES.gallop!;
-      void Promise.all([assets.load('horses/horse.glb'), assets.load('jockeys/jockey.glb')]).then(([ht, jt]) => {
+      void Promise.all([assets.load('horses/horse.glb'), assets.load('jockeys/jockey.glb'), envReady]).then(([ht, jt]) => {
         if (!ht || !jt) return setStatus('モデルを読み込めませんでした');
-        const horse = instantiateHorse(ht, sample[4]!, 0xd83a34, 7);
+        const horse = instantiateHorse(ht, sample[4]!, 0xd83a34, 7, leather);
         shadows(horse.object);
         scene.add(horse.object);
         const ha = new HorseAnimator(horse.object, (ht.userData.clips ?? []) as AnimationClip[], horse.bones);
@@ -126,13 +147,13 @@ export function ModelViewer({ repo }: { repo: DataRepository }) {
       });
     } else {
       const GAITS = [0, 1.5, 4, 7, 16.5, 15.5];
-      void assets.load('horses/horse.glb').then((tpl) => {
+      void Promise.all([assets.load('horses/horse.glb'), envReady]).then(([tpl]) => {
         if (!tpl) return setStatus('horse.glb を読み込めませんでした');
         const clips = (tpl.userData.clips ?? []) as AnimationClip[];
         Object.keys(COATS).forEach((coat, i) => {
           if (single && i !== 0) return;
           const h = sample[(i * 3) % sample.length]!;
-          const inst = instantiateHorse(tpl, { ...h, coat }, [0xd83a34, 0x2f62c9, 0xf2d43a, 0x2e9d4b, 0xf08a24, 0xf7f7f7][i]!, i + 1);
+          const inst = instantiateHorse(tpl, { ...h, coat }, [0xd83a34, 0x2f62c9, 0xf2d43a, 0x2e9d4b, 0xf08a24, 0xf7f7f7][i]!, i + 1, leather);
           inst.object.position.set(single ? 0 : ((i % 3) - 1) * 3.4, 0, single ? 0 : (Math.floor(i / 3) - 0.5) * 3.2);
           shadows(inst.object);
           scene.add(inst.object);
@@ -165,19 +186,19 @@ export function ModelViewer({ repo }: { repo: DataRepository }) {
       gl.setSize(w, h, false);
       cam.aspect = w / h;
       cam.updateProjectionMatrix();
-      const a = view && view in VIEWS ? VIEWS[view]! : 0.9 + t * 0.12;
+      const a = view && view in VIEWS ? Number(params.get('angle') ?? VIEWS[view]!) : params.get('angle') !== null ? Number(params.get('angle')) : 0.9 + t * 0.12;
+      const lookP = params.get('look')?.split(',').map(Number);
       if (subject === 'jockey') {
         const R = single ? 2.6 : 5;
         cam.position.set(Math.cos(a) * R, 1.1, Math.sin(a) * R);
         cam.lookAt(0, 0.85, 0);
-      } else if (subject === 'rider') {
-        const R = Number(params.get('dist') ?? 4.2);
-        cam.position.set(0.3 + Math.cos(a) * R, 2.0, Math.sin(a) * R);
-        cam.lookAt(0.3, 1.65, 0);
       } else {
-        const R = single ? 5.5 : 13;
-        cam.position.set(Math.cos(a) * R, single ? 1.6 : 4, Math.sin(a) * R);
-        cam.lookAt(0, single ? 1.1 : 0.9, 0);
+        const rider = subject === 'rider';
+        const R = Number(params.get('dist') ?? (rider ? 4.2 : single ? 5.5 : 13));
+        const L = lookP ?? (rider ? [0.3, 1.65, 0] : [0, single ? 1.1 : 0.9, 0]);
+        const h = Number(params.get('cy') ?? (rider ? 2.0 : single ? 1.6 : 4));
+        cam.position.set(L[0]! + Math.cos(a) * R, h, L[2]! + Math.sin(a) * R);
+        cam.lookAt(L[0]!, L[1]!, L[2]!);
       }
       for (const tick of ticks) tick(t, dt);
       gl.render(scene, cam);

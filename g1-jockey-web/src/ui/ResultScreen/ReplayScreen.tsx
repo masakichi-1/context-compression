@@ -53,7 +53,7 @@ export function ReplayScreen({ repo }: { repo: DataRepository }) {
         // fast-forward headless until the leader has `toRemaining` metres to go
         while (!race.isFinished && Math.max(...race.states.map((s) => s.courseProgress)) < data.spec.distance - toRemaining) engine.runTicks(30);
       }
-      if (!renderer) renderer = new Renderer3D(canvasRef.current!, race, snaps, GRAPHICS_PRESETS[settings.quality], focus, models.horse, models.jockey);
+      if (!renderer) renderer = new Renderer3D(canvasRef.current!, race, snaps, GRAPHICS_PRESETS[settings.quality], focus, models.horse, models.jockey, models.env);
       else renderer.setRace(race, snaps, focus);
       renderer.view.setCameraMode(camera);
       engine.addRenderer(renderer);

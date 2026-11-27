@@ -63,7 +63,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     const telemetry = new RaceRecorder(race);
     let renderer: Renderer3D;
     try {
-      renderer = new Renderer3D(canvas, race, snaps, GRAPHICS_PRESETS[urlQuality() ?? settings.quality], me, models.horse, models.jockey);
+      renderer = new Renderer3D(canvas, race, snaps, GRAPHICS_PRESETS[urlQuality() ?? settings.quality], me, models.horse, models.jockey, models.env);
     } catch (e) {
       setError(`3D描画を初期化できませんでした（WebGL が使えない可能性があります）: ${e instanceof Error ? e.message : String(e)}`);
       return;

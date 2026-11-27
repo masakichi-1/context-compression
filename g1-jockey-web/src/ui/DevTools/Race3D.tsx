@@ -51,7 +51,7 @@ export function Race3D({ repo, courseId, distance, going }: Props) {
   const [hud, setHud] = useState<Hud | null>(null);
   const [held, setHeld] = useState<ReadonlySet<RiderButton>>(new Set());
   const [error, setError] = useState<string | null>(null);
-  const modelsRef = useRef<RaceModels>({ horse: null, jockey: null });
+  const modelsRef = useRef<RaceModels>({ horse: null, jockey: null, env: null });
   useEffect(() => {
     void loadRaceModels().then((m) => (modelsRef.current = m));
   }, []);
@@ -66,7 +66,7 @@ export function Race3D({ repo, courseId, distance, going }: Props) {
     const snaps = new SnapshotBuffer(race.states, (i) => race.riderVisual(i).phase);
     let renderer: Renderer3D;
     try {
-      renderer = new Renderer3D(canvasRef.current, race, snaps, GRAPHICS_PRESETS[quality], Math.max(0, me), modelsRef.current.horse, modelsRef.current.jockey);
+      renderer = new Renderer3D(canvasRef.current, race, snaps, GRAPHICS_PRESETS[quality], Math.max(0, me), modelsRef.current.horse, modelsRef.current.jockey, modelsRef.current.env);
     } catch (e) {
       setError(`3D描画を初期化できません（WebGL非対応の可能性）: ${e instanceof Error ? e.message : String(e)}`);
       return;

@@ -3,7 +3,7 @@ import type { HorseGait } from '../core/Types';
 import { gaitWeights } from './HorseAnimator';
 import type { HorseInstance } from './HorseModel';
 import type { JockeyInstance } from './JockeyModel';
-import { HORSE_POS } from './models/HorseModelBuilder';
+import { HORSE_POS, neckWarp, reinRing } from './models/HorseModelBuilder';
 import { HAND_END, JOCKEY_BONES, JOCKEY_POS, TOE_END } from './models/JockeyModelBuilder';
 import type { V3 } from './models/Loft';
 
@@ -107,7 +107,7 @@ interface Pose {
 }
 
 const SEATED: Pose = { hipX: -0.1, hipY: 0.11, pitch: 0.25, hand: [0.46, 1.88, 0.1], follow: 0.3, pump: 0 };
-const CROUCH: Pose = { hipX: -0.12, hipY: 0.24, pitch: 1.42, hand: [0.84, 2.05, 0.1], follow: 0.75, pump: 0 };
+const CROUCH: Pose = { hipX: -0.12, hipY: 0.24, pitch: 1.42, hand: [0.79, 2.02, 0.1], follow: 0.75, pump: 0 };
 
 function mixPose(a: Pose, b: Pose, t: number): Pose {
   const l = (x: number, y: number) => x + (y - x) * t;
@@ -121,10 +121,10 @@ export function riderPose(i: RiderAnimInput, m: RiderModes): Pose {
   // 姿勢 input: lower or more upright
   p.pitch += 0.12 * clamp(i.posture, -1, 1) * crouchy;
   p.hipY -= 0.04 * clamp(i.posture, -1, 1) * crouchy;
-  p = mixPose(p, { ...p, pitch: p.pitch - 0.14, hipY: p.hipY - 0.04, hand: [0.8, 2.0, 0.095], follow: 0.25 }, m.settle);
+  p = mixPose(p, { ...p, pitch: p.pitch - 0.14, hipY: p.hipY - 0.04, hand: [0.76, 1.98, 0.095], follow: 0.25 }, m.settle);
   p = mixPose(p, { hipX: -0.17, hipY: 0.24, pitch: 0.6, hand: [0.64, 2.05, 0.12], follow: 0, pump: 0 }, m.pull);
   p.pump += 0.05 * m.urge;
-  p = mixPose(p, { ...p, pitch: p.pitch + 0.08, hipY: p.hipY - 0.03, hipX: p.hipX + 0.02, hand: [0.88, 2.08, 0.1], follow: 0.9, pump: 0.12 }, m.drive);
+  p = mixPose(p, { ...p, pitch: p.pitch + 0.08, hipY: p.hipY - 0.03, hipX: p.hipX + 0.02, hand: [0.82, 2.04, 0.1], follow: 0.9, pump: 0.12 }, m.drive);
   p = mixPose(p, { ...p, pitch: p.pitch + 0.08, hipY: p.hipY - 0.03, pump: 0.16 }, m.finishDrive);
   // a tired horse: the rider gets lower and works harder with shorter strokes
   p.pitch += 0.06 * m.tiredHorse;
@@ -169,6 +169,7 @@ export class JockeyAnimator {
   private readonly bindPos = new Map<Bone, Vector3>();
   private readonly restSaddleY: number;
   private holder: 'left' | 'right' = 'right';
+  private readonly stirrupRest = new Map<string, Vector3>();
   private readonly len: Record<string, number> = {};
   // long-lived scratch (not from the per-frame pool, which is reused every update)
   private readonly t = { a: new Vector3(), b: new Vector3(), c: new Vector3(), d: new Vector3(), e: new Vector3(), f: new Vector3(), g: new Vector3(), q1: q(), q2: q(), m: new Matrix4() };
@@ -188,6 +189,7 @@ export class JockeyAnimator {
       this.len[`upperArm_${s}`] = dist(P[`upperArm_${s}`]!, P[`forearm_${s}`]!);
       this.len[`forearm_${s}`] = dist(P[`forearm_${s}`]!, P[`hand_${s}`]!);
     }
+    for (const S of ['L', 'R']) this.stirrupRest.set(S, this.hb.get(`stirrup${S}`)!.position.clone());
     const saddle = this.hb.get('saddle')!;
     saddle.add(jockey.object);
     horse.object.updateMatrixWorld(true);
@@ -201,7 +203,9 @@ export class JockeyAnimator {
   }
 
   /** A point given in horse bind space, carried by a horse bone's current transform. */
-  private viaBone(bone: string, p: V3, out: Vector3): Vector3 {
+  private viaBone(bone: string, design: V3, out: Vector3): Vector3 {
+    // targets are authored in the horse's design space, like its parts
+    const p = neckWarp(design);
     const b = HORSE_POS[bone]!;
     return out.set(p[0] - b[0], p[1] - b[1], p[2] - b[2]).applyMatrix4(this.hb.get(bone)!.matrixWorld);
   }
@@ -258,6 +262,14 @@ export class JockeyAnimator {
     const up = this.t.b.setFromMatrixColumn(sw, 1).normalize();
     const left = this.t.c.setFromMatrixColumn(sw, 2).normalize();
 
+    // --- the irons swing a little on their leathers with the stride and with speed changes ---
+    for (const S of ['L', 'R'] as const) {
+      const b = this.hb.get(`stirrup${S}`)!;
+      const swing = moving * (0.018 * Math.sin(2 * Math.PI * (i.phase - 0.15)) - 0.006 * clamp(i.accel, -3, 3));
+      b.position.copy(this.stirrupRest.get(S)!).add(this.t.d.set(swing, 0, 0));
+      b.updateMatrixWorld(true);
+    }
+
     // --- feet in the irons ---
     for (const [S, side] of [['L', 1], ['R', -1]] as const) {
       const tread = wp(this.hb.get(`stirrup${S}`)!, v());
@@ -267,7 +279,7 @@ export class JockeyAnimator {
       const footLen = Math.hypot(JOCKEY_POS.toe_L![0] - JOCKEY_POS.foot_L![0], JOCKEY_POS.toe_L![1] - JOCKEY_POS.foot_L![1]);
       const ankle = v().copy(ball).addScaledVector(footDir, -footLen);
       const hipJoint = wp(this.jb.get(`thigh_${S}`)!, v());
-      const pole = v().copy(hipJoint).addScaledVector(fwd, 0.6).addScaledVector(left, side * 0.04).addScaledVector(up, 0.05);
+      const pole = v().copy(hipJoint).addScaledVector(fwd, 0.6).addScaledVector(left, side * 0.08).addScaledVector(up, 0.05);
       this.twoBone(`thigh_${S}`, `shin_${S}`, `foot_${S}`, ankle, pole);
       this.aimChild(this.jb.get(`foot_${S}`)!, wp(this.jb.get(`toe_${S}`)!, v()), ball);
       // toe tip along the foot
@@ -278,11 +290,14 @@ export class JockeyAnimator {
     const crest = v().set(CREST[0], CREST[1], CREST[2]).transformDirection(this.hb.get('withers')!.matrixWorld);
     const pump = pose.pump * pumpPhase;
     const grips: Record<'L' | 'R', Vector3> = { L: v(), R: v() };
+    const restGrip: Record<'L' | 'R', Vector3> = { L: v(), R: v() };
     for (const [S, side] of [['L', 1], ['R', -1]] as const) {
       const p: V3 = [pose.hand[0], pose.hand[1], side * pose.hand[2]];
       const onWithers = this.viaBone('withers', p, v());
       const onNeck = this.viaBone('neck1', p, v());
-      grips[S].copy(onWithers).lerp(onNeck, pose.follow).addScaledVector(crest, pump);
+      grips[S].copy(onWithers).lerp(onNeck, pose.follow);
+      restGrip[S].copy(grips[S]);
+      grips[S].addScaledVector(crest, pump);
     }
     if (m.whip) this.holder = i.whipSide;
     const hs = this.holder === 'left' ? 'L' : 'R';
@@ -348,11 +363,30 @@ export class JockeyAnimator {
     whip.quaternion.copy(wq(root, this.t.q2).invert().multiply(wqWhip));
     whip.updateMatrixWorld(true);
 
-    // --- reins into the fists (both in one fist while the other hand is away) ---
+    // --- reins: from the bit ring into the fist (both in one fist while the other hand is away),
+    // hanging with the slack there is: taut when held or pulled, looping when the hands go forward ---
     const withers = this.hb.get('withers')!;
+    const bit = this.hb.get('bit')!;
+    const bitPos = HORSE_POS.bit!;
     for (const S of ['L', 'R'] as const) {
+      const side = S === 'L' ? 1 : -1;
       const own = this.fist(S, v());
-      if (S === hs && away > 0) own.lerp(this.fist(S === 'L' ? 'R' : 'L', v()).addScaledVector(left, (S === 'L' ? 1 : -1) * 0.02), away);
+      if (S === hs && away > 0) own.lerp(this.fist(S === 'L' ? 'R' : 'L', v()).addScaledVector(left, side * 0.02), away);
+      const ringB = reinRing(side);
+      const ring = v().set(ringB[0] - bitPos[0], ringB[1] - bitPos[1], ringB[2] - bitPos[2]).applyMatrix4(bit.matrixWorld);
+      const chord = v().subVectors(own, ring);
+      const D = chord.length();
+      // slack: a little contact when riding, more sitting quietly; hands pushed forward of their
+      // place give rein; holding takes it up
+      const D0 = restGrip[S].distanceTo(ring);
+      const slack = Math.max(0, (0.03 + 0.09 * m.seated + 0.07 * m.post) * (1 - m.pull) * (1 - 0.6 * i.restrain) + (D0 - D) + 0.05 * away);
+      const sag = Math.sqrt((3 * D * slack) / 8);
+      const droop = v().copy(up).multiplyScalar(-1).addScaledVector(left, side * 0.45).normalize();
+      ['1', '2', '3'].forEach((k, j) => {
+        const t = (j + 1) / 4;
+        const p = v().copy(ring).addScaledVector(chord, t).addScaledVector(droop, 4 * sag * t * (1 - t));
+        this.hb.get(`rein${S}${k}`)!.position.copy(withers.worldToLocal(p));
+      });
       const rein = this.hb.get(`rein${S}`)!;
       rein.position.copy(withers.worldToLocal(own));
       rein.quaternion.identity();

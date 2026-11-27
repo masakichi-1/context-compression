@@ -14,6 +14,8 @@ export interface Section {
   h: number;
   /** Superellipse exponent (2 = ellipse, larger = boxier). */
   n?: number;
+  /** Exponent for the lower half when it differs (e.g. a rounder back over a narrower belly or throat). */
+  nb?: number;
   /** Mask colour (COLOR_0) for this ring: r = points, g = hoof, b = dark skin. */
   mask?: V3;
   /** Optional angular span [a0, a1] in radians for open sheets (cloth, saddle); default full ring. */
@@ -64,8 +66,9 @@ export function loft(sections: Section[], segments: number, ref: V3, caps: { sta
       const a = a0 + ((a1 - a0) * k) / segments;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
-      const x = Math.sign(ca) * Math.pow(Math.abs(ca), 2 / n) * s.w;
-      const y = Math.sign(sa) * Math.pow(Math.abs(sa), 2 / n) * s.h;
+      const ne = sa < 0 && s.nb !== undefined ? s.nb : n;
+      const x = Math.sign(ca) * Math.pow(Math.abs(ca), 2 / ne) * s.w;
+      const y = Math.sign(sa) * Math.pow(Math.abs(sa), 2 / ne) * s.h;
       const p = add(add(s.c, mul(side, x)), mul(up, y));
       out.positions.push(...p);
       out.masks.push(...(s.mask ?? [0, 0, 0]));
