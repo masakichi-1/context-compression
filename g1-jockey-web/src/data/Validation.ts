@@ -1,0 +1,86 @@
+import { z } from 'zod';
+import type { HorseData } from '../horse/HorseEntity';
+import type { CourseData } from '../racing/RaceCourse';
+
+const ability = z.number().min(0).max(100);
+
+export const horseSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  sex: z.enum(['colt', 'filly', 'gelding', 'horse', 'mare']),
+  age: z.number().int().min(2).max(12),
+  coat: z.string(),
+  dataStatus: z.enum(['sample', 'content']),
+  abilities: z.object({
+    speed: ability,
+    acceleration: ability,
+    endurance: ability,
+    burst: ability,
+    power: ability,
+    guts: ability,
+    handling: ability,
+    balance: ability,
+    temperament: ability,
+    pitchAptitude: ability,
+    strideAptitude: ability,
+    fatigueResistance: ability,
+  }),
+  aptitudes: z.object({
+    surface: z.object({ turf: ability, dirt: ability }),
+    heavyGoing: ability,
+    distance: z
+      .object({ min: z.number().positive(), max: z.number().positive() })
+      .refine((d) => d.min <= d.max, 'distance.min must be <= distance.max'),
+    runningStyle: z.enum(['front', 'stalker', 'midpack', 'closer']),
+  }),
+  lateralBias: z.number().min(-1).max(1),
+}) satisfies z.ZodType<HorseData>;
+
+const segment = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('straight'), length: z.number().positive() }),
+  z.object({
+    type: z.literal('curve'),
+    radius: z.number().positive(),
+    angleDeg: z.number().positive().max(360),
+  }),
+]);
+
+export const courseSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    dataStatus: z.enum(['sample', 'content']),
+    surface: z.enum(['turf', 'dirt']),
+    direction: z.enum(['left', 'right']),
+    width: z.number().min(10).max(60),
+    segments: z.array(segment).min(1),
+    elevation: z
+      .array(z.object({ s: z.number().min(0), h: z.number() }))
+      .min(1),
+    finishLine: z.number().min(0),
+    homeStraightLength: z.number().positive(),
+  }) satisfies z.ZodType<CourseData>;
+
+export class DataValidationError extends Error {
+  constructor(
+    readonly kind: string,
+    readonly issues: string[],
+  ) {
+    super(`Invalid ${kind} data:\n  ${issues.join('\n  ')}`);
+    this.name = 'DataValidationError';
+  }
+}
+
+function parseWith<T>(schema: z.ZodType<T>, kind: string, raw: unknown): T {
+  const result = schema.safeParse(raw);
+  if (!result.success) {
+    throw new DataValidationError(
+      kind,
+      result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`),
+    );
+  }
+  return result.data;
+}
+
+export const parseHorse = (raw: unknown): HorseData => parseWith(horseSchema, 'horse', raw);
+export const parseCourse = (raw: unknown): CourseData => parseWith(courseSchema, 'course', raw);

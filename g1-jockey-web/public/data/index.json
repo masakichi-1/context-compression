@@ -1,0 +1,4 @@
+{
+  "horses": ["horses/sample-horses.json"],
+  "courses": ["courses/sample-toto-turf.json", "courses/sample-nishihama-dirt.json"]
+}

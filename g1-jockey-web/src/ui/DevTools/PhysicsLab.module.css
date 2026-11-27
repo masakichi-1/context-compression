@@ -1,0 +1,24 @@
+.page { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.title { margin: 0 0 4px; font-size: 1.4rem; }
+.sub { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+.notice {
+  background: var(--warn-bg); color: var(--warn-fg);
+  border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; margin-bottom: 16px;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+.field select, .field input {
+  font: inherit; color: var(--fg); background: var(--panel);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+}
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px; overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+.table th, .table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+.table th:first-child, .table td:first-child { text-align: left; }
+.best { color: var(--accent); font-weight: 600; }
+.btn {
+  font: inherit; border: 1px solid var(--border); background: var(--panel); color: var(--fg);
+  border-radius: 6px; padding: 4px 10px; cursor: pointer;
+}
+.planInput { width: 5.5em; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 2px 4px; text-align: right; }
+.error { color: #b3261e; white-space: pre-wrap; }

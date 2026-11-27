@@ -1,0 +1,17 @@
+{
+  "id": "sample-nishihama-dirt",
+  "name": "仮想 西浜競馬場 ダートコース（開発用サンプル・小回り右回り）",
+  "dataStatus": "sample",
+  "surface": "dirt",
+  "direction": "right",
+  "width": 22,
+  "segments": [
+    { "type": "straight", "length": 300 },
+    { "type": "curve", "radius": 75, "angleDeg": 180 },
+    { "type": "straight", "length": 300 },
+    { "type": "curve", "radius": 75, "angleDeg": 180 }
+  ],
+  "elevation": [{ "s": 0, "h": 0 }],
+  "finishLine": 260,
+  "homeStraightLength": 300
+}

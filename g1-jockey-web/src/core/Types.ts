@@ -1,0 +1,102 @@
+/**
+ * Shared value types and module contracts.
+ *
+ * This file is the single source of truth for data exchanged between modules
+ * (simulation ⇄ physics ⇄ AI ⇄ controller ⇄ graphics). See docs/API_CONTRACTS.md.
+ */
+
+export interface Vector3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export const vec3 = (x = 0, y = 0, z = 0): Vector3 => ({ x, y, z });
+
+export type HorseGait = 'stand' | 'walk' | 'trot' | 'canter' | 'gallop';
+
+export type HorseRacePhase = 'preRace' | 'starting' | 'running' | 'finished';
+
+export type Surface = 'turf' | 'dirt';
+
+/** 馬場状態: 良 / 稍重 / 重 / 不良 */
+export type Going = 'firm' | 'good' | 'yielding' | 'soft';
+
+export const GOING_LABEL_JA: Record<Going, string> = {
+  firm: '良',
+  good: '稍重',
+  yielding: '重',
+  soft: '不良',
+};
+
+/**
+ * Per-horse race state owned by the simulation (spec §3-2).
+ * The renderer reads this; it must never write it.
+ *
+ * Fields beyond the spec's list are marked "(ext)".
+ */
+export interface HorseRaceState {
+  id: string;
+  /** World position (m). Derived from courseProgress/lane via TrackGeometry. */
+  position: Vector3;
+  /** World velocity (m/s). */
+  velocity: Vector3;
+  /** World acceleration (m/s²). */
+  acceleration: Vector3;
+  /** Ground speed along the horse's own path (m/s). Always equals strideLength × strideFrequency. */
+  speed: number;
+  /** m per stride */
+  strideLength: number;
+  /** strides per second (Hz) */
+  strideFrequency: number;
+  /** Remaining exertion reserve, 0..1 (1 = full). Never increases during a race. */
+  stamina: number;
+  /** Accumulated fatigue, 0..1. Never decreases during a race. */
+  fatigue: number;
+  /** Day-of-race condition multiplier, 0..1 (0.5 = normal). Phase 1: read-only input. */
+  condition: number;
+  /** Temperament (0 = calm .. 1 = hot). Phase 1: read-only input; used from Phase 2. */
+  temperament: number;
+  /** Motivation 0..1. Phase 1: read-only input; used from Phase 2. */
+  motivation: number;
+  /** Instantaneous balance 0..1 (1 = perfectly balanced). */
+  balance: number;
+  gait: HorseGait;
+  raceState: HorseRacePhase;
+  /** Lateral offset from the inner rail (m). Continuous value, not an integer lane index. */
+  lane: number;
+  /** Distance covered along the inner-rail reference line since the start (m). */
+  courseProgress: number;
+  /** Speed the horse is currently trying to reach (m/s). */
+  targetSpeed: number;
+  /** Effort command being applied, 0..1. */
+  currentEffort: number;
+  isBlocked: boolean;
+  isOvertaking: boolean;
+  /** (ext) Lateral velocity, + = towards outside (m/s). */
+  lateralVelocity: number;
+  /** (ext) Actual path length travelled (m). >= courseProgress when running wide. */
+  distanceTravelled: number;
+  /** (ext) Heading in world XZ plane (rad). */
+  heading: number;
+  /** (ext) Lateral load ratio a_lat / a_lat_max in the last step. */
+  corneringLoad: number;
+}
+
+/**
+ * Low-level motor command consumed by the physics engine.
+ * Controllers (player, AI) produce this; they never write HorseRaceState directly.
+ */
+export interface HorseMotorCommand {
+  /** Desired effort, 0..1 (fraction of currently available top speed). */
+  effort: number;
+  /** Lateral steering intent, -1 (towards rail) .. +1 (towards outside). */
+  steer: number;
+  /**
+   * Multiplier on metabolic cost (>= 0.5). 1 = efficient running.
+   * Phase 2 uses this to express 掛かり / poor rhythm etc.
+   */
+  metabolicMultiplier?: number;
+  /** Additional short-term acceleration factor (>= 0), e.g. whip response. Phase 2. */
+  accelerationBoost?: number;
+}

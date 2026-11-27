@@ -1,0 +1,28 @@
+{
+  "id": "sample-toto-turf",
+  "name": "仮想 東都競馬場 芝コース（開発用サンプル）",
+  "dataStatus": "sample",
+  "surface": "turf",
+  "direction": "left",
+  "width": 28,
+  "segments": [
+    { "type": "straight", "length": 500 },
+    { "type": "curve", "radius": 120, "angleDeg": 90 },
+    { "type": "straight", "length": 100 },
+    { "type": "curve", "radius": 120, "angleDeg": 90 },
+    { "type": "straight", "length": 500 },
+    { "type": "curve", "radius": 120, "angleDeg": 90 },
+    { "type": "straight", "length": 100 },
+    { "type": "curve", "radius": 120, "angleDeg": 90 }
+  ],
+  "elevation": [
+    { "s": 0, "h": 0 },
+    { "s": 150, "h": 0 },
+    { "s": 300, "h": 2.0 },
+    { "s": 700, "h": 2.0 },
+    { "s": 1200, "h": 0.5 },
+    { "s": 1750, "h": 0 }
+  ],
+  "finishLine": 460,
+  "homeStraightLength": 500
+}
