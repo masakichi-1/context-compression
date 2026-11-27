@@ -8,6 +8,7 @@ import type { DataRepository } from '../../data/DataRepository';
 import { handFeelLabel } from '../../horse/HandFeel';
 import { evaluateRide, potentialTime } from '../../jockey/RidingEvaluation';
 import { Renderer3D } from '../../graphics/Renderer3D';
+import { AudioManager } from '../../audio/AudioManager';
 import { InputRecorder, RaceRecorder, buildRace } from '../../simulation/RaceReplay';
 import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
 import { buildOutline, drawTrack } from '../DevTools/trackCanvas';
@@ -32,6 +33,8 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
   const [banner, setBanner] = useState<string | null>(String(COUNTDOWN));
   const [camera, setCamera] = useState<CameraModeId>('chase');
   const [paused, setPaused] = useState(false);
+  const audio = useRef(new AudioManager()).current;
+  const [muted, setMuted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cfg = DIFFICULTY_PRESETS[settings.difficulty];
 
@@ -74,6 +77,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
         window.clearInterval(timer);
         setBanner('スタート');
         race.holdAtGate = false;
+        audio.startBell();
         window.setTimeout(() => setBanner((b) => (b === 'スタート' ? null : b)), 800);
       }
     }, 1000 / baseSpeed);
@@ -86,6 +90,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
       render: () => {
         const r = race.runners[me]!;
         const s = r.state;
+        audio.frame({ phase: r.ctrl.rhythm.phase, speed: s.speed, remaining: race.setup.distance - s.courseProgress, finished: r.finished, dirt: spec.courseId.includes('dirt') });
         while (s.courseProgress >= (splits.length + 1) * 200 && (splits.length + 1) * 200 <= race.setup.distance) splits.push(race.elapsed);
         if (r.finished && !announced) {
           announced = true;
@@ -173,8 +178,11 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', blur);
+    // The race is entered by a click, so audio may start now (autoplay rules).
+    audio.start();
     engine.start();
     return () => {
+      audio.dispose();
       window.clearInterval(timer);
       engine.stop();
       renderer.dispose();
@@ -207,6 +215,15 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     <div className={css.screen}>
       <div className={css.bar}>
         <button onClick={togglePause} data-testid="race-pause">{paused ? '再開' : '一時停止'}</button>
+        <button
+          aria-pressed={!muted}
+          onClick={() => {
+            audio.setMuted(!muted);
+            setMuted(!muted);
+          }}
+        >
+          {muted ? '音: オフ' : '音: オン'}
+        </button>
         {raceRequest?.mode !== 'career' && <button onClick={() => go('setup')}>レースをやめる</button>}
         {raceRequest?.title && <span>{raceRequest.title}</span>}
         {CAMERA_MODES.slice(0, 6).map((m, i) => (

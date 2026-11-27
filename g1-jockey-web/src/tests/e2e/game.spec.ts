@@ -75,7 +75,7 @@ for (const vp of [
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'desktop', width: 1440, height: 900 },
 ]) {
-  test(`screens fit at ${vp.name} size (no horizontal overflow)`, async ({ page }, info) => {
+  test(`screens fit at ${vp.name} size (no horizontal overflow) @compat`, async ({ page }, info) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width: vp.width, height: vp.height });
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

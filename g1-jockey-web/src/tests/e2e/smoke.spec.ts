@@ -13,7 +13,7 @@ async function openDev(page: Page) {
 }
 
 test.describe('dev view', () => {
-  test('plan comparison: loads data, runs solo simulations and reacts to input', async ({ page }) => {
+  test('plan comparison: loads data, runs solo simulations and reacts to input @compat', async ({ page }) => {
     const errors = collectErrors(page);
     await openDev(page);
     await expect(page.getByRole('heading', { name: 'G1 JOCKEY WEB' })).toBeVisible();
@@ -31,7 +31,7 @@ test.describe('dev view', () => {
     expect(errors).toEqual([]);
   });
 
-  test('ride test: runs in real time and responds to keyboard and touch buttons', async ({ page }) => {
+  test('ride test: runs in real time and responds to keyboard and touch buttons @compat', async ({ page }) => {
     const errors = collectErrors(page);
     await openDev(page);
     await page.getByRole('tab', { name: '単走テスト' }).click();

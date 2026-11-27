@@ -75,6 +75,22 @@ describe('Phase 5: a full race from gate to result', () => {
     expect(replay.states).toEqual(run.race.states);
   });
 
+  it('replays exactly across several seeds, distances and riding styles (§14 再現性)', () => {
+    const cases: [string, number, ScriptOptions][] = [
+      ['rp-1', 1200, { restrain: 0.5, kickAt: 300, strokePhaseError: 0.2 }],
+      ['rp-2', 1400, { restrain: 0, kickAt: 800, strokePhaseError: null, whipEvery: 0.5, whipWithin: 400 }],
+      ['rp-3', 1000, { restrain: 0.2, kickAt: 400, strokePhaseError: 0, correctHang: 1.5 }],
+    ];
+    for (const [seed, d, o] of cases) {
+      const live = play(spec(3, seed, d), o);
+      const rep = buildReplay({ spec: spec(3, seed, d), inputs: live.inputs }, repo);
+      const e = new GameEngine();
+      e.addSystem(rep);
+      while (!rep.isFinished && e.tick < 60 * 300) e.runTicks(60);
+      expect(rep.result()).toEqual(live.result);
+    }
+  }, 60_000);
+
   it('a spectated race (no player) is fully reproducible from its spec alone', () => {
     const go = () => {
       const r = buildRace(spec(-1, 'spectate', 1200), repo);

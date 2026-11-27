@@ -14,6 +14,8 @@ export default defineConfig({
   test: {
     include: ['src/tests/**/*.test.ts'],
     environment: 'node',
+    // Simulation tests run whole 18-horse races; under CI load the 5 s default is too tight.
+    testTimeout: 30_000,
     reporters: ['default'],
   },
 });

@@ -5,7 +5,7 @@ import { CAREER_VERSION } from '../../career/CareerWorld';
 import { MigrationError, migrate } from '../../save/MigrationManager';
 import { SaveError, SaveManager } from '../../save/SaveManager';
 import { checksum } from '../../save/SaveSchema';
-import { newCareer } from '../helpers/career';
+import { careerCtx, newCareer } from '../helpers/career';
 
 const fresh = () => new SaveManager(new IDBFactory());
 
@@ -49,6 +49,28 @@ describe('SaveManager (IndexedDB)', () => {
     await expect(sm.load('x')).rejects.toThrow(SaveError);
     await expect(sm.save('y', broken as never)).rejects.toThrow(/invalid career/);
   });
+
+  it('a whole simulated season saves and loads unchanged, and the loaded career plays on identically', async () => {
+    const sm = fresh();
+    const a = newCareer('season');
+    for (let w = 0; w < 52; w++) {
+      for (const o of a.state.offers) a.respond(o.raceId, true);
+      for (const p of a.pendingRides()) a.quickPlayerRace(p.race.id);
+      a.advanceWeek();
+    }
+    await sm.save('season', a.state);
+    const loaded = (await sm.load('season'))!.career;
+    expect(loaded).toEqual(JSON.parse(JSON.stringify(a.state)));
+    const b = new (a.constructor as typeof import('../../career/CareerManager').CareerManager)(loaded, careerCtx('season'));
+    for (const cm of [a, b]) {
+      for (let w = 0; w < 4; w++) {
+        for (const o of cm.state.offers) cm.respond(o.raceId, true);
+        for (const p of cm.pendingRides()) cm.quickPlayerRace(p.race.id);
+        cm.advanceWeek();
+      }
+    }
+    expect(JSON.parse(JSON.stringify(b.state))).toEqual(JSON.parse(JSON.stringify(a.state)));
+  }, 30_000);
 
   it('deletes a slot and its backup', async () => {
     const sm = fresh();

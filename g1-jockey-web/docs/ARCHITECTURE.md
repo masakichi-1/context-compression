@@ -53,10 +53,10 @@ config ← core ← horse ← physics ← controller ← simulation
 | `ui/DevTools/` | 開発用 | 3Dレース、18頭レース（2D）、単走テスト、物理プラン比較（ゲーム画面ではない） |
 | `controller/` | **実装済 (Phase 2)** | PlayerController, ReinsController, WhipController, RhythmController, BalanceController, InputMapper |
 | `jockey/` | **実装済** | JockeySkills, JockeyEntity, RidingEvaluation（騎乗評価）, JockeyExperience（技術の成長, Phase 6） |
-| `graphics/` | **実装済 (Phase 4)** | Renderer3D（RaceScene + WebGL）, SceneManager, HorseRenderer, JockeyRenderer, AnimationController, CameraController, LightingManager, AssetManager。モデルは仮（docs/GRAPHICS_SPEC.md） |
+| `graphics/` | **実装済 (Phase 4, 7)** | Renderer3D（RaceScene + WebGL）, SceneManager, HorseRenderer, HorseInstancer（全馬をインスタンス描画, Phase 7）, JockeyRenderer, AnimationController, CameraController, LightingManager, AssetManager。モデルは仮（docs/GRAPHICS_SPEC.md） |
 | `camera/` | **実装済 (Phase 4)** | CameraModes（7モード）, JockeyPOV, ChaseCamera, BroadcastCamera, CameraTransition |
 | `ui/` | **実装済 (Phase 5, 6)** | TitleScreen, RaceScreen（設定・レース・操作）, HUD, ResultScreen（結果・評価・キャリアへの影響・リプレイ）, CareerScreen（開始・続きから・ダッシュボード）, appStore（Zustand）。HorseScreen / SettingsScreen は独立画面にせず、馬の情報は依頼カード、設定はレース設定画面に統合 |
-| `audio/` | 未着手 | 仕様書のロードマップに独立Phaseなし。Phase 7 で検討 |
+| `audio/` | **実装済 (Phase 7)** | AudioManager（Web Audio、合成音）, HorseSounds（完歩に同期した蹄音）, CrowdSounds（直線で高まる歓声）, RaceSounds（純粋ロジック）。音声ファイルは不要 |
 | `career/` | **実装済 (Phase 6)** | CareerManager, CareerWorld, CalendarManager, RaceEntryManager, RideOfferManager, TrainerRelations, OwnerRelations, RivalManager, AchievementManager, CareerProgression, QuickRaceModel（docs/CAREER_SPEC.md） |
 | `save/` | **実装済 (Phase 6)** | SaveManager（IndexedDB）, SaveSchema（Zod・チェックサム）, MigrationManager, BackupManager |
 

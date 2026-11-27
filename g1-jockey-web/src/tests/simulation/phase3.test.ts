@@ -116,7 +116,7 @@ describe('Phase 3: different races unfold differently', () => {
     const a = RaceManager.run(setup('p3-det'));
     const b = RaceManager.run(setup('p3-det'));
     expect(a).toEqual(b);
-  });
+  }, 30_000);
 });
 
 describe('Phase 3: the rider decides the result (spec §0)', () => {
