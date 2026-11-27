@@ -55,8 +55,11 @@ test.describe('dev view', () => {
   });
 
   test('3D race: WebGL renders the race, cameras switch, controls work', async ({ page }, info) => {
+    // Headless Chromium has no GPU: WebGL runs in software, so frames and screenshots are slow.
+    test.setTimeout(120_000);
     const errors = collectErrors(page);
     await page.goto('/');
+    await page.getByLabel('画質').selectOption('low');
     await page.getByTestId('race3d-start').click();
     const hud = page.getByTestId('race3d-hud');
     await expect(hud).toContainText('番手', { timeout: 15_000 });
@@ -66,8 +69,10 @@ test.describe('dev view', () => {
     for (const key of ['1', '2', '3', '4', '5', '6', '7']) {
       await page.keyboard.press(key);
       await page.waitForTimeout(900);
+      const t0 = Date.now();
       const png = await canvas.screenshot();
       shots.push(png.length);
+      console.log(`camera ${key}: screenshot ${png.length} bytes in ${Date.now() - t0} ms`);
       if (key === '2' || key === '5') await canvas.screenshot({ path: info.outputPath(`race3d-cam${key}.png`) });
     }
     // A blank or single-colour canvas compresses to a tiny PNG; a rendered scene does not.
@@ -78,6 +83,7 @@ test.describe('dev view', () => {
     await page.waitForTimeout(500);
     await page.keyboard.up('ArrowUp');
     await expect(page.getByTestId('race3d-perf')).toContainText('fps');
+    console.log('perf readout:', await page.getByTestId('race3d-perf').textContent());
     expect(errors.filter((e) => !/GPU stall|GL Driver Message|WebGL/i.test(e))).toEqual([]);
   });
 

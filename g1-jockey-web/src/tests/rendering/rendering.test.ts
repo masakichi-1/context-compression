@@ -205,6 +205,26 @@ describe('Phase 4: simulation ⇄ rendering sync', () => {
     scene.dispose();
   });
 
+  it('every rig faces the way its horse is actually moving', () => {
+    const { race, engine, scene } = build();
+    for (const ticks of [300, 1200, 2400]) {
+      engine.runTicks(ticks);
+      scene.update(1, 1 / 60);
+      scene.rigs.forEach((rig, i) => {
+        const s = race.states[i]!;
+        if (race.runners[i]!.finished || s.speed < 5) return;
+        rig.root.updateMatrixWorld(true);
+        const fwd = { x: Math.cos(rig.root.rotation.y), z: -Math.sin(rig.root.rotation.y) };
+        const v = Math.hypot(s.velocity.x, s.velocity.z);
+        expect((fwd.x * s.velocity.x + fwd.z * s.velocity.z) / v).toBeGreaterThan(0.95);
+        // and the head is in front of the body in world space
+        const head = rig.head.getWorldPosition(rig.head.position.clone());
+        expect((head.x - s.position.x) * fwd.x + (head.z - s.position.z) * fwd.z).toBeGreaterThan(1);
+      });
+    }
+    scene.dispose();
+  });
+
   it('leg animation advances with the simulated stride and stops for a standing horse', () => {
     const { engine, scene } = build();
     scene.update(1, 1 / 60);

@@ -85,7 +85,8 @@ export function broadcastPose(c: CameraContext): CameraPose {
   const out = c.outwardAtFocus;
   const pos = add(add(c.groupCentre, out, 120), { x: 0, y: 18, z: 0 });
   const dist = Math.hypot(pos.x - c.groupCentre.x, pos.z - c.groupCentre.z);
-  const fov = Math.max(12, Math.min(40, (2 * Math.atan(30 / dist) * 180) / Math.PI));
+  // Frame roughly 36 m of track across the view (a long-lens TV shot of the leading group).
+  const fov = Math.max(10, Math.min(35, (2 * Math.atan(18 / dist) * 180) / Math.PI));
   return { position: pos, target: add(c.groupCentre, { x: 0, y: 1.2, z: 0 }), fov };
 }
 
