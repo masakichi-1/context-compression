@@ -1,12 +1,14 @@
 {
   "horses": [
-    "horses/sample-horses.json"
+    "horses/sample-horses.json",
+    "horses/sample-field.json"
   ],
   "courses": [
     "courses/sample-toto-turf.json",
     "courses/sample-nishihama-dirt.json"
   ],
   "jockeys": [
-    "jockeys/sample-jockeys.json"
+    "jockeys/sample-jockeys.json",
+    "jockeys/sample-ai-jockeys.json"
   ]
 }

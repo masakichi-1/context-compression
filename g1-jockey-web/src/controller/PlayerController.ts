@@ -127,7 +127,8 @@ export class PlayerController {
     // 気力: a tiring horse starts to ease off; guts resist, the whip restores it briefly.
     const tiredWill = 1 - c.tiredWillLoss * state.fatigue * (1 - c.gutsWillRelief * this.gutsN);
     const sulk = c.whipSulk * Math.max(0, this.whip.habituation - c.whipResentThreshold);
-    this.willingness = Math.max(0.7, Math.min(1, tiredWill + c.whipWill * this.whip.boost) - sulk);
+    const duel = ctx.duel ? c.duelGuts * (2 * this.gutsN - 1) : 0;
+    this.willingness = Math.max(0.7, Math.min(1, tiredWill + c.whipWill * this.whip.boost + duel) - sulk);
     const effort = clamp01((own + (request - own) * control) * this.willingness);
 
     // --- steering: rein vs モタれ, whip swerve, jinking when out of control ---

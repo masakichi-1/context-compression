@@ -43,16 +43,16 @@ config ← core ← horse ← physics ← controller ← simulation
 | ディレクトリ | 状態 | 内容 |
 |---|---|---|
 | `core/` | **実装済 (Phase 0)** | GameEngine, GameClock, FixedTimeStep, EventBus, RandomGenerator, GameConfig, Types |
-| `config/` | 一部実装 | PhysicsConfig, RidingConfig, PerformanceConfig（DifficultyConfig は未着手） |
-| `physics/` | **実装済 (Phase 1)** | HorseProfile, GaitModel, StaminaModel, FatigueModel, TurningModel, TerrainModel, HorsePhysics。ContactModel / DraftingModel は Phase 3（他馬が必要） |
-| `racing/` | 一部実装 | TrackGeometry, RaceCourse。RaceManager 等は Phase 3/5 |
+| `config/` | 一部実装 | PhysicsConfig, RidingConfig, RaceConfig, PerformanceConfig（DifficultyConfig は未着手） |
+| `physics/` | **実装済 (Phase 1, 3)** | HorseProfile, GaitModel, StaminaModel, FatigueModel, TurningModel, TerrainModel, HorsePhysics, ContactModel, DraftingModel |
+| `racing/` | **実装済 (Phase 3)** | TrackGeometry, RaceCourse, RaceManager, PackFormation, OvertakingSystem, FinishJudge, RaceResult（RacePosition は RaceManager の順位計算に統合） |
+| `ai/` | **実装済 (Phase 3)** | JockeyAI, PerceptionSystem, PersonalityModel, TacticalPlanner, PathPlanner, DecisionEngine。RivalrySystem は Phase 6、HorseAI は `horse/HorseTemperament` が担う |
 | `horse/` | 一部実装 | HorseAttributes, HorseEntity, **HorseTemperament（折り合い・掛かり・ソラ, Phase 2）**, **HandFeel（手応え, Phase 2）**。Condition/Development は Phase 6 |
 | `data/` | 一部実装 | Validation（Zod）, DataRepository（馬・コース・騎手） |
 | `simulation/` | 一部実装 | SoloRun（物理単走）, RiddenRun（騎手付き単走, Phase 2）。レース管理ではない |
-| `ui/DevTools/` | 開発用 | 物理プラン比較・リアルタイム騎乗テスト（2Dデバッグ表示。ゲーム画面ではない） |
+| `ui/DevTools/` | 開発用 | 18頭レース（騎乗・観戦）、単走テスト、物理プラン比較（2Dデバッグ表示。ゲーム画面ではない） |
 | `controller/` | **実装済 (Phase 2)** | PlayerController, ReinsController, WhipController, RhythmController, BalanceController, InputMapper |
 | `jockey/` | 一部実装 | JockeySkills, JockeyEntity（データ型）。JockeyExperience / RidingEvaluation は Phase 5/6 |
-| `ai/` | 未着手 | Phase 3 |
 | `graphics/`, `camera/` | 未着手 | Phase 4 |
 | `ui/HUD` 他, `audio/` | 未着手 | Phase 5 |
 | `career/`, `save/` | 未着手 | Phase 6 |

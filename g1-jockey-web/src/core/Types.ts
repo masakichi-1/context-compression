@@ -112,6 +112,12 @@ export interface HorseMotorCommand {
    * a little more top speed (never above its fresh vMax). Phase 2.
    */
   drive?: number;
+  /**
+   * External speed limit (m/s) from the race: e.g. a horse directly ahead with
+   * no room to pass. The horse checks (decelerates harder than normal easing
+   * if needed) instead of running into it. Phase 3.
+   */
+  speedLimit?: number;
 }
 
 /**
@@ -158,6 +164,10 @@ export interface RaceContext {
   gapBehind: number;
   /** Stimulation from horses around (0 = alone, 1 = boxed in a hot pace). */
   pacePressure: number;
+  /** A horse directly ahead gives cover (壁), which helps a keen horse settle. */
+  hasCover?: boolean;
+  /** Head-to-head with a horse alongside in the closing stages (競り合い). */
+  duel?: boolean;
 }
 
 export const SOLO_RACE_CONTEXT = (elapsed: number): RaceContext => ({

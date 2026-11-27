@@ -71,3 +71,22 @@ rr.sort((a, b) => a - b);
 const rmed = rr[Math.floor(runs / 2)]!;
 const rPer = (rmed / rticks) * 1000;
 console.log(`\nwith rider layer: ${rPer.toFixed(1)} µs per 18-horse tick → ${((rPer / 16667) * 100).toFixed(2)}% of a 60 Hz frame`);
+
+// --- full Phase 3 race: 18 horses, AI jockeys, pack, contact ---
+import fieldRaw from '../public/data/horses/sample-field.json';
+import aiRaw from '../public/data/jockeys/sample-ai-jockeys.json';
+import { RaceManager } from '../src/racing/RaceManager';
+const fieldH = (fieldRaw as unknown[]).map(parseHorse);
+const fieldJ = (aiRaw as unknown[]).map(parseJockey);
+const raceTimes: number[] = [];
+let raceSim = 0;
+for (let r = 0; r < runs; r++) {
+  const t0 = performance.now();
+  const res = RaceManager.run({ course: parseCourse(toto), distance: 2000, going: 'firm', seed: `bench-${r}`, entries: fieldH.map((horse, i) => ({ horse, jockey: fieldJ[i]! })) });
+  raceTimes.push(performance.now() - t0);
+  raceSim = res.simulatedSeconds;
+}
+raceTimes.sort((a, b) => a - b);
+const raceMed = raceTimes[Math.floor(runs / 2)]!;
+const racePerTick = (raceMed / (raceSim * 60)) * 1000;
+console.log(`\nfull race with AI: ${raceMed.toFixed(0)} ms for ${raceSim.toFixed(0)} s → ${racePerTick.toFixed(0)} µs per tick → ${((racePerTick / 16667) * 100).toFixed(2)}% of a 60 Hz frame`);

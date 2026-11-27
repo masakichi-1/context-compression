@@ -12,6 +12,8 @@ export interface PhysicsConfig {
   topSpeedRange: number;
   /** condition (0..1, 0.5 = normal) scales vMax by 1 + conditionSpeedEffect * (condition - 0.5) */
   conditionSpeedEffect: number;
+  /** condition scales the reserve by 1 + conditionReserveEffect * (condition - 0.5). */
+  conditionReserveEffect: number;
   /** Gallop entry speed and stride/frequency there. */
   gallopMinSpeed: number;
   gallopMinFrequency: number;
@@ -35,6 +37,8 @@ export interface PhysicsConfig {
   driveCapLift: number;
   /** Max natural deceleration (m/s²). */
   maxDeceleration: number;
+  /** Max deceleration when checked by a horse ahead (m/s²). */
+  maxCheckDeceleration: number;
 
   // --- stamina (critical-speed model) ---
   /**
@@ -116,7 +120,8 @@ export const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
 
   topSpeedBase: 16.4,
   topSpeedRange: 3.0,
-  conditionSpeedEffect: 0.04,
+  conditionSpeedEffect: 0.06,
+  conditionReserveEffect: 0.1,
   gallopMinSpeed: 9,
   gallopMinFrequency: 1.95,
   topStrideLength: 7.2,
@@ -132,6 +137,7 @@ export const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
   speedResponseTau: 0.8,
   driveCapLift: 0.03,
   maxDeceleration: 1.6,
+  maxCheckDeceleration: 3.5,
 
   criticalSpeedBase: 13.2,
   criticalSpeedEndurance: 1.4,

@@ -13,7 +13,9 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
     "sim:solo": "vite-node scripts/soloReport.ts",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "check": "npm run typecheck && npm run test && npm run build",
+    "sim:balance": "vite-node scripts/raceBalance.ts",
+    "bench": "vite-node scripts/benchPhysics.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

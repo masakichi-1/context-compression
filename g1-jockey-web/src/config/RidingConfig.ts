@@ -39,6 +39,8 @@ export interface RidingConfig {
   /** Rein-tension change rate (1/s) treated as fully jerky. */
   jerkScale: number;
   naturalCalming: number;
+  /** Arousal multiplier when the horse has cover (a horse directly ahead). */
+  coverCalming: number;
   /** Metabolic multiplier added at full 掛かり (applied as k^kakariCostPower). */
   kakariCost: number;
   kakariCostPower: number;
@@ -66,6 +68,8 @@ export interface RidingConfig {
   whipWill: number;
   /** Willingness lost per unit of whip habituation above whipResentThreshold (horse sulks). */
   whipSulk: number;
+  /** Willingness change in a duel: + for a gutsy horse, − for a faint-hearted one (× (2·guts − 1)). */
+  duelGuts: number;
 
   // --- whip ---
   whipBoost: number;
@@ -132,6 +136,7 @@ export const DEFAULT_RIDING_CONFIG: RidingConfig = {
   fightRate: 0.5,
   jerkScale: 4,
   naturalCalming: 0.04,
+  coverCalming: 0.5,
   kakariCost: 0.4,
   kakariCostPower: 1.5,
 
@@ -148,6 +153,7 @@ export const DEFAULT_RIDING_CONFIG: RidingConfig = {
   gutsWillRelief: 0.6,
   whipWill: 0.6,
   whipSulk: 0.25,
+  duelGuts: 0.05,
 
   whipBoost: 0.5,
   showWhipBoost: 0.12,

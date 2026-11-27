@@ -4,6 +4,7 @@ import { DataRepository } from '../../data/DataRepository';
 import { RidingPlans, runSolo, type SoloRunResult } from '../../simulation/SoloRun';
 import { useLabStore, type LabPlan } from './labStore';
 import css from './PhysicsLab.module.css';
+import { RaceTest } from './RaceTest';
 import { RideTest } from './RideTest';
 
 const GOINGS: Going[] = ['firm', 'good', 'yielding', 'soft'];
@@ -20,7 +21,7 @@ const fmtTime = (t: number) =>
 export function PhysicsLab() {
   const [repo, setRepo] = useState<DataRepository | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'ride' | 'plans'>('ride');
+  const [tab, setTab] = useState<'race' | 'ride' | 'plans'>('race');
   const st = useLabStore();
 
   useEffect(() => {
@@ -49,9 +50,9 @@ export function PhysicsLab() {
   return (
     <main className={css.page}>
       <h1 className={css.title}>G1 JOCKEY WEB</h1>
-      <p className={css.sub}>開発用ビュー（Phase 2：騎手操作の単走テスト）</p>
+      <p className={css.sub}>開発用ビュー（Phase 3：18頭レース・AI騎手）</p>
       <div className={css.notice} role="note">
-        開発用ツールです。対戦相手・AI騎手（Phase 3）、3D描画（Phase 4）、HUD・レース画面（Phase 5）、キャリア（Phase 6）は未実装です。
+        開発用ツール（2Dデバッグ表示）です。3D描画（Phase 4）、本番のHUD・レース画面（Phase 5）、キャリア（Phase 6）は未実装です。
         馬・コース・騎手は開発用サンプルデータ（架空）です。
       </div>
       {error && <p className={css.error} role="alert">データ読み込みエラー: {error}</p>}
@@ -96,9 +97,11 @@ export function PhysicsLab() {
           </div>
           </details>
           <div className={css.tabs} role="tablist">
-            <button role="tab" aria-selected={tab === 'ride'} className={css.btn} onClick={() => setTab('ride')}>騎乗テスト</button>
+            <button role="tab" aria-selected={tab === 'race'} className={css.btn} onClick={() => setTab('race')}>18頭レース</button>
+            <button role="tab" aria-selected={tab === 'ride'} className={css.btn} onClick={() => setTab('ride')}>単走テスト</button>
             <button role="tab" aria-selected={tab === 'plans'} className={css.btn} onClick={() => setTab('plans')}>物理プラン比較（騎手なし）</button>
           </div>
+          {tab === 'race' && <RaceTest repo={repo} courseId={st.courseId} distance={st.distance} going={st.going} />}
           {tab === 'ride' && (
             <RideTest repo={repo} horseId={st.horseId} courseId={st.courseId} distance={st.distance} going={st.going} />
           )}

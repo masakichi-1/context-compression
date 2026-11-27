@@ -50,6 +50,9 @@ export const jockeySchema = z.object({
     rhythm: ability,
     perception: ability,
   }),
+  style: z
+    .object({ aggression: ability, railPreference: ability, patience: ability, riskTolerance: ability })
+    .optional(),
 }) satisfies z.ZodType<JockeyData>;
 
 const segment = z.discriminatedUnion('type', [

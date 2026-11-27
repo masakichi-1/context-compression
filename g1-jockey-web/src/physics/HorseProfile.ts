@@ -47,7 +47,9 @@ export function deriveProfile(horse: HorseData, day: HorseRaceDay, cfg: PhysicsC
       vMax - cfg.criticalSpeedMinMargin,
       cfg.criticalSpeedBase + cfg.criticalSpeedEndurance * enduranceN + cfg.criticalSpeedTopShare * (vMax - cfg.topSpeedBase),
     ),
-    reserve: cfg.reserveBase + cfg.reserveEndurance * enduranceN + cfg.reserveBurst * n(a.burst) + cfg.reserveSpeed * n(a.speed),
+    reserve:
+      (cfg.reserveBase + cfg.reserveEndurance * enduranceN + cfg.reserveBurst * n(a.burst) + cfg.reserveSpeed * n(a.speed)) *
+      (1 + cfg.conditionReserveEffect * (condition - 0.5)),
     baseDrain: cfg.baseDrain * (1.25 - cfg.baseDrainEnduranceRelief * enduranceN),
     speedN: n(a.speed),
     burstN: n(a.burst),

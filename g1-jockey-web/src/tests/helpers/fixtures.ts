@@ -55,3 +55,9 @@ import type { JockeyData } from '../../jockey/JockeyEntity';
 export const SAMPLE_JOCKEYS: JockeyData[] = (jockeysRaw as unknown[]).map(parseJockey);
 export const ROOKIE = SAMPLE_JOCKEYS.find((j) => j.id === 'sample-rookie')!;
 export const VETERAN = SAMPLE_JOCKEYS.find((j) => j.id === 'sample-veteran')!;
+
+import fieldRaw from '../../../public/data/horses/sample-field.json';
+import aiJockeysRaw from '../../../public/data/jockeys/sample-ai-jockeys.json';
+export const FIELD: HorseData[] = (fieldRaw as unknown[]).map(parseHorse);
+export const AI_JOCKEYS: JockeyData[] = (aiJockeysRaw as unknown[]).map(parseJockey);
+export const fieldEntries = () => FIELD.map((horse, i) => ({ horse, jockey: AI_JOCKEYS[i]! }));

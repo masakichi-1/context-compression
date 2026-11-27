@@ -69,10 +69,13 @@ export class HorseMind {
     const c = this.cfg;
     const K = this.kakari;
     const early = Math.max(0, Math.min(1, m.remainingFraction));
+    // Cover (a horse directly ahead) calms everything except the rider's own pushing.
+    const cover = m.ctx.hasCover ? c.coverCalming : 1;
     const arousal =
-      Math.exp(-m.ctx.elapsed / c.startExcitementTau) +
-      m.ctx.pacePressure +
-      c.paceArousal * Math.max(0, m.speedOverCS - c.paceComfort) * early +
+      cover *
+        (Math.exp(-m.ctx.elapsed / c.startExcitementTau) +
+          m.ctx.pacePressure +
+          c.paceArousal * Math.max(0, m.speedOverCS - c.paceComfort) * early) +
       c.pushArousal * m.push * early;
     const settle = c.settleRate * m.gentle * (0.4 + 0.6 * m.restraintSkillN) * (0.5 + 0.5 * this.handlingN);
     const dK =

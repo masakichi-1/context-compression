@@ -124,7 +124,9 @@ export class HorsePhysics {
 
     // --- longitudinal ---
     const v = state.speed;
-    const target = effort * cap;
+    const limit = cmd.speedLimit !== undefined && Number.isFinite(cmd.speedLimit) ? Math.max(0, cmd.speedLimit) : Infinity;
+    const checked = limit < effort * cap;
+    const target = checked ? limit : effort * cap;
     const highSpeed = Math.min(1, v / p.vMax);
     const falloff = cfg.accelHighSpeedFalloff * (1 - cfg.burstFalloffRelief * p.burstN);
     const availableAccel =
@@ -135,10 +137,10 @@ export class HorsePhysics {
         (1 + boost) -
       slopeAccelPenalty(sample.grade, p, cfg);
     const desired = (target - v) / cfg.speedResponseTau;
+    const maxDecel = checked ? cfg.maxCheckDeceleration : cfg.maxDeceleration;
     let accel: number;
     if (desired >= 0) accel = Math.min(desired, availableAccel);
-    else accel = Math.max(desired, -cfg.maxDeceleration);
-    accel = Math.max(accel, -cfg.maxDeceleration);
+    else accel = Math.max(desired, -maxDecel);
     const newSpeed = Math.max(0, v + accel * dt);
     const realAccel = (newSpeed - v) / dt;
 

@@ -1,0 +1,704 @@
+[
+  {
+    "id": "sample-field-01",
+    "name": "サンプルアオバ",
+    "sex": "colt",
+    "age": 3,
+    "coat": "black",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 67,
+      "acceleration": 72,
+      "endurance": 58,
+      "burst": 64,
+      "power": 70,
+      "guts": 61,
+      "handling": 77,
+      "balance": 63,
+      "temperament": 84,
+      "pitchAptitude": 28,
+      "strideAptitude": 56,
+      "fatigueResistance": 67
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 81,
+        "dirt": 49
+      },
+      "heavyGoing": 68,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "front"
+    },
+    "lateralBias": -0.19,
+    "quirks": {
+      "idling": 45,
+      "whipResponse": 74
+    }
+  },
+  {
+    "id": "sample-field-02",
+    "name": "サンプルハヤテ",
+    "sex": "gelding",
+    "age": 3,
+    "coat": "black",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 61,
+      "acceleration": 65,
+      "endurance": 67,
+      "burst": 58,
+      "power": 52,
+      "guts": 58,
+      "handling": 53,
+      "balance": 57,
+      "temperament": 26,
+      "pitchAptitude": 40,
+      "strideAptitude": 38,
+      "fatigueResistance": 63
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 84,
+        "dirt": 59
+      },
+      "heavyGoing": 43,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "front"
+    },
+    "lateralBias": -0.24,
+    "quirks": {
+      "idling": 18,
+      "whipResponse": 36
+    }
+  },
+  {
+    "id": "sample-field-03",
+    "name": "サンプルシラユキ",
+    "sex": "filly",
+    "age": 4,
+    "coat": "bay",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 55,
+      "acceleration": 60,
+      "endurance": 52,
+      "burst": 56,
+      "power": 48,
+      "guts": 65,
+      "handling": 58,
+      "balance": 63,
+      "temperament": 52,
+      "pitchAptitude": 29,
+      "strideAptitude": 60,
+      "fatigueResistance": 47
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 86,
+        "dirt": 63
+      },
+      "heavyGoing": 58,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "front"
+    },
+    "lateralBias": 0.04,
+    "quirks": {
+      "idling": 41,
+      "whipResponse": 47
+    }
+  },
+  {
+    "id": "sample-field-04",
+    "name": "サンプルミナモ",
+    "sex": "colt",
+    "age": 4,
+    "coat": "chestnut",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 67,
+      "acceleration": 61,
+      "endurance": 58,
+      "burst": 66,
+      "power": 69,
+      "guts": 53,
+      "handling": 77,
+      "balance": 60,
+      "temperament": 44,
+      "pitchAptitude": 43,
+      "strideAptitude": 52,
+      "fatigueResistance": 68
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 83,
+        "dirt": 36
+      },
+      "heavyGoing": 78,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "stalker"
+    },
+    "lateralBias": 0.11,
+    "quirks": {
+      "idling": 64,
+      "whipResponse": 44
+    }
+  },
+  {
+    "id": "sample-field-05",
+    "name": "サンプルカザハナ",
+    "sex": "gelding",
+    "age": 5,
+    "coat": "black",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 68,
+      "acceleration": 65,
+      "endurance": 69,
+      "burst": 57,
+      "power": 70,
+      "guts": 72,
+      "handling": 57,
+      "balance": 67,
+      "temperament": 21,
+      "pitchAptitude": 46,
+      "strideAptitude": 28,
+      "fatigueResistance": 59
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 72,
+        "dirt": 57
+      },
+      "heavyGoing": 46,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "stalker"
+    },
+    "lateralBias": 0.18,
+    "quirks": {
+      "idling": 20,
+      "whipResponse": 62
+    }
+  },
+  {
+    "id": "sample-field-06",
+    "name": "サンプルトキワ",
+    "sex": "colt",
+    "age": 3,
+    "coat": "grey",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 56,
+      "acceleration": 67,
+      "endurance": 61,
+      "burst": 62,
+      "power": 50,
+      "guts": 72,
+      "handling": 54,
+      "balance": 60,
+      "temperament": 73,
+      "pitchAptitude": 58,
+      "strideAptitude": 30,
+      "fatigueResistance": 50
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 69,
+        "dirt": 52
+      },
+      "heavyGoing": 68,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "stalker"
+    },
+    "lateralBias": -0.18,
+    "quirks": {
+      "idling": 59,
+      "whipResponse": 61
+    }
+  },
+  {
+    "id": "sample-field-07",
+    "name": "サンプルツバメ",
+    "sex": "colt",
+    "age": 6,
+    "coat": "black",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 53,
+      "acceleration": 55,
+      "endurance": 61,
+      "burst": 52,
+      "power": 53,
+      "guts": 47,
+      "handling": 53,
+      "balance": 66,
+      "temperament": 25,
+      "pitchAptitude": 35,
+      "strideAptitude": 47,
+      "fatigueResistance": 50
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 80,
+        "dirt": 65
+      },
+      "heavyGoing": 40,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "stalker"
+    },
+    "lateralBias": -0.02,
+    "quirks": {
+      "idling": 34,
+      "whipResponse": 71
+    }
+  },
+  {
+    "id": "sample-field-08",
+    "name": "サンプルホムラ",
+    "sex": "colt",
+    "age": 3,
+    "coat": "black",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 57,
+      "acceleration": 55,
+      "endurance": 60,
+      "burst": 57,
+      "power": 48,
+      "guts": 79,
+      "handling": 43,
+      "balance": 52,
+      "temperament": 24,
+      "pitchAptitude": 49,
+      "strideAptitude": 26,
+      "fatigueResistance": 47
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 66,
+        "dirt": 65
+      },
+      "heavyGoing": 74,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "stalker"
+    },
+    "lateralBias": 0.31,
+    "quirks": {
+      "idling": 31,
+      "whipResponse": 42
+    }
+  },
+  {
+    "id": "sample-field-09",
+    "name": "サンプルイナズマ",
+    "sex": "filly",
+    "age": 3,
+    "coat": "grey",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 65,
+      "acceleration": 64,
+      "endurance": 69,
+      "burst": 74,
+      "power": 69,
+      "guts": 69,
+      "handling": 63,
+      "balance": 75,
+      "temperament": 81,
+      "pitchAptitude": 28,
+      "strideAptitude": 29,
+      "fatigueResistance": 59
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 69,
+        "dirt": 61
+      },
+      "heavyGoing": 42,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "midpack"
+    },
+    "lateralBias": -0.07,
+    "quirks": {
+      "idling": 65,
+      "whipResponse": 74
+    }
+  },
+  {
+    "id": "sample-field-10",
+    "name": "サンプルコハク",
+    "sex": "gelding",
+    "age": 6,
+    "coat": "dark bay",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 57,
+      "acceleration": 64,
+      "endurance": 60,
+      "burst": 64,
+      "power": 58,
+      "guts": 47,
+      "handling": 52,
+      "balance": 67,
+      "temperament": 59,
+      "pitchAptitude": 38,
+      "strideAptitude": 63,
+      "fatigueResistance": 50
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 71,
+        "dirt": 48
+      },
+      "heavyGoing": 64,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "midpack"
+    },
+    "lateralBias": 0.01,
+    "quirks": {
+      "idling": 34,
+      "whipResponse": 50
+    }
+  },
+  {
+    "id": "sample-field-11",
+    "name": "サンプルサクヤ",
+    "sex": "filly",
+    "age": 3,
+    "coat": "chestnut",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 67,
+      "acceleration": 65,
+      "endurance": 69,
+      "burst": 62,
+      "power": 63,
+      "guts": 72,
+      "handling": 45,
+      "balance": 59,
+      "temperament": 52,
+      "pitchAptitude": 25,
+      "strideAptitude": 26,
+      "fatigueResistance": 57
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 79,
+        "dirt": 38
+      },
+      "heavyGoing": 67,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "midpack"
+    },
+    "lateralBias": -0.1,
+    "quirks": {
+      "idling": 26,
+      "whipResponse": 49
+    }
+  },
+  {
+    "id": "sample-field-12",
+    "name": "サンプルナギサ",
+    "sex": "filly",
+    "age": 5,
+    "coat": "grey",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 59,
+      "acceleration": 53,
+      "endurance": 60,
+      "burst": 61,
+      "power": 64,
+      "guts": 65,
+      "handling": 53,
+      "balance": 61,
+      "temperament": 35,
+      "pitchAptitude": 56,
+      "strideAptitude": 42,
+      "fatigueResistance": 46
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 66,
+        "dirt": 59
+      },
+      "heavyGoing": 33,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "midpack"
+    },
+    "lateralBias": 0.26,
+    "quirks": {
+      "idling": 37,
+      "whipResponse": 65
+    }
+  },
+  {
+    "id": "sample-field-13",
+    "name": "サンプルヒバリ",
+    "sex": "filly",
+    "age": 5,
+    "coat": "grey",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 61,
+      "acceleration": 60,
+      "endurance": 51,
+      "burst": 56,
+      "power": 49,
+      "guts": 79,
+      "handling": 43,
+      "balance": 53,
+      "temperament": 80,
+      "pitchAptitude": 31,
+      "strideAptitude": 38,
+      "fatigueResistance": 43
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 85,
+        "dirt": 64
+      },
+      "heavyGoing": 47,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "midpack"
+    },
+    "lateralBias": -0.12,
+    "quirks": {
+      "idling": 13,
+      "whipResponse": 46
+    }
+  },
+  {
+    "id": "sample-field-14",
+    "name": "サンプルモミジ",
+    "sex": "colt",
+    "age": 3,
+    "coat": "black",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 60,
+      "acceleration": 58,
+      "endurance": 66,
+      "burst": 74,
+      "power": 63,
+      "guts": 46,
+      "handling": 68,
+      "balance": 68,
+      "temperament": 73,
+      "pitchAptitude": 48,
+      "strideAptitude": 64,
+      "fatigueResistance": 66
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 65,
+        "dirt": 63
+      },
+      "heavyGoing": 45,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "closer"
+    },
+    "lateralBias": -0.31,
+    "quirks": {
+      "idling": 54,
+      "whipResponse": 77
+    }
+  },
+  {
+    "id": "sample-field-15",
+    "name": "サンプルルリ",
+    "sex": "colt",
+    "age": 5,
+    "coat": "dark bay",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 57,
+      "acceleration": 57,
+      "endurance": 64,
+      "burst": 64,
+      "power": 67,
+      "guts": 66,
+      "handling": 43,
+      "balance": 53,
+      "temperament": 70,
+      "pitchAptitude": 27,
+      "strideAptitude": 53,
+      "fatigueResistance": 51
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 84,
+        "dirt": 35
+      },
+      "heavyGoing": 50,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "closer"
+    },
+    "lateralBias": -0.3,
+    "quirks": {
+      "idling": 65,
+      "whipResponse": 73
+    }
+  },
+  {
+    "id": "sample-field-16",
+    "name": "サンプルカスミ",
+    "sex": "gelding",
+    "age": 4,
+    "coat": "bay",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 58,
+      "acceleration": 59,
+      "endurance": 64,
+      "burst": 63,
+      "power": 55,
+      "guts": 46,
+      "handling": 67,
+      "balance": 60,
+      "temperament": 28,
+      "pitchAptitude": 69,
+      "strideAptitude": 65,
+      "fatigueResistance": 61
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 61,
+        "dirt": 69
+      },
+      "heavyGoing": 47,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "closer"
+    },
+    "lateralBias": -0.21,
+    "quirks": {
+      "idling": 57,
+      "whipResponse": 78
+    }
+  },
+  {
+    "id": "sample-field-17",
+    "name": "サンプルヤマブキ",
+    "sex": "colt",
+    "age": 4,
+    "coat": "black",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 57,
+      "acceleration": 60,
+      "endurance": 57,
+      "burst": 68,
+      "power": 60,
+      "guts": 52,
+      "handling": 44,
+      "balance": 54,
+      "temperament": 54,
+      "pitchAptitude": 62,
+      "strideAptitude": 34,
+      "fatigueResistance": 62
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 70,
+        "dirt": 42
+      },
+      "heavyGoing": 59,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "closer"
+    },
+    "lateralBias": -0.24,
+    "quirks": {
+      "idling": 32,
+      "whipResponse": 46
+    }
+  },
+  {
+    "id": "sample-field-18",
+    "name": "サンプルスバル",
+    "sex": "filly",
+    "age": 5,
+    "coat": "grey",
+    "dataStatus": "sample",
+    "abilities": {
+      "speed": 57,
+      "acceleration": 51,
+      "endurance": 59,
+      "burst": 60,
+      "power": 49,
+      "guts": 66,
+      "handling": 66,
+      "balance": 61,
+      "temperament": 78,
+      "pitchAptitude": 53,
+      "strideAptitude": 32,
+      "fatigueResistance": 44
+    },
+    "aptitudes": {
+      "surface": {
+        "turf": 62,
+        "dirt": 47
+      },
+      "heavyGoing": 64,
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
+      "runningStyle": "closer"
+    },
+    "lateralBias": 0.12,
+    "quirks": {
+      "idling": 41,
+      "whipResponse": 58
+    }
+  }
+]

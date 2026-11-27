@@ -1,0 +1,144 @@
+import type { RiderFeedback } from '../controller/PlayerController';
+import type { RandomGenerator } from '../core/RandomGenerator';
+import { NEUTRAL_RIDER_INPUT, type HorseRaceState, type RiderInput } from '../core/Types';
+import { normalizeAbility } from '../horse/HorseAttributes';
+import type { HorseData } from '../horse/HorseEntity';
+import type { JockeyData } from '../jockey/JockeyEntity';
+import { skillN } from '../jockey/JockeySkills';
+import type { PackInfo } from '../racing/PackFormation';
+import { combineDecision, type Decision } from './DecisionEngine';
+import { planPath } from './PathPlanner';
+import { perceive } from './PerceptionSystem';
+import { personalityOf, type Personality } from './PersonalityModel';
+import { TacticalPlanner } from './TacticalPlanner';
+
+/** Everything an AI jockey may look at when deciding (no other riders' inputs). */
+export interface AIView {
+  index: number;
+  states: readonly HorseRaceState[];
+  active: readonly boolean[];
+  pack: PackInfo;
+  rank: number;
+  fieldSize: number;
+  remaining: number;
+  distance: number;
+  curvatureAhead: number;
+  minLane: number;
+  maxLane: number;
+  bodyLength: number;
+  bodyWidth: number;
+  fb: RiderFeedback;
+}
+
+/**
+ * AI jockey (spec §7). Decides at aiHz (perception → tactics → path →
+ * decision) and executes the decision every sim tick as a RiderInput,
+ * which goes through the same PlayerController as the player's input.
+ */
+export class JockeyAI {
+  readonly personality: Personality;
+  readonly tactics: TacticalPlanner;
+  private decision: Decision | null = null;
+  private readonly rhythmN: number;
+  private readonly perceptionN: number;
+  private readonly hangSkill: number;
+  private prevPhase = 0;
+  private strokeTarget = 0;
+  private lastWhip = -Infinity;
+  private lastShow = -Infinity;
+  private t = 0;
+  kickStartRemaining: number | null = null;
+
+  constructor(
+    horse: HorseData,
+    jockey: JockeyData,
+    private readonly rng: RandomGenerator,
+    /** Judged even-pace speed for this horse and distance (m/s), see evenPaceSpeed. */
+    evenPace = NaN,
+  ) {
+    this.personality = personalityOf(jockey);
+    const a = horse.abilities;
+    this.rhythmN = skillN(jockey.skills.rhythm);
+    this.perceptionN = skillN(jockey.skills.perception);
+    this.hangSkill = 1 + 0.6 * skillN(jockey.skills.restraint);
+    const jitter = rng.gaussian(0, 60 * (1.2 - this.perceptionN));
+    const paceIntent = Math.min(1, Math.max(0, this.personality.aggression + rng.gaussian(0, 0.25)));
+    // Pace judgement: true even pace ± judgement error, pushed faster by intent to force it.
+    const leadPace = evenPace * (1 + 0.05 * (paceIntent - 0.5) + rng.gaussian(0, 0.02 * (1.2 - this.perceptionN)));
+    this.tactics = new TacticalPlanner(
+      horse.aptitudes.runningStyle,
+      this.personality,
+      normalizeAbility(a.temperament),
+      normalizeAbility(a.endurance),
+      normalizeAbility(a.burst),
+      jitter,
+      paceIntent,
+      leadPace,
+    );
+    this.resampleStroke();
+  }
+
+  get current(): Decision | null {
+    return this.decision;
+  }
+
+  plan(v: AIView): void {
+    const me = v.states[v.index]!;
+    const rankNoise = this.rng.gaussian(0, 0.04 * (1 - this.perceptionN));
+    const rankFraction = Math.min(1, Math.max(0, (v.rank - 1) / Math.max(1, v.fieldSize - 1) + rankNoise));
+    const t = this.tactics.decide({ remaining: v.remaining, distance: v.distance, rankFraction, speed: me.speed, isLeading: v.rank === 1, clearAhead: v.pack.clearAhead, fb: v.fb, isBlocked: v.pack.isBlocked });
+    if (t.phase === 'kick' && this.kickStartRemaining === null) this.kickStartRemaining = v.remaining;
+    const others = perceive(v.index, v.states, v.active, this.perceptionN, this.rng);
+    const path = planPath(
+      {
+        lane: me.lane,
+        speed: me.speed,
+        minLane: v.minLane,
+        maxLane: v.maxLane,
+        curvatureAhead: v.curvatureAhead,
+        wantProgress: t.wantProgress,
+        others,
+        bodyLength: v.bodyLength,
+        bodyWidth: v.bodyWidth,
+      },
+      this.personality,
+      this.decision?.targetLane ?? null,
+    );
+    this.decision = combineDecision(t, path.target);
+  }
+
+  input(dt: number, state: Readonly<HorseRaceState>, fb: RiderFeedback): RiderInput {
+    this.t += dt;
+    const d = this.decision;
+    if (!d) return { ...NEUTRAL_RIDER_INPUT };
+    const input: RiderInput = { ...NEUTRAL_RIDER_INPUT, restrain: d.restrain, push: d.push, posture: d.phase === 'kick' ? 1 : 0 };
+    // Strokes on the stride beat, with a skill-dependent timing error.
+    if (d.push > 0) {
+      const crossed =
+        this.prevPhase <= fb.stridePhase
+          ? this.prevPhase < this.strokeTarget && fb.stridePhase >= this.strokeTarget
+          : this.prevPhase < this.strokeTarget || fb.stridePhase >= this.strokeTarget;
+      if (crossed) {
+        input.pushStroke = true;
+        this.resampleStroke();
+      }
+    }
+    this.prevPhase = fb.stridePhase;
+    if (d.whipEvery !== null && this.t - this.lastWhip >= d.whipEvery) {
+      input.whip = 'right';
+      this.lastWhip = this.t;
+    }
+    if (fb.focus < 0.7 && this.t - this.lastShow > 2) {
+      input.showWhip = true;
+      this.lastShow = this.t;
+    }
+    const laneError = d.targetLane - state.lane;
+    input.rein = Math.max(-1, Math.min(1, 0.8 * laneError - fb.hang * this.hangSkill));
+    return input;
+  }
+
+  private resampleStroke(): void {
+    const e = this.rng.gaussian(0, 0.22 * (1 - this.rhythmN));
+    this.strokeTarget = ((e % 1) + 1) % 1;
+  }
+}

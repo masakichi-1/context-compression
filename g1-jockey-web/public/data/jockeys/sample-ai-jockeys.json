@@ -1,0 +1,344 @@
+[
+  {
+    "id": "sample-ai-01",
+    "name": "青木（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 78,
+      "pushing": 75,
+      "whip": 84,
+      "balance": 73,
+      "rhythm": 63,
+      "perception": 67
+    },
+    "style": {
+      "aggression": 81,
+      "railPreference": 57,
+      "patience": 51,
+      "riskTolerance": 41
+    }
+  },
+  {
+    "id": "sample-ai-02",
+    "name": "石川（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 73,
+      "pushing": 56,
+      "whip": 40,
+      "balance": 65,
+      "rhythm": 56,
+      "perception": 46
+    },
+    "style": {
+      "aggression": 19,
+      "railPreference": 59,
+      "patience": 58,
+      "riskTolerance": 67
+    }
+  },
+  {
+    "id": "sample-ai-03",
+    "name": "上田（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 82,
+      "pushing": 72,
+      "whip": 77,
+      "balance": 55,
+      "rhythm": 73,
+      "perception": 47
+    },
+    "style": {
+      "aggression": 27,
+      "railPreference": 33,
+      "patience": 73,
+      "riskTolerance": 45
+    }
+  },
+  {
+    "id": "sample-ai-04",
+    "name": "大野（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 61,
+      "pushing": 67,
+      "whip": 73,
+      "balance": 55,
+      "rhythm": 41,
+      "perception": 65
+    },
+    "style": {
+      "aggression": 37,
+      "railPreference": 69,
+      "patience": 54,
+      "riskTolerance": 19
+    }
+  },
+  {
+    "id": "sample-ai-05",
+    "name": "加藤（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 54,
+      "pushing": 58,
+      "whip": 84,
+      "balance": 79,
+      "rhythm": 70,
+      "perception": 43
+    },
+    "style": {
+      "aggression": 27,
+      "railPreference": 34,
+      "patience": 34,
+      "riskTolerance": 28
+    }
+  },
+  {
+    "id": "sample-ai-06",
+    "name": "木村（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 77,
+      "pushing": 79,
+      "whip": 71,
+      "balance": 85,
+      "rhythm": 65,
+      "perception": 40
+    },
+    "style": {
+      "aggression": 39,
+      "railPreference": 34,
+      "patience": 33,
+      "riskTolerance": 43
+    }
+  },
+  {
+    "id": "sample-ai-07",
+    "name": "小林（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 51,
+      "pushing": 77,
+      "whip": 80,
+      "balance": 60,
+      "rhythm": 62,
+      "perception": 72
+    },
+    "style": {
+      "aggression": 73,
+      "railPreference": 25,
+      "patience": 72,
+      "riskTolerance": 76
+    }
+  },
+  {
+    "id": "sample-ai-08",
+    "name": "斎藤（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 60,
+      "pushing": 55,
+      "whip": 68,
+      "balance": 59,
+      "rhythm": 56,
+      "perception": 79
+    },
+    "style": {
+      "aggression": 60,
+      "railPreference": 49,
+      "patience": 47,
+      "riskTolerance": 38
+    }
+  },
+  {
+    "id": "sample-ai-09",
+    "name": "佐野（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 62,
+      "pushing": 64,
+      "whip": 52,
+      "balance": 84,
+      "rhythm": 69,
+      "perception": 47
+    },
+    "style": {
+      "aggression": 76,
+      "railPreference": 68,
+      "patience": 21,
+      "riskTolerance": 78
+    }
+  },
+  {
+    "id": "sample-ai-10",
+    "name": "高橋（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 68,
+      "pushing": 60,
+      "whip": 59,
+      "balance": 77,
+      "rhythm": 76,
+      "perception": 54
+    },
+    "style": {
+      "aggression": 74,
+      "railPreference": 43,
+      "patience": 69,
+      "riskTolerance": 26
+    }
+  },
+  {
+    "id": "sample-ai-11",
+    "name": "田中（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 63,
+      "pushing": 79,
+      "whip": 44,
+      "balance": 81,
+      "rhythm": 64,
+      "perception": 67
+    },
+    "style": {
+      "aggression": 60,
+      "railPreference": 27,
+      "patience": 55,
+      "riskTolerance": 38
+    }
+  },
+  {
+    "id": "sample-ai-12",
+    "name": "中村（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 60,
+      "pushing": 79,
+      "whip": 74,
+      "balance": 70,
+      "rhythm": 64,
+      "perception": 70
+    },
+    "style": {
+      "aggression": 19,
+      "railPreference": 59,
+      "patience": 33,
+      "riskTolerance": 49
+    }
+  },
+  {
+    "id": "sample-ai-13",
+    "name": "西田（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 47,
+      "pushing": 74,
+      "whip": 55,
+      "balance": 79,
+      "rhythm": 83,
+      "perception": 48
+    },
+    "style": {
+      "aggression": 16,
+      "railPreference": 48,
+      "patience": 53,
+      "riskTolerance": 76
+    }
+  },
+  {
+    "id": "sample-ai-14",
+    "name": "野口（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 81,
+      "pushing": 60,
+      "whip": 63,
+      "balance": 64,
+      "rhythm": 80,
+      "perception": 46
+    },
+    "style": {
+      "aggression": 80,
+      "railPreference": 25,
+      "patience": 42,
+      "riskTolerance": 34
+    }
+  },
+  {
+    "id": "sample-ai-15",
+    "name": "原田（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 79,
+      "pushing": 46,
+      "whip": 74,
+      "balance": 54,
+      "rhythm": 64,
+      "perception": 72
+    },
+    "style": {
+      "aggression": 17,
+      "railPreference": 54,
+      "patience": 57,
+      "riskTolerance": 62
+    }
+  },
+  {
+    "id": "sample-ai-16",
+    "name": "藤井（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 58,
+      "pushing": 82,
+      "whip": 74,
+      "balance": 78,
+      "rhythm": 83,
+      "perception": 84
+    },
+    "style": {
+      "aggression": 66,
+      "railPreference": 43,
+      "patience": 21,
+      "riskTolerance": 32
+    }
+  },
+  {
+    "id": "sample-ai-17",
+    "name": "松本（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 79,
+      "pushing": 60,
+      "whip": 73,
+      "balance": 69,
+      "rhythm": 58,
+      "perception": 72
+    },
+    "style": {
+      "aggression": 46,
+      "railPreference": 44,
+      "patience": 33,
+      "riskTolerance": 37
+    }
+  },
+  {
+    "id": "sample-ai-18",
+    "name": "山口（サンプルAI騎手）",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 63,
+      "pushing": 78,
+      "whip": 56,
+      "balance": 75,
+      "rhythm": 60,
+      "perception": 44
+    },
+    "style": {
+      "aggression": 59,
+      "railPreference": 31,
+      "patience": 27,
+      "riskTolerance": 15
+    }
+  }
+]

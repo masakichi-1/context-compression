@@ -29,6 +29,7 @@ test.describe('dev view', () => {
   test('ride test: runs in real time and responds to keyboard and touch buttons', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/');
+    await page.getByRole('tab', { name: '単走テスト' }).click();
     await page.getByTestId('ride-start').click();
     const hud = page.getByTestId('ride-hud');
     await expect(hud).toBeVisible();
@@ -53,6 +54,36 @@ test.describe('dev view', () => {
     expect(errors).toEqual([]);
   });
 
+  test('18-horse race: spectate a full race to the result table', async ({ page }) => {
+    test.setTimeout(90_000);
+    const errors = collectErrors(page);
+    await page.goto('/');
+    await page.getByText('レース条件').click();
+    await page.getByTestId('distance-select').selectOption('1000');
+    await page.getByLabel('AIのみ（観戦）').check();
+    await page.getByLabel('速度').selectOption('4');
+    await page.getByTestId('race-start').click();
+    await expect(page.getByTestId('race-hud')).toContainText('番手');
+    const table = page.getByTestId('race-result');
+    await expect(table).toBeVisible({ timeout: 60_000 });
+    await expect(table.locator('tbody tr')).toHaveCount(18);
+    expect(errors).toEqual([]);
+  });
+
+  test('18-horse race: the player horse responds to controls', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/');
+    await page.getByTestId('race-start').click();
+    const hud = page.getByTestId('race-hud');
+    await expect(hud).toContainText('折り合い');
+    await page.keyboard.down('ArrowDown');
+    await page.waitForTimeout(800);
+    await page.keyboard.up('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    await expect(hud).toContainText(/開いている|塞がれている/);
+    expect(errors).toEqual([]);
+  });
+
   for (const vp of [
     { name: 'phone', width: 375, height: 812 },
     { name: 'desktop', width: 1440, height: 900 },
@@ -60,12 +91,12 @@ test.describe('dev view', () => {
     test(`layout has no horizontal page overflow (${vp.name})`, async ({ page }, info) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/');
-      await page.getByTestId('ride-start').click();
-      await expect(page.getByTestId('ride-hud')).toBeVisible();
+      await page.getByTestId('race-start').click();
+      await expect(page.getByTestId('race-hud')).toBeVisible();
       await page.waitForTimeout(800);
       let overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
-      await page.screenshot({ path: info.outputPath(`ride-${vp.name}.png`), fullPage: true });
+      await page.screenshot({ path: info.outputPath(`race-${vp.name}.png`), fullPage: true });
       await page.getByRole('tab', { name: /物理プラン比較/ }).click();
       await expect(page.getByTestId('results-table')).toBeVisible();
       overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

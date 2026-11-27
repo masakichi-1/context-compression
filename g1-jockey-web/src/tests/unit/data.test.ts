@@ -35,22 +35,17 @@ describe('Validation', () => {
 
 describe('DataRepository', () => {
   it('loads and validates every file in the manifest via an injected fetch', async () => {
-    const files: Record<string, unknown> = {
-      'data/index.json': manifest,
-      'data/horses/sample-horses.json': horsesRaw,
-      'data/courses/sample-toto-turf.json': toto,
-      'data/courses/sample-nishihama-dirt.json': (await import('../../../public/data/courses/sample-nishihama-dirt.json')).default,
-      'data/jockeys/sample-jockeys.json': (await import('../../../public/data/jockeys/sample-jockeys.json')).default,
-    };
-    const fetchJson = async (url: string) => {
-      if (!(url in files)) throw new Error(`404 ${url}`);
-      return files[url];
-    };
+    const { readFileSync } = await import('node:fs');
+    const fetchJson = async (url: string) => JSON.parse(readFileSync(`public/${url}`, 'utf8')) as unknown;
     const repo = await DataRepository.load('data/', fetchJson);
-    expect(repo.horses().length).toBe(3);
+    const files = manifest as { horses: string[]; courses: string[]; jockeys: string[] };
+    expect(files.horses.length + files.courses.length + files.jockeys.length).toBeGreaterThan(4);
+    expect(repo.horses().length).toBe(3 + 18);
     expect(repo.course('sample-nishihama-dirt').direction).toBe('right');
     expect(() => repo.horse('nope')).toThrow(/unknown horse/);
-    expect(repo.jockeys().map((j) => j.id)).toEqual(['sample-rookie', 'sample-veteran']);
+    expect(repo.jockeys().map((j) => j.id).slice(0, 2)).toEqual(['sample-rookie', 'sample-veteran']);
+    expect(repo.jockeys().length).toBe(2 + 18);
+    expect(repo.jockeys().every((j) => j.dataStatus === 'sample')).toBe(true);
   });
 
   it('propagates fetch and validation errors', async () => {

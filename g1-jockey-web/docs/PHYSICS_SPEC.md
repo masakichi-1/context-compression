@@ -73,11 +73,11 @@ stamina -= 消費·dt / reserve        （増加項なし・0で下限）
 `steer∈[−1,1]` × 横速度上限 `min(1.2+0.8·handlingN, 0.25·v)`、横加速 2 m/s² で追従。
 ラチ（内外 0.6m）で停止。横移動中は前進成分 `√(v²−v_lat²)` のみ進行。
 
-## 9. 未実装（後続 Phase）
+## 9. 他馬との関係（Phase 3）
 
-- 馬同士の接触（ContactModel）・スリップストリーム（DraftingModel）: Phase 3
-- 折り合い・掛かり・手応え・リズム・モタれ・ソラ: Phase 2（本モデルの `metabolicMultiplier` / `accelerationBoost` / `steer` を通じて作用させる予定）
-- 根性（guts）・気性（temperament）は Phase 1 物理では未使用。
+接触・進路遮断・スリップストリームは `docs/AI_SPEC.md` §5。物理側の追加は
+`HorseMotorCommand.speedLimit`（前の馬による速度上限、超過時は最大 3.5 m/s² で減速）のみ。
+騎手操作（Phase 2）は `docs/RIDING_SPEC.md`。
 
 ## 10. チューニング結果（`npm run sim:solo`, 仮想東都芝・良）
 
