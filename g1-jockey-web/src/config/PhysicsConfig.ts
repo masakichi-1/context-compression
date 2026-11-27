@@ -31,6 +31,8 @@ export interface PhysicsConfig {
   burstFalloffRelief: number;
   /** Time constant (s) of chasing the target speed. */
   speedResponseTau: number;
+  /** Top-speed lift at drive = 1 (fraction), capped at fresh vMax. */
+  driveCapLift: number;
   /** Max natural deceleration (m/s²). */
   maxDeceleration: number;
 
@@ -128,6 +130,7 @@ export const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
   accelHighSpeedFalloff: 0.8,
   burstFalloffRelief: 0.45,
   speedResponseTau: 0.8,
+  driveCapLift: 0.03,
   maxDeceleration: 1.6,
 
   criticalSpeedBase: 13.2,

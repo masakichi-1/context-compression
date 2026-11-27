@@ -48,3 +48,10 @@ export function physicsFor(
 ) {
   return new HorsePhysics(horse, NORMAL_RACE_DAY, new RaceCourse(course, distance, going), cfg);
 }
+
+import jockeysRaw from '../../../public/data/jockeys/sample-jockeys.json';
+import { parseJockey } from '../../data/Validation';
+import type { JockeyData } from '../../jockey/JockeyEntity';
+export const SAMPLE_JOCKEYS: JockeyData[] = (jockeysRaw as unknown[]).map(parseJockey);
+export const ROOKIE = SAMPLE_JOCKEYS.find((j) => j.id === 'sample-rookie')!;
+export const VETERAN = SAMPLE_JOCKEYS.find((j) => j.id === 'sample-veteran')!;

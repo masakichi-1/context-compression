@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { HorseData } from '../horse/HorseEntity';
+import type { JockeyData } from '../jockey/JockeyEntity';
 import type { CourseData } from '../racing/RaceCourse';
 
 const ability = z.number().min(0).max(100);
@@ -34,7 +35,22 @@ export const horseSchema = z.object({
     runningStyle: z.enum(['front', 'stalker', 'midpack', 'closer']),
   }),
   lateralBias: z.number().min(-1).max(1),
+  quirks: z.object({ idling: ability, whipResponse: ability }),
 }) satisfies z.ZodType<HorseData>;
+
+export const jockeySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  dataStatus: z.enum(['sample', 'content']),
+  skills: z.object({
+    restraint: ability,
+    pushing: ability,
+    whip: ability,
+    balance: ability,
+    rhythm: ability,
+    perception: ability,
+  }),
+}) satisfies z.ZodType<JockeyData>;
 
 const segment = z.discriminatedUnion('type', [
   z.object({ type: z.literal('straight'), length: z.number().positive() }),
@@ -84,3 +100,4 @@ function parseWith<T>(schema: z.ZodType<T>, kind: string, raw: unknown): T {
 
 export const parseHorse = (raw: unknown): HorseData => parseWith(horseSchema, 'horse', raw);
 export const parseCourse = (raw: unknown): CourseData => parseWith(courseSchema, 'course', raw);
+export const parseJockey = (raw: unknown): JockeyData => parseWith(jockeySchema, 'jockey', raw);

@@ -81,6 +81,12 @@ export interface HorseRaceState {
   heading: number;
   /** (ext) Lateral load ratio a_lat / a_lat_max in the last step. */
   corneringLoad: number;
+  /** (ext, Phase 2) 折り合い: 1 = perfectly settled, 0 = uncontrollable. */
+  composure: number;
+  /** (ext, Phase 2) 手応え as perceived by the rider, 0..1. */
+  handFeel: number;
+  /** (ext, Phase 2) Concentration, 1 = fully focused, low = ソラを使っている. */
+  focus: number;
 }
 
 /**
@@ -99,4 +105,64 @@ export interface HorseMotorCommand {
   metabolicMultiplier?: number;
   /** Additional short-term acceleration factor (>= 0), e.g. whip response. Phase 2. */
   accelerationBoost?: number;
+  /** Multiplier on lateral grip in bends (rider posture/balance), 0.8..1.2. Phase 2. */
+  gripMultiplier?: number;
+  /**
+   * Short-term 気合 (0..1), e.g. from the whip: lets a tiring horse briefly find
+   * a little more top speed (never above its fresh vMax). Phase 2.
+   */
+  drive?: number;
 }
+
+/**
+ * Raw rider intent for one simulation tick (spec §6-1).
+ * Produced by the player's InputMapper or by an AI jockey (Phase 3) — both go
+ * through the same PlayerController, so neither gets privileged control.
+ */
+export interface RiderInput {
+  /** 抑える: rein tension, 0 (loose) .. 1 (hard pull). */
+  restrain: number;
+  /** 追う: pushing intensity, 0..1. */
+  push: number;
+  /** A push stroke was made this tick (リズム操作). Timing is judged against the stride cycle. */
+  pushStroke: boolean;
+  /** ムチ: a strike this tick, on the given side. */
+  whip: 'left' | 'right' | null;
+  /** 見せムチ this tick. */
+  showWhip: boolean;
+  /** 左右の手綱: -1 (towards rail) .. +1 (towards outside). */
+  rein: number;
+  /** 姿勢: -1 upright .. +1 low crouch. */
+  posture: number;
+}
+
+export const NEUTRAL_RIDER_INPUT: Readonly<RiderInput> = Object.freeze({
+  restrain: 0,
+  push: 0,
+  pushStroke: false,
+  whip: null,
+  showWhip: false,
+  rein: 0,
+  posture: 0,
+});
+
+/**
+ * What the horse perceives around it. Phase 2 solo runs supply a scripted
+ * context; from Phase 3 the race manager fills it from the real field.
+ */
+export interface RaceContext {
+  /** Seconds since the start. */
+  elapsed: number;
+  isLeading: boolean;
+  /** Distance to the nearest horse behind (m); Infinity when none. */
+  gapBehind: number;
+  /** Stimulation from horses around (0 = alone, 1 = boxed in a hot pace). */
+  pacePressure: number;
+}
+
+export const SOLO_RACE_CONTEXT = (elapsed: number): RaceContext => ({
+  elapsed,
+  isLeading: false,
+  gapBehind: Infinity,
+  pacePressure: 0,
+});

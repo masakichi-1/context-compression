@@ -1,0 +1,95 @@
+import type { RiderInput } from '../core/Types';
+
+/** Logical buttons, independent of device (keyboard, touch, gamepad). */
+export type RiderButton = 'restrain' | 'push' | 'stroke' | 'whipLeft' | 'whipRight' | 'showWhip' | 'reinIn' | 'reinOut' | 'crouch' | 'sitUp';
+
+export const DEFAULT_KEYMAP: Record<string, RiderButton> = {
+  ArrowDown: 'restrain',
+  KeyS: 'restrain',
+  ArrowUp: 'push',
+  KeyW: 'push',
+  Space: 'stroke',
+  KeyQ: 'whipLeft',
+  KeyE: 'whipRight',
+  KeyR: 'showWhip',
+  ArrowLeft: 'reinIn',
+  KeyA: 'reinIn',
+  ArrowRight: 'reinOut',
+  KeyD: 'reinOut',
+  ShiftLeft: 'crouch',
+  KeyC: 'sitUp',
+};
+
+/**
+ * Maps held / pressed buttons to RiderInput each sim tick.
+ * - Holding 抑え/追い ramps tension smoothly (rampRate per second), so a held
+ *   key is a steady pull rather than a yank. Tapping repeatedly is jerky.
+ * - Strokes and whips are edge-triggered: one press = one action.
+ * The mapper is device-agnostic: UI code calls press()/release().
+ */
+export class InputMapper {
+  private held = new Set<RiderButton>();
+  private pressedEdges = new Set<RiderButton>();
+  private restrain = 0;
+  private push = 0;
+  /** Steady restraint level reached when 抑え is held. */
+  restrainHoldLevel = 0.55;
+
+  constructor(
+    private readonly keymap: Record<string, RiderButton> = DEFAULT_KEYMAP,
+    private readonly rampRate = 1.5,
+  ) {}
+
+  press(b: RiderButton): void {
+    if (!this.held.has(b)) this.pressedEdges.add(b);
+    this.held.add(b);
+  }
+
+  release(b: RiderButton): void {
+    this.held.delete(b);
+  }
+
+  /** Keyboard helper; returns true if the code is mapped (caller may preventDefault). */
+  keyDown(code: string): boolean {
+    const b = this.keymap[code];
+    if (!b) return false;
+    this.press(b);
+    return true;
+  }
+
+  keyUp(code: string): boolean {
+    const b = this.keymap[code];
+    if (!b) return false;
+    this.release(b);
+    return true;
+  }
+
+  releaseAll(): void {
+    this.held.clear();
+  }
+
+  /** Produce the input for one tick and consume edge-triggered presses. */
+  sample(dt: number): RiderInput {
+    const h = (b: RiderButton) => this.held.has(b);
+    const edge = (b: RiderButton) => this.pressedEdges.has(b);
+    const step = this.rampRate * dt;
+    this.restrain = approach(this.restrain, h('restrain') ? this.restrainHoldLevel : 0, step);
+    this.push = approach(this.push, h('push') ? 1 : 0, step * 2);
+    const input: RiderInput = {
+      restrain: this.restrain,
+      push: this.push,
+      pushStroke: edge('stroke'),
+      whip: edge('whipLeft') ? 'left' : edge('whipRight') ? 'right' : null,
+      showWhip: edge('showWhip'),
+      rein: (h('reinOut') ? 1 : 0) - (h('reinIn') ? 1 : 0),
+      // Explicit posture keys win; otherwise pushing implies a forward crouch (追う時は前傾).
+      posture: h('crouch') ? 1 : h('sitUp') ? -1 : this.push > 0.5 ? 1 : 0,
+    };
+    this.pressedEdges.clear();
+    return input;
+  }
+}
+
+function approach(v: number, target: number, step: number): number {
+  return v < target ? Math.min(target, v + step) : Math.max(target, v - step);
+}

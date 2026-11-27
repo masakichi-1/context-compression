@@ -40,6 +40,7 @@ describe('DataRepository', () => {
       'data/horses/sample-horses.json': horsesRaw,
       'data/courses/sample-toto-turf.json': toto,
       'data/courses/sample-nishihama-dirt.json': (await import('../../../public/data/courses/sample-nishihama-dirt.json')).default,
+      'data/jockeys/sample-jockeys.json': (await import('../../../public/data/jockeys/sample-jockeys.json')).default,
     };
     const fetchJson = async (url: string) => {
       if (!(url in files)) throw new Error(`404 ${url}`);
@@ -49,6 +50,7 @@ describe('DataRepository', () => {
     expect(repo.horses().length).toBe(3);
     expect(repo.course('sample-nishihama-dirt').direction).toBe('right');
     expect(() => repo.horse('nope')).toThrow(/unknown horse/);
+    expect(repo.jockeys().map((j) => j.id)).toEqual(['sample-rookie', 'sample-veteran']);
   });
 
   it('propagates fetch and validation errors', async () => {

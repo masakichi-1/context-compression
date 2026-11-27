@@ -7,17 +7,36 @@
     "coat": "bay",
     "dataStatus": "sample",
     "abilities": {
-      "speed": 60, "acceleration": 60, "endurance": 60, "burst": 60, "power": 60, "guts": 60,
-      "handling": 60, "balance": 60, "temperament": 50, "pitchAptitude": 50, "strideAptitude": 50,
+      "speed": 60,
+      "acceleration": 60,
+      "endurance": 60,
+      "burst": 60,
+      "power": 60,
+      "guts": 60,
+      "handling": 60,
+      "balance": 60,
+      "temperament": 50,
+      "pitchAptitude": 50,
+      "strideAptitude": 50,
       "fatigueResistance": 60
     },
     "aptitudes": {
-      "surface": { "turf": 80, "dirt": 50 },
+      "surface": {
+        "turf": 80,
+        "dirt": 50
+      },
       "heavyGoing": 50,
-      "distance": { "min": 1600, "max": 2400 },
+      "distance": {
+        "min": 1600,
+        "max": 2400
+      },
       "runningStyle": "stalker"
     },
-    "lateralBias": 0
+    "lateralBias": 0,
+    "quirks": {
+      "idling": 30,
+      "whipResponse": 60
+    }
   },
   {
     "id": "sample-sprinter",
@@ -27,17 +46,36 @@
     "coat": "chestnut",
     "dataStatus": "sample",
     "abilities": {
-      "speed": 85, "acceleration": 80, "endurance": 25, "burst": 70, "power": 65, "guts": 55,
-      "handling": 55, "balance": 55, "temperament": 65, "pitchAptitude": 80, "strideAptitude": 30,
+      "speed": 85,
+      "acceleration": 80,
+      "endurance": 25,
+      "burst": 70,
+      "power": 65,
+      "guts": 55,
+      "handling": 55,
+      "balance": 55,
+      "temperament": 65,
+      "pitchAptitude": 80,
+      "strideAptitude": 30,
       "fatigueResistance": 40
     },
     "aptitudes": {
-      "surface": { "turf": 75, "dirt": 60 },
+      "surface": {
+        "turf": 75,
+        "dirt": 60
+      },
       "heavyGoing": 40,
-      "distance": { "min": 1000, "max": 1400 },
+      "distance": {
+        "min": 1000,
+        "max": 1400
+      },
       "runningStyle": "front"
     },
-    "lateralBias": 0.2
+    "lateralBias": 0.2,
+    "quirks": {
+      "idling": 20,
+      "whipResponse": 70
+    }
   },
   {
     "id": "sample-stayer",
@@ -47,16 +85,35 @@
     "coat": "dark bay",
     "dataStatus": "sample",
     "abilities": {
-      "speed": 50, "acceleration": 45, "endurance": 90, "burst": 50, "power": 70, "guts": 75,
-      "handling": 65, "balance": 70, "temperament": 35, "pitchAptitude": 30, "strideAptitude": 80,
+      "speed": 50,
+      "acceleration": 45,
+      "endurance": 90,
+      "burst": 50,
+      "power": 70,
+      "guts": 75,
+      "handling": 65,
+      "balance": 70,
+      "temperament": 35,
+      "pitchAptitude": 30,
+      "strideAptitude": 80,
       "fatigueResistance": 80
     },
     "aptitudes": {
-      "surface": { "turf": 85, "dirt": 40 },
+      "surface": {
+        "turf": 85,
+        "dirt": 40
+      },
       "heavyGoing": 75,
-      "distance": { "min": 2200, "max": 3200 },
+      "distance": {
+        "min": 2200,
+        "max": 3200
+      },
       "runningStyle": "closer"
     },
-    "lateralBias": -0.1
+    "lateralBias": -0.1,
+    "quirks": {
+      "idling": 60,
+      "whipResponse": 45
+    }
   }
 ]

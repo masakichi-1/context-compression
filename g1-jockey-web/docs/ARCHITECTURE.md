@@ -29,30 +29,32 @@ GameClock ──dt──▶ FixedTimeStep(60Hz, 最大8ステップ/フレーム
 ## 依存方向
 
 ```
-config ← core ← horse ← physics ← simulation
-                   ↖ racing ↗       ↑
-                 data (Zod検証)      ui/DevTools（読み取り専用）
+config ← core ← horse ← physics ← controller ← simulation
+                   ↖ racing ↗          ↑            ↑
+                 data (Zod検証)       jockey      ui/DevTools（状態は読み取りのみ）
 ```
 
 - `physics` は `racing/RaceCourse`（コース幾何）に依存するが、他馬・AI・描画には依存しない。
-- `ui` は `simulation` を呼び出して結果を表示するだけ。
+- `controller` は `HorseMotorCommand` を返すだけで物理状態を書き換えない（`observe` は折り合い・手応え・集中の表示用フィールドのみ公開）。
+- `ui` は `simulation` / `controller` を呼び出して結果を表示するだけ。
 
 ## モジュール状況
 
 | ディレクトリ | 状態 | 内容 |
 |---|---|---|
 | `core/` | **実装済 (Phase 0)** | GameEngine, GameClock, FixedTimeStep, EventBus, RandomGenerator, GameConfig, Types |
-| `config/` | 一部実装 | PhysicsConfig, PerformanceConfig（DifficultyConfig は未着手） |
+| `config/` | 一部実装 | PhysicsConfig, RidingConfig, PerformanceConfig（DifficultyConfig は未着手） |
 | `physics/` | **実装済 (Phase 1)** | HorseProfile, GaitModel, StaminaModel, FatigueModel, TurningModel, TerrainModel, HorsePhysics。ContactModel / DraftingModel は Phase 3（他馬が必要） |
 | `racing/` | 一部実装 | TrackGeometry, RaceCourse。RaceManager 等は Phase 3/5 |
-| `horse/` | 一部実装 | HorseAttributes, HorseEntity（データ型）。Temperament/Condition/Development は Phase 2/6 |
-| `data/` | 一部実装 | Validation（Zod）, DataRepository |
-| `simulation/` | 一部実装 | SoloRun（Phase 1 単走ハーネス。レース管理ではない） |
-| `ui/DevTools/` | 開発用 | Phase 1 物理検証ビュー（ゲーム画面ではない） |
-| `controller/` | 未着手 | Phase 2 |
+| `horse/` | 一部実装 | HorseAttributes, HorseEntity, **HorseTemperament（折り合い・掛かり・ソラ, Phase 2）**, **HandFeel（手応え, Phase 2）**。Condition/Development は Phase 6 |
+| `data/` | 一部実装 | Validation（Zod）, DataRepository（馬・コース・騎手） |
+| `simulation/` | 一部実装 | SoloRun（物理単走）, RiddenRun（騎手付き単走, Phase 2）。レース管理ではない |
+| `ui/DevTools/` | 開発用 | 物理プラン比較・リアルタイム騎乗テスト（2Dデバッグ表示。ゲーム画面ではない） |
+| `controller/` | **実装済 (Phase 2)** | PlayerController, ReinsController, WhipController, RhythmController, BalanceController, InputMapper |
+| `jockey/` | 一部実装 | JockeySkills, JockeyEntity（データ型）。JockeyExperience / RidingEvaluation は Phase 5/6 |
 | `ai/` | 未着手 | Phase 3 |
 | `graphics/`, `camera/` | 未着手 | Phase 4 |
 | `ui/HUD` 他, `audio/` | 未着手 | Phase 5 |
-| `career/`, `save/`, `jockey/` | 未着手 | Phase 6 |
+| `career/`, `save/` | 未着手 | Phase 6 |
 
 空ディレクトリには `.gitkeep` のみ置いてある（スタブ実装は置かない）。

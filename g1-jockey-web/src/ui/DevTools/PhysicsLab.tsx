@@ -4,6 +4,7 @@ import { DataRepository } from '../../data/DataRepository';
 import { RidingPlans, runSolo, type SoloRunResult } from '../../simulation/SoloRun';
 import { useLabStore, type LabPlan } from './labStore';
 import css from './PhysicsLab.module.css';
+import { RideTest } from './RideTest';
 
 const GOINGS: Going[] = ['firm', 'good', 'yielding', 'soft'];
 const DISTANCES = [1000, 1200, 1400, 1600, 1800, 2000, 2400, 2500, 3000, 3200];
@@ -19,6 +20,7 @@ const fmtTime = (t: number) =>
 export function PhysicsLab() {
   const [repo, setRepo] = useState<DataRepository | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<'ride' | 'plans'>('ride');
   const st = useLabStore();
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export function PhysicsLab() {
   }, []);
 
   const results = useMemo(() => {
-    if (!repo) return null;
+    if (!repo || tab !== 'plans') return null;
     const horse = repo.horse(st.horseId);
     const course = repo.course(st.courseId);
     return st.plans.map((p) => ({
@@ -42,20 +44,22 @@ export function PhysicsLab() {
         sampleEvery: 60,
       }),
     }));
-  }, [repo, st.horseId, st.courseId, st.distance, st.going, st.plans]);
+  }, [repo, tab, st.horseId, st.courseId, st.distance, st.going, st.plans]);
 
   return (
     <main className={css.page}>
       <h1 className={css.title}>G1 JOCKEY WEB</h1>
-      <p className={css.sub}>Phase 1 開発用 物理検証ビュー（単走シミュレーション）</p>
+      <p className={css.sub}>開発用ビュー（Phase 2：騎手操作の単走テスト）</p>
       <div className={css.notice} role="note">
-        開発用ツールです。対戦相手・騎手操作・3D描画・キャリアは未実装です（Phase 2 以降）。
-        馬・コースは開発用サンプルデータ（架空）です。
+        開発用ツールです。対戦相手・AI騎手（Phase 3）、3D描画（Phase 4）、HUD・レース画面（Phase 5）、キャリア（Phase 6）は未実装です。
+        馬・コース・騎手は開発用サンプルデータ（架空）です。
       </div>
       {error && <p className={css.error} role="alert">データ読み込みエラー: {error}</p>}
       {!repo && !error && <p>データ読み込み中…</p>}
-      {repo && results && (
+      {repo && (
         <>
+          <details className={css.settings} open={tab === 'plans' || undefined}>
+            <summary>レース条件（馬・コース・距離・馬場）</summary>
           <div className={css.grid}>
             <label className={css.field}>
               馬
@@ -90,7 +94,15 @@ export function PhysicsLab() {
               </select>
             </label>
           </div>
-          <PlanTable results={results} distance={st.distance} />
+          </details>
+          <div className={css.tabs} role="tablist">
+            <button role="tab" aria-selected={tab === 'ride'} className={css.btn} onClick={() => setTab('ride')}>騎乗テスト</button>
+            <button role="tab" aria-selected={tab === 'plans'} className={css.btn} onClick={() => setTab('plans')}>物理プラン比較（騎手なし）</button>
+          </div>
+          {tab === 'ride' && (
+            <RideTest repo={repo} horseId={st.horseId} courseId={st.courseId} distance={st.distance} going={st.going} />
+          )}
+          {tab === 'plans' && results && <PlanTable results={results} distance={st.distance} />}
         </>
       )}
     </main>

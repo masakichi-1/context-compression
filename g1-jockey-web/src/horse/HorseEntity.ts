@@ -13,8 +13,17 @@ export interface HorseData {
   dataStatus: 'sample' | 'content';
   abilities: HorseAbilities;
   aptitudes: HorseAptitudes;
-  /** Left/right drift tendency -1..1 (モタれ). Used from Phase 2. */
+  /** Left/right drift tendency -1 (hangs towards the rail) .. +1 (hangs out). モタれ / ササる. */
   lateralBias: number;
+  /** Behavioural quirks (0..100). */
+  quirks: HorseQuirks;
+}
+
+export interface HorseQuirks {
+  /** ソラを使う傾向: tendency to idle once in front. */
+  idling: number;
+  /** ムチへの反応の良さ. */
+  whipResponse: number;
 }
 
 /** Race-day variable state of a horse (spec §11, condition). */

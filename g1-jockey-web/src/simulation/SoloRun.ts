@@ -2,7 +2,7 @@ import { DEFAULT_PHYSICS_CONFIG, type PhysicsConfig } from '../config/PhysicsCon
 import type { Going, HorseMotorCommand, HorseRaceState } from '../core/Types';
 import type { HorseData, HorseRaceDay } from '../horse/HorseEntity';
 import { NORMAL_RACE_DAY } from '../horse/HorseEntity';
-import { HorsePhysics } from '../physics/HorsePhysics';
+import { HorsePhysics, type PhysicsDiagnostics } from '../physics/HorsePhysics';
 import { RaceCourse, type CourseData } from '../racing/RaceCourse';
 
 /**
@@ -39,6 +39,9 @@ export interface SoloSample {
   lane: number;
   effort: number;
   gait: HorseRaceState['gait'];
+  composure: number;
+  handFeel: number;
+  focus: number;
 }
 
 export interface SoloRunResult {
@@ -56,12 +59,38 @@ export interface SoloRunResult {
 
 export function runSolo(opts: SoloRunOptions): SoloRunResult {
   const cfg = opts.physics ?? DEFAULT_PHYSICS_CONFIG;
+  const course = new RaceCourse(opts.course, opts.distance, opts.going);
+  const physics = new HorsePhysics(opts.horse, opts.day ?? NORMAL_RACE_DAY, course, cfg);
+  return simulateRun(physics, opts, (state, remaining, t) => opts.plan(state, remaining, t));
+}
+
+/** Per-tick decision: returns the motor command and an optional post-step hook. */
+export type TickDecider = (
+  state: Readonly<HorseRaceState>,
+  remaining: number,
+  t: number,
+  dt: number,
+) => HorseMotorCommand;
+
+export interface RunLoopOptions {
+  distance: number;
+  lane?: number;
+  hz?: number;
+  sampleEvery?: number;
+  maxTime?: number;
+}
+
+/** Shared fixed-step loop for single-horse runs (raw physics or ridden). */
+export function simulateRun(
+  physics: HorsePhysics,
+  opts: RunLoopOptions,
+  decide: TickDecider,
+  afterStep?: (state: HorseRaceState, diag: PhysicsDiagnostics, dt: number) => void,
+): SoloRunResult {
   const hz = opts.hz ?? 60;
   const dt = 1 / hz;
   const sampleEvery = opts.sampleEvery ?? 6;
   const maxTime = opts.maxTime ?? 600;
-  const course = new RaceCourse(opts.course, opts.distance, opts.going);
-  const physics = new HorsePhysics(opts.horse, opts.day ?? NORMAL_RACE_DAY, course, cfg);
   const state = physics.createInitialState(opts.lane ?? 2);
   state.raceState = 'running';
 
@@ -75,9 +104,10 @@ export function runSolo(opts: SoloRunOptions): SoloRunResult {
 
   while (t < maxTime) {
     const remaining = opts.distance - state.courseProgress;
-    const cmd = opts.plan(state, remaining, t);
+    const cmd = decide(state, remaining, t, dt);
     const before = state.courseProgress;
-    physics.step(state, cmd, dt);
+    const diag = physics.step(state, cmd, dt);
+    afterStep?.(state, diag, dt);
     t += dt;
     ticks++;
     maxSpeed = Math.max(maxSpeed, state.speed);
@@ -98,6 +128,9 @@ export function runSolo(opts: SoloRunOptions): SoloRunResult {
         lane: state.lane,
         effort: state.currentEffort,
         gait: state.gait,
+        composure: state.composure,
+        handFeel: state.handFeel,
+        focus: state.focus,
       });
     }
     if (state.courseProgress >= opts.distance) {

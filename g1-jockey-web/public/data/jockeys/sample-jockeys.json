@@ -1,0 +1,14 @@
+[
+  {
+    "id": "sample-rookie",
+    "name": "新人騎手（サンプル）",
+    "dataStatus": "sample",
+    "skills": { "restraint": 35, "pushing": 40, "whip": 35, "balance": 40, "rhythm": 35, "perception": 30 }
+  },
+  {
+    "id": "sample-veteran",
+    "name": "ベテラン騎手（サンプル）",
+    "dataStatus": "sample",
+    "skills": { "restraint": 85, "pushing": 80, "whip": 80, "balance": 85, "rhythm": 80, "perception": 85 }
+  }
+]

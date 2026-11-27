@@ -80,6 +80,9 @@ export class HorsePhysics {
       distanceTravelled: 0,
       heading: pose.heading,
       corneringLoad: 0,
+      composure: 1,
+      handFeel: 1,
+      focus: 1,
     };
   }
 
@@ -89,8 +92,13 @@ export class HorsePhysics {
   }
 
   /** Speed cap for the current state, before the effort command is applied. */
-  speedCap(state: HorseRaceState, curvature: number, grade: number): { cap: number; turnLoad: number; drift: number } {
-    const balMul = this.fatigue.balanceMultiplier(state.fatigue);
+  speedCap(
+    state: HorseRaceState,
+    curvature: number,
+    grade: number,
+    gripMultiplier = 1,
+  ): { cap: number; turnLoad: number; drift: number } {
+    const balMul = this.fatigue.balanceMultiplier(state.fatigue) * gripMultiplier;
     let cap = this.gait.topSpeed(state.fatigue) * this.terrain.speed * slopeSpeedFactor(grade, this.profile, this.cfg);
     cap = this.stamina.fadeCap(state.stamina, cap);
     const turn = this.turning.evaluate(state.speed, curvature, balMul, this.terrain.grip);
@@ -106,9 +114,13 @@ export class HorsePhysics {
     const steer = clamp(Number.isFinite(cmd.steer) ? cmd.steer : 0, -1, 1);
     const metabolic = Math.max(0.5, cmd.metabolicMultiplier ?? 1);
     const boost = Math.max(0, cmd.accelerationBoost ?? 0);
+    const grip = clamp(cmd.gripMultiplier ?? 1, 0.8, 1.2);
 
     const sample = this.course.sample(state.courseProgress, state.lane);
-    const { cap, turnLoad, drift } = this.speedCap(state, sample.curvature, sample.grade);
+    const capped = this.speedCap(state, sample.curvature, sample.grade, grip);
+    const { turnLoad, drift } = capped;
+    const drive = clamp(Number.isFinite(cmd.drive) ? (cmd.drive as number) : 0, 0, 1);
+    const cap = drive > 0 ? Math.min(Math.max(capped.cap, p.vMax), capped.cap * (1 + cfg.driveCapLift * drive)) : capped.cap;
 
     // --- longitudinal ---
     const v = state.speed;
