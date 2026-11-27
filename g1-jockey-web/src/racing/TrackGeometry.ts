@@ -7,7 +7,18 @@ export type TrackSegment =
    * Transition (緩和曲線 / spiral curve, Phase 9): the curvature changes linearly from
    * 1/fromRadius to 1/toRadius over `length` (a clothoid); null radius = straight.
    */
-  | { type: 'spiral'; length: number; fromRadius: number | null; toRadius: number | null };
+  | {
+      type: 'spiral';
+      length: number;
+      fromRadius: number | null;
+      toRadius: number | null;
+      /**
+       * The line `offset` metres outside that clothoid (B–D courses, CourseVariants): the
+       * exact parallel curve. Its length is length + offset × turning and its curvature
+       * k/(1 + offset·k); `length` and the radii stay those of the base clothoid.
+       */
+      offset?: number;
+    };
 
 export type TrackDirection = 'left' | 'right';
 
@@ -22,8 +33,10 @@ interface BuiltSegment {
   start: number; // loop coordinate where this segment starts
   length: number;
   pose: Pose2D;
-  /** Spirals: poses along the segment (rail line), integrated at build time. */
+  /** Spirals: poses along the segment (rail line), integrated at build time, equally spaced. */
   table?: Pose2D[];
+  /** Spirals: rail-line curvature at the table points. */
+  kTable?: number[];
 }
 
 const SPIRAL_STEPS = 128;
@@ -60,19 +73,29 @@ export class TrackGeometry {
   /** End minus start of the rail line (course plane x, y) and heading difference (rad, wrapped). */
   readonly closure: { dx: number; dy: number; dHeading: number };
 
+  /** An open path (a straight course or a pocket): coordinates are clamped instead of wrapping. */
+  readonly open: boolean;
+
   constructor(
     segments: readonly TrackSegment[],
     readonly direction: TrackDirection,
+    opts: { open?: boolean; origin?: Pose2D } = {},
   ) {
+    this.open = opts.open ?? false;
     if (segments.length === 0) throw new Error('TrackGeometry: no segments');
     this.sigma = direction === 'left' ? 1 : -1;
-    let pose: Pose2D = { x: 0, y: 0, heading: 0 };
+    let pose: Pose2D = opts.origin ? { ...opts.origin } : { x: 0, y: 0, heading: 0 };
     let s = 0;
     for (const seg of segments) {
-      const length = seg.type === 'curve' ? (seg.radius * seg.angleDeg * Math.PI) / 180 : seg.length;
+      let length = seg.type === 'curve' ? (seg.radius * seg.angleDeg * Math.PI) / 180 : seg.length;
       if (!(length > 0)) throw new Error('TrackGeometry: segment length must be > 0');
       const b: BuiltSegment = { seg, start: s, length, pose };
-      if (seg.type === 'spiral') b.table = this.integrateSpiral(pose, length, curv(seg.fromRadius), curv(seg.toRadius));
+      if (seg.type === 'spiral') {
+        const sp = this.integrateSpiral(pose, seg.length, curv(seg.fromRadius), curv(seg.toRadius), seg.offset ?? 0);
+        b.table = sp.table;
+        b.kTable = sp.k;
+        b.length = length = sp.length;
+      }
       this.built.push(b);
       pose = this.poseInSegment(this.built[this.built.length - 1]!, length);
       s += length;
@@ -103,21 +126,53 @@ export class TrackGeometry {
     return { x: this.sigma * -Math.sin(heading), y: this.sigma * Math.cos(heading) };
   }
 
-  /** Rail-line poses along a clothoid (curvature k0 → k1), midpoint-integrated in fine steps. */
-  private integrateSpiral(p0: Pose2D, L: number, k0: number, k1: number): Pose2D[] {
-    const out: Pose2D[] = [p0];
-    const sub = 8;
-    const h = L / (SPIRAL_STEPS * sub);
+  /**
+   * Rail-line poses along a clothoid (curvature k0 → k1 over base length L), or along the
+   * line `o` metres outside it, midpoint-integrated in fine steps and resampled at equal
+   * distances along the rail line.
+   */
+  private integrateSpiral(
+    p0: Pose2D,
+    L: number,
+    k0: number,
+    k1: number,
+    o: number,
+  ): { table: Pose2D[]; k: number[]; length: number } {
+    const n = SPIRAL_STEPS * 8;
+    const h = L / n;
     const headingAt = (t: number) => p0.heading + this.sigma * (k0 * t + ((k1 - k0) * t * t) / (2 * L));
-    let x = p0.x;
-    let y = p0.y;
-    for (let i = 0; i < SPIRAL_STEPS * sub; i++) {
+    const kAt = (t: number) => k0 + ((k1 - k0) * t) / L;
+    // base clothoid starts o metres inside the rail line
+    const inn0 = this.inward(p0.heading);
+    let bx = p0.x + inn0.x * o;
+    let by = p0.y + inn0.y * o;
+    const fx = [p0.x];
+    const fy = [p0.y];
+    const fs = [0];
+    let along = 0;
+    for (let i = 0; i < n; i++) {
       const hm = headingAt((i + 0.5) * h);
-      x += Math.cos(hm) * h;
-      y += Math.sin(hm) * h;
-      if ((i + 1) % sub === 0) out.push({ x, y, heading: headingAt((i + 1) * h) });
+      bx += Math.cos(hm) * h;
+      by += Math.sin(hm) * h;
+      const inn = this.inward(headingAt((i + 1) * h));
+      fx.push(bx - inn.x * o);
+      fy.push(by - inn.y * o);
+      along += h * (1 + o * kAt((i + 0.5) * h));
+      fs.push(along);
     }
-    return out;
+    const table: Pose2D[] = [];
+    const k: number[] = [];
+    let j = 0;
+    for (let i = 0; i <= SPIRAL_STEPS; i++) {
+      const target = (along * i) / SPIRAL_STEPS;
+      while (j < n - 1 && fs[j + 1]! < target) j++;
+      const u = fs[j + 1]! > fs[j]! ? Math.min(1, Math.max(0, (target - fs[j]!) / (fs[j + 1]! - fs[j]!))) : 0;
+      const t = (j + u) * h;
+      table.push({ x: fx[j]! + (fx[j + 1]! - fx[j]!) * u, y: fy[j]! + (fy[j + 1]! - fy[j]!) * u, heading: headingAt(t) });
+      const kb = kAt(t);
+      k.push(kb / (1 + o * kb));
+    }
+    return { table, k, length: along };
   }
 
   /** Curvature of the rail line at distance t into a segment (0 on a straight). */
@@ -125,9 +180,9 @@ export class TrackGeometry {
     const seg = b.seg;
     if (seg.type === 'straight') return 0;
     if (seg.type === 'curve') return 1 / seg.radius;
-    const k0 = curv(seg.fromRadius);
-    const k1 = curv(seg.toRadius);
-    return k0 + ((k1 - k0) * Math.max(0, Math.min(b.length, t))) / b.length;
+    const f = (Math.max(0, Math.min(b.length, t)) / b.length) * SPIRAL_STEPS;
+    const i = Math.min(SPIRAL_STEPS - 1, Math.floor(f));
+    return b.kTable![i]! + (b.kTable![i + 1]! - b.kTable![i]!) * (f - i);
   }
 
   private poseInSegment(b: BuiltSegment, t: number, d = 0): Pose2D {
@@ -159,8 +214,20 @@ export class TrackGeometry {
     return { x: cx - inn.x * r, y: cy - inn.y * r, heading };
   }
 
+  /** Coordinate on the path: wraps round a loop, clamped on an open path. */
+  wrap(s: number): number {
+    return this.open ? Math.min(this.length, Math.max(0, s)) : mod(s, this.length);
+  }
+
+  /** Course-plane pose (x, y, heading) at coordinate s and lane offset d. */
+  pose2D(s: number, d: number): { x: number; y: number; heading: number } {
+    const loopS = this.wrap(s);
+    const b = this.segmentAt(loopS);
+    return this.poseInSegment(b, loopS - b.start, d);
+  }
+
   sample(s: number): TrackSample {
-    const loopS = mod(s, this.length);
+    const loopS = this.wrap(s);
     const b = this.segmentAt(loopS);
     const k = this.railCurvature(b, loopS - b.start);
     return {
@@ -178,7 +245,7 @@ export class TrackGeometry {
 
   /** World pose at loop coordinate s and lane offset d (elevation supplied by caller). */
   pose(s: number, d: number, elevation = 0): { position: Vector3; heading: number } {
-    const loopS = mod(s, this.length);
+    const loopS = this.wrap(s);
     const b = this.segmentAt(loopS);
     const p = this.poseInSegment(b, loopS - b.start, d);
     return { position: { x: p.x, y: elevation, z: -p.y }, heading: mod(p.heading, TWO_PI) };
