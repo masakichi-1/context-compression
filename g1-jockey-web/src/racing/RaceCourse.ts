@@ -23,7 +23,13 @@ export interface CourseData {
   /** Official width range (m), for drawing; `width` (the racing width) is its narrowest value. */
   widthRange?: [number, number];
   /** Pockets (引き込み線): open paths that join the loop at `joinS`, drawn from their start to the junction. */
-  chutes?: { id: string; joinS: number; segments: TrackSegment[] }[];
+  chutes?: {
+    id: string;
+    joinS: number;
+    segments: TrackSegment[];
+    /** Heights along the pocket (s from its start); default: level at the junction's height. */
+    elevation?: { s: number; h: number }[];
+  }[];
   /** Official start distances; a start from a pocket names it. */
   starts?: { distance: number; chute?: string }[];
   /**
@@ -54,6 +60,7 @@ interface ActiveChute {
   rot: number;
   tx: number;
   ty: number;
+  elevation?: { s: number; h: number }[];
 }
 
 /** A course set up for one race: geometry + elevation + going + distance. */
@@ -83,21 +90,41 @@ export class RaceCourse {
       if (data.open ? p.s > L + 1e-6 : p.s >= L) throw new Error(`RaceCourse "${data.id}": elevation point s=${p.s} beyond loop length`);
     }
     const start = data.starts?.find((x) => x.distance === distance);
+    let pocket: ActiveChute | null = null;
     if (start?.chute) {
       const c = data.chutes?.find((x) => x.id === start.chute);
       if (!c) throw new Error(`RaceCourse "${data.id}": unknown pocket ${start.chute}`);
       const g = new TrackGeometry(c.segments, data.direction, { open: true });
       const onLoop = mod(data.finishLine - c.joinS, L);
-      const pre = distance - onLoop;
-      if (!(pre > 0 && pre <= g.length + 1e-6)) throw new Error(`RaceCourse "${data.id}": ${distance} m does not start on pocket ${c.id}`);
-      // place the pocket so that its end meets the loop at the junction, heading on
-      const end = g.pose2D(g.length, 0);
-      const j = this.geometry.pose2D(c.joinS, 0);
-      const rot = j.heading - end.heading;
-      const cr = Math.cos(rot);
-      const sr = Math.sin(rot);
-      this.chute = { geometry: g, pre, joinS: c.joinS, rot, tx: j.x - (cr * end.x - sr * end.y), ty: j.y - (sr * end.x + cr * end.y) };
-      this.startLoopS = mod(c.joinS - pre, L);
+      // a race of more than a lap runs the loop again before the goal
+      let pre = distance - onLoop;
+      // (a B–D course's longer lap can move a pocket start just onto the loop: up to 2π × the rail
+      // offset per lap run)
+      const ONTO_LOOP = 60 * (1 + Math.floor(distance / L));
+      while (pre > g.length + 1e-6 && pre - L > -ONTO_LOOP) pre -= L;
+      if (!(pre <= g.length + 1e-6 && pre > -ONTO_LOOP)) throw new Error(`RaceCourse "${data.id}": ${distance} m does not start on pocket ${c.id}`);
+      // pre ≤ 0: on this course the distance fits on the loop, just after the junction
+      if (pre > 0) {
+        // place the pocket so that its end meets the loop at the junction, heading on
+        const end = g.pose2D(g.length, 0);
+        const j = this.geometry.pose2D(c.joinS, 0);
+        const rot = j.heading - end.heading;
+        const cr = Math.cos(rot);
+        const sr = Math.sin(rot);
+        pocket = {
+          geometry: g,
+          pre,
+          joinS: c.joinS,
+          rot,
+          tx: j.x - (cr * end.x - sr * end.y),
+          ty: j.y - (sr * end.x + cr * end.y),
+          ...(c.elevation ? { elevation: [...c.elevation].sort((p, q) => p.s - q.s) } : {}),
+        };
+      }
+    }
+    if (pocket) {
+      this.chute = pocket;
+      this.startLoopS = mod(pocket.joinS - pocket.pre, L);
     } else if (data.open) {
       if (distance > data.finishLine + 1e-6) throw new Error(`RaceCourse "${data.id}": ${distance} m is longer than the straight course`);
       this.startLoopS = data.finishLine - distance;
@@ -109,6 +136,21 @@ export class RaceCourse {
   /** Is the race still on the pocket at this progress? */
   private onChute(progress: number): boolean {
     return this.chute !== null && progress < this.chute.pre;
+  }
+
+  /** Height on the pocket at progress (before the junction). */
+  private chuteElevation(progress: number): number {
+    const c = this.chute!;
+    const pts = c.elevation;
+    if (!pts) return this.elevationAt(c.joinS);
+    const s = c.geometry.length - c.pre + progress;
+    if (s <= pts[0]!.s) return pts[0]!.h;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i]!;
+      const b = pts[i + 1]!;
+      if (s <= b.s) return b.s - a.s <= 0 ? b.h : a.h + ((b.h - a.h) * (s - a.s)) / (b.s - a.s);
+    }
+    return pts[pts.length - 1]!.h;
   }
 
   /** Course-plane pose on the pocket (progress before the junction). */
@@ -166,14 +208,14 @@ export class RaceCourse {
 
   sample(progress: number, lane: number): CourseSample {
     if (this.onChute(progress)) {
-      // on the pocket: its own curvature, level at the junction's height
+      // on the pocket: its own curvature and heights (level at the junction's height if none)
       const c = this.chute!;
       const t = c.geometry.sample(c.geometry.length - c.pre + progress);
       return {
         curvature: t.railRadius === null ? 0 : 1 / (t.railRadius + lane),
         railRadius: t.railRadius,
-        grade: 0,
-        elevation: this.elevationAt(c.joinS),
+        grade: c.elevation ? (this.chuteElevation(progress + 1) - this.chuteElevation(progress - 1)) / 2 : 0,
+        elevation: this.chuteElevation(progress),
         segmentType: t.segmentType,
       };
     }
@@ -193,7 +235,7 @@ export class RaceCourse {
   worldPose(progress: number, lane: number): { position: Vector3; heading: number } {
     if (this.onChute(progress)) {
       const p = this.chutePose(progress, lane);
-      return { position: { x: p.x, y: this.elevationAt(this.chute!.joinS), z: -p.y }, heading: mod(p.heading, Math.PI * 2) };
+      return { position: { x: p.x, y: this.chuteElevation(progress), z: -p.y }, heading: mod(p.heading, Math.PI * 2) };
     }
     const s = this.loopS(progress);
     return this.geometry.pose(s, lane, this.elevationAt(s));

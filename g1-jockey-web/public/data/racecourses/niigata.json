@@ -1,0 +1,254 @@
+{
+ "id": "niigata",
+ "name": "新潟",
+ "direction": "left",
+ "source": "https://www.jra.go.jp/facilities/race/niigata/course/index.html",
+ "retrieved": "2026-11-27",
+ "estimated": "推定値: コーナーの区切り (from) は公式の高低断面図の区間目盛りを scripts/readSectionMarks.py で読み取った値 (±4 m 程度)。コーナーの角度・緩和曲線の長さ・ポケットの位置と長さは公式の平面図からの目測 (推定)。半径は長さと角度から計算し、周回が閉じるように solve の組を調整する。一周距離・直線距離・幅員・発走距離は公式の表 (jra-official.json) を使う。",
+ "courses": [
+  {
+   "key": "turf-inner",
+   "name": "芝 内回り",
+   "surface": "turf",
+   "profile": "turf_inner",
+   "official": {
+    "variants": {
+     "A": "turf.courses.A.inner",
+     "B": "turf.courses.B.inner"
+    },
+    "straight": "turf.straight.inner",
+    "elevation": "turf.elevation.inner",
+    "starts": "turf.starts.inner"
+   },
+   "layout": {
+    "spiral": 40,
+    "compound": 20,
+    "sections": [
+     {
+      "name": "ホームストレッチ",
+      "kind": "straight",
+      "from": 0
+     },
+     {
+      "name": "1コーナー",
+      "kind": "corner",
+      "from": 1565.2,
+      "turnDeg": 90
+     },
+     {
+      "name": "2コーナー",
+      "kind": "corner",
+      "from": 1360.5
+     },
+     {
+      "name": "向正面",
+      "kind": "straight",
+      "from": 1170.6
+     },
+     {
+      "name": "3コーナー",
+      "kind": "corner",
+      "from": 752.9,
+      "turnDeg": 90
+     },
+     {
+      "name": "4コーナー",
+      "kind": "corner",
+      "from": 548.2,
+      "turnDeg": 90
+     }
+    ],
+    "solve": [
+     [
+      "1コーナー",
+      "2コーナー"
+     ],
+     [
+      "3コーナー",
+      "4コーナー"
+     ],
+     [
+      "向正面",
+      "2コーナー"
+     ],
+     [
+      "向正面",
+      "3コーナー"
+     ]
+    ]
+   },
+   "pockets": [
+    {
+     "id": "back",
+     "join": 1170.6,
+     "length": 240,
+     "note": "向正面の延長 (2コーナー奥) のポケット。平面図から推定"
+    },
+    {
+     "id": "outerHome",
+     "join": 358.7,
+     "route": {
+      "course": "turf-outer",
+      "fromBeforeGoal": 800
+     },
+     "note": "外回りの4コーナーとホームストレッチから内回りへ"
+    }
+   ],
+   "startPockets": {
+    "1200": "back",
+    "1400": "back",
+    "2000": "outerHome",
+    "2200": "outerHome",
+    "2400": "outerHome"
+   }
+  },
+  {
+   "key": "turf-outer",
+   "name": "芝 外回り",
+   "surface": "turf",
+   "profile": "turf_outer",
+   "official": {
+    "variants": {
+     "A": "turf.courses.A.outer",
+     "B": "turf.courses.B.outer"
+    },
+    "straight": "turf.straight.outer",
+    "elevation": "turf.elevation.outer",
+    "starts": "turf.starts.outer"
+   },
+   "shareWith": {
+    "course": "turf-inner",
+    "until": "2コーナー"
+   },
+   "layout": {
+    "spiral": 40,
+    "compound": 20,
+    "sections": [
+     {
+      "name": "向正面",
+      "kind": "straight",
+      "from": 0
+     },
+     {
+      "name": "3コーナー",
+      "kind": "corner",
+      "from": 1050.4,
+      "turnDeg": 90
+     },
+     {
+      "name": "4コーナー",
+      "kind": "corner",
+      "from": 846.6
+     }
+    ],
+    "solve": [
+     [
+      "向正面",
+      "3コーナー"
+     ],
+     [
+      "3コーナー",
+      "4コーナー"
+     ]
+    ]
+   },
+   "pockets": [
+    {
+     "id": "back",
+     "join": 1770.3,
+     "length": 240,
+     "note": "向正面の延長のポケット (内回りと共通)。平面図から推定"
+    }
+   ],
+   "startPockets": {
+    "1800": "back",
+    "2000": "back"
+   }
+  },
+  {
+   "key": "turf-straight",
+   "name": "芝 直線",
+   "surface": "turf",
+   "profile": "turf_straight",
+   "official": {
+    "variants": {
+     "": "turf.courses.A.outer"
+    },
+    "starts": "turf.starts.straight"
+   },
+   "straightCourse": {
+    "along": "turf-outer",
+    "length": 1000,
+    "postGoal": 120
+   }
+  },
+  {
+   "key": "dirt",
+   "name": "ダート",
+   "surface": "dirt",
+   "profile": "dirt",
+   "official": {
+    "variants": {
+     "": "dirt"
+    },
+    "straight": "dirt.straight",
+    "elevation": "dirt.elevation",
+    "starts": "dirt.starts"
+   },
+   "inside": {
+    "course": "turf-inner",
+    "until": "2コーナー",
+    "gap": 21.5,
+    "note": "推定: 芝 (内回り) の内ラチから幅員+1.5 m 内側に平行、3・4コーナーは公式の一周距離と直線距離に合わせて調整。"
+   },
+   "layout": {
+    "spiral": 30,
+    "compound": 20,
+    "sections": [
+     {
+      "name": "向正面",
+      "kind": "straight",
+      "from": 1088.6
+     },
+     {
+      "name": "3コーナー",
+      "kind": "corner",
+      "from": 674.8,
+      "turnDeg": 90
+     },
+     {
+      "name": "4コーナー",
+      "kind": "corner",
+      "from": 506.8
+     }
+    ],
+    "solve": [
+     [
+      "3コーナー",
+      "4コーナー"
+     ],
+     [
+      "向正面",
+      "3コーナー"
+     ],
+     [
+      "3コーナー",
+      "4コーナー",
+      "length"
+     ]
+    ]
+   },
+   "pockets": [
+    {
+     "id": "p1200",
+     "join": 1088.6,
+     "length": 130,
+     "note": "2コーナー奥の芝からの発走。平面図から推定"
+    }
+   ],
+   "startPockets": {
+    "1200": "p1200"
+   }
+  }
+ ]
+}

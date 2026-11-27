@@ -1,0 +1,23 @@
+import official from '../../../public/data/racecourses/jra-official.json';
+import profiles from '../../../public/data/racecourses/profiles.json';
+import tokyo from '../../../public/data/racecourses/tokyo.json';
+import nakayama from '../../../public/data/racecourses/nakayama.json';
+import niigata from '../../../public/data/racecourses/niigata.json';
+import { buildVenue, type BuiltCourse, type OfficialVenue, type ProfileData, type VenueSpec } from '../../racing/VenueLayout';
+
+/** Venue files implemented so far (Phase 9-2 onwards adds the rest). */
+export const VENUE_SPECS = [tokyo, nakayama, niigata] as unknown as VenueSpec[];
+export const OFFICIAL = official.venues as unknown as Record<string, OfficialVenue>;
+export const PROFILES = profiles.venues as unknown as Record<string, Record<string, ProfileData>>;
+
+const cache = new Map<string, BuiltCourse[]>();
+export function builtVenue(id: string): BuiltCourse[] {
+  let b = cache.get(id);
+  if (!b) {
+    const spec = VENUE_SPECS.find((v) => v.id === id);
+    if (!spec) throw new Error(`no venue ${id}`);
+    b = buildVenue(spec, OFFICIAL[id]!, PROFILES[id]!);
+    cache.set(id, b);
+  }
+  return b;
+}

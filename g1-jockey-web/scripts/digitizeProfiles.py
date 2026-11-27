@@ -22,7 +22,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-OFFICIAL = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'docs', 'racecourses', 'jra-official.json')))['venues']
+OFFICIAL = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'public', 'data', 'racecourses', 'jra-official.json')))['venues']
 
 # figure file → (venue, course key, lap, official elevation difference or None)
 def figures():

@@ -1,0 +1,178 @@
+{
+ "id": "tokyo",
+ "name": "東京",
+ "direction": "left",
+ "source": "https://www.jra.go.jp/facilities/race/tokyo/course/index.html",
+ "retrieved": "2026-11-27",
+ "estimated": "推定値: コーナーの区切り (from) は公式の高低断面図の区間目盛りを scripts/readSectionMarks.py で読み取った値 (±4 m 程度)。コーナーの角度・緩和曲線の長さ・ポケットの位置と長さは公式の平面図からの目測 (推定)。半径は長さと角度から計算し、周回が閉じるように solve の組を調整する。一周距離・直線距離・幅員・発走距離は公式の表 (jra-official.json) を使う。",
+ "courses": [
+  {
+   "key": "turf",
+   "name": "芝",
+   "surface": "turf",
+   "profile": "turf",
+   "official": {
+    "variants": {
+     "A": "turf.courses.A",
+     "B": "turf.courses.B",
+     "C": "turf.courses.C",
+     "D": "turf.courses.D"
+    },
+    "straight": "turf.straight",
+    "elevation": "turf.elevation",
+    "starts": "turf.starts"
+   },
+   "layout": {
+    "spiral": 40,
+    "compound": 20,
+    "sections": [
+     {
+      "name": "ホームストレッチ",
+      "kind": "straight",
+      "from": 0
+     },
+     {
+      "name": "1コーナー",
+      "kind": "corner",
+      "from": 2002.4,
+      "turnDeg": 90
+     },
+     {
+      "name": "2コーナー",
+      "kind": "corner",
+      "from": 1739.1
+     },
+     {
+      "name": "向正面",
+      "kind": "straight",
+      "from": 1480.0
+     },
+     {
+      "name": "3コーナー",
+      "kind": "corner",
+      "from": 1036.2,
+      "turnDeg": 90
+     },
+     {
+      "name": "4コーナー",
+      "kind": "corner",
+      "from": 770.8,
+      "turnDeg": 90
+     }
+    ],
+    "solve": [
+     [
+      "1コーナー",
+      "2コーナー"
+     ],
+     [
+      "3コーナー",
+      "4コーナー"
+     ],
+     [
+      "向正面",
+      "2コーナー"
+     ],
+     [
+      "向正面",
+      "3コーナー"
+     ]
+    ]
+   },
+   "pockets": [
+    {
+     "id": "p1600",
+     "join": 1480.0,
+     "length": 130,
+     "note": "向正面の延長 (2コーナー奥) のポケット。平面図から推定"
+    },
+    {
+     "id": "p1800",
+     "join": 1650.0,
+     "length": 160,
+     "note": "2コーナーのポケット (斜めの引き込み線)。平面図から推定"
+    },
+    {
+     "id": "p2000",
+     "join": 1870.0,
+     "length": 140,
+     "note": "1コーナー奥のポケット。平面図から推定"
+    }
+   ],
+   "startPockets": {
+    "1600": "p1600",
+    "1800": "p1800",
+    "2000": "p2000"
+   }
+  },
+  {
+   "key": "dirt",
+   "name": "ダート",
+   "surface": "dirt",
+   "profile": "dirt",
+   "official": {
+    "variants": {
+     "": "dirt"
+    },
+    "straight": "dirt.straight",
+    "elevation": "dirt.elevation",
+    "starts": "dirt.starts"
+   },
+   "inside": {
+    "course": "turf",
+    "until": "2コーナー",
+    "gap": 25.25,
+    "clearance": 0.1,
+    "note": "推定: 公式の一周距離の差 (2083.1-1899 m) と直線の差 (525.9-501.6 m、ゴールは共通) を満たすには、ダートは芝の内ラチの約 25 m 内側でほぼ平行に並ぶ必要がある (幅員 25 m の外側と芝の内ラチの間は最も狭い所で約 0.1 m)。"
+   },
+   "layout": {
+    "spiral": 30,
+    "compound": 20,
+    "sections": [
+     {
+      "name": "向正面",
+      "kind": "straight",
+      "from": 1386.0
+     },
+     {
+      "name": "3コーナー",
+      "kind": "corner",
+      "from": 944.7,
+      "turnDeg": 90
+     },
+     {
+      "name": "4コーナー",
+      "kind": "corner",
+      "from": 708.5
+     }
+    ],
+    "solve": [
+     [
+      "3コーナー",
+      "4コーナー"
+     ],
+     [
+      "向正面",
+      "3コーナー"
+     ],
+     [
+      "3コーナー",
+      "4コーナー",
+      "length"
+     ]
+    ]
+   },
+   "pockets": [
+    {
+     "id": "p1600",
+     "join": 1386.0,
+     "length": 230,
+     "note": "2コーナー奥の芝からの発走 (向正面の延長)。平面図から推定"
+    }
+   ],
+   "startPockets": {
+    "1600": "p1600"
+   }
+  }
+ ]
+}

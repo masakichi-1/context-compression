@@ -60,10 +60,19 @@ export function solveLayout(prob: LayoutProblem, maxIter = 60): LayoutSolution {
       }
       for (let i = 0; i < n; i++) J[i]![j] = (r2[i]! - cur.r[i]!) / hh;
     });
-    // least squares step: (JᵀJ + λI) δ = −Jᵀr
-    const A = Array.from({ length: m }, (_, a) => Array.from({ length: m }, (_, b) => J.reduce((s, row) => s + row[a]! * row[b]!, 0) + (a === b ? 1e-9 : 0)));
-    const g = Array.from({ length: m }, (_, a) => -J.reduce((s, row, i) => s + row[a]! * cur.r[i]!, 0));
-    const delta = solveLinear(A, g);
+    let delta: number[];
+    if (n >= m) {
+      // least squares step: (JᵀJ + λI) δ = −Jᵀr
+      const A = Array.from({ length: m }, (_, a) => Array.from({ length: m }, (_, b) => J.reduce((s, row) => s + row[a]! * row[b]!, 0) + (a === b ? 1e-9 : 0)));
+      const g = Array.from({ length: m }, (_, a) => -J.reduce((s, row, i) => s + row[a]! * cur.r[i]!, 0));
+      delta = solveLinear(A, g);
+    } else {
+      // more free parameters than conditions: the smallest step, δ = −Jᵀ(JJᵀ)⁻¹r, so the
+      // parameters stay as close as possible to the given (measured) values
+      const A = Array.from({ length: n }, (_, a) => Array.from({ length: n }, (_, b) => J[a]!.reduce((s, x, j) => s + x * J[b]![j]!, 0) + (a === b ? 1e-9 : 0)));
+      const y = solveLinear(A, cur.r.map((x) => -x));
+      delta = Array.from({ length: m }, (_, j) => J.reduce((s, row, i) => s + row[j]! * y[i]!, 0));
+    }
     // damped: halve the step until the residual drops
     let step = 1;
     let accepted: { q: number[]; r: ReturnType<typeof res> } | null = null;

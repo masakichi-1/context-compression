@@ -34,7 +34,7 @@
 
 ## 2. 公式資料
 
-JRA 公式サイト各場「コース紹介」（`https://www.jra.go.jp/facilities/race/<場>/course/index.html`）から 10 場すべての表を取得した（`docs/racecourses/jra-official.json`、確定値）。
+JRA 公式サイト各場「コース紹介」（`https://www.jra.go.jp/facilities/race/<場>/course/index.html`）から 10 場すべての表を取得した（`public/data/racecourses/jra-official.json`、確定値）。
 各ページにはコース平面図・立体図・芝／ダート高低断面図（画像）がある。画像は JRA の著作物なのでリポジトリには入れず、寸法の読み取りにだけ使う（出典を記録）。
 `https://www.jra.go.jp/facilities/race/`（一覧）はこの環境からは JRA 側で 403 になるが、各場のコース紹介は取得できた。海外向け案内（japanracing.jp）も到達可能。
 
@@ -81,7 +81,7 @@ JRA 公式サイト各場「コース紹介」（`https://www.jra.go.jp/faciliti
 
 ## 4. 9-0 の成果物
 
-- `docs/racecourses/jra-official.json`: 10 場の公式データ（確定値、出典・取得日つき）。
+- `public/data/racecourses/jra-official.json`: 10 場の公式データ（確定値、出典・取得日つき）。
 - `public/data/racecourses/profiles.json`: 25 本（芝の内・外回り、直線 1000m、ダート）の標高の推移（**推定値**）。公式の高低断面図を
   `scripts/digitizeProfiles.py` で読み取り、高さは公式の高低差に合わせて縮尺した。10 m 刻みで再標本化した後の高低差は公式値と 0.1 m 以内で一致
   （阪神ダートのみ 1.52 m／公式 1.6 m: 急な窪みが 10 m 刻みで丸まるため）。新潟 直線 1000m は公式の高低差がないため外回りの図の縮尺を使った（2.4 m、推定）。

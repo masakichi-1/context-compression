@@ -69,7 +69,7 @@ const segment = z.discriminatedUnion('type', [
     length: z.number().positive(),
     fromRadius: z.number().positive().nullable(),
     toRadius: z.number().positive().nullable(),
-    offset: z.number().min(0).optional(),
+    offset: z.number().optional(),
   }),
 ]);
 
@@ -90,7 +90,16 @@ export const courseSchema = z
     open: z.boolean().optional(),
     origin: z.object({ x: z.number(), y: z.number(), heading: z.number() }).optional(),
     widthRange: z.tuple([z.number().positive(), z.number().positive()]).optional(),
-    chutes: z.array(z.object({ id: z.string().min(1), joinS: z.number().min(0), segments: z.array(segment).min(1) })).optional(),
+    chutes: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          joinS: z.number().min(0),
+          segments: z.array(segment).min(1),
+          elevation: z.array(z.object({ s: z.number().min(0), h: z.number() })).min(2).optional(),
+        }),
+      )
+      .optional(),
     starts: z.array(z.object({ distance: z.number().positive(), chute: z.string().optional() })).optional(),
   }) satisfies z.ZodType<CourseData>;
 
