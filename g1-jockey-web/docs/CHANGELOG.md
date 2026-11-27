@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Phase 8-2（馬アニメーション）
+- 馬 GLB に歩法クリップ（stand / walk / trot / canter / gallop）を内蔵。`HorseAnimator` が完歩位相で再生し、速度で歩法をブレンド。
+- 疲労・掛かり・耳・尾・加減速の加算レイヤー。three.js の PropertyMixer が変化のない値を書かないことによる積み重なりを修正。
+- レース・リプレイ・開発用ツールで本番馬モデルを使用（読み込めないときは図形モデル）。
+- 描画呼び出しが増えた（騎手が仮の図形のまま非インスタンス化）。実測値は `docs/PHASE8_PROGRESS.md`。
+
 ## 0.1.0 — Phase 0（技術基盤）+ Phase 1（走行物理）
 
 ### Phase 0

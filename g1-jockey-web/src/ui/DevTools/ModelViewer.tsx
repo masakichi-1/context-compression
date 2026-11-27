@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AmbientLight, Color, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, WebGLRenderer, type Object3D } from 'three';
 import { AssetManager } from '../../graphics/AssetManager';
 import { COATS, instantiateHorse } from '../../graphics/HorseModel';
+import { HorseAnimator } from '../../graphics/HorseAnimator';
 import type { DataRepository } from '../../data/DataRepository';
 
 /**
@@ -33,10 +34,13 @@ export function ModelViewer({ repo }: { repo: DataRepository }) {
     scene.add(ground);
     const cam = new PerspectiveCamera(35, 1, 0.1, 200);
     const horses: Object3D[] = [];
+    const anims: { a: HorseAnimator; speed: number; freq: number; fatigue: number; phase: number }[] = [];
+    const GAITS = [0, 1.5, 4, 7, 16.5, 15.5];
     const sample = repo.horses().filter((h) => h.id.startsWith('sample-field-'));
     new AssetManager(`${import.meta.env.BASE_URL}assets/`)
       .load('horses/horse.glb')
       .then((tpl) => {
+        const clips = (tpl?.userData.clips ?? []) as import('three').AnimationClip[];
         if (!tpl) {
           setStatus('horse.glb を読み込めませんでした');
           return;
@@ -50,6 +54,10 @@ export function ModelViewer({ repo }: { repo: DataRepository }) {
           inst.object.traverse((o) => (o.castShadow = true));
           scene.add(inst.object);
           horses.push(inst.object);
+          if (clips.length) {
+            const speed = GAITS[i]!;
+            anims.push({ a: new HorseAnimator(inst.object, clips, inst.bones), speed, freq: speed > 9 ? 2.35 : speed > 5 ? 1.9 : speed > 2 ? 1.45 : 0.9, fatigue: i === 5 ? 0.8 : 0, phase: 0 });
+          }
         });
         setStatus(`表示中: ${Object.values(COATS).map((c) => c.label).join('・')}`);
       });
@@ -68,6 +76,10 @@ export function ModelViewer({ repo }: { repo: DataRepository }) {
       const a = view === 'side' ? Math.PI / 2 : view === 'front' ? 0.35 : 0.9 + t * 0.12;
       cam.position.set(Math.cos(a) * R, single ? 1.6 : 4, Math.sin(a) * R);
       cam.lookAt(0, single ? 1.1 : 0.9, 0);
+      for (const h of anims) {
+        h.phase = (h.phase + h.freq / 60) % 1;
+        h.a.update({ gait: 'gallop', speed: h.speed, phase: h.phase, strideLength: h.speed / Math.max(0.5, h.freq), fatigue: h.fatigue, composure: 0.8, push: 0, sinceWhip: Infinity, accel: 0 });
+      }
       gl.render(scene, cam);
       requestAnimationFrame(loop);
     };

@@ -13,15 +13,21 @@ GameEngine ─ simStep ─▶ RaceManager ─▶ SnapshotBuffer（前ティッ�
                                              └ LightingManager.follow（影の範囲を追従）
 ```
 
-## モデル（仮）
+## モデル
 
-本番の GLTF/GLB モデルはまだ無い。`HorseRig` / `JockeyRig` は基本図形で組んだ関節付きの仮モデル:
-胴・首・頭・耳・尾・2関節の脚4本、騎手（胴・頭・腕・脚・ムチ）。`AssetManager` は GLB の読み込みとキャッシュを提供し、
-読み込めない場合は記録して仮モデルを使う（現状 GLB は未同梱）。
+**馬（Phase 8-1/8-2・本番）**: `public/assets/horses/horse.glb`（オリジナル、`docs/ASSETS.md`）。骨41本のスキンメッシュ（胴・馬具）、
+6毛色はマスク＋シェーダ、体格はモーフと骨の長さで個体差を出す。`instantiateHorse` が1頭ずつ骨格と材質を複製し（形状は共有）、
+`HorseAnimator` が GLB 内蔵の歩法クリップを完歩位相で再生する（`time = phase × duration`、実時間では進めない）。
+疲労・掛かり・耳・尾・加減速は加算レイヤー。遠い馬は3フレームに1回だけ骨を更新（注目馬は毎フレーム）。
+
+**騎手（仮・Phase 8-3 で置き換え予定）**: `JockeyRig` は基本図形の仮モデル。本番馬では `saddle` ボーンに取り付ける。
+
+**図形モデル（読み込み失敗時の代替）**: `HorseRig` は基本図形で組んだ関節付きモデル。GLB が読み込めないと
+`AssetManager` が記録し、こちらで描画を続ける（`HorseInstancer` で部位ごとにインスタンス描画）。
 
 ゼッケンの色は枠番色（18頭: 1〜6枠に2頭、7・8枠に3頭）。勝負服の色は騎手IDから決定。
 
-## アニメーション（AnimationController）
+## アニメーション（AnimationController：図形モデルと騎手）
 
 完歩位相はシミュレーション側（`PlayerController.rhythm.phase`）と同じ値を使う → 画面の脚の運びとリズム判定が一致する。
 

@@ -8,6 +8,19 @@ import { computePose } from './AnimationController';
 import { CameraController } from './CameraController';
 import { BRACKET_COLORS, HorseKit, HorseRig, bracketOf } from './HorseRenderer';
 import { HorseInstancer } from './HorseInstancer';
+import { HorseAnimator } from './HorseAnimator';
+import { instantiateHorse, type HorseInstance } from './HorseModel';
+import { JockeyRig } from './JockeyRenderer';
+import type { AnimationClip, Group } from 'three';
+
+/** A production horse in the scene (Phase 8): GLB model, its animator and its jockey. */
+export interface SceneHorse {
+  model: HorseInstance;
+  animator: HorseAnimator;
+  jockey: JockeyRig;
+  lastSpeed: number;
+  frame: number;
+}
 import { LightingManager } from './LightingManager';
 import { SceneManager } from './SceneManager';
 
@@ -28,7 +41,10 @@ export class RaceScene {
   readonly world: SceneManager;
   readonly lighting: LightingManager;
   readonly kit = new HorseKit();
+  /** Primitive rigs (fallback when no horse model is loaded). */
   readonly rigs: HorseRig[];
+  /** Production horses (Phase 8), when a horse model is loaded. */
+  readonly horses: SceneHorse[];
   /** Draws all rigs as instanced batches; the rigs themselves are not in the scene. */
   readonly instancer: HorseInstancer;
   readonly cameras: CameraController;
@@ -45,14 +61,33 @@ export class RaceScene {
     readonly gfx: GraphicsConfig,
     focus = 0,
     aspect = 16 / 9,
+    /** Loaded horse model template (GLB scene with gait clips in userData.clips); null = primitive fallback. */
+    horseModel: Group | null = null,
   ) {
     this.world = new SceneManager(race.course, gfx);
     this.lighting = new LightingManager(this.world.scene, gfx);
     const n = race.runners.length;
-    this.rigs = race.runners.map((r, i) => {
-      const rig = new HorseRig(this.kit, r.entry.horse.coat, BRACKET_COLORS[bracketOf(i + 1, n) - 1]!, hashColor(r.entry.jockey.id));
-      return rig;
-    });
+    const clips = (horseModel?.userData.clips ?? []) as AnimationClip[];
+    const production = horseModel !== null && clips.length > 0;
+    this.horses = production
+      ? race.runners.map((r, i) => {
+          const cloth = BRACKET_COLORS[bracketOf(i + 1, n) - 1]!;
+          const model = instantiateHorse(horseModel, r.entry.horse, cloth);
+          model.object.traverse((o) => {
+            o.castShadow = gfx.shadows;
+          });
+          const jockey = new JockeyRig(this.kit.jockey, hashColor(r.entry.jockey.id), cloth);
+          jockey.root.traverse((o) => {
+            o.castShadow = gfx.shadows;
+          });
+          model.bones.get('saddle')!.add(jockey.root);
+          this.world.scene.add(model.object);
+          return { model, animator: new HorseAnimator(model.object, clips, model.bones), jockey, lastSpeed: 0, frame: i };
+        })
+      : [];
+    this.rigs = production
+      ? []
+      : race.runners.map((r, i) => new HorseRig(this.kit, r.entry.horse.coat, BRACKET_COLORS[bracketOf(i + 1, n) - 1]!, hashColor(r.entry.jockey.id)));
     this.instancer = new HorseInstancer(this.rigs, this.world.scene, gfx.shadows);
     this.cameras = new CameraController(aspect);
     this.world.scene.add(this.cameras.camera);
@@ -90,7 +125,7 @@ export class RaceScene {
     const course = this.race.course;
     const sign = course.data.direction === 'left' ? 1 : -1;
     snaps.forEach((s, i) => {
-      const rig = this.rigs[i]!;
+      const rig0 = this.rigs[i];
       const state = this.race.states[i]!;
       const rv = this.race.riderVisual(i);
       if (rv.whipStrikes > this.lastStrikes[i]!) this.sinceWhip[i] = 0;
@@ -110,8 +145,24 @@ export class RaceScene {
         lateralAccel: sign * s.speed * s.speed * curvature,
       });
       const dist = Math.hypot(s.x - cam.x, s.y - cam.y, s.z - cam.z);
+      const near = dist < this.gfx.lodAnimationDistance || i === this.focus;
+      const h = this.horses[i];
+      if (h) {
+        h.model.object.position.set(s.x, s.y, s.z);
+        h.model.object.rotation.y = s.heading;
+        const accel = dt > 0 ? (s.speed - h.lastSpeed) / dt : 0;
+        h.lastSpeed = s.speed;
+        // distant horses animate every third frame (LOD); the focus horse always
+        if (near || h.frame++ % 3 === 0) {
+          h.animator.update({ gait: s.gait, speed: s.speed, phase: s.phase, strideLength: s.strideLength, fatigue: s.fatigue, composure: s.composure, push: rv.push, sinceWhip: this.sinceWhip[i]!, accel });
+          h.jockey.apply(pose.jockey);
+        }
+        h.jockey.detail.visible = dist < this.gfx.lodDetailDistance || i === this.focus;
+        return;
+      }
+      const rig = rig0!;
       rig.place(s.x, s.y, s.z, s.heading);
-      rig.apply(pose, dist < this.gfx.lodAnimationDistance || i === this.focus);
+      rig.apply(pose, near);
       rig.setDetailVisible(dist < this.gfx.lodDetailDistance || i === this.focus);
     });
 
@@ -167,12 +218,13 @@ export class Renderer3D implements FrameRenderer {
     snapshots: SnapshotBuffer,
     readonly gfx: GraphicsConfig = GRAPHICS_PRESETS.medium,
     focus = 0,
+    private readonly horseModel: Group | null = null,
   ) {
     this.gl = new WebGLRenderer({ canvas, antialias: gfx.antialias, powerPreference: 'high-performance' });
     this.gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, gfx.pixelRatioCap));
     this.gl.shadowMap.enabled = gfx.shadows;
     this.gl.shadowMap.type = PCFSoftShadowMap;
-    this.view = new RaceScene(race, snapshots, gfx, focus, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+    this.view = new RaceScene(race, snapshots, gfx, focus, canvas.clientWidth / Math.max(1, canvas.clientHeight), horseModel);
     this.resize();
   }
 
@@ -180,7 +232,7 @@ export class Renderer3D implements FrameRenderer {
   setRace(race: RaceManager, snapshots: SnapshotBuffer, focus = 0): void {
     const mode = this.view.cameras.mode;
     this.view.dispose();
-    this.view = new RaceScene(race, snapshots, this.gfx, focus, this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight));
+    this.view = new RaceScene(race, snapshots, this.gfx, focus, this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight), this.horseModel);
     this.view.setCameraMode(mode);
     this.resize();
   }

@@ -158,5 +158,7 @@ export function instantiateHorse(template: Object3D, h: HorseData, clothColor: n
   bones.get('pelvis')!.position.y += lift / build.size;
   object.updateMatrixWorld(true);
   object.userData.build = build;
+  /** Re-applied by HorseAnimator after the gait clips set the pelvis position. */
+  object.userData.pelvisLift = lift / build.size;
   return { object, body: b, tack: t, bones, coat };
 }

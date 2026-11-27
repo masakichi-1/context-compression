@@ -9,6 +9,8 @@ import { handFeelLabel } from '../../horse/HandFeel';
 import { evaluateRide, potentialTime } from '../../jockey/RidingEvaluation';
 import { Renderer3D } from '../../graphics/Renderer3D';
 import { AudioManager } from '../../audio/AudioManager';
+import { loadHorseModel } from '../../graphics/models/modelLibrary';
+import type { Group } from 'three';
 import { InputRecorder, RaceRecorder, buildRace } from '../../simulation/RaceReplay';
 import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
 import { buildOutline, drawTrack } from '../DevTools/trackCanvas';
@@ -37,10 +39,19 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cfg = DIFFICULTY_PRESETS[settings.difficulty];
+  /** undefined = still loading; null = unavailable (primitive fallback). */
+  const [horseModel, setHorseModel] = useState<Group | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    void loadHorseModel().then((m) => live && setHorseModel(m));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || horseModel === undefined) return;
     const req = raceRequest ?? { spec: specFromSettings(repo, settings, `race-${Date.now()}`), repo, mode: 'quick' as const };
     const raceRepo = req.repo;
     const spec = req.spec;
@@ -52,7 +63,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     const telemetry = new RaceRecorder(race);
     let renderer: Renderer3D;
     try {
-      renderer = new Renderer3D(canvas, race, snaps, GRAPHICS_PRESETS[urlQuality() ?? settings.quality], me);
+      renderer = new Renderer3D(canvas, race, snaps, GRAPHICS_PRESETS[urlQuality() ?? settings.quality], me, horseModel);
     } catch (e) {
       setError(`3D描画を初期化できませんでした（WebGL が使えない可能性があります）: ${e instanceof Error ? e.message : String(e)}`);
       return;
@@ -194,7 +205,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
       rendererRef.current = null;
     };
     // The race is built once per mount from the settings at that time.
-  }, []);
+  }, [horseModel]);
 
   function togglePause() {
     const e = engineRef.current;

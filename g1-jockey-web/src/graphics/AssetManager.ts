@@ -19,7 +19,11 @@ export class AssetManager {
     if (!p) {
       p = this.loader
         .loadAsync(this.baseUrl + path)
-        .then((gltf) => gltf.scene as Group)
+        .then((gltf) => {
+          // keep the animation clips with the scene (models with gait clips)
+          gltf.scene.userData.clips = gltf.animations;
+          return gltf.scene as Group;
+        })
         .catch((err: unknown) => {
           // Not an error we hide: it is recorded and reported, and callers use the fallback.
           this.missing.add(path);

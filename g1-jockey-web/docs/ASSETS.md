@@ -4,7 +4,7 @@
 
 | ファイル | 内容 | 作者・配布元 | ライセンス | 商用 | 改変 | 表記 | 再配布 | 骨格 | アニメ |
 |---|---|---|---|---|---|---|---|---|---|
-| `public/assets/horses/horse.glb` | 競走馬（骨格41本・スキン・体格モーフ・毛色マスク・鞍/ゼッケン/腹帯/頭絡） | 本プロジェクト（`src/graphics/models/HorseModelBuilder.ts` からコードで生成、`npx vite-node scripts/buildModels.ts`） | 本プロジェクトのオリジナル | 可 | 可 | 不要 | 可 | あり | Phase 8-2 で追加 |
+| `public/assets/horses/horse.glb` | 競走馬（骨格41本・スキン・体格モーフ・毛色マスク・鞍/ゼッケン/腹帯/頭絡） | 本プロジェクト（`src/graphics/models/HorseModelBuilder.ts` からコードで生成、`npx vite-node scripts/buildModels.ts`） | 本プロジェクトのオリジナル | 可 | 可 | 不要 | 可 | あり | あり（stand/walk/trot/canter/gallop、各1完歩・GLB内蔵） |
 
 ## 生成手順
 

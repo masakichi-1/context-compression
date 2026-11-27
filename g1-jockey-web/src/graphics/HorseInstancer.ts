@@ -22,7 +22,7 @@ export class HorseInstancer {
   private readonly slots: Slot[][];
 
   constructor(rigs: readonly HorseRig[], scene: Scene, shadows: boolean) {
-    const byGeometry = new Map<BufferGeometry, { count: number; roughness: number }>();
+    const byGeometry = new Map<BufferGeometry, { count: number; roughness: number }>(); // empty when production horses are used
     const meshesPerRig = rigs.map((rig) => {
       const list: Mesh[] = [];
       rig.root.traverse((o: Object3D) => {

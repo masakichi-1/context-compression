@@ -9,6 +9,7 @@ import { Renderer3D } from '../../graphics/Renderer3D';
 import { RaceManager, type RaceEntry } from '../../racing/RaceManager';
 import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
 import css from './Race3D.module.css';
+import { loadHorseModel } from '../../graphics/models/modelLibrary';
 import rcss from './RideTest.module.css';
 import { BUTTONS, fmt } from './RideTest';
 
@@ -50,6 +51,10 @@ export function Race3D({ repo, courseId, distance, going }: Props) {
   const [hud, setHud] = useState<Hud | null>(null);
   const [held, setHeld] = useState<ReadonlySet<RiderButton>>(new Set());
   const [error, setError] = useState<string | null>(null);
+  const horseModelRef = useRef<import('three').Group | null>(null);
+  useEffect(() => {
+    void loadHorseModel().then((m) => (horseModelRef.current = m));
+  }, []);
 
   useEffect(() => {
     if (runId === 0 || !canvasRef.current || field.length === 0) return;
@@ -61,7 +66,7 @@ export function Race3D({ repo, courseId, distance, going }: Props) {
     const snaps = new SnapshotBuffer(race.states, (i) => race.riderVisual(i).phase);
     let renderer: Renderer3D;
     try {
-      renderer = new Renderer3D(canvasRef.current, race, snaps, GRAPHICS_PRESETS[quality], Math.max(0, me));
+      renderer = new Renderer3D(canvasRef.current, race, snaps, GRAPHICS_PRESETS[quality], Math.max(0, me), horseModelRef.current);
     } catch (e) {
       setError(`3D描画を初期化できません（WebGL非対応の可能性）: ${e instanceof Error ? e.message : String(e)}`);
       return;
