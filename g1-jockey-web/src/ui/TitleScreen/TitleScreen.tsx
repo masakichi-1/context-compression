@@ -1,0 +1,20 @@
+import css from '../screens.module.css';
+import { useApp } from '../appStore';
+
+export function TitleScreen() {
+  const go = useApp((s) => s.go);
+  const last = useApp((s) => s.lastRace);
+  return (
+    <main className={css.page}>
+      <h1 className={css.title}>G1 JOCKEY WEB</h1>
+      <p className={css.lead}>騎手の判断で勝敗が変わる、3D競馬騎手シミュレーション</p>
+      <div className={css.menu}>
+        <button className={css.primary} onClick={() => go('setup')}>レースに出る</button>
+        {last && <button className={css.secondary} onClick={() => go('result')}>前回のレース結果</button>}
+        <button className={css.secondary} disabled title="Phase 6 で実装予定">キャリアモード（準備中）</button>
+        <button className={css.secondary} onClick={() => go('dev')}>開発用ツール</button>
+      </div>
+      <p className={css.note}>開発中のバージョンです。馬・騎手・コースはすべて架空の開発用サンプルデータ、3Dモデルは仮のものです。</p>
+    </main>
+  );
+}

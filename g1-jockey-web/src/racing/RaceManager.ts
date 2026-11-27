@@ -75,6 +75,9 @@ interface Runner {
   travelledAtFinish: number;
   t600: number;
   behindAtHalf: number;
+  /** Contact events (a contact starting after a tick without one). */
+  contactEvents: number;
+  inContact: boolean;
 }
 
 /**
@@ -97,6 +100,8 @@ export class RaceManager implements SimulationSystem {
   private ranks: number[] = [];
   elapsed = 0;
   private tick = 0;
+  /** While true the field stands in the gate and nothing moves (pre-race countdown). */
+  holdAtGate = false;
   private readonly leaderSplits: { distance: number; time: number }[] = [];
   private nextLeaderSplit = 200;
   private readonly checkpoints: number[];
@@ -136,6 +141,8 @@ export class RaceManager implements SimulationSystem {
         travelledAtFinish: NaN,
         t600: NaN,
         behindAtHalf: NaN,
+        contactEvents: 0,
+        inContact: false,
       };
     });
     this.states = this.runners.map((r) => r.state);
@@ -196,6 +203,7 @@ export class RaceManager implements SimulationSystem {
   }
 
   aiStep(_dt: number): void {
+    if (this.holdAtGate) return;
     const active = this.active();
     for (const r of this.runners) {
       if (!r.ai || r.finished) continue;
@@ -221,7 +229,7 @@ export class RaceManager implements SimulationSystem {
   }
 
   simStep(dt: number): void {
-    if (this.isFinished) return;
+    if (this.isFinished || this.holdAtGate) return;
     const d = this.setup.distance;
     const before = this.states.map((s) => s.courseProgress);
     const cmds = this.runners.map((r) => {
@@ -246,7 +254,11 @@ export class RaceManager implements SimulationSystem {
     }
     this.elapsed += dt;
     this.tick++;
-    this.contact.resolve(this.states, this.active(), this.minLane, this.maxLane);
+    const touched = this.contact.resolve(this.states, this.active(), this.minLane, this.maxLane);
+    for (const r of this.runners) {
+      if (touched[r.index] && !r.inContact) r.contactEvents++;
+      r.inContact = touched[r.index]!;
+    }
 
     for (const r of this.runners) {
       if (r.finished) continue;
@@ -302,7 +314,7 @@ export class RaceManager implements SimulationSystem {
         meanLane: r.laneSum / Math.max(1, r.ticks),
         placeAt: [...r.placeAt],
         blockedSeconds: r.blockedTicks * dt,
-        contacts: 0,
+        contacts: r.contactEvents,
         overtakes: this.overtaking.overtakes[r.index]!,
         meanKakari: r.kakariSum / Math.max(1, r.ticks),
         finalStamina: r.state.stamina,

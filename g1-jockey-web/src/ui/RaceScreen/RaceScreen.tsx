@@ -1,0 +1,218 @@
+import { useEffect, useRef, useState } from 'react';
+import { CAMERA_MODES, CAMERA_MODE_LABEL, type CameraModeId } from '../../camera/CameraModes';
+import { DIFFICULTY_PRESETS } from '../../config/DifficultyConfig';
+import { GRAPHICS_PRESETS } from '../../config/GraphicsConfig';
+import { InputMapper } from '../../controller/InputMapper';
+import { GameEngine } from '../../core/GameEngine';
+import type { DataRepository } from '../../data/DataRepository';
+import { handFeelLabel } from '../../horse/HandFeel';
+import { evaluateRide, potentialTime } from '../../jockey/RidingEvaluation';
+import { Renderer3D } from '../../graphics/Renderer3D';
+import { InputRecorder, RaceRecorder, buildRace } from '../../simulation/RaceReplay';
+import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
+import { buildOutline, drawTrack } from '../DevTools/trackCanvas';
+import { Banner, Hud, type HudData } from '../HUD/Hud';
+import { hintFor } from '../HUD/hints';
+import { urlSpeed, useApp } from '../appStore';
+import { KEY_GUIDE, TouchPad } from './Controls';
+import css from './RaceScreen.module.css';
+import { specFromSettings } from './raceData';
+
+const COUNTDOWN = 3;
+
+/** The race (spec §13, Phase 5): 3D view, HUD layer, controls, countdown, finish, then results. */
+export function RaceScreen({ repo }: { repo: DataRepository }) {
+  const { settings, go, finishRace } = useApp();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const miniRef = useRef<HTMLCanvasElement>(null);
+  const mapper = useRef(new InputMapper()).current;
+  const engineRef = useRef<GameEngine | null>(null);
+  const rendererRef = useRef<Renderer3D | null>(null);
+  const [hud, setHud] = useState<HudData | null>(null);
+  const [banner, setBanner] = useState<string | null>(String(COUNTDOWN));
+  const [camera, setCamera] = useState<CameraModeId>('chase');
+  const [paused, setPaused] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const cfg = DIFFICULTY_PRESETS[settings.difficulty];
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const spec = specFromSettings(repo, settings, `race-${Date.now()}`);
+    const me = spec.playerIndex;
+    const recorder = new InputRecorder();
+    const race = buildRace(spec, repo, recorder.wrap((_v, dt) => mapper.sample(dt)));
+    race.holdAtGate = true;
+    const snaps = new SnapshotBuffer(race.states, (i) => race.riderVisual(i).phase);
+    const telemetry = new RaceRecorder(race);
+    let renderer: Renderer3D;
+    try {
+      renderer = new Renderer3D(canvas, race, snaps, GRAPHICS_PRESETS[settings.quality], me);
+    } catch (e) {
+      setError(`3D描画を初期化できませんでした（WebGL が使えない可能性があります）: ${e instanceof Error ? e.message : String(e)}`);
+      return;
+    }
+    rendererRef.current = renderer;
+    const outline = buildOutline(race.course);
+    const engine = new GameEngine();
+    engineRef.current = engine;
+    const baseSpeed = urlSpeed();
+    engine.clock.timeScale = baseSpeed;
+    engine.addSystem(race);
+    engine.addSystem(snaps);
+    engine.addSystem(telemetry);
+    engine.addRenderer(renderer);
+
+    // Countdown at the gate (real time), then release the field.
+    let count = COUNTDOWN;
+    const timer = window.setInterval(() => {
+      count--;
+      if (count > 0) setBanner(String(count));
+      else {
+        window.clearInterval(timer);
+        setBanner('スタート');
+        race.holdAtGate = false;
+        window.setTimeout(() => setBanner((b) => (b === 'スタート' ? null : b)), 800);
+      }
+    }, 1000 / baseSpeed);
+
+    const splits: number[] = [];
+    let lastHud = 0;
+    let announced = false;
+    let finishing = false;
+    engine.addRenderer({
+      render: () => {
+        const r = race.runners[me]!;
+        const s = r.state;
+        while (s.courseProgress >= (splits.length + 1) * 200 && (splits.length + 1) * 200 <= race.setup.distance) splits.push(race.elapsed);
+        if (r.finished && !announced) {
+          announced = true;
+          setBanner(`ゴール！ ${race.rankOf(me)}着`);
+          engine.clock.timeScale = Math.max(4, baseSpeed); // let the rest of the field finish quickly
+        }
+        if (race.isFinished && !finishing) {
+          finishing = true;
+          engine.stop();
+          const result = race.result();
+          const mine = result.runners.find((x) => x.index === me)!;
+          const horse = repo.horse(spec.entries[me]!.horseId);
+          const pot = potentialTime(horse, undefined, repo.course(spec.courseId), spec.distance, spec.going);
+          const samples = telemetry.samples[me]!;
+          finishRace({
+            replay: { spec, inputs: recorder.inputs },
+            result,
+            playerTelemetry: samples,
+            evaluation: evaluateRide(mine, samples, spec.distance, pot),
+          });
+          return;
+        }
+        const now = performance.now();
+        if (now - lastHud < 90) return;
+        lastHud = now;
+        if (miniRef.current) drawTrack(miniRef.current, outline, race.states, { highlight: me });
+        const fb = r.ctrl.feedback(s);
+        const p = race.packOf(me);
+        const remaining = Math.max(0, race.setup.distance - s.courseProgress);
+        setHud({
+          rank: race.rankOf(me),
+          fieldSize: race.runners.length,
+          remaining,
+          time: race.elapsed,
+          lap: splits.length >= 2 ? splits.at(-1)! - splits.at(-2)! : splits.length === 1 ? splits[0]! : null,
+          speed: s.speed,
+          handFeel: fb.handFeel,
+          handFeelLabel: handFeelLabel(fb.handFeel),
+          composure: fb.composure,
+          composureLabel: fb.composureLabel,
+          stamina: s.stamina,
+          blocked: s.isBlocked,
+          clearAhead: p.clearAhead,
+          phase: fb.stridePhase,
+          rhythmSync: fb.rhythmSync,
+          hint: race.holdAtGate ? null : hintFor({ remaining, composure: fb.composure, handFeel: fb.handFeel, push: r.ctrl.pushing, rhythmSync: fb.rhythmSync, focus: fb.focus, blocked: s.isBlocked, hang: fb.hang, finished: r.finished }),
+          finishedPlace: r.finished ? race.rankOf(me) : null,
+        });
+      },
+    });
+
+    const onResize = () => renderer.resize();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    ro?.observe(canvas);
+    const down = (e: KeyboardEvent) => {
+      if (e.code === 'KeyP') {
+        togglePause();
+        return;
+      }
+      const n = Number(e.key);
+      if (n >= 1 && n <= CAMERA_MODES.length) {
+        const m = CAMERA_MODES[n - 1]!;
+        renderer.view.setCameraMode(m);
+        setCamera(m);
+        return;
+      }
+      if (mapper.keyDown(e.code)) e.preventDefault();
+    };
+    const up = (e: KeyboardEvent) => {
+      if (mapper.keyUp(e.code)) e.preventDefault();
+    };
+    const blur = () => mapper.releaseAll();
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
+    engine.start();
+    return () => {
+      window.clearInterval(timer);
+      engine.stop();
+      renderer.dispose();
+      ro?.disconnect();
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
+      engineRef.current = null;
+      rendererRef.current = null;
+    };
+    // The race is built once per mount from the settings at that time.
+  }, []);
+
+  function togglePause() {
+    const e = engineRef.current;
+    if (!e) return;
+    setPaused((p) => {
+      if (p) e.start();
+      else e.stop();
+      return !p;
+    });
+  }
+
+  const chooseCamera = (m: CameraModeId) => {
+    setCamera(m);
+    rendererRef.current?.view.setCameraMode(m);
+  };
+
+  return (
+    <div className={css.screen}>
+      <div className={css.bar}>
+        <button onClick={togglePause} data-testid="race-pause">{paused ? '再開' : '一時停止'}</button>
+        <button onClick={() => go('setup')}>レースをやめる</button>
+        {CAMERA_MODES.slice(0, 6).map((m, i) => (
+          <button key={m} aria-pressed={camera === m} onClick={() => chooseCamera(m)}>
+            {i + 1} {CAMERA_MODE_LABEL[m]}
+          </button>
+        ))}
+      </div>
+      <div className={css.stage}>
+        <canvas ref={canvasRef} className={css.canvas} data-testid="race-canvas" />
+        {hud && <Hud d={hud} cfg={cfg} miniRef={miniRef} />}
+        {banner && <Banner text={banner} />}
+        {paused && <Banner text="一時停止中" />}
+        {error && <Banner text={error} />}
+      </div>
+      <div className={css.bottom}>
+        <div className={css.touchOnly}>
+          <TouchPad mapper={mapper} />
+        </div>
+        <p className={css.keys}>{KEY_GUIDE}</p>
+      </div>
+    </div>
+  );
+}

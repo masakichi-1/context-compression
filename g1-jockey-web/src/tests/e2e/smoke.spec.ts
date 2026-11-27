@@ -7,10 +7,15 @@ function collectErrors(page: Page): string[] {
   return errors;
 }
 
+async function openDev(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: '開発用ツール' }).click();
+}
+
 test.describe('dev view', () => {
   test('plan comparison: loads data, runs solo simulations and reacts to input', async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto('/');
+    await openDev(page);
     await expect(page.getByRole('heading', { name: 'G1 JOCKEY WEB' })).toBeVisible();
     await page.getByRole('tab', { name: /物理プラン比較/ }).click();
     const table = page.getByTestId('results-table');
@@ -28,7 +33,7 @@ test.describe('dev view', () => {
 
   test('ride test: runs in real time and responds to keyboard and touch buttons', async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto('/');
+    await openDev(page);
     await page.getByRole('tab', { name: '単走テスト' }).click();
     await page.getByTestId('ride-start').click();
     const hud = page.getByTestId('ride-hud');
@@ -58,7 +63,7 @@ test.describe('dev view', () => {
     // Headless Chromium has no GPU: WebGL runs in software, so frames and screenshots are slow.
     test.setTimeout(120_000);
     const errors = collectErrors(page);
-    await page.goto('/');
+    await openDev(page);
     await page.getByLabel('画質').selectOption('low');
     await page.getByTestId('race3d-start').click();
     const hud = page.getByTestId('race3d-hud');
@@ -90,7 +95,7 @@ test.describe('dev view', () => {
   test('18-horse race: spectate a full race to the result table', async ({ page }) => {
     test.setTimeout(90_000);
     const errors = collectErrors(page);
-    await page.goto('/');
+    await openDev(page);
     await page.getByRole('tab', { name: /18頭レース/ }).click();
     await page.getByText('レース条件').click();
     await page.getByTestId('distance-select').selectOption('1000');
@@ -106,7 +111,7 @@ test.describe('dev view', () => {
 
   test('18-horse race: the player horse responds to controls', async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto('/');
+    await openDev(page);
     await page.getByRole('tab', { name: /18頭レース/ }).click();
     await page.getByTestId('race-start').click();
     const hud = page.getByTestId('race-hud');
@@ -125,7 +130,7 @@ test.describe('dev view', () => {
   ]) {
     test(`layout has no horizontal page overflow (${vp.name})`, async ({ page }, info) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto('/');
+      await openDev(page);
       await page.getByTestId('race3d-start').click();
       await expect(page.getByTestId('race3d-hud')).toBeVisible({ timeout: 15_000 });
       await page.waitForTimeout(800);

@@ -43,19 +43,20 @@ config ← core ← horse ← physics ← controller ← simulation
 | ディレクトリ | 状態 | 内容 |
 |---|---|---|
 | `core/` | **実装済 (Phase 0)** | GameEngine, GameClock, FixedTimeStep, EventBus, RandomGenerator, GameConfig, Types |
-| `config/` | 一部実装 | PhysicsConfig, RidingConfig, RaceConfig, GraphicsConfig, PerformanceConfig（DifficultyConfig は未着手） |
+| `config/` | **実装済** | PhysicsConfig, RidingConfig, RaceConfig, GraphicsConfig, PerformanceConfig, DifficultyConfig |
 | `physics/` | **実装済 (Phase 1, 3)** | HorseProfile, GaitModel, StaminaModel, FatigueModel, TurningModel, TerrainModel, HorsePhysics, ContactModel, DraftingModel |
 | `racing/` | **実装済 (Phase 3)** | TrackGeometry, RaceCourse, RaceManager, PackFormation, OvertakingSystem, FinishJudge, RaceResult（RacePosition は RaceManager の順位計算に統合） |
 | `ai/` | **実装済 (Phase 3)** | JockeyAI, PerceptionSystem, PersonalityModel, TacticalPlanner, PathPlanner, DecisionEngine。RivalrySystem は Phase 6、HorseAI は `horse/HorseTemperament` が担う |
 | `horse/` | 一部実装 | HorseAttributes, HorseEntity, **HorseTemperament（折り合い・掛かり・ソラ, Phase 2）**, **HandFeel（手応え, Phase 2）**。Condition/Development は Phase 6 |
 | `data/` | 一部実装 | Validation（Zod）, DataRepository（馬・コース・騎手） |
-| `simulation/` | 一部実装 | SoloRun（物理単走）, RiddenRun（騎手付き単走）, RaceSnapshot（描画補間用, Phase 4）。RaceReplay は Phase 5 |
+| `simulation/` | **実装済** | SoloRun（物理単走）, RiddenRun（騎手付き単走）, RaceSnapshot（描画補間）, RaceReplay（記録・入力履歴・決定論的リプレイ, Phase 5）。SimulationManager / RaceState は RaceManager + GameEngine が担う |
 | `ui/DevTools/` | 開発用 | 3Dレース、18頭レース（2D）、単走テスト、物理プラン比較（ゲーム画面ではない） |
 | `controller/` | **実装済 (Phase 2)** | PlayerController, ReinsController, WhipController, RhythmController, BalanceController, InputMapper |
-| `jockey/` | 一部実装 | JockeySkills, JockeyEntity（データ型）。JockeyExperience / RidingEvaluation は Phase 5/6 |
+| `jockey/` | 一部実装 | JockeySkills, JockeyEntity, **RidingEvaluation（騎乗評価, Phase 5）**。JockeyExperience は Phase 6 |
 | `graphics/` | **実装済 (Phase 4)** | Renderer3D（RaceScene + WebGL）, SceneManager, HorseRenderer, JockeyRenderer, AnimationController, CameraController, LightingManager, AssetManager。モデルは仮（docs/GRAPHICS_SPEC.md） |
 | `camera/` | **実装済 (Phase 4)** | CameraModes（7モード）, JockeyPOV, ChaseCamera, BroadcastCamera, CameraTransition |
-| `ui/HUD` 他, `audio/` | 未着手 | Phase 5 |
+| `ui/` | **実装済 (Phase 5)** | TitleScreen, RaceScreen（設定・レース・操作）, HUD, ResultScreen（結果・評価・リプレイ）, appStore（Zustand）。CareerScreen / HorseScreen / SettingsScreen は Phase 6 |
+| `audio/` | 未着手 | 仕様書のロードマップに独立Phaseなし。Phase 7 で検討 |
 | `career/`, `save/` | 未着手 | Phase 6 |
 
 空ディレクトリには `.gitkeep` のみ置いてある（スタブ実装は置かない）。

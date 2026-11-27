@@ -152,7 +152,7 @@ export class RaceScene {
 /** WebGL renderer for a race (spec §9). Registered with the GameEngine as a FrameRenderer. */
 export class Renderer3D implements FrameRenderer {
   readonly gl: WebGLRenderer;
-  readonly view: RaceScene;
+  view: RaceScene;
   private last = performance.now();
   /** Frames per second over the last second (for the perf readout). */
   fps = 0;
@@ -171,6 +171,15 @@ export class Renderer3D implements FrameRenderer {
     this.gl.shadowMap.enabled = gfx.shadows;
     this.gl.shadowMap.type = PCFSoftShadowMap;
     this.view = new RaceScene(race, snapshots, gfx, focus, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+    this.resize();
+  }
+
+  /** Swap in another race (e.g. replay seek) while keeping the WebGL context. */
+  setRace(race: RaceManager, snapshots: SnapshotBuffer, focus = 0): void {
+    const mode = this.view.cameras.mode;
+    this.view.dispose();
+    this.view = new RaceScene(race, snapshots, this.gfx, focus, this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight));
+    this.view.setCameraMode(mode);
     this.resize();
   }
 

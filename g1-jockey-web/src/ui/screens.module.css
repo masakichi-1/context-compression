@@ -1,0 +1,29 @@
+.page { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+.title { font-size: clamp(2rem, 6vw, 3.4rem); margin: 24px 0 0; letter-spacing: 0.04em; }
+.lead { color: var(--muted); margin: 0; }
+.menu { display: grid; gap: 10px; max-width: 360px; }
+.primary, .secondary {
+  font: inherit; font-size: 1rem; padding: 12px 16px; border-radius: 10px; cursor: pointer; text-align: center;
+  border: 1px solid var(--accent);
+}
+.primary { background: var(--accent); color: var(--bg); }
+.secondary { background: var(--panel); color: var(--fg); border-color: var(--border); }
+.primary:disabled, .secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.formGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+.field { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); min-width: 0; }
+.field select { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 8px; width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.horseList { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 8px; }
+.horseCard { text-align: left; font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+.horseCard[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.horseCard small { color: var(--muted); display: block; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.me td { font-weight: 700; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.scroll { overflow-x: auto; }
+.grade { font-size: 3rem; font-weight: 800; color: var(--accent); line-height: 1; }
+.evalItem { display: grid; grid-template-columns: 7em 3em 1fr; gap: 8px; align-items: center; font-size: 0.85rem; }
+.bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--accent); }
+.note { font-size: 0.8rem; color: var(--muted); }
