@@ -59,7 +59,7 @@ const FACE_TO = neckWarp([1.56, 1.66, 0]);
  * hair), dapples for 芦毛 and white markings (socks, star / stripe / blaze).
  */
 export function coatMaterial(spec: CoatSpec, marks: Markings = { socks: [0, 0, 0, 0], face: 0 }): MeshPhysicalMaterial {
-  const mat = new MeshPhysicalMaterial({ roughness: 0.5, metalness: 0, vertexColors: true, sheen: 0.55, sheenRoughness: 0.45 });
+  const mat = new MeshPhysicalMaterial({ roughness: 0.44, metalness: 0, vertexColors: true, sheen: 0.55, sheenRoughness: 0.45 });
   mat.sheenColor = new Color(spec.body).lerp(new Color(0xffffff), 0.35);
   mat.name = `coat-${spec.label}`;
   const u = {
@@ -77,12 +77,38 @@ export function coatMaterial(spec: CoatSpec, marks: Markings = { socks: [0, 0, 0
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vObjPos;\nvarying vec3 vObjN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObjPos = position;\nvObjN = normal;');
+      .replace('#include <common>', '#include <common>\nattribute vec3 _hair;\nattribute float _ao;\nvarying vec3 vObjPos;\nvarying vec3 vObjN;\nvarying vec3 vHair;\nvarying float vAO;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObjPos = position;\nvObjN = normal;\nvHair = _hair;\nvAO = _ao;');
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
+varying vec3 vHair;
+varying float vAO;
+float hh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hnoise(vec2 p) {
+  vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hh(i), hh(i + vec2(1.0, 0.0)), u.x), mix(hh(i + vec2(0.0, 1.0)), hh(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+// 毛並み: strands lying along the hair direction (the loft axis: back along the body, down the
+// legs). Fine strands on the coat, coarse locks in the mane and tail; faded out where they would
+// be smaller than a pixel so they never shimmer.
+float hairStrands(vec3 p, vec3 n, vec3 dir, bool coarse, out float fade) {
+  vec3 hd = dir - n * dot(dir, n);
+  float l = length(hd);
+  if (l < 1e-4) { fade = 0.0; return 0.5; }
+  hd /= l;
+  vec3 across = cross(n, hd);
+  // fine coat: hairs ~1 mm across and ~2 cm long, each column of hairs staggered so they read as
+  // short overlapping hairs rather than continuous lines; mane and tail: long locks
+  float k = coarse ? 160.0 : 900.0;
+  vec2 q = vec2(dot(p, across) * k, dot(p, hd) * (coarse ? 6.0 : 45.0));
+  fade = 1.0 - smoothstep(0.35, 1.2, fwidth(q.x));
+  float col = floor(q.x);
+  float h = hnoise(vec2(q.x, q.y + 17.0 * hh(vec2(col, 3.1))));
+  return coarse ? h * 0.7 + hnoise(q * vec2(0.37, 0.5) + 7.0) * 0.3 : h;
+}
+float hairH; float hairFade;
 uniform vec3 uBody; uniform vec3 uPoints; uniform vec3 uHair; uniform vec3 uHoof; uniform float uDapple;
 uniform vec4 uSocks; uniform float uFace; uniform vec3 uFaceFrom; uniform vec3 uFaceTo;
 varying vec3 vObjPos; varying vec3 vObjN;
@@ -118,14 +144,36 @@ float whiteMark(vec3 p) {
          // groomed coats are a shade darker along the topline than under the belly
          if (vObjPos.y > 0.8) coat *= mix(1.06, 0.9, smoothstep(1.1, 1.65, vObjPos.y));
          bool hair = vObjPos.x < -0.95 || (vObjPos.y > 1.45 && vObjPos.x > 0.55);
-         vec3 c = mix(coat, hair ? uHair : uPoints, vColor.r);
+         bool coarse = hair && vColor.r > 0.9;
+         hairH = hairStrands(vObjPos, normalize(vObjN), normalize(vHair), coarse, hairFade);
+         // coat: a few percent per strand and softly in tufts; mane and tail: lock by lock
+         float tuft = hnoise(vObjPos.xz * 9.0 + vObjPos.y * 5.0);
+         coat *= 1.0 + (hairH - 0.5) * 0.05 * hairFade + (tuft - 0.5) * 0.05;
+         vec3 c = mix(coat, (hair ? uHair : uPoints) * (1.0 + (hairH - 0.5) * (coarse ? 0.45 : 0.12) * hairFade), vColor.r);
          c = mix(c, vec3(0.93, 0.91, 0.88), whiteMark(vObjPos) * (1.0 - vColor.g));
          c = mix(c, uHoof, vColor.g);
          c = mix(c, vec3(0.09, 0.07, 0.07), vColor.b * 0.85);
-         diffuseColor.rgb = c;`,
+         // baked occlusion (models without it read 0: treat as open)
+         float ao = vAO > 0.0 ? mix(0.42, 1.0, smoothstep(0.1, 0.95, vAO)) : 1.0;
+         diffuseColor.rgb = c * ao;`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        {
+          // bump the shading normal with the strands (screen-space derivatives of the height)
+          float hgt = hairH * hairFade * (vColor.r > 0.9 ? 0.0016 : 0.00035);
+          vec3 sx = dFdx(-vViewPosition);
+          vec3 sy = dFdy(-vViewPosition);
+          vec3 r1 = cross(sy, normal);
+          vec3 r2 = cross(normal, sx);
+          float det = dot(sx, r1);
+          vec3 grad = sign(det) * (dFdx(hgt) * r1 + dFdy(hgt) * r2);
+          normal = normalize(abs(det) * normal - grad);
+        }`,
       );
   };
-  mat.customProgramCacheKey = () => 'coat-masks-v2';
+  mat.customProgramCacheKey = () => 'coat-masks-v4';
   return mat;
 }
 

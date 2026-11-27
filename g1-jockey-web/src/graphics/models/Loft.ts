@@ -30,6 +30,8 @@ export interface MeshData {
   skinAnchors: V3[];
   /** Section index for each vertex (to compute morph variants with the same topology). */
   ringOf: number[];
+  /** Direction of the loft axis at each vertex (bind space): the way the hair lies on a horse. */
+  dirs: number[];
 }
 
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -49,7 +51,7 @@ export const v3 = { sub, add, mul, dot, cross, norm, lerp: (a: V3, b: V3, t: num
  * neck, head), +X (forward) for vertical parts (legs, tail).
  */
 export function loft(sections: Section[], segments: number, ref: V3, caps: { start?: boolean; end?: boolean } = {}): MeshData {
-  const out: MeshData = { positions: [], indices: [], masks: [], skinAnchors: [], ringOf: [] };
+  const out: MeshData = { positions: [], indices: [], masks: [], skinAnchors: [], ringOf: [], dirs: [] };
   const open = sections[0]!.span !== undefined;
   const ringSize = open ? segments + 1 : segments;
   sections.forEach((s, i) => {
@@ -74,6 +76,7 @@ export function loft(sections: Section[], segments: number, ref: V3, caps: { sta
       out.masks.push(...(s.mask ?? [0, 0, 0]));
       out.skinAnchors.push(s.c);
       out.ringOf.push(i);
+      out.dirs.push(...t);
     }
   });
   for (let i = 0; i < sections.length - 1; i++) {
@@ -92,6 +95,9 @@ export function loft(sections: Section[], segments: number, ref: V3, caps: { sta
     out.masks.push(...(s.mask ?? [0, 0, 0]));
     out.skinAnchors.push(s.c);
     out.ringOf.push(ring);
+    const nb = sections[Math.min(sections.length - 1, ring + 1)]!.c;
+    const pb = sections[Math.max(0, ring - 1)]!.c;
+    out.dirs.push(...norm(sub(nb, pb)));
     for (let k = 0; k < segments; k++) {
       const a = ring * ringSize + k;
       const b = ring * ringSize + ((k + 1) % segments);
@@ -114,6 +120,7 @@ export function merge(a: MeshData, b: MeshData): MeshData {
     masks: [...a.masks, ...b.masks],
     skinAnchors: [...a.skinAnchors, ...b.skinAnchors],
     ringOf: [...a.ringOf, ...b.ringOf.map((r) => r + ringOff)],
+    dirs: [...a.dirs, ...b.dirs],
   };
 }
 

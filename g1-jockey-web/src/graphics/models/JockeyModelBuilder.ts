@@ -371,7 +371,7 @@ function parts(boneNames: string[], d: Detail): Part[] {
 }
 
 function toGeometry(ps: Part[]): BufferGeometry {
-  let all: MeshData = { positions: [], indices: [], masks: [], skinAnchors: [], ringOf: [] };
+  let all: MeshData = { positions: [], indices: [], masks: [], skinAnchors: [], ringOf: [], dirs: [] };
   const skinIndex: number[] = [];
   const skinWeight: number[] = [];
   const region: number[] = [];

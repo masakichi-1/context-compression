@@ -1,4 +1,5 @@
 import { Bone, BufferGeometry, Float32BufferAttribute, Group, MeshStandardMaterial, Skeleton, SkinnedMesh, Uint16BufferAttribute } from 'three';
+import { bakeAO } from './BakeAO';
 import { chainWeights, loft, merge, refine, v3, type ChainSegment, type MeshData, type Section, type V3 } from './Loft';
 
 /**
@@ -463,11 +464,23 @@ function warped(part: Part): MeshData {
     pos[i + 1] = w[1];
     pos[i + 2] = w[2];
   }
-  return { ...part.data, positions: pos };
+  // hair directions follow the warp (difference of two warped points)
+  const dirs = part.data.dirs.slice();
+  for (let i = 0; i < dirs.length; i += 3) {
+    const p0: V3 = [part.data.positions[i]!, part.data.positions[i + 1]!, part.data.positions[i + 2]!];
+    const p1: V3 = [p0[0] + 0.01 * dirs[i]!, p0[1] + 0.01 * dirs[i + 1]!, p0[2] + 0.01 * dirs[i + 2]!];
+    const a = neckWarp(p0);
+    const b = neckWarp(p1);
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1;
+    dirs[i] = (b[0] - a[0]) / d;
+    dirs[i + 1] = (b[1] - a[1]) / d;
+    dirs[i + 2] = (b[2] - a[2]) / d;
+  }
+  return { ...part.data, positions: pos, dirs };
 }
 
 function toGeometry(parts: Part[], morphs: Record<string, Part[]>): BufferGeometry {
-  let all: MeshData = { positions: [], indices: [], masks: [], skinAnchors: [], ringOf: [] };
+  let all: MeshData = { positions: [], indices: [], masks: [], skinAnchors: [], ringOf: [], dirs: [] };
   const skinIndex: number[] = [];
   const skinWeight: number[] = [];
   const mats: number[] = [];
@@ -484,6 +497,7 @@ function toGeometry(parts: Part[], morphs: Record<string, Part[]>): BufferGeomet
   g.setAttribute('position', new Float32BufferAttribute(all.positions, 3));
   g.setAttribute('color', new Float32BufferAttribute(all.masks, 3));
   if (parts.some((p) => p.mat !== undefined)) g.setAttribute('_mat', new Float32BufferAttribute(mats, 1));
+  else g.setAttribute('_hair', new Float32BufferAttribute(all.dirs, 3));
   g.setAttribute('skinIndex', new Uint16BufferAttribute(skinIndex, 4));
   g.setAttribute('skinWeight', new Float32BufferAttribute(skinWeight, 4));
   g.setIndex(all.indices);
@@ -532,6 +546,8 @@ export function buildHorseModel(): Group {
   const lod = [horseParts({ muscle: 0, bone: 0 }, boneNames), horseParts({ muscle: 1, bone: 0 }, boneNames), horseParts({ muscle: 0, bone: 1 }, boneNames)];
   DETAIL = 1;
   const lodGeo = toGeometry(lod[0]!.body, { muscle: lod[1]!.body, bone: lod[2]!.body });
+  // creases and hollows darker (baked ambient occlusion, bind pose)
+  for (const g of [bodyGeo, lodGeo]) g.setAttribute('_ao', new Float32BufferAttribute(bakeAO(g), 1));
   const tackGeo = toGeometry(base.tack, { muscle: muscle.tack, bone: boneVar.tack });
   for (const [name, geo, color] of [['horse_body', bodyGeo, 0x7a4426], ['horse_body_lod1', lodGeo, 0x7a4426], ['horse_tack', tackGeo, 0x333333]] as const) {
     const mat = new MeshStandardMaterial({ color, roughness: 0.6, vertexColors: true });
