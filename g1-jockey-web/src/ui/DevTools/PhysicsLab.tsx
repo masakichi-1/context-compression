@@ -9,6 +9,7 @@ import { RideTest } from './RideTest';
 
 // Three.js (~700 KB) is only downloaded when the 3D view is opened.
 const Race3D = lazy(() => import('./Race3D').then((m) => ({ default: m.Race3D })));
+const ModelViewer = lazy(() => import('./ModelViewer').then((m) => ({ default: m.ModelViewer })));
 
 const GOINGS: Going[] = ['firm', 'good', 'yielding', 'soft'];
 const DISTANCES = [1000, 1200, 1400, 1600, 1800, 2000, 2400, 2500, 3000, 3200];
@@ -24,7 +25,7 @@ const fmtTime = (t: number) =>
 export function PhysicsLab() {
   const [repo, setRepo] = useState<DataRepository | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'race3d' | 'race' | 'ride' | 'plans'>('race3d');
+  const [tab, setTab] = useState<'race3d' | 'race' | 'ride' | 'plans' | 'model'>('race3d');
   const st = useLabStore();
 
   useEffect(() => {
@@ -101,6 +102,7 @@ export function PhysicsLab() {
           </details>
           <div className={css.tabs} role="tablist">
             <button role="tab" aria-selected={tab === 'race3d'} className={css.btn} onClick={() => setTab('race3d')}>3Dレース</button>
+            <button role="tab" aria-selected={tab === 'model'} className={css.btn} onClick={() => setTab('model')}>モデル確認</button>
             <button role="tab" aria-selected={tab === 'race'} className={css.btn} onClick={() => setTab('race')}>18頭レース（2D）</button>
             <button role="tab" aria-selected={tab === 'ride'} className={css.btn} onClick={() => setTab('ride')}>単走テスト</button>
             <button role="tab" aria-selected={tab === 'plans'} className={css.btn} onClick={() => setTab('plans')}>物理プラン比較（騎手なし）</button>
@@ -108,6 +110,11 @@ export function PhysicsLab() {
           {tab === 'race3d' && (
             <Suspense fallback={<p>3D描画を読み込み中…</p>}>
               <Race3D repo={repo} courseId={st.courseId} distance={st.distance} going={st.going} />
+            </Suspense>
+          )}
+          {tab === 'model' && (
+            <Suspense fallback={<p>読み込み中…</p>}>
+              <ModelViewer repo={repo} />
             </Suspense>
           )}
           {tab === 'race' && <RaceTest repo={repo} courseId={st.courseId} distance={st.distance} going={st.going} />}
