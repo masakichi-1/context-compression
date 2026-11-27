@@ -6,12 +6,16 @@ import { plannedKickDistance, targetRankFraction, type Personality } from './Per
 
 export type TacticalPhase = 'break' | 'position' | 'kick';
 
+/** Mid-race cruising speed as a fraction of the horse's even pace, by running style. */
+export const STYLE_CRUISE: Record<RunningStyle, number> = { front: 1.0, stalker: 0.99, midpack: 0.985, closer: 0.98 };
+
 /**
- * Even pace (m/s) this horse could hold over the distance while keeping
- * `keep` of its reserve for the finish — what a trainer/jockey "knows" about
- * the horse. Bisection on the stamina model (flat, firm, no 掛かり).
+ * Cruising pace (m/s) this horse could hold over the distance while keeping
+ * `keep` of its reserve for the run home — what a trainer/jockey "knows" about
+ * the horse. Bisection on the stamina model, with an `overhead` allowance for
+ * real-race costs (some 掛かり, bends, steering, the start).
  */
-export function evenPaceSpeed(stamina: StaminaModel, p: HorseProfile, distance: number, keep = 0.15, overhead = 1.12): number {
+export function evenPaceSpeed(stamina: StaminaModel, p: HorseProfile, distance: number, keep = 0.3, overhead = 1.2): number {
   let lo = p.criticalSpeed * 0.8;
   let hi = p.vMax;
   for (let k = 0; k < 40; k++) {
@@ -105,33 +109,32 @@ export class TacticalPlanner {
     // Position: hold the target place, settling the horse.
     const error = i.rankFraction - this.targetRank; // + = behind where we want to be
     const keen = 1 - fb.composure;
-    let restrain = 0.08 + 0.3 * this.temperamentN + 0.3 * Math.max(0, keen - 0.35) - 0.8 * error;
+    let restrain: number;
     let push = 0;
-    restrain += 0.2 * (0.5 - this.paceIntent);
-    if (error > 0.25 && remaining > this.kickDistance + 400) {
-      push = 0.25 * this.p.aggression;
-      restrain = 0;
-    }
-    if (i.isLeading && Number.isFinite(this.leadPace)) {
-      // Setting the pace: ride to a judged tempo instead of just holding.
-      const err = i.speed - this.leadPace;
-      restrain = err > 0 ? Math.min(0.7, 0.25 * err + 0.3 * Math.max(0, keen - 0.35)) : 0;
+    if (Number.isFinite(this.leadPace)) {
+      // Ride to a cruising tempo: the horse's sustainable pace, eased by running style
+      // (a closer saves energy mid-race to use it in the straight), nudged by position.
+      const nudge = error > 0.25 ? 0.01 : error < -0.2 ? -0.01 : 0;
+      const contest = this.style === 'front' && this.paceIntent > 0.55 && !i.isLeading ? 0.02 * this.paceIntent : 0;
+      const target = this.leadPace * (STYLE_CRUISE[this.style] + nudge + contest);
+      const err = i.speed - target;
+      // Gentle but firm: below the hard-pull threshold, where a horse starts to fight.
+      restrain = err > 0 ? 0.15 + 0.6 * err : 0;
       push = err < -0.4 ? Math.min(0.3, -0.15 * err) : 0;
-    } else if (this.style === 'front' && this.paceIntent > 0.55) {
-      // 逃げ宣言: contest the lead, or keep the tempo up once in front.
-      if (!i.isLeading) {
-        push = Math.max(push, 0.4 * this.paceIntent);
+      restrain += 0.3 * Math.max(0, keen - 0.35);
+    } else {
+      restrain = 0.08 + 0.3 * this.temperamentN + 0.3 * Math.max(0, keen - 0.35) - 0.8 * error + 0.2 * (0.5 - this.paceIntent);
+      if (error > 0.25 && remaining > this.kickDistance + 400) {
+        push = 0.25 * this.p.aggression;
         restrain = 0;
-      } else {
-        restrain = Math.max(0, restrain - 0.25 * this.paceIntent);
       }
     }
-    // Stay in touch: don't drop off the horse in front (lose cover and slipstream).
-    if (!i.isLeading && i.clearAhead > 5 && i.clearAhead < 30 && error > -0.2) {
+    // Losing touch altogether (no cover, no slipstream) is not part of any plan.
+    if (!i.isLeading && i.clearAhead > 12 && i.clearAhead < 40 && error > -0.2) {
       restrain = Math.min(restrain, 0.08 + 0.3 * Math.max(0, keen - 0.5));
-      if (i.clearAhead > 12) push = Math.max(push, 0.1);
+      push = Math.max(push, 0.1);
     }
-    restrain = Math.min(0.65, Math.max(0, restrain));
+    restrain = Math.min(0.7, Math.max(0, restrain));
     return {
       phase: 'position',
       restrain,

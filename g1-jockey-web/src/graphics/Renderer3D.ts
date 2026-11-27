@@ -7,6 +7,7 @@ import type { HorseSnapshot, SnapshotBuffer } from '../simulation/RaceSnapshot';
 import { computePose } from './AnimationController';
 import { CameraController } from './CameraController';
 import { BRACKET_COLORS, HorseKit, HorseRig, bracketOf } from './HorseRenderer';
+import { HorseInstancer } from './HorseInstancer';
 import { LightingManager } from './LightingManager';
 import { SceneManager } from './SceneManager';
 
@@ -28,6 +29,8 @@ export class RaceScene {
   readonly lighting: LightingManager;
   readonly kit = new HorseKit();
   readonly rigs: HorseRig[];
+  /** Draws all rigs as instanced batches; the rigs themselves are not in the scene. */
+  readonly instancer: HorseInstancer;
   readonly cameras: CameraController;
   focus: number;
   private lastStrikes: number[];
@@ -48,12 +51,9 @@ export class RaceScene {
     const n = race.runners.length;
     this.rigs = race.runners.map((r, i) => {
       const rig = new HorseRig(this.kit, r.entry.horse.coat, BRACKET_COLORS[bracketOf(i + 1, n) - 1]!, hashColor(r.entry.jockey.id));
-      rig.root.traverse((o) => {
-        o.castShadow = o.castShadow && gfx.shadows;
-      });
-      this.world.scene.add(rig.root);
       return rig;
     });
+    this.instancer = new HorseInstancer(this.rigs, this.world.scene, gfx.shadows);
     this.cameras = new CameraController(aspect);
     this.world.scene.add(this.cameras.camera);
     this.focus = focus;
@@ -141,9 +141,11 @@ export class RaceScene {
       dt,
     );
     this.lighting.follow(focusSnap.x, focusSnap.y, focusSnap.z);
+    this.instancer.sync(this.rigs);
   }
 
   dispose(): void {
+    this.instancer.dispose();
     this.world.dispose();
     this.kit.dispose();
   }

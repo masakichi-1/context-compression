@@ -2,6 +2,7 @@
  * Phase 4 acceptance (spec §17): シミュレーションと描画が同期し、速度や疲労がアニメーションに反映される。
  * Runs without WebGL: the scene graph (RaceScene) is updated exactly as in the browser.
  */
+import { Matrix4, type Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { CAMERA_MODES, poseFor, type CameraContext, type CameraModeId } from '../../camera/CameraModes';
 import { CameraTransition, blendPose } from '../../camera/CameraTransition';
@@ -222,6 +223,41 @@ describe('Phase 4: simulation ⇄ rendering sync', () => {
         expect((head.x - s.position.x) * fwd.x + (head.z - s.position.z) * fwd.z).toBeGreaterThan(1);
       });
     }
+    scene.dispose();
+  });
+
+  it('draws the whole field with a few instanced batches that mirror every rig part', () => {
+    const { engine, scene } = build();
+    engine.runTicks(400);
+    scene.update(1, 1 / 60);
+    const inst = scene.instancer;
+    const partsPerRig = (() => {
+      let n = 0;
+      scene.rigs[0]!.root.traverse((o) => {
+        if ((o as { isMesh?: boolean }).isMesh) n++;
+      });
+      return n;
+    })();
+    expect(inst.drawCalls).toBeLessThan(30);
+    expect(inst.drawCalls).toBeLessThan(partsPerRig * 18 / 10);
+    const m = new Matrix4();
+    // the first rig's body mesh instance matches its world matrix
+    const body = scene.rigs[0]!.body.children[0] as Mesh;
+    const batch = inst.batches.find((b) => b.geometry === body.geometry)!;
+    let found = false;
+    for (let i = 0; i < batch.count; i++) {
+      batch.getMatrixAt(i, m);
+      // instance buffers are Float32: compare within float precision
+      if (m.elements.every((e, k) => Math.abs(e - body.matrixWorld.elements[k]!) < 1e-3 * Math.max(1, Math.abs(e)))) found = true;
+    }
+    expect(found).toBe(true);
+    // LOD: hidden detail parts are collapsed to zero scale
+    scene.rigs[5]!.setDetailVisible(false);
+    inst.sync(scene.rigs);
+    const tail = scene.rigs[5]!.tail.children[0] as Mesh;
+    const tb = inst.batches.find((b) => b.geometry === tail.geometry)!;
+    const zeros = Array.from({ length: tb.count }, (_, i) => (tb.getMatrixAt(i, m), m.elements[0] === 0 && m.elements[5] === 0 && m.elements[10] === 0)).filter(Boolean).length;
+    expect(zeros).toBeGreaterThanOrEqual(1);
     scene.dispose();
   });
 
