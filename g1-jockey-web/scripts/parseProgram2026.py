@@ -127,7 +127,7 @@ def parse_page(page, meta):
     classes.sort(key=lambda c: c['top'])
 
     def section_of(y):
-        return 'jump' if jump_y is not None and y >= jump_y - 8 else 'flat'
+        return 'jump' if jump_y is not None and y >= jump_y - 15 else 'flat'
 
     def age_of(y):
         sec = section_of(y)
@@ -338,19 +338,73 @@ def write_program(meetings, checked, out):
             'fillies': '牝' in flags, 'weight': weight,
             'flags': [f for f in flags if f in ('混合', '特指', '指定', '国際', '混合特指')],
             'prize': prize, 'prizeEstimated': est, 'dayTotalChecked': (r['venue'], r['kai'], r['day']) in checked,
+            'maxRunners': r['maxRunners'], 'maxRunnersEstimated': r['maxRunnersEstimated'],
         })
     out_races.sort(key=lambda r: (r['date'] or '', r['venue'], r['raceNo']))
     doc = {
         'source': 'JRA 2026年 競馬番組 https://www.jra.go.jp/keiba/program/2026/ (各開催の番組・発走時刻)',
         'retrieved': '2026-11-28',
         'note': 'scripts/parseProgram2026.py で PDF の表を読み取った。各日 12 競走・番号 1〜12 を全日で確認。賞金は千円 (1〜5着)。'
-                'prizeEstimated: 表から賞金を読めず同種競走の中央値を使った競走。dayTotalChecked: その日の賞金合計が番組の各日計と一致。',
+                'prizeEstimated: 表から賞金を読めず同種競走の中央値を使った競走。dayTotalChecked: その日の賞金合計が番組の各日計と一致。'
+                'maxRunners: 出走可能頭数 (一般事項 III、Aコース)。maxRunnersEstimated: 表で見つからず芝18・ダ16・障害14 とした競走。',
         'races': out_races,
     }
     os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     json.dump(doc, open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
     print('wrote', out, len(out_races), 'races;', sum(r['prizeEstimated'] for r in out_races), 'prizes estimated;',
           sum(r['dayTotalChecked'] for r in out_races), 'races on days whose prize total matches')
+
+
+def parse_field_sizes(src):
+    """出走可能頭数 (一般事項 III): venue → (surface, course) → distance → runners on the A course.
+
+    Read from word positions: each count of the first row under a 発走線 row belongs to the distance
+    printed above it (some distances sit a few points higher than the rest of their row)."""
+    sizes = {}
+    lines = []
+    with pdfplumber.open(os.path.join(src, 'bangumi_ippan.pdf')) as pdf:
+        for p in pdf.pages:
+            t = p.extract_text() or ''
+            if not ('出走可能頭数' in t or '発 走 線' in t or '発走線' in t):
+                continue
+            ws = sorted(p.extract_words(), key=lambda w: (round(w['top']), w['x0']))
+            for w in ws:
+                w = {'text': norm(w['text']), 'top': w['top'], 'x': (w['x0'] + w['x1']) / 2}
+                if lines and abs(lines[-1][0]['top'] - w['top']) < 3:
+                    lines[-1].append(w)
+                else:
+                    lines.append([w])
+    venue = None
+    section = None
+    jump = False
+    dists = []
+    for ws in lines:
+        l = ''.join(w['text'] for w in ws)
+        m = re.search(r'\(\d+\)(\S\S)競馬場', l)
+        if m and m.group(1) in VENUES:
+            venue, jump, section, dists = VENUES[m.group(1)], False, None, []
+            continue
+        if 'ロ障害競走' in l:
+            jump = True
+            continue
+        m = re.match(r'^\((芝コース内回り|芝コース外回り|芝コース直線|芝コース|ダートコース|芝→ダートコース)\)', l)
+        if m:
+            section, dists = m.group(1), []
+            continue
+        ds = [(int(w['text'][:-1].replace(',', '')), w['x']) for w in ws if re.fullmatch(r'[\d,]+m', w['text'])]
+        if ds:
+            dists += ds
+            continue
+        counts = [(int(w['text'][:-1]), w['x']) for w in ws if re.fullmatch(r'\d+頭', w['text'])]
+        if venue and section and dists and counts:
+            surf = 'jump' if jump else ('dirt' if section == 'ダートコース' else 'turf')
+            course = '内' if '内回り' in section else '外' if '外回り' in section else '直' if '直線' in section else ''
+            for c, x in counts:
+                d, dx = min(dists, key=lambda d: abs(d[1] - x))
+                if abs(dx - x) < 20:
+                    sizes.setdefault(venue, {}).setdefault(f'{surf}|{course}', {})[d] = c
+            dists = []
+    return sizes
 
 
 def norm_lines(t):
@@ -368,6 +422,20 @@ def main():
                 if r:
                     r['file'] = f
                     meetings.append(r)
+    sizes = parse_field_sizes(src)
+    for m in meetings:
+        for r in m['races']:
+            v = sizes.get(m['venue'], {})
+            course = '内' if (r.get('courseNote') or '').startswith('内') else '外' if (r.get('courseNote') or '').startswith('外') else ''
+            got = v.get(f"{r['surface']}|{course}", {}).get(r['distance']) or v.get(f"{r['surface']}|", {}).get(r['distance'])
+            if got is None:
+                for k, tbl in v.items():
+                    if k.startswith(r['surface'] + '|') and r['distance'] in tbl:
+                        got = tbl[r['distance']]
+                        break
+            r['maxRunners'] = got or {'turf': 18, 'dirt': 16, 'jump': 14}[r['surface']]
+            r['maxRunnersEstimated'] = got is None
+    print('field sizes: venues', len(sizes), 'races without a table value', sum(1 for m in meetings for r in m['races'] if r['maxRunnersEstimated']))
     post = parse_post_times(src)
     for m in meetings:
         for r in m['races']:
