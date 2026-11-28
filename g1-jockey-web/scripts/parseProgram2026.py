@@ -207,12 +207,26 @@ def parse_page(page, meta):
             own = [w for w in in_col if y0 <= w['top'] < y1 and w is not c['n'] and w is not c['d'] and not RACENO.match(w['text']) and not DIST.match(w['text'])]
             flags = set()
             name_parts = []
+            cell_age = None
             for w in own:
                 t = w['text']
+                # flags printed together in one word: （牝）特指, （牝）指定 …
+                while t not in FLAG_WORDS and (pre := next((f for f in sorted(FLAG_WORDS, key=len, reverse=True) if t.startswith(f)), None)):
+                    flags.add(norm(pre).strip('（）()'))
+                    t = t[len(pre):]
+                if not t:
+                    continue
+                # an age printed in the cell overrides its row (３歳 races in the 3歳以上 rows of autumn)
+                am = re.match(r'^([２３４])歳(以上)?(（牝）)?$', t)
+                if am:
+                    cell_age = f"{num(am.group(1))}{'+' if am.group(2) else ''}"
+                    if am.group(3):
+                        flags.add('牝')
+                    continue
                 if t in FLAG_WORDS:
-                    flags.add(norm(t).strip('（）'))
+                    flags.add(norm(t).strip('（）()'))
                 elif re.match(r'^（[ＧＬ].*）$', t) or t.startswith('（Ｇ'):
-                    flags.add('grade:' + norm(t).strip('（）'))
+                    flags.add('grade:' + norm(t).strip('（）()'))
                 else:
                     name_parts.append(t)
             dm = DIST.match(c['d']['text'])
@@ -223,7 +237,7 @@ def parse_page(page, meta):
                 surface = 'jump'
             races.append({
                 'venue': venue, 'kai': kai, 'day': first_day + k, 'date': dates[k], 'raceNo': num(c['n']['text']),
-                'section': band['section'], 'age': band['age'], 'class': band['class'],
+                'section': band['section'], 'age': cell_age or band['age'], 'class': band['class'],
                 'distance': dist, 'surface': surface, 'finishSurface': {'芝': 'turf', 'ダ': 'dirt', '障': 'jump'}[dm.group(2)],
                 'courseNote': norm(dm.group(3)) if dm.group(3) else None,
                 'flags': sorted(flags), 'cellText': norm(''.join(name_parts)),
