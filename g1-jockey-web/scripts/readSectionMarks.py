@@ -13,7 +13,7 @@ this way agrees with the official 直線 within 0–8 m (checked for every figur
 The marks are JRA's nominal zones; the layouts treat them as starting values (see VenueLayout).
 The figures are JRA's work and are not stored in the repository.
 
-Usage: python3 scripts/readSectionMarks.py <figure> <lap m> <left|right>
+Usage: python3 scripts/readSectionMarks.py <figure> <lap m> <left|right> [first row to search]
 """
 import sys, numpy as np
 from PIL import Image
@@ -33,7 +33,9 @@ bottom = rows.max()
 dark = im.sum(2) < 600
 # find the arrow row: below the plot, a row with many dark pixels spanning the plot width
 best = None
-for y in range(bottom + 5, H):
+# the arrow row: the first long dark row below the plot (start below the axis labels when the
+# fill's own bottom edge is dark)
+for y in range(bottom + 5 if len(sys.argv) < 5 else int(sys.argv[4]), H):
     n = dark[y, c0:c1 + 1].sum()
     if n > 0.6 * (c1 - c0) and best is None:
         best = y

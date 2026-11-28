@@ -45,7 +45,9 @@ for (const venue of VENUE_SPECS) {
       }
     });
 
-    it('curvature is continuous (transition curves) and no corner is tighter than 80 m', () => {
+    // smallest inner-rail radius: 80 m on turf; 70 m on dirt, which runs concentric with the
+    // turf a gap inside (an estimate) and so has the tighter corners of a smaller oval
+    it('curvature is continuous (transition curves) and no corner is tighter than 80 m (dirt 70 m)', () => {
       for (const b of built) {
         const c = b.data;
         const g = new TrackGeometry(c.segments, c.direction, { origin: c.origin, open: c.open });
@@ -57,7 +59,7 @@ for (const venue of VENUE_SPECS) {
           kMax = Math.max(kMax, k);
           prev = k;
         }
-        expect(1 / kMax, c.id).toBeGreaterThan(80);
+        expect(1 / kMax, c.id).toBeGreaterThan(c.surface === 'dirt' ? 70 : 80);
       }
     });
 
@@ -90,7 +92,7 @@ for (const venue of VENUE_SPECS) {
             p = q;
           }
           expect(Math.abs(len - d), `${b.data.id} ${d} m`).toBeLessThan(0.5);
-          expect(maxTurn, `${b.data.id} ${d} m: smooth`).toBeLessThan(1 / 80 + 1e-3);
+          expect(maxTurn, `${b.data.id} ${d} m: smooth`).toBeLessThan(1 / (b.data.surface === 'dirt' ? 70 : 80) + 1e-3);
           const g = new TrackGeometry(b.data.segments, b.data.direction, { origin: b.data.origin, open: b.data.open });
           const post = g.pose(b.data.finishLine, 0).position;
           expect(Math.hypot(p.position.x - post.x, p.position.z - post.z), `${b.data.id} ${d} m ends at the post`).toBeLessThan(0.05);

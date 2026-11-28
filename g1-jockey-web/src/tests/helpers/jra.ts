@@ -3,10 +3,13 @@ import profiles from '../../../public/data/racecourses/profiles.json';
 import tokyo from '../../../public/data/racecourses/tokyo.json';
 import nakayama from '../../../public/data/racecourses/nakayama.json';
 import niigata from '../../../public/data/racecourses/niigata.json';
+import kyoto from '../../../public/data/racecourses/kyoto.json';
+import hanshin from '../../../public/data/racecourses/hanshin.json';
+import chukyo from '../../../public/data/racecourses/chukyo.json';
 import { buildVenue, type BuiltCourse, type OfficialVenue, type ProfileData, type VenueSpec } from '../../racing/VenueLayout';
 
 /** Venue files implemented so far (Phase 9-2 onwards adds the rest). */
-export const VENUE_SPECS = [tokyo, nakayama, niigata] as unknown as VenueSpec[];
+export const VENUE_SPECS = [tokyo, nakayama, niigata, kyoto, hanshin, chukyo] as unknown as VenueSpec[];
 export const OFFICIAL = official.venues as unknown as Record<string, OfficialVenue>;
 export const PROFILES = profiles.venues as unknown as Record<string, Record<string, ProfileData>>;
 

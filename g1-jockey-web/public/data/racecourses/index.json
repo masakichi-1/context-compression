@@ -2,8 +2,35 @@
   "official": "racecourses/jra-official.json",
   "profiles": "racecourses/profiles.json",
   "venues": [
-    { "id": "tokyo", "name": "東京", "file": "racecourses/tokyo.json" },
-    { "id": "nakayama", "name": "中山", "file": "racecourses/nakayama.json" },
-    { "id": "niigata", "name": "新潟", "file": "racecourses/niigata.json" }
+    {
+      "id": "tokyo",
+      "name": "東京",
+      "file": "racecourses/tokyo.json"
+    },
+    {
+      "id": "nakayama",
+      "name": "中山",
+      "file": "racecourses/nakayama.json"
+    },
+    {
+      "id": "niigata",
+      "name": "新潟",
+      "file": "racecourses/niigata.json"
+    },
+    {
+      "id": "kyoto",
+      "name": "京都",
+      "file": "racecourses/kyoto.json"
+    },
+    {
+      "id": "hanshin",
+      "name": "阪神",
+      "file": "racecourses/hanshin.json"
+    },
+    {
+      "id": "chukyo",
+      "name": "中京",
+      "file": "racecourses/chukyo.json"
+    }
   ]
 }

@@ -29,8 +29,10 @@ export interface SectionSpec {
 
 export interface PocketSpec {
   id: string;
-  /** Where the pocket meets the course: metres before the goal. */
-  join: number;
+  /** Where the pocket meets the course: metres before the goal … */
+  join?: number;
+  /** … or at the start of this section of the course as fitted (e.g. 向正面: a straight's extension). */
+  joinSection?: string;
   /** A straight pocket of this length … */
   length?: number;
   /** … or a route along another course of the venue (same goal line), from `fromBeforeGoal` on it to the junction. */
@@ -54,15 +56,27 @@ export interface CourseSpec {
    * A course inside another one (dirt inside turf), goal on the same line: from its home
    * straight to the end of `until` it runs parallel to the other course, `gap` metres inside
    * (concentric corners); its remaining sections are fitted to the official lap and straight,
-   * optionally with the far end of that bend `bendGap` metres inside.
+   * or (seed 'own') from its own marks with its back straight `gap` metres inside the other's.
    * If its outer edge would come closer than `clearance` (default 1 m) to the other's rail
    * anywhere, the gap grows until it does not (estimated).
    */
-  inside?: { course: string; until: string; gap: number; bendGap?: number; clearance?: number };
+  inside?: {
+    course: string;
+    until: string;
+    gap: number;
+    clearance?: number;
+    /** Starting values of the fitted sections: the outer course's, offset (default), or this course's own marks and angles. */
+    seed?: 'outer' | 'own';
+  };
   layout?: {
     spiral: number;
     compound: number;
     sections: SectionSpec[];
+    /**
+     * Cost of changing a corner's turning, in metres of moved boundary per degree (default 1).
+     * Higher: the fit keeps the given split of turning (similar radii) and moves boundaries.
+     */
+    angleCost?: number;
     /** Pairs adjusted so the loop closes: two corners exchange turning; with a straight (or 'length') they move their boundary. */
     solve: ([string, string] | [string, string, 'length'])[];
   };
@@ -252,6 +266,8 @@ interface Base {
   corners: BuiltCourse['corners'];
   /** Fitted section lengths (after the shared prefix), in the order of the layout's sections. */
   sectionLengths: number[];
+  /** Course coordinate where each own section starts, as fitted. */
+  sectionStarts: Map<string, number>;
   prefixLength: number;
   /** Inside courses: the rail-to-rail gap used on the straights (estimated). */
   insideGap?: number;
@@ -312,6 +328,7 @@ export function buildVenue(
         open: true,
         corners: [],
         sectionLengths: [],
+        sectionStarts: new Map(),
         prefixLength: 0,
       });
       continue;
@@ -363,7 +380,7 @@ export function buildVenue(
       const kStart = prefix.length ? curvatureAtEnd(prefix) : 0;
       const fixedTurn = specs.reduce((t, s) => t + (s.turnDeg ?? 0) * DEG, 0);
       const baseTurns = specs.map((s) => (s.kind === 'corner' ? (s.turnDeg === undefined ? 2 * Math.PI - preTurn - fixedTurn : s.turnDeg * DEG) : 0));
-      if (spec.inside) {
+      if (spec.inside && (spec.inside.seed ?? 'outer') === 'outer') {
         // start from the outer course's matching sections, `insideGap` inside (a near-solution);
         // the last section takes the rest so the lap stays the official one
         const outer = bases.get(spec.inside.course)!;
@@ -390,8 +407,10 @@ export function buildVenue(
         const lens = lengths.slice();
         pairIdx.forEach(([p, q, byLength], j) => {
           if (!byLength && specs[p]!.kind === 'corner' && specs[q]!.kind === 'corner') {
-            turns[p]! += x[j]! * DEG;
-            turns[q]! -= x[j]! * DEG;
+            // in the smallest-change fit, 1° costs as much as `angleCost` metres of moved boundary
+            const unit = 1 / (layout.angleCost ?? 1);
+            turns[p]! += x[j]! * unit * DEG;
+            turns[q]! -= x[j]! * unit * DEG;
           } else {
             lens[p]! += x[j]!;
             lens[q]! -= x[j]!;
@@ -406,23 +425,24 @@ export function buildVenue(
         return [...prefix, ...sectionsToSegments(secs, layout.spiral, layout.compound, kStart)];
       };
       // an inside course: the far end of its fitted bend keeps the same gap as the straights
-      let residuals: ((g: TrackGeometry) => number[]) | undefined;
-      if (spec.inside?.bendGap !== undefined) {
+      // an inside course fitted from its own marks keeps its back straight `gap` inside the other's
+      let residuals: ((g: TrackGeometry, x: number[]) => number[]) | undefined;
+      if (spec.inside?.seed === 'own') {
         const outer = bases.get(spec.inside.course)!;
         const go = new TrackGeometry(outer.segments, venue.direction, { origin: outer.origin });
-        const h0 = outer.origin.heading;
-        const along = (q: { x: number; y: number }) => (q.x - outer.origin.x) * Math.cos(h0) + (q.y - outer.origin.y) * Math.sin(h0);
-        let outerLo = Infinity;
-        for (let t = 0; t < go.length; t += 1) outerLo = Math.min(outerLo, along(go.pose2D(t, 0)));
+        const oi = outer.spec.layout!.sections.findIndex((x) => x.name === '向正面');
+        const bi = specs.findIndex((x) => x.name === '向正面');
+        if (oi < 0 || bi < 0) throw new Error(`${spec.key}: both courses need a 向正面 section`);
+        const ob = go.pose2D(outer.sectionStarts.get('向正面')! + outer.sectionLengths[oi]! / 2, 0);
         const c = Math.cos(origin.heading);
         const sn = Math.sin(origin.heading);
-        residuals = (g) => {
-          let lo = Infinity;
-          for (let t = prefixLen; t < g.length; t += 1) {
-            const q = g.pose2D(t, 0); // g is built at the plane's origin: place it first
-            lo = Math.min(lo, along({ x: origin.x + c * q.x - sn * q.y, y: origin.y + sn * q.x + c * q.y }));
-          }
-          return [lo - outerLo - spec.inside!.bendGap!];
+        residuals = (g, x) => {
+          const lens = apply(x).lens;
+          const q = g.pose2D(prefixLen + lens.slice(0, bi).reduce((t, l) => t + l, 0) + lens[bi]! / 2, 0);
+          // g is built at the plane's origin: place it like the course before measuring
+          const bx = origin.x + c * q.x - sn * q.y;
+          const by = origin.y + sn * q.x + c * q.y;
+          return [sigma * (-Math.sin(ob.heading) * (bx - ob.x) + Math.cos(ob.heading) * (by - ob.y)) - insideGap];
         };
       }
       const sol = solveLayout({ build, direction: venue.direction, p0: pairIdx.map(() => 0), free: pairIdx.map((_, j) => j), residuals });
@@ -442,7 +462,9 @@ export function buildVenue(
           }
           return { name: s.name, turnDeg: turns[i]! / DEG, minRadius: minR, length: fitted[i]! };
         });
-      return { spec, segments: sol.segments, origin, lap, finish, open: false, corners, sectionLengths: fitted, prefixLength: prefixLen };
+      const sectionStarts = new Map<string, number>();
+      specs.forEach((sec, i) => sectionStarts.set(sec.name, prefixLen + fitted.slice(0, i).reduce((t, l) => t + l, 0)));
+      return { spec, segments: sol.segments, origin, lap, finish, open: false, corners, sectionLengths: fitted, sectionStarts, prefixLength: prefixLen };
     };
     if (!spec.inside) {
       bases.set(spec.key, fit(0));
@@ -454,11 +476,10 @@ export function buildVenue(
     const edge = Math.max(...(at(official, `${aPath}.width`) as number[]));
     let placed: Base | null = null;
     for (let gap = spec.inside.gap; gap <= spec.inside.gap + 10 && !placed; gap += 0.25) {
-      if (spec.inside.bendGap !== undefined && gap !== spec.inside.gap) break; // a fixed shape: no search
       const b = fit(gap);
       if (clearance(b, outer, edge, venue.direction) >= (spec.inside.clearance ?? 1)) placed = { ...b, insideGap: gap };
     }
-    if (!placed) throw new Error(`${spec.key}: cannot keep it inside ${spec.inside.course}`);
+    if (!placed) throw new Error(`${venue.id} ${spec.key}: cannot keep it inside ${spec.inside.course}`);
     bases.set(spec.key, placed);
   }
 
@@ -479,13 +500,20 @@ export function buildVenue(
     elevation.sort((p, q) => p.s - q.s);
 
     const chutes: NonNullable<CourseData['chutes']> = (spec.pockets ?? []).map((p) => {
-      const joinS = mod(base.finish - p.join, L);
+      let joinS: number;
+      if (p.joinSection !== undefined) {
+        const st = base.sectionStarts.get(p.joinSection);
+        if (st === undefined) throw new Error(`${spec.key}: pocket ${p.id}: no section ${p.joinSection}`);
+        joinS = st;
+      } else if (p.join !== undefined) joinS = mod(base.finish - p.join, L);
+      else throw new Error(`${spec.key}: pocket ${p.id} needs join or joinSection`);
+      const joinBeforeGoal = mod(base.finish - joinS, L);
       if (p.route) {
         const other = bases.get(p.route.course);
         if (!other) throw new Error(`${spec.key}: no course ${p.route.course}`);
         // both courses share the goal line, so 'before the goal' means the same on either
         const from = mod(other.finish - p.route.fromBeforeGoal, other.lap);
-        let to = mod(other.finish - p.join, other.lap);
+        let to = mod(other.finish - joinBeforeGoal, other.lap);
         if (to <= from) to += other.lap;
         const segments =
           to <= other.lap

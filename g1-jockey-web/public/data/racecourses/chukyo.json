@@ -1,0 +1,184 @@
+{
+ "id": "chukyo",
+ "name": "中京",
+ "direction": "left",
+ "source": "https://www.jra.go.jp/facilities/race/chukyo/course/index.html",
+ "retrieved": "2026-11-27",
+ "estimated": "推定値: コーナーの区切り (from) は公式の高低断面図の区間名の位置から読んだ値 (この場の図には目盛りがないため ±30 m 程度)。コーナーの角度・緩和曲線の長さ・ポケットの位置と長さは公式の平面図からの目測 (推定)。半径は長さと角度から計算し、周回が閉じるように solve の組を調整する。一周距離・直線距離・幅員・発走距離は公式の表 (jra-official.json) を使う。",
+ "courses": [
+  {
+   "key": "turf",
+   "name": "芝",
+   "surface": "turf",
+   "profile": "turf",
+   "official": {
+    "variants": {
+     "A": "turf.courses.A",
+     "B": "turf.courses.B"
+    },
+    "straight": "turf.straight",
+    "elevation": "turf.elevation",
+    "starts": "turf.starts"
+   },
+   "layout": {
+    "spiral": 40,
+    "compound": 20,
+    "sections": [
+     {
+      "name": "ホームストレッチ",
+      "kind": "straight",
+      "from": 0
+     },
+     {
+      "name": "1コーナー",
+      "kind": "corner",
+      "from": 1636,
+      "turnDeg": 76.5
+     },
+     {
+      "name": "2コーナー",
+      "kind": "corner",
+      "from": 1469
+     },
+     {
+      "name": "向正面",
+      "kind": "straight",
+      "from": 1243
+     },
+     {
+      "name": "3コーナー",
+      "kind": "corner",
+      "from": 922,
+      "turnDeg": 93.3
+     },
+     {
+      "name": "4コーナー",
+      "kind": "corner",
+      "from": 658,
+      "turnDeg": 86.7
+     }
+    ],
+    "solve": [
+     [
+      "1コーナー",
+      "2コーナー"
+     ],
+     [
+      "3コーナー",
+      "4コーナー"
+     ],
+     [
+      "2コーナー",
+      "3コーナー"
+     ],
+     [
+      "向正面",
+      "2コーナー"
+     ],
+     [
+      "向正面",
+      "3コーナー"
+     ],
+     [
+      "ホームストレッチ",
+      "1コーナー"
+     ]
+    ],
+    "angleCost": 5
+   },
+   "pockets": [
+    {
+     "id": "p1400",
+     "joinSection": "向正面",
+     "length": 200,
+     "note": "向正面の延長 (2コーナー奥) のポケット。平面図から推定"
+    },
+    {
+     "id": "p1600",
+     "join": 1300,
+     "length": 320,
+     "note": "2コーナーの斜めの引き込み線。平面図から推定"
+    },
+    {
+     "id": "p4c",
+     "join": 412.5,
+     "length": 100,
+     "note": "4コーナー奥のポケット (ホームストレッチの延長)。平面図から推定"
+    }
+   ],
+   "startPockets": {
+    "1400": "p1400",
+    "1600": "p1600",
+    "2200": "p4c"
+   }
+  },
+  {
+   "key": "dirt",
+   "name": "ダート",
+   "surface": "dirt",
+   "profile": "dirt",
+   "official": {
+    "variants": {
+     "": "dirt"
+    },
+    "straight": "dirt.straight",
+    "elevation": "dirt.elevation",
+    "starts": "dirt.starts"
+   },
+   "inside": {
+    "course": "turf",
+    "until": "2コーナー",
+    "gap": 26.5,
+    "note": "推定: 芝 (内回り) の内ラチから幅員+1.5 m 内側に平行 (2コーナーまで同心)、3・4コーナーは公式の一周距離と直線距離に合わせて調整。"
+   },
+   "layout": {
+    "spiral": 35,
+    "compound": 15,
+    "sections": [
+     {
+      "name": "向正面",
+      "kind": "straight",
+      "from": 1130
+     },
+     {
+      "name": "3コーナー",
+      "kind": "corner",
+      "from": 827,
+      "turnDeg": 90
+     },
+     {
+      "name": "4コーナー",
+      "kind": "corner",
+      "from": 596
+     }
+    ],
+    "solve": [
+     [
+      "3コーナー",
+      "4コーナー"
+     ],
+     [
+      "向正面",
+      "3コーナー"
+     ],
+     [
+      "3コーナー",
+      "4コーナー",
+      "length"
+     ]
+    ]
+   },
+   "pockets": [
+    {
+     "id": "p1400",
+     "joinSection": "向正面",
+     "length": 300,
+     "note": "2コーナー奥の芝からの発走 (向正面の延長)。平面図から推定"
+    }
+   ],
+   "startPockets": {
+    "1400": "p1400"
+   }
+  }
+ ]
+}
