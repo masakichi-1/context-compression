@@ -144,4 +144,40 @@ export function courseStrip(rc: RaceCourse, lane0: number, lane1: number, step: 
   return geo;
 }
 
+/** Strip along the race path from progress p0 to p1 (a pocket before it joins the loop). */
+export function pathStrip(rc: RaceCourse, p0: number, p1: number, lane0: number, lane1: number, step: number, lift: number, tile: number): BufferGeometry {
+  const n = Math.max(1, Math.ceil((p1 - p0) / step));
+  const pos = new Float32Array((n + 1) * 6);
+  const tr = new Float32Array((n + 1) * 4);
+  const uv = new Float32Array((n + 1) * 4);
+  const idx: number[] = [];
+  for (let k = 0; k <= n; k++) {
+    const p = p0 + ((p1 - p0) * k) / n;
+    const a = rc.worldPose(p, lane0).position;
+    const b = rc.worldPose(p, lane1).position;
+    pos.set([a.x, a.y + lift, a.z, b.x, b.y + lift, b.z], k * 6);
+    tr.set([p - p1, lane0, p - p1, lane1], k * 4);
+    uv.set([a.x / tile, a.z / tile, b.x / tile, b.z / tile], k * 4);
+    if (k < n) {
+      const i = k * 2;
+      idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
+    }
+  }
+  const geo = new BufferGeometry();
+  geo.setAttribute('position', new BufferAttribute(pos, 3));
+  geo.setAttribute('track', new BufferAttribute(tr, 2));
+  geo.setAttribute('uv', new BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const nrm = geo.getAttribute('normal');
+  let up = 0;
+  for (let i = 0; i < nrm.count; i++) up += nrm.getY(i);
+  if (up < 0) {
+    idx.reverse();
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+  }
+  return geo;
+}
+
 export const SURFACE_TILE: Record<SurfaceKind, number> = { turf: PALETTE.turf.tile, dirt: PALETTE.dirt.tile, ground: PALETTE.ground.tile };

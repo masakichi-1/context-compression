@@ -395,19 +395,85 @@ function buildScreen(rc: RaceCourse): Group {
 }
 
 /** Course bounds (x/z) for placing the scenery. */
+/** Points on the outer edge of everything the race runs on: the loop and the pocket it starts from. */
+function* trackOutline(rc: RaceCourse, step: number): Generator<{ x: number; z: number }> {
+  for (let s = 0; s < rc.geometry.length; s += step) yield rc.geometry.pose(s, rc.width).position;
+  if (rc.chute) {
+    for (let q = 0; q < rc.chute.pre; q += step) {
+      yield rc.worldPose(q, rc.width).position;
+      yield rc.worldPose(q, 0).position;
+    }
+  }
+}
+
 export function courseBounds(rc: RaceCourse): { cx: number; cz: number; r: number } {
   let minX = Infinity;
   let maxX = -Infinity;
   let minZ = Infinity;
   let maxZ = -Infinity;
-  for (let s = 0; s < rc.geometry.length; s += 20) {
-    const p = rc.geometry.pose(s, rc.width).position;
+  for (const p of [...trackOutline(rc, 20)]) {
     minX = Math.min(minX, p.x);
     maxX = Math.max(maxX, p.x);
     minZ = Math.min(minZ, p.z);
     maxZ = Math.max(maxZ, p.z);
   }
   return { cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2, r: Math.hypot(maxX - minX, maxZ - minZ) / 2 };
+}
+
+const groundCache = new WeakMap<RaceCourse, (x: number, z: number) => number>();
+
+/**
+ * Height of the ground (Phase 9: the official elevation profiles go below 0 m): near the track
+ * it sits just under the nearest track point, further out it blends to the course's mean height.
+ */
+export function groundHeight(rc: RaceCourse): (x: number, z: number) => number {
+  const cached = groundCache.get(rc);
+  if (cached) return cached;
+  const pts: { x: number; z: number; h: number }[] = [];
+  for (let s = 0; s < rc.geometry.length; s += 5) {
+    const p = rc.geometry.pose(s, rc.width / 2, rc.elevationAt(s)).position;
+    pts.push({ x: p.x, z: p.z, h: p.y });
+  }
+  if (rc.chute) {
+    for (let q = 0; q < rc.chute.pre; q += 5) {
+      const p = rc.worldPose(q, rc.width / 2).position;
+      pts.push({ x: p.x, z: p.z, h: p.y });
+    }
+  }
+  const mean = pts.reduce((t, p) => t + p.h, 0) / pts.length;
+  const CELL = 40;
+  const hash = new Map<string, typeof pts>();
+  for (const p of pts) {
+    const k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
+    let l = hash.get(k);
+    if (!l) hash.set(k, (l = []));
+    l.push(p);
+  }
+  const NEAR = 80;
+  const FAR = 160;
+  const BELOW = 0.25; // the ground mesh interpolates between ~10 m vertices: stay well under the track
+  const f = (x: number, z: number) => {
+    const cx = Math.floor(x / CELL);
+    const cz = Math.floor(z / CELL);
+    let best = Infinity;
+    let h = mean;
+    for (let i = -4; i <= 4; i++) {
+      for (let j = -4; j <= 4; j++) {
+        for (const p of hash.get(`${cx + i},${cz + j}`) ?? []) {
+          const d = (p.x - x) ** 2 + (p.z - z) ** 2;
+          if (d < best) {
+            best = d;
+            h = p.h;
+          }
+        }
+      }
+    }
+    const t = Math.min(1, Math.max(0, (Math.sqrt(best) - NEAR) / (FAR - NEAR)));
+    const w = t * t * (3 - 2 * t);
+    return (1 - w) * h + w * mean - BELOW;
+  };
+  groundCache.set(rc, f);
+  return f;
 }
 
 function buildTrees(rc: RaceCourse, share: number): Group {
@@ -454,12 +520,24 @@ function buildTrees(rc: RaceCourse, share: number): Group {
   const m = new Matrix4();
   const c = new Color();
   const q = new Quaternion();
+  // no tree on the pocket the race starts from (e.g. a route over the other loop)
+  if (rc.chute) {
+    const path: { x: number; z: number }[] = [];
+    for (let q = 0; q < rc.chute.pre; q += 10) path.push(rc.worldPose(q, rc.width / 2).position);
+    const clear = rc.width / 2 + 25;
+    for (let i = spots.length - 1; i >= 0; i--) {
+      const p = spots[i]!;
+      if (path.some((c) => Math.hypot(c.x - p.x, c.z - p.z) < clear)) spots.splice(i, 1);
+    }
+  }
+  const ground = groundHeight(rc);
+  for (const p of spots) p.setY(ground(p.x, p.z));
   spots.forEach((p, i) => {
     const h = 6 + rand() * 9;
     const w = 3 + rand() * 3.5;
     trunks.setMatrixAt(i, m.compose(p, q.identity(), new Vector3(1, h * 0.45, 1)));
     q.setFromAxisAngle(new Vector3(0, 1, 0), rand() * 6.28);
-    crowns.setMatrixAt(i, m.compose(p.clone().setY(h * 0.45 + w * 0.7), q, new Vector3(w, w * (0.9 + rand() * 0.5), w)));
+    crowns.setMatrixAt(i, m.compose(p.clone().setY(p.y + h * 0.45 + w * 0.7), q, new Vector3(w, w * (0.9 + rand() * 0.5), w)));
     crowns.setColorAt(i, c.setHSL(0.24 + rand() * 0.08, 0.35 + rand() * 0.2, 0.17 + rand() * 0.1));
   });
   // far from the field and instanced (bounds cover every tree): no shadow pass

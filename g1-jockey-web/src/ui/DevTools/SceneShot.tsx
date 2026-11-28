@@ -9,6 +9,7 @@ import { frameAt } from '../../graphics/environment/Venue';
 import { loadRaceModels } from '../../graphics/models/modelLibrary';
 import { RaceManager, type RaceEntry } from '../../racing/RaceManager';
 import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
+import { JraVenues } from '../../data/JraVenues';
 
 /**
  * 開発用 画面確認 (Phase 8-4): a real 18-horse race advanced to a given time and
@@ -18,7 +19,7 @@ import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
  * URL: ?subject=race&t=<seconds>&cam=<camera mode|free>&focus=<index>&quality=low|medium|high
  *      &eye=f,u,l&look=f,u,l   (free camera: metres forward / up / left of the focus horse;
  *      with &base=finish: forward / up / outward from the finish line on the inner rail)
- *      &course=<course id>&distance=<m>
+ *      &course=<course id>&distance=<m>   (&venue=<JRA venue id>: a course of that venue, Phase 9)
  */
 export function SceneShot({ repo }: { repo: DataRepository }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -36,13 +37,23 @@ export function SceneShot({ repo }: { repo: DataRepository }) {
     const look = vec(p.get('look'), [2, 1.2, 0]);
     let renderer: Renderer3D | null = null;
     let stop = false;
-    void loadRaceModels().then((models) => {
+    const venueId = p.get('venue');
+    const jraCourse = venueId
+      ? JraVenues.load(`${import.meta.env.BASE_URL}data/`)
+          .then((v) => v.venue(venueId))
+          .then((cs) => {
+            const id = p.get('course');
+            const c = cs.find((b) => b.data.id === id) ?? cs[0]!;
+            return c.data;
+          })
+      : Promise.resolve(null);
+    void Promise.all([loadRaceModels(), jraCourse]).then(([models, jra]) => {
       if (stop) return;
       const field = repo.horses().filter((h) => h.id.startsWith('sample-field-'));
       const ai = repo.jockeys().filter((j) => j.id.startsWith('sample-ai-'));
       const entries: RaceEntry[] = field.map((horse, i) => ({ horse, jockey: ai[i % ai.length]! }));
       const courseId = p.get('course') ?? repo.courses()[0]!.id;
-      const race = new RaceManager({ course: repo.course(courseId), distance: Number(p.get('distance') ?? 2000), going: 'good', seed: 'shot', entries });
+      const race = new RaceManager({ course: jra ?? repo.course(courseId), distance: Number(p.get('distance') ?? 2000), going: 'good', seed: 'shot', entries });
       const snaps = new SnapshotBuffer(race.states, (i) => race.riderVisual(i).phase);
       const engine = new GameEngine();
       engine.addSystem(race);
@@ -75,6 +86,8 @@ export function SceneShot({ repo }: { repo: DataRepository }) {
           c.position.copy(at(eye));
           c.lookAt(at(look));
           c.fov = Number(p.get('fov') ?? 45);
+          // a high aerial view: a larger near plane keeps the depth precision (track vs ground)
+          if (eye[1] > 100) c.near = eye[1] / 50;
           c.updateProjectionMatrix();
         }
         renderer.gl.render(view.world.scene, view.cameras.camera);

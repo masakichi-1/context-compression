@@ -1,0 +1,9 @@
+{
+  "official": "racecourses/jra-official.json",
+  "profiles": "racecourses/profiles.json",
+  "venues": [
+    { "id": "tokyo", "name": "東京", "file": "racecourses/tokyo.json" },
+    { "id": "nakayama", "name": "中山", "file": "racecourses/nakayama.json" },
+    { "id": "niigata", "name": "新潟", "file": "racecourses/niigata.json" }
+  ]
+}
