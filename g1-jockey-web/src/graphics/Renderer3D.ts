@@ -15,6 +15,7 @@ import { JockeyAnimator, type RiderAnimInput } from './JockeyAnimator';
 import { instantiateJockey, type JockeyInstance } from './JockeyModel';
 import { LightingManager } from './LightingManager';
 import { SceneManager } from './SceneManager';
+import type { VenueContext } from './environment/Facilities';
 import { silksOf } from '../jockey/Silks';
 import type { EnvTextures } from './environment/EnvAssets';
 import { frameAt, standSpan } from './environment/Venue';
@@ -81,8 +82,10 @@ export class RaceScene {
     jockeyModel: Group | null = null,
     /** Environment textures (Phase 8-4); null = plain colours. */
     readonly env: EnvTextures | null = null,
+    /** The JRA venue the race is run at (Phase 9-5): its other courses and facilities. */
+    private readonly venue: VenueContext | null = null,
   ) {
-    this.world = new SceneManager(race.course, gfx, env);
+    this.world = new SceneManager(race.course, gfx, env, venue);
     this.lighting = new LightingManager(this.world.scene, gfx, env);
     const n = race.runners.length;
     const clips = (horseModel?.userData.clips ?? []) as AnimationClip[];
@@ -261,8 +264,29 @@ export class RaceScene {
     this.instancer.sync(this.rigs);
   }
 
+  /** At a JRA venue: the gantry on the venue's own stands, while the leader is in front of them. */
+  private venueGantry(progress: number): Vec3 | null {
+    const v = this.venue!;
+    const main = v.main;
+    const goal = frameAt(main, main.data.finishLine, 0);
+    const p = this.race.course.worldPose(progress, 0).position;
+    const along = (p.x - goal.pos.x) * goal.fwd.x + (p.z - goal.pos.z) * goal.fwd.z;
+    const across = (p.x - goal.pos.x) * goal.out.x + (p.z - goal.pos.z) * goal.out.z;
+    // only along the home straight (not the back straight across the infield)
+    if (across < -80) return null;
+    for (const st of v.facilities.stands) {
+      if (along < st.from - 90 || along > st.to + 20) continue;
+      const a = Math.min(st.to, Math.max(st.from, along));
+      // hung in front of the stand (its end walls and columns stay behind the camera)
+      const fr = frameAt(main, main.data.finishLine + a, main.width + (st.setback ?? 12) - 3);
+      return { x: fr.pos.x, y: fr.pos.y + st.height * 0.55, z: fr.pos.z };
+    }
+    return null;
+  }
+
   /** The TV gantry under the grandstand roof while the leaders pass the stand (the usual far-outside camera would be inside it). */
   private broadcastPoint(progress: number): Vec3 | null {
+    if (this.venue) return this.venueGantry(progress);
     const rc = this.race.course;
     const span = standSpan(rc);
     const L = rc.geometry.length;
@@ -332,6 +356,7 @@ export class Renderer3D implements FrameRenderer {
     private readonly horseModel: Group | null = null,
     private readonly jockeyModel: Group | null = null,
     private readonly env: EnvTextures | null = null,
+    private readonly venue: VenueContext | null = null,
   ) {
     this.gl = new WebGLRenderer({ canvas, antialias: gfx.antialias, powerPreference: 'high-performance' });
     this.gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, gfx.pixelRatioCap));
@@ -345,7 +370,7 @@ export class Renderer3D implements FrameRenderer {
       this.envMap = pm.fromEquirectangular(env.hdr).texture;
       pm.dispose();
     }
-    this.view = new RaceScene(race, snapshots, gfx, focus, canvas.clientWidth / Math.max(1, canvas.clientHeight), horseModel, jockeyModel, env);
+    this.view = new RaceScene(race, snapshots, gfx, focus, canvas.clientWidth / Math.max(1, canvas.clientHeight), horseModel, jockeyModel, env, venue);
     this.view.lighting.setEnvironment(this.envMap);
     this.resize();
   }
@@ -356,7 +381,7 @@ export class Renderer3D implements FrameRenderer {
   setRace(race: RaceManager, snapshots: SnapshotBuffer, focus = 0): void {
     const mode = this.view.cameras.mode;
     this.view.dispose();
-    this.view = new RaceScene(race, snapshots, this.gfx, focus, this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight), this.horseModel, this.jockeyModel, this.env);
+    this.view = new RaceScene(race, snapshots, this.gfx, focus, this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight), this.horseModel, this.jockeyModel, this.env, this.venue);
     this.view.lighting.setEnvironment(this.envMap);
     this.view.setCameraMode(mode);
     this.resize();

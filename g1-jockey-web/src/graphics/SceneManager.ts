@@ -3,6 +3,7 @@ import type { GraphicsConfig } from '../config/GraphicsConfig';
 import type { RaceCourse } from '../racing/RaceCourse';
 import type { EnvTextures } from './environment/EnvAssets';
 import { SURFACE_TILE, courseStrip, pathStrip, surfaceMaterial } from './environment/Surfaces';
+import { pondShapes, type VenueContext } from './environment/Facilities';
 import { buildVenue, courseBounds, disposeTree, groundHeight, innerCourse } from './environment/Venue';
 
 /**
@@ -21,13 +22,15 @@ export class SceneManager {
     readonly raceCourse: RaceCourse,
     private readonly cfg: GraphicsConfig,
     private readonly env: EnvTextures | null = null,
+    /** The JRA venue (Phase 9-5): the other courses are drawn too, and its own facilities. */
+    private readonly venue: VenueContext | null = null,
   ) {
     this.course = new Group();
     this.course.name = 'course';
     this.scene.add(this.course);
     this.buildTrack();
     this.buildGround();
-    for (const o of buildVenue(raceCourse, { crowd: cfg.crowd, trees: cfg.trees, step: Math.max(2, cfg.courseStep / 1.5) })) this.course.add(o);
+    for (const o of buildVenue(raceCourse, { crowd: cfg.crowd, trees: cfg.trees, step: Math.max(2, cfg.courseStep / 1.5), venue })) this.course.add(o);
   }
 
   private buildTrack(): void {
@@ -47,7 +50,16 @@ export class SceneManager {
       pm.name = 'pocket';
       this.course.add(pm);
     }
-    const inner = innerCourse(rc);
+    // the venue's other courses (turf and dirt, inner and outer loops), each on its own surface
+    for (const o of this.venue?.others ?? []) {
+      const k = o.surface === 'turf' ? 'turf' : 'dirt';
+      const og = courseStrip(o, -0.5, o.width + 0.5, this.cfg.courseStep * 1.5, 0.006, SURFACE_TILE[k]);
+      const om = new Mesh(og, surfaceMaterial(k, this.env, this.cfg.surfaceDetail));
+      om.receiveShadow = true;
+      om.name = `course-${o.data.id}`;
+      this.course.add(om);
+    }
+    const inner = this.venue ? null : innerCourse(rc);
     if (inner) {
       const g2 = courseStrip(rc, inner.lane0, inner.lane1, this.cfg.courseStep, 0.008, SURFACE_TILE[inner.surface]);
       const m2 = new Mesh(g2, surfaceMaterial(inner.surface, this.env, this.cfg.surfaceDetail));
@@ -59,9 +71,9 @@ export class SceneManager {
 
   private buildGround(): void {
     const rc = this.raceCourse;
-    const b = courseBounds(rc);
+    const b = courseBounds(rc, this.venue?.others);
     const size = 2 * b.r + 2600;
-    const heightAt = groundHeight(rc);
+    const heightAt = groundHeight(rc, this.venue?.others, this.venue ? pondShapes(this.venue) : []);
     const n = Math.min(400, Math.ceil(size / 10));
     const geo = new PlaneGeometry(size, size, n, n);
     geo.rotateX(-Math.PI / 2);

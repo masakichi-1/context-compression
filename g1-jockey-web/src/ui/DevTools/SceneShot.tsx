@@ -10,6 +10,7 @@ import { loadRaceModels } from '../../graphics/models/modelLibrary';
 import { RaceManager, type RaceEntry } from '../../racing/RaceManager';
 import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
 import { JraVenues } from '../../data/JraVenues';
+import { venueContext, type FacilitySpec } from '../../graphics/environment/Facilities';
 
 /**
  * 開発用 画面確認 (Phase 8-4): a real 18-horse race advanced to a given time and
@@ -39,13 +40,14 @@ export function SceneShot({ repo }: { repo: DataRepository }) {
     let stop = false;
     const venueId = p.get('venue');
     const jraCourse = venueId
-      ? JraVenues.load(`${import.meta.env.BASE_URL}data/`)
-          .then((v) => v.venue(venueId))
-          .then((cs) => {
-            const id = p.get('course');
-            const c = cs.find((b) => b.data.id === id) ?? cs[0]!;
-            return c.data;
-          })
+      ? JraVenues.load(`${import.meta.env.BASE_URL}data/`).then(async (v) => {
+          const cs = await v.venue(venueId);
+          const spec = await v.spec(venueId);
+          const id = p.get('course');
+          const c = (cs.find((b) => b.data.id === id) ?? cs[0]!).data;
+          const venue = spec.facilities ? venueContext(cs, spec.facilities as FacilitySpec, c) : null;
+          return { course: c, venue };
+        })
       : Promise.resolve(null);
     void Promise.all([loadRaceModels(), jraCourse]).then(([models, jra]) => {
       if (stop) return;
@@ -53,12 +55,12 @@ export function SceneShot({ repo }: { repo: DataRepository }) {
       const ai = repo.jockeys().filter((j) => j.id.startsWith('sample-ai-'));
       const entries: RaceEntry[] = field.map((horse, i) => ({ horse, jockey: ai[i % ai.length]! }));
       const courseId = p.get('course') ?? repo.courses()[0]!.id;
-      const race = new RaceManager({ course: jra ?? repo.course(courseId), distance: Number(p.get('distance') ?? 2000), going: 'good', seed: 'shot', entries });
+      const race = new RaceManager({ course: jra?.course ?? repo.course(courseId), distance: Number(p.get('distance') ?? 2000), going: 'good', seed: 'shot', entries });
       const snaps = new SnapshotBuffer(race.states, (i) => race.riderVisual(i).phase);
       const engine = new GameEngine();
       engine.addSystem(race);
       engine.addSystem(snaps);
-      renderer = new Renderer3D(canvas, race, snaps, GRAPHICS_PRESETS[quality], focus, models.horse, models.jockey, models.env);
+      renderer = new Renderer3D(canvas, race, snaps, GRAPHICS_PRESETS[quality], focus, models.horse, models.jockey, models.env, jra?.venue ?? null);
       if ((CAMERA_MODES as readonly string[]).includes(cam)) renderer.view.setCameraMode(cam as CameraModeId);
       const ticks = Math.round(t * 60);
       // the last second frame by frame so the cameras settle as in the game
@@ -68,6 +70,12 @@ export function SceneShot({ repo }: { repo: DataRepository }) {
         renderer.view.update(1, 1 / 60);
       }
       const view = renderer.view;
+      // &hide=name,name: hide parts of the scene (finding what draws where)
+      for (const name of (p.get('hide') ?? '').split(',').filter(Boolean)) {
+        view.world.scene.traverse((o) => {
+          if (o.name === name || o.name.startsWith(name + '-')) o.visible = false;
+        });
+      }
       // a still: draw a few frames (shadows/env settle), then stop so the page goes idle
       let frames = 0;
       const draw = () => {

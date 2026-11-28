@@ -90,6 +90,8 @@ export interface VenueSpec {
   name: string;
   direction: TrackDirection;
   courses: CourseSpec[];
+  /** Stands, big screen, ponds, landmarks, surroundings (graphics/environment/Facilities). */
+  facilities?: unknown;
 }
 
 export interface OfficialVenue {

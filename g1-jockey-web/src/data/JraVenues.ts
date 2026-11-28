@@ -15,6 +15,7 @@ interface VenueIndex {
 
 export class JraVenues {
   private readonly built = new Map<string, Promise<BuiltCourse[]>>();
+  private readonly specs = new Map<string, Promise<VenueSpec>>();
   private shared: Promise<{ official: Record<string, OfficialVenue>; profiles: Record<string, Record<string, ProfileData>> }> | null = null;
 
   private constructor(
@@ -41,11 +42,19 @@ export class JraVenues {
         official: (o as { venues: Record<string, OfficialVenue> }).venues,
         profiles: (pr as { venues: Record<string, Record<string, ProfileData>> }).venues,
       }));
-      p = Promise.all([this.shared, this.fetchJson(this.baseUrl + entry.file)]).then(([sh, spec]) =>
-        buildVenue(spec as VenueSpec, sh.official[id]!, sh.profiles[id]!).map((b) => ({ ...b, data: parseCourse(b.data) })),
+      const spec = this.fetchJson(this.baseUrl + entry.file).then((x) => x as VenueSpec);
+      this.specs.set(id, spec);
+      p = Promise.all([this.shared, spec]).then(([sh, sp]) =>
+        buildVenue(sp, sh.official[id]!, sh.profiles[id]!).map((b) => ({ ...b, data: parseCourse(b.data) })),
       );
       this.built.set(id, p);
     }
     return p;
+  }
+
+  /** The venue file (facilities and estimated shape data). */
+  async spec(id: string): Promise<VenueSpec> {
+    await this.venue(id);
+    return this.specs.get(id)!;
   }
 }

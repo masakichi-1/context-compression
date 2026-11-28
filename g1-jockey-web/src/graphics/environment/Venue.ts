@@ -20,6 +20,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DIGIT_GLYPHS } from '../HorseModel';
 import type { RaceCourse } from '../../racing/RaceCourse';
+import { atSea, buildBigScreen, buildLandmarks, buildPonds, buildStands, buildSurroundings, treeMeshes, type VenueContext } from './Facilities';
 
 /**
  * The racecourse around the track (Phase 8-4), built from course data: rails,
@@ -35,12 +36,14 @@ export interface VenueOptions {
   trees: number;
   /** Rail tube sampling step (m). */
   step: number;
+  /** A JRA venue (Phase 9-5): its other courses' rails and its own facilities replace the generic ones. */
+  venue?: VenueContext | null;
 }
 
 /** Course frame at s and lane: position, forward, up, and the outward (lane +1) direction. */
 export function frameAt(rc: RaceCourse, s: number, lane: number) {
   const L = rc.geometry.length;
-  const ss = ((s % L) + L) % L;
+  const ss = rc.geometry.open ? Math.max(0, Math.min(L, s)) : ((s % L) + L) % L;
   const el = rc.elevationAt(ss);
   const p = rc.geometry.pose(ss, lane, el);
   const q = rc.geometry.pose(ss, lane + 1, el).position;
@@ -76,7 +79,27 @@ function frameBox(fr: ReturnType<typeof frameAt>, f0: number, f1: number, y0: nu
 
 /** The venue objects, each named (rails, railPosts, furlongPoles, finishPost, grandstand, screen, trees, hills). */
 export function buildVenue(rc: RaceCourse, opt: VenueOptions): Object3D[] {
-  return [buildRailTubes(rc, opt.step), buildRailPosts(rc), buildFurlongPoles(rc), buildFinishPost(rc), buildGrandstand(rc, opt.crowd), buildScreen(rc), buildTrees(rc, opt.trees), buildHills(rc)];
+  const v = opt.venue;
+  if (!v) return [buildRailTubes(rc, opt.step), buildRailPosts(rc), buildFurlongPoles(rc), buildFinishPost(rc), buildGrandstand(rc, opt.crowd), buildScreen(rc), buildTrees(rc, opt.trees), buildHills(rc)];
+  const ground = groundHeight(rc, v.others);
+  const out: Object3D[] = [buildRailTubes(rc, opt.step, [-0.4, rc.width + 0.4]), buildRailPosts(rc, [-0.4, rc.width + 0.4]), buildFurlongPoles(rc), buildFinishPost(rc)];
+  for (const o of v.others) {
+    const lanes = [-0.4, o.width + 0.4];
+    const rails = buildRailTubes(o, opt.step * 1.5, lanes);
+    rails.name = `rails-${o.data.id}`;
+    const posts = buildRailPosts(o, lanes);
+    posts.name = `railPosts-${o.data.id}`;
+    out.push(rails, posts);
+  }
+  out.push(
+    buildStands(v, opt.crowd, buildCrowd),
+    buildBigScreen(v),
+    buildPonds(v, ground),
+    buildLandmarks(v, ground),
+    buildSurroundings(v, courseBounds(rc, v.others), ground),
+    buildVenueTrees(rc, v, opt.trees),
+  );
+  return out;
 }
 
 // ---------------------------------------------------------------- rails
@@ -102,13 +125,13 @@ export function innerCourse(rc: RaceCourse): { lane0: number; lane1: number; sur
   return { lane0, lane1, surface: rc.surface === 'turf' ? 'dirt' : 'turf' };
 }
 
-function buildRailTubes(rc: RaceCourse, step: number): Mesh {
+function buildRailTubes(rc: RaceCourse, step: number, lanes = railLanes(rc)): Mesh {
   const L = rc.geometry.length;
   const n = Math.ceil(L / step);
   const ring = 8;
   const geos: BufferGeometry[] = [];
   const outer = rc.width + 0.4;
-  for (const lane of railLanes(rc)) {
+  for (const lane of lanes) {
     // top rail (round), and a lower rail on the outer side of the race track
     const rails: [number, number][] = [[1.0, 0.065]];
     if (lane === outer) rails.push([0.5, 0.04]);
@@ -142,10 +165,9 @@ function buildRailTubes(rc: RaceCourse, step: number): Mesh {
   return m;
 }
 
-function buildRailPosts(rc: RaceCourse): InstancedMesh {
+function buildRailPosts(rc: RaceCourse, lanes = railLanes(rc)): InstancedMesh {
   const spacing = 2.5;
   const L = rc.geometry.length;
-  const lanes = railLanes(rc);
   const per = Math.floor(L / spacing);
   // six-sided and open: the rail covers the top (12 triangles a post, thousands of posts)
   const geo = new CylinderGeometry(0.04, 0.05, 1.0, 6, 1, true);
@@ -406,12 +428,14 @@ function* trackOutline(rc: RaceCourse, step: number): Generator<{ x: number; z: 
   }
 }
 
-export function courseBounds(rc: RaceCourse): { cx: number; cz: number; r: number } {
+export function courseBounds(rc: RaceCourse, others: readonly RaceCourse[] = []): { cx: number; cz: number; r: number } {
   let minX = Infinity;
   let maxX = -Infinity;
   let minZ = Infinity;
   let maxZ = -Infinity;
-  for (const p of [...trackOutline(rc, 20)]) {
+  const pts = [...trackOutline(rc, 20)];
+  for (const o of others) for (let t = 0; t < o.geometry.length; t += 20) pts.push(o.geometry.pose(t, o.width).position);
+  for (const p of pts) {
     minX = Math.min(minX, p.x);
     maxX = Math.max(maxX, p.x);
     minZ = Math.min(minZ, p.z);
@@ -423,16 +447,30 @@ export function courseBounds(rc: RaceCourse): { cx: number; cz: number; r: numbe
 const groundCache = new WeakMap<RaceCourse, (x: number, z: number) => number>();
 
 /**
- * Height of the ground (Phase 9: the official elevation profiles go below 0 m): near the track
- * it sits just under the nearest track point, further out it blends to the course's mean height.
+ * Height of the ground (Phase 9: the official elevation profiles go below 0 m): near a track
+ * it sits just under the nearest track point (the race course and the venue's other courses),
+ * further out it blends to the mean height. The first call for a race course fixes it.
  */
-export function groundHeight(rc: RaceCourse): (x: number, z: number) => number {
+export interface GroundFlat {
+  x: number;
+  z: number;
+  fx: number;
+  fz: number;
+  ox: number;
+  oz: number;
+  rx: number;
+  rz: number;
+}
+
+export function groundHeight(rc: RaceCourse, others: readonly RaceCourse[] = [], flats: readonly GroundFlat[] = []): (x: number, z: number) => number {
   const cached = groundCache.get(rc);
   if (cached) return cached;
   const pts: { x: number; z: number; h: number }[] = [];
-  for (let s = 0; s < rc.geometry.length; s += 5) {
-    const p = rc.geometry.pose(s, rc.width / 2, rc.elevationAt(s)).position;
-    pts.push({ x: p.x, z: p.z, h: p.y });
+  for (const c of [rc, ...others]) {
+    for (let s = 0; s < c.geometry.length; s += 5) {
+      const p = c.geometry.pose(s, c.width / 2, c.elevationAt(s)).position;
+      pts.push({ x: p.x, z: p.z, h: p.y });
+    }
   }
   if (rc.chute) {
     for (let q = 0; q < rc.chute.pre; q += 5) {
@@ -452,28 +490,99 @@ export function groundHeight(rc: RaceCourse): (x: number, z: number) => number {
   const NEAR = 80;
   const FAR = 160;
   const BELOW = 0.25; // the ground mesh interpolates between ~10 m vertices: stay well under the track
-  const f = (x: number, z: number) => {
+  const base = (x: number, z: number) => {
     const cx = Math.floor(x / CELL);
     const cz = Math.floor(z / CELL);
     let best = Infinity;
-    let h = mean;
+    const near: { d: number; h: number }[] = [];
     for (let i = -4; i <= 4; i++) {
       for (let j = -4; j <= 4; j++) {
         for (const p of hash.get(`${cx + i},${cz + j}`) ?? []) {
           const d = (p.x - x) ** 2 + (p.z - z) ** 2;
-          if (d < best) {
-            best = d;
-            h = p.h;
-          }
+          if (d < best) best = d;
+          if (d < 160 * 160) near.push({ d, h: p.h });
         }
+      }
+    }
+    // where courses overlap (an inner and an outer loop on one straight, each with its own
+    // estimated profile), stay under the lowest of them
+    const reach = (Math.sqrt(best) + 12) ** 2;
+    let h = mean;
+    let found = false;
+    for (const q of near) {
+      if (q.d <= reach && (!found || q.h < h)) {
+        h = q.h;
+        found = true;
       }
     }
     const t = Math.min(1, Math.max(0, (Math.sqrt(best) - NEAR) / (FAR - NEAR)));
     const w = t * t * (3 - 2 * t);
     return (1 - w) * h + w * mean - BELOW;
   };
+  // level ground under ponds (and a margin round them)
+  const levels = flats.map((p) => base(p.x, p.z) - 0.6);
+  const f = flats.length === 0 ? base : (x: number, z: number) => {
+    let h = base(x, z);
+    flats.forEach((p, i) => {
+      const dx = x - p.x;
+      const dz = z - p.z;
+      const u = Math.hypot((dx * p.fx + dz * p.fz) / (p.rx + 8), (dx * p.ox + dz * p.oz) / (p.rz + 8));
+      if (u < 1.6) {
+        const t = Math.min(1, Math.max(0, (u - 1) / 0.6));
+        const w = t * t * (3 - 2 * t);
+        h = (1 - w) * levels[i]! + w * h;
+      }
+    });
+    return h;
+  };
   groundCache.set(rc, f);
   return f;
+}
+
+/** Trees of a JRA venue: a belt round everything, clumps in the infield, none on a course or at the stands. */
+function buildVenueTrees(rc: RaceCourse, v: VenueContext, share: number): Group {
+  const g = new Group();
+  g.name = 'trees';
+  const all = [rc, ...v.others];
+  const b = courseBounds(rc, v.others);
+  const rand = rng(7);
+  const spots: Vector3[] = [];
+  for (let i = 0; i < Math.round(520 * share); i++) {
+    const a = rand() * Math.PI * 2;
+    const r = b.r + 60 + rand() * 260;
+    spots.push(new Vector3(b.cx + Math.cos(a) * r * 1.05, 0, b.cz + Math.sin(a) * r * 0.85));
+  }
+  // the infield: inside the innermost loop
+  const loops = all.filter((c) => !c.geometry.open);
+  const inner = loops.reduce((m, c) => (c.geometry.length < m.geometry.length ? c : m), loops[0]!);
+  for (let i = 0; i < Math.round(160 * share); i++) {
+    const fr = frameAt(inner, rand() * inner.geometry.length, -30 - rand() * 60);
+    if (fr.pos.distanceTo(new Vector3(b.cx, 0, b.cz)) < b.r) spots.push(fr.pos.clone());
+  }
+  // keep clear of every course (and its pocket) and of the stands
+  const clear: { x: number; z: number; r: number }[] = [];
+  for (const c of all) {
+    for (let t = 0; t < c.geometry.length; t += 8) {
+      const p = c.geometry.pose(t, c.width / 2).position;
+      clear.push({ x: p.x, z: p.z, r: c.width / 2 + 20 });
+    }
+  }
+  if (rc.chute) for (let q = 0; q < rc.chute.pre; q += 8) {
+    const p = rc.worldPose(q, rc.width / 2).position;
+    clear.push({ x: p.x, z: p.z, r: rc.width / 2 + 20 });
+  }
+  for (const st of v.facilities.stands) {
+    for (let a = st.from - 40; a <= st.to + 40; a += 10) {
+      const p = frameAt(v.main, v.main.data.finishLine + a, v.main.width + 40).pos;
+      clear.push({ x: p.x, z: p.z, r: 60 });
+    }
+  }
+  const ok = spots.filter((p) => !clear.some((c) => (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < c.r * c.r) && !atSea(v, b, p.x, p.z));
+  const ground = groundHeight(rc, v.others);
+  for (const p of ok) p.setY(ground(p.x, p.z));
+  const [trunks, crowns] = treeMeshes(ok, rand);
+  g.add(trunks, crowns);
+  return g;
 }
 
 function buildTrees(rc: RaceCourse, share: number): Group {
