@@ -6,10 +6,14 @@ import niigata from '../../../public/data/racecourses/niigata.json';
 import kyoto from '../../../public/data/racecourses/kyoto.json';
 import hanshin from '../../../public/data/racecourses/hanshin.json';
 import chukyo from '../../../public/data/racecourses/chukyo.json';
+import sapporo from '../../../public/data/racecourses/sapporo.json';
+import hakodate from '../../../public/data/racecourses/hakodate.json';
+import fukushima from '../../../public/data/racecourses/fukushima.json';
+import kokura from '../../../public/data/racecourses/kokura.json';
 import { buildVenue, type BuiltCourse, type OfficialVenue, type ProfileData, type VenueSpec } from '../../racing/VenueLayout';
 
-/** Venue files implemented so far (Phase 9-2 onwards adds the rest). */
-export const VENUE_SPECS = [tokyo, nakayama, niigata, kyoto, hanshin, chukyo] as unknown as VenueSpec[];
+/** All ten JRA venues. */
+export const VENUE_SPECS = [tokyo, nakayama, niigata, kyoto, hanshin, chukyo, sapporo, hakodate, fukushima, kokura] as unknown as VenueSpec[];
 export const OFFICIAL = official.venues as unknown as Record<string, OfficialVenue>;
 export const PROFILES = profiles.venues as unknown as Record<string, Record<string, ProfileData>>;
 

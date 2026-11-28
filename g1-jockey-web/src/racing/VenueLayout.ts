@@ -473,7 +473,8 @@ export function buildVenue(
     // inside course: from the estimated gap, move inwards until it is clear of the outer rail everywhere
     const outer = bases.get(spec.inside.course);
     if (!outer) throw new Error(`${spec.key}: build ${spec.inside.course} first`);
-    const edge = Math.max(...(at(official, `${aPath}.width`) as number[]));
+    // the outer edge of the racing (and drawn) width: the official narrowest width
+    const edge = Math.min(...(at(official, `${aPath}.width`) as number[]));
     let placed: Base | null = null;
     for (let gap = spec.inside.gap; gap <= spec.inside.gap + 10 && !placed; gap += 0.25) {
       const b = fit(gap);

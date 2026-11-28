@@ -31,6 +31,26 @@
       "id": "chukyo",
       "name": "中京",
       "file": "racecourses/chukyo.json"
+    },
+    {
+      "id": "sapporo",
+      "name": "札幌",
+      "file": "racecourses/sapporo.json"
+    },
+    {
+      "id": "hakodate",
+      "name": "函館",
+      "file": "racecourses/hakodate.json"
+    },
+    {
+      "id": "fukushima",
+      "name": "福島",
+      "file": "racecourses/fukushima.json"
+    },
+    {
+      "id": "kokura",
+      "name": "小倉",
+      "file": "racecourses/kokura.json"
     }
   ]
 }

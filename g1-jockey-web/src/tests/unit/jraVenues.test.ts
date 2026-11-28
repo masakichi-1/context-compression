@@ -121,7 +121,7 @@ for (const venue of VENUE_SPECS) {
         const outer = built.find((b) => b.key === spec.inside!.course && b.variant === 'A')!.data;
         const gi = new TrackGeometry(inner.segments, inner.direction, { origin: inner.origin });
         const go = new TrackGeometry(outer.segments, outer.direction, { origin: outer.origin });
-        const minGap = clearanceBetween(gi, inner.widthRange![1], go);
+        const minGap = clearanceBetween(gi, inner.width, go); // the racing width, as drawn
         // the stated clearance (default 1 m; tighter where the official laps leave no more room)
         expect(minGap, `${inner.id} inside ${outer.id}`).toBeGreaterThan((spec.inside!.clearance ?? 1) - 0.05);
       }
