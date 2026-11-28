@@ -96,6 +96,10 @@ interface Part {
   weights?: (anchor: V3) => { idx: [number, number, number, number]; w: [number, number, number, number] };
   /** Hair kept on an imported body (mane, forelock, tail). */
   hair?: boolean;
+  /** The forelock (an imported head has a forehead of its own: it is left out, under the browband). */
+  forelock?: boolean;
+  /** Bridle straps over the head; an imported head gets new ones made on its own surface (headStraps). */
+  strap?: boolean;
 }
 
 function seg(bones: string[], names: string[], from: V3, to: V3, bone: string): ChainSegment {
@@ -299,7 +303,7 @@ export function horseParts(p: BuildParams, boneNames: string[]): { body: Part[];
       { data: neck, chain: neckChain, warp: true },
       { data: mane, chain: neckChain, warp: true, hair: true },
       { data: head, chain: headChain, warp: true },
-      { data: forelock, chain: headChain, warp: true, hair: true },
+      { data: forelock, chain: headChain, warp: true, hair: true, forelock: true },
       { data: chin, chain: headChain, warp: true },
       ...[...eyes, ...nostrils].map((data) => ({ data, chain: headChain, warp: true })),
       { data: ear(1), chain: [seg(boneNames, [], POS.earL!, [1.13, 2.28, 0.09], 'earL')], warp: true },
@@ -408,10 +412,11 @@ function tackParts(boneNames: string[], bodyChain: ChainSegment[], headChain: Ch
   // bridle (on the head bone, through the neck warp like the head)
   const strap = (pts: V3[], ref: V3, w = 0.013, h = 0.005) => loft(pts.map((c) => ({ c, w, h, n: 3 })), 6, ref, { start: true, end: true });
   const head = { chain: headChain, warp: true };
+  const straps = { ...head, strap: true };
   for (const side of [1, -1]) {
     const z = (v: number) => v * side;
     // cheekpiece from the bit ring up the face to the crown behind the ears
-    P(strap([[1.45, 1.74, z(0.087)], [1.4, 1.79, z(0.094)], [1.32, 1.865, z(0.107)], [1.24, 1.95, z(0.121)], [1.16, 2.025, z(0.128)], [1.115, 2.08, z(0.126)]], [0, 0, 1]), M.brownLeather, headChain, head);
+    P(strap([[1.45, 1.74, z(0.087)], [1.4, 1.79, z(0.094)], [1.32, 1.865, z(0.107)], [1.24, 1.95, z(0.121)], [1.16, 2.025, z(0.128)], [1.115, 2.08, z(0.126)]], [0, 0, 1]), M.brownLeather, headChain, straps);
     // bit ring
     const r: Section[] = [];
     const c = RING(side);
@@ -422,9 +427,9 @@ function tackParts(boneNames: string[], bodyChain: ChainSegment[], headChain: Ch
     P(loft(r, 6, [0, 0, 1]), M.steel, headChain, head);
   }
   // crownpiece over the poll behind the ears, browband, throatlatch, noseband, mouthpiece
-  P(strap([[1.115, 2.08, 0.126], [1.1, 2.135, 0.095], [1.088, 2.17, 0.045], [1.085, 2.18, 0], [1.088, 2.17, -0.045], [1.1, 2.135, -0.095], [1.115, 2.08, -0.126]], [1, 0, 0], 0.016), M.brownLeather, headChain, head);
-  P(strap([[1.13, 2.075, 0.127], [1.165, 2.1, 0.09], [1.19, 2.11, 0], [1.165, 2.1, -0.09], [1.13, 2.075, -0.127]], [1, 0, 0], 0.012), M.brownLeather, headChain, head);
-  P(strap([[1.112, 2.07, 0.127], [1.1, 1.98, 0.13], [1.085, 1.9, 0.09], [1.075, 1.875, 0], [1.085, 1.9, -0.09], [1.1, 1.98, -0.13], [1.112, 2.07, -0.127]], [1, 0, 0], 0.011), M.brownLeather, headChain, head);
+  P(strap([[1.115, 2.08, 0.126], [1.1, 2.135, 0.095], [1.088, 2.17, 0.045], [1.085, 2.18, 0], [1.088, 2.17, -0.045], [1.1, 2.135, -0.095], [1.115, 2.08, -0.126]], [1, 0, 0], 0.016), M.brownLeather, headChain, straps);
+  P(strap([[1.13, 2.075, 0.127], [1.165, 2.1, 0.09], [1.19, 2.11, 0], [1.165, 2.1, -0.09], [1.13, 2.075, -0.127]], [1, 0, 0], 0.012), M.brownLeather, headChain, straps);
+  P(strap([[1.112, 2.07, 0.127], [1.1, 1.98, 0.13], [1.085, 1.9, 0.09], [1.075, 1.875, 0], [1.085, 1.9, -0.09], [1.1, 1.98, -0.13], [1.112, 2.07, -0.127]], [1, 0, 0], 0.011), M.brownLeather, headChain, straps);
   P(loft([{ c: [1.418, 1.742, 0], w: 0.091, h: 0.116, span: [0, Math.PI * 2] }, { c: [1.442, 1.718, 0], w: 0.091, h: 0.113, span: [0, Math.PI * 2] }], 18, [0, 1, 0]), M.brownLeather, headChain, head);
   P(loft([{ c: RING(-1), w: 0.006, h: 0.006 }, { c: RING(1), w: 0.006, h: 0.006 }], 6, [1, 0, 0]), M.steel, headChain, head);
 
@@ -676,7 +681,7 @@ function radialProfile(pos: ArrayLike<number>, a: V3, b: V3, ns: number, nt: num
  * Moves tack made for the code-built body onto another body: round an axis, each point keeps its
  * height above the old surface and is set at that height above the new one.
  */
-function wrapTack(tack: BufferGeometry, oldBody: BufferGeometry, newBody: BufferGeometry, a: V3, b: V3, select: (i: number) => boolean, region: (x: number, y: number, z: number) => boolean, clearance = 0.008, rigid?: (i: number) => string | null): void {
+function wrapTack(tack: BufferGeometry, oldBody: BufferGeometry, newBody: BufferGeometry, a: V3, b: V3, select: (i: number) => boolean, region: (x: number, y: number, z: number) => boolean, clearance = 0.008, rigid?: (i: number) => string | null, smooth = 20): void {
   const OLD = radialProfile(oldBody.getAttribute('position').array, a, b, 70, 72, region);
   const NEW = radialProfile(newBody.getAttribute('position').array, a, b, 70, 72, region);
   const pos = tack.getAttribute('position');
@@ -702,11 +707,232 @@ function wrapTack(tack: BufferGeometry, oldBody: BufferGeometry, newBody: Buffer
       groups.set(key, g0);
     }
   }
-  for (const { idx, d } of groups.values()) {
-    const m = v3.mul(d, 1 / idx.length);
+  // the moves, smoothed over the tack's own surface: neighbouring points (the two faces of a thin strap)
+  // move together, so straps keep their section instead of twisting into spikes
+  const n = pos.count;
+  const moved = new Uint8Array(n);
+  const d = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    d[i * 3] = pos.getX(i) - before[i * 3]!;
+    d[i * 3 + 1] = pos.getY(i) - before[i * 3 + 1]!;
+    d[i * 3 + 2] = pos.getZ(i) - before[i * 3 + 2]!;
+    moved[i] = d[i * 3] !== 0 || d[i * 3 + 1] !== 0 || d[i * 3 + 2] !== 0 ? 1 : 0;
+  }
+  const idxArr = tack.getIndex()!.array;
+  for (let it = 0; it < smooth; it++) {
+    const acc = new Float32Array(n * 3);
+    const cnt = new Float32Array(n);
+    for (let t = 0; t < idxArr.length; t += 3) {
+      for (let e = 0; e < 3; e++) {
+        const a = idxArr[t + e]!;
+        const b = idxArr[t + ((e + 1) % 3)]!;
+        if (!moved[a] || !moved[b]) continue;
+        for (let k = 0; k < 3; k++) {
+          acc[a * 3 + k] = acc[a * 3 + k]! + d[b * 3 + k]!;
+          acc[b * 3 + k] = acc[b * 3 + k]! + d[a * 3 + k]!;
+        }
+        cnt[a] = cnt[a]! + 1;
+        cnt[b] = cnt[b]! + 1;
+      }
+    }
+    for (let i = 0; i < n; i++) if (moved[i] && cnt[i]! > 0) for (let k = 0; k < 3; k++) d[i * 3 + k] = 0.5 * d[i * 3 + k]! + (0.5 * acc[i * 3 + k]!) / cnt[i]!;
+  }
+  for (let i = 0; i < n; i++) if (moved[i]) pos.setXYZ(i, before[i * 3]! + d[i * 3]!, before[i * 3 + 1]! + d[i * 3 + 1]!, before[i * 3 + 2]! + d[i * 3 + 2]!);
+  for (const { idx, d: dd } of groups.values()) {
+    const m = v3.mul(dd, 1 / idx.length);
     for (const i of idx) pos.setXYZ(i, before[i * 3]! + m[0], before[i * 3 + 1]! + m[1], before[i * 3 + 2]! + m[2]);
   }
   pos.needsUpdate = true;
+}
+
+/** Frame of a head: the poll, the unit axis to the tip of the nose, its length, and its width and depth a third of the way down. */
+function headFrame(geo: BufferGeometry, isHead: (i: number) => boolean, poll: V3) {
+  const pos = geo.getAttribute('position');
+  const guess = v3.norm([0.58, -0.815, 0]);
+  let tip = poll;
+  let best = -Infinity;
+  for (let i = 0; i < pos.count; i++) {
+    if (!isHead(i)) continue;
+    const p: V3 = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+    const t = v3.dot(v3.sub(p, poll), guess);
+    if (t > best && Math.abs(p[2]) < 0.04) {
+      best = t;
+      tip = p;
+    }
+  }
+  const axis = v3.norm(v3.sub([tip[0], tip[1], 0], [poll[0], poll[1], 0]));
+  const len = v3.dot(v3.sub(tip, poll), axis);
+  const perp: V3 = [-axis[1], axis[0], 0];
+  let w = 0;
+  let hMin = Infinity;
+  let hMax = -Infinity;
+  for (let i = 0; i < pos.count; i++) {
+    if (!isHead(i)) continue;
+    const d = v3.sub([pos.getX(i), pos.getY(i), pos.getZ(i)], poll);
+    const u = v3.dot(d, axis) / len;
+    if (u < 0.28 || u > 0.38) continue;
+    w = Math.max(w, Math.abs(d[2]));
+    hMin = Math.min(hMin, v3.dot(d, perp));
+    hMax = Math.max(hMax, v3.dot(d, perp));
+  }
+  return { poll, axis, perp, len, w, hMin, hMax };
+}
+
+/** A point of one head moved onto another: along the head, across it and up it, by the ratio of the two heads. */
+function mapToHead(p: V3, A: ReturnType<typeof headFrame>, B: ReturnType<typeof headFrame>): V3 {
+  const d = v3.sub(p, A.poll);
+  const u = v3.dot(d, A.axis);
+  // up the head: the old head's depth (lower to upper side) onto the new one's
+  const h = v3.dot(d, A.perp);
+  const hN = B.hMin + ((h - A.hMin) / (A.hMax - A.hMin)) * (B.hMax - B.hMin);
+  return v3.add(v3.add(v3.add(B.poll, v3.mul(B.axis, u * (B.len / A.len))), v3.mul(B.perp, hN)), [0, 0, d[2] * (B.w / A.w)]);
+}
+
+/** Moves tack from one head onto another as a whole (mapToHead). */
+function moveToHead(geo: BufferGeometry, select: (i: number) => boolean, A: ReturnType<typeof headFrame>, B: ReturnType<typeof headFrame>): void {
+  const pos = geo.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) {
+    if (!select(i)) continue;
+    const p = mapToHead([pos.getX(i), pos.getY(i), pos.getZ(i)], A, B);
+    pos.setXYZ(i, p[0], p[1], p[2]);
+  }
+  pos.needsUpdate = true;
+}
+
+/**
+ * Bridle straps made on the surface of a head (an imported one): the crownpiece behind the ears,
+ * the browband in front of them, the throatlatch under the throat and the cheekpieces down to the
+ * bit rings. A strap is a path in the head's frame — along the head (u, 0 at the poll, 1 at the
+ * nose) and round it (angle from the top, towards the left side) — laid on the skin found by
+ * casting from the middle of the head outwards, and standing `lift` proud of it.
+ */
+function headStraps(body: BufferGeometry, F: ReturnType<typeof headFrame>, rings: V3[], headBone: number): Part[] {
+  const pos = body.getAttribute('position');
+  const index = body.getIndex()!.array;
+  // the head's triangles and the top of the neck: everything near the poll and the face
+  const P = (i: number): V3 => [pos.getX(i), pos.getY(i), pos.getZ(i)];
+  const corners: V3[] = [];
+  for (let t = 0; t < index.length; t += 3) {
+    const d = v3.sub(P(index[t]!), F.poll);
+    const u = v3.dot(d, F.axis) / F.len;
+    if (u > -0.35 && u < 1.15 && Math.abs(v3.dot(d, F.perp)) < 0.7) corners.push(P(index[t]!), P(index[t + 1]!), P(index[t + 2]!));
+  }
+  /** Distances along a ray to every triangle it crosses (Möller–Trumbore). */
+  const hits = (o: V3, dir: V3): number[] => {
+    const out: number[] = [];
+    for (let k = 0; k < corners.length; k += 3) {
+      const a = corners[k]!;
+      const e1 = v3.sub(corners[k + 1]!, a);
+      const e2 = v3.sub(corners[k + 2]!, a);
+      const pv = v3.cross(dir, e2);
+      const det = v3.dot(e1, pv);
+      if (Math.abs(det) < 1e-12) continue;
+      const tv = v3.sub(o, a);
+      const bu = v3.dot(tv, pv) / det;
+      if (bu < 0 || bu > 1) continue;
+      const qv = v3.cross(tv, e1);
+      const bv = v3.dot(dir, qv) / det;
+      if (bv < 0 || bu + bv > 1) continue;
+      out.push(v3.dot(e2, qv) / det);
+    }
+    return out;
+  };
+  /** The skin seen from `c` along `d`, cast inwards from outside (the first skin met); 0 where none. */
+  const REACH = 0.35;
+  const skin = (c: V3, d: V3): number => {
+    const ts = hits(v3.add(c, v3.mul(d, REACH)), v3.mul(d, -1)).filter((t) => t > 0 && t < REACH);
+    return ts.length ? REACH - Math.min(...ts) : 0;
+  };
+  /** Distance to the skin along z at (x, y), on one side. */
+  const sideSkin = (q: V3, side: number) => skin([q[0], q[1], 0], [0, 0, side]);
+  /**
+   * A strap through samples (centre, direction, lift) laid on the skin. The distances to the skin
+   * are smoothed along the strap (a median, then averages), so an ear or a fold under one sample
+   * does not kink it.
+   */
+  const smooth = (r: number[]): number[] => {
+    const ok = r.filter((x) => x > 0);
+    const fill = ok.length ? ok.reduce((x, y) => x + y, 0) / ok.length : 0.08;
+    r = r.map((x) => (x > 0 ? x : fill));
+    const at = (q: number[], k: number) => q[Math.max(0, Math.min(q.length - 1, k))]!;
+    r = r.map((_, k) => [-2, -1, 0, 1, 2].map((d) => at(r, k + d)).sort((x, y) => x - y)[2]!);
+    for (let pass = 0; pass < 3; pass++) r = r.map((x, k) => (k === 0 || k === r.length - 1 ? x : (at(r, k - 1) + 2 * x + at(r, k + 1)) / 4));
+    return r;
+  };
+  const lay = (samples: { c: V3; d: V3; lift: number }[]): V3[] => {
+    const r = smooth(samples.map((s) => skin(s.c, s.d)));
+    return samples.map((s, k) => v3.add(s.c, v3.mul(s.d, r[k]! + s.lift)));
+  };
+  // each ring of a strap moves with the skin under it (the nearest vertex's weights: the jowl and
+  // the poll blend the head with the neck)
+  const si = body.getAttribute('skinIndex');
+  const sw = body.getAttribute('skinWeight');
+  const weights = (anchor: V3) => {
+    let best = -1;
+    let bd = Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const d = (pos.getX(i) - anchor[0]) ** 2 + (pos.getY(i) - anchor[1]) ** 2 + (pos.getZ(i) - anchor[2]) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    if (best < 0) return { idx: [headBone, 0, 0, 0] as [number, number, number, number], w: [1, 0, 0, 0] as [number, number, number, number] };
+    const k4 = [0, 1, 2, 3];
+    return { idx: k4.map((k) => si.getComponent(best, k)) as [number, number, number, number], w: k4.map((k) => sw.getComponent(best, k)) as [number, number, number, number] };
+  };
+  const out: Part[] = [];
+  const strap = (pts: V3[], ref: V3, w: number, h: number) =>
+    out.push({ data: loft(pts.map((c) => ({ c, w, h, n: 3 })), 6, ref, { start: true, end: true }), chain: [], mat: TACK_MAT.brownLeather, weights });
+  const LIFT = 0.006;
+  const steps = (k: number) => Array.from({ length: k + 1 }, (_, j) => j / k);
+  const round = (a: number): V3 => [0, Math.cos(a), Math.sin(a)];
+  // crownpiece and throatlatch: one loop in an upright plane just behind the ears (the head hangs
+  // steeply, so a section square to it would run down the neck); over the mane at the top
+  const X = F.poll[0] - 0.03;
+  const C: V3 = [X, F.poll[1] - 0.12, 0];
+  const JA = (100 * Math.PI) / 180;
+  const crown = lay(steps(24).map((t) => {
+    const a = -JA + 2 * JA * t;
+    return { c: C, d: round(a), lift: LIFT + 0.01 * Math.max(0, Math.cos(a)) ** 4 };
+  }));
+  strap(crown, [1, 0, 0], 0.0045, 0.016);
+  // the throatlatch runs back a little under the throat
+  strap(lay(steps(20).map((t) => {
+    const a = JA + (2 * Math.PI - 2 * JA) * t;
+    const c: V3 = [X - 0.06 * Math.sin(Math.PI * t), C[1], 0];
+    return { c, d: round(a), lift: LIFT };
+  })), [1, 0, 0], 0.004, 0.011);
+  // browband: across the forehead in front of the ears, then back to the crownpiece at each side
+  const BC = v3.add(v3.add(F.poll, v3.mul(F.axis, 0.1 * F.len)), v3.mul(F.perp, -0.12));
+  const BA = (70 * Math.PI) / 180;
+  const band = lay(steps(16).map((t) => {
+    const a = -BA + 2 * BA * t;
+    return { c: BC, d: v3.add(v3.mul(F.perp, Math.cos(a)), [0, 0, Math.sin(a)]), lift: LIFT };
+  }));
+  const toCrown = (from: V3, J: V3, side: number) =>
+    [0.35, 0.7].map((t) => {
+      const q = v3.lerp(from, J, t);
+      const z = sideSkin(q, side);
+      return [q[0], q[1], z > 0 ? side * Math.max(Math.abs(q[2]), z + LIFT) : q[2]] as V3;
+    });
+  const J0 = crown[0]!;
+  const J1 = crown[crown.length - 1]!;
+  strap([J0, ...toCrown(band[0]!, J0, Math.sign(J0[2])).reverse(), ...band, ...toCrown(band[band.length - 1]!, J1, Math.sign(J1[2])), J1], F.axis, 0.004, 0.011);
+  // cheekpieces: from the end of the crownpiece straight down the flat of the face to the top of
+  // the bit ring, laid on the side of the head (out along z to the skin, smoothed)
+  for (const bitRing of rings) {
+    const side = Math.sign(bitRing[2]) || 1;
+    const J = side > 0 ? J1 : J0;
+    const top = v3.add(bitRing, [0, 0.026, 0]);
+    const K = 16;
+    const line = steps(K).map((t) => v3.lerp(J, top, t));
+    const zs = smooth(line.map((q) => sideSkin(q, side)));
+    // the ends stay where they join the crownpiece and the ring
+    const pts = line.map((q, k): V3 => (k === 0 ? J : k === K ? top : [q[0], q[1], side * Math.max(Math.abs(q[2]), zs[k]! + LIFT)]));
+    strap(pts, [0, 0, side], 0.013, 0.004);
+  }
+  return out;
 }
 
 export function buildHorseModel(imported: ImportedBody | null = null, importedLod: ImportedBody | null = null): Group {
@@ -741,18 +967,40 @@ export function buildHorseModel(imported: ImportedBody | null = null, importedLo
   for (const g of [bodyGeo, lodGeo]) g.setAttribute('_ao', new Float32BufferAttribute(bakeAO(g), 1));
   let tackGeo = toGeometry(base.tack, { muscle: muscle.tack, bone: boneVar.tack });
   if (imported) {
+    // the head straps are made anew on the imported head (headStraps)
+    const unstrapped = (parts: Part[]) => parts.filter((q) => !q.strap);
+    tackGeo = toGeometry(unstrapped(base.tack), { muscle: unstrapped(muscle.tack), bone: unstrapped(boneVar.tack) });
     // the imported body, with the code-built mane, forelock and tail (the source horse has none);
     // the tail is moved onto the source's dock, which sits further forward than the loft's
-    const hair = (parts: Part[]) => parts.filter((q) => q.hair);
+    const hair = (parts: Part[]) => parts.filter((q) => q.hair && !q.forelock);
     const hairGeo = toGeometry(hair(base.body), { muscle: hair(muscle.body), bone: hair(boneVar.body) });
     hairGeo.deleteAttribute('normal');
     const hp = hairGeo.getAttribute('position');
     for (let i = 0; i < hp.count; i++) if (hp.getX(i) < -0.9) hp.setXYZ(i, hp.getX(i) + TAIL_SHIFT[0], hp.getY(i) + TAIL_SHIFT[1], hp.getZ(i));
     const body = importedGeometry(imported, [boneNames.indexOf('tail1'), boneNames.indexOf('tail2')]);
-    // mane and forelock onto the new crest and forehead, a little proud of the skin
+    const headOf = (g: BufferGeometry) => {
+      const si = g.getAttribute('skinIndex');
+      const sw = g.getAttribute('skinWeight');
+      const hb = boneNames.indexOf('head');
+      return (i: number) => {
+        let w = 0;
+        for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === hb) w += sw.getComponent(i, k);
+        return w > 0.6;
+      };
+    };
+    const oldHead = headFrame(bodyGeo, headOf(bodyGeo), HORSE_POS.head!);
+    // the imported head's poll: the top of the head on the middle line between the ears (it sits
+    // ahead of the head joint, which the loft's head was built round)
+    const bp = body.getAttribute('position');
+    let poll: V3 = HORSE_POS.head!;
+    for (let i = 0; i < bp.count; i++) {
+      if (Math.abs(bp.getZ(i)) > 0.012 || bp.getX(i) < HORSE_POS.head![0] - 0.05 || bp.getX(i) > HORSE_POS.head![0] + 0.3) continue;
+      if (bp.getY(i) > poll[1]) poll = [bp.getX(i), bp.getY(i), 0];
+    }
+    const newHead = headFrame(body, headOf(body), poll);
+    // the mane onto the new crest, a little proud of the skin
     const hairBone = (i: number) => boneNames[hairGeo.getAttribute('skinIndex').getComponent(i, 0)]!;
     wrapTack(hairGeo, bodyGeo, body, [0.55, 1.42, 0], HORSE_POS.head!, (i) => hp.getX(i) > 0.5 && hp.getY(i) > 1.4 && hairBone(i) !== 'head', (x, y) => x > 0.45 && y > 1.3 && x < 1.35, 0.012);
-    wrapTack(hairGeo, bodyGeo, body, [1.08, 2.13, 0], [1.68, 1.5, 0], (i) => hairBone(i) === 'head', (x, y, z) => y > 1.45 && x > 1.0 && !(y > HORSE_POS.head![1] - 0.03 && Math.abs(z) > 0.035), 0.006);
     hairGeo.computeVertexNormals();
     const newBody = mergeGeos([body, hairGeo]);
     newBody.setAttribute('_ao', new Float32BufferAttribute(bakeAO(newBody), 1));
@@ -768,11 +1016,35 @@ export function buildHorseModel(imported: ImportedBody | null = null, importedLo
     const onHead = (i: number) => dominant(i) === 'head';
     // (the cloth is coarse: it stands off a little more so the body never shows through between its rings)
     wrapTack(tackGeo, bodyGeo, body, [-0.55, 1.22, 0], [0.75, 1.22, 0], onBody, (x, y) => x > -0.6 && x < 0.8 && y > 0.75, 0.022);
-    // the head without the ears (the new ears are larger: the crownpiece goes behind them, not over them)
-    const skull = (x: number, y: number, z: number) => y > 1.45 && x > 1.0 && !(y > HORSE_POS.head![1] - 0.03 && Math.abs(z) > 0.035);
-    // the axis runs through the middle of the skull from behind the poll, so the crownpiece is covered too
-    const steel = (i: number) => (tackGeo.getAttribute('_mat').getX(i) === TACK_MAT.steel ? `steel${tackGeo.getAttribute('position').getZ(i) > 0.02 ? 'L' : tackGeo.getAttribute('position').getZ(i) < -0.02 ? 'R' : 'C'}` : null);
-    wrapTack(tackGeo, bodyGeo, body, [1.08, 2.13, 0], [1.68, 1.5, 0], onHead, skull, 0.006, steel);
+    // the noseband, bit and rings as a whole onto the new head (they keep their shape); the straps
+    // over the head made on its skin, down to the moved bit rings
+    moveToHead(tackGeo, onHead, oldHead, newHead);
+    const rings = [1, -1].map((side) => mapToHead(reinRing(side), oldHead, newHead));
+    const strapParts = headStraps(body, newHead, rings, boneNames.indexOf('head'));
+    const strapGeo = toGeometry(strapParts, { muscle: strapParts, bone: strapParts });
+    // the straps swell with the skin under them (the body's muscle and bone morphs at the nearest vertex)
+    {
+      const sp = strapGeo.getAttribute('position');
+      const bp2 = body.getAttribute('position');
+      const near: number[] = [];
+      for (let i = 0; i < sp.count; i++) {
+        let best = 0;
+        let bd = Infinity;
+        for (let j = 0; j < bp2.count; j++) {
+          const d = (bp2.getX(j) - sp.getX(i)) ** 2 + (bp2.getY(j) - sp.getY(i)) ** 2 + (bp2.getZ(j) - sp.getZ(i)) ** 2;
+          if (d < bd) {
+            bd = d;
+            best = j;
+          }
+        }
+        near.push(best);
+      }
+      strapGeo.morphAttributes.position!.forEach((m, k) => {
+        const src = body.morphAttributes.position![k]!;
+        for (let i = 0; i < sp.count; i++) m.setXYZ(i, src.getX(near[i]!), src.getY(near[i]!), src.getZ(near[i]!));
+      });
+    }
+    tackGeo = mergeGeos([tackGeo, strapGeo]);
     tackGeo.computeVertexNormals();
     bodyGeo.copy(newBody);
     // the distant LOD: the clustered body (scripts/retargetHorse.py) with the same hair
