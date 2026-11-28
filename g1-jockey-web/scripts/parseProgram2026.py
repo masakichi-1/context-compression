@@ -121,9 +121,11 @@ def parse_page(page, meta):
     classes = []
     for r in rows:
         t = norm(r['text'])
-        cls = {'未勝利': 'maiden', '新馬': 'newcomer', '1勝クラス': 'win1', '2勝クラス': 'win2', '3勝クラス': 'win3', 'オープン': 'open'}.get(t)
+        # summer pages print the 3-year-olds' maiden row as one label: ３歳未勝利
+        am = re.match(r'^(\d)歳(.+)$', t)
+        cls = {'未勝利': 'maiden', '新馬': 'newcomer', '1勝クラス': 'win1', '2勝クラス': 'win2', '3勝クラス': 'win3', 'オープン': 'open'}.get(am.group(2) if am else t)
         if cls:
-            classes.append({'top': r['top'], 'class': cls})
+            classes.append({'top': r['top'], 'class': cls, **({'ageOverride': am.group(1)} if am else {})})
     classes.sort(key=lambda c: c['top'])
 
     def section_of(y):
@@ -142,7 +144,7 @@ def parse_page(page, meta):
 
     for c in classes:
         c['section'] = section_of(c['top'])
-        c['age'] = age_of(c['top'])
+        c['age'] = c.pop('ageOverride', None) or age_of(c['top'])
     bands = []
     for i, c in enumerate(classes):
         y1 = classes[i + 1]['top'] - 6 if i + 1 < len(classes) else grid_bottom
