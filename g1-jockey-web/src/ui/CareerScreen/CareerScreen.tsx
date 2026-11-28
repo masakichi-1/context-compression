@@ -7,6 +7,7 @@ import { GOING_LABEL_JA } from '../../core/Types';
 import { useApp } from '../appStore';
 import { STYLE_JA } from '../RaceScreen/raceData';
 import css from '../screens.module.css';
+import { venueRace } from '../../data/jraStore';
 import { autosave } from './careerSession';
 import { SilksEditor, SilksPreview } from './SilksEditor';
 import { silksOf } from '../../jockey/Silks';
@@ -35,6 +36,8 @@ export function CareerScreen() {
   const pending = cm.pendingRides();
   const open = s.offers.filter((o) => o.status === 'open');
   const courseName = (id: string) => (id.includes('dirt') ? 'ダート' : '芝');
+  // real programme races (Phase 10-C): venue, race number and the class as printed that year
+  const raceLabel = (r: (typeof s.races)[number]) => (r.label ? `${r.date ?? ''} ${r.label}` : RACE_CLASS_LABEL[r.raceClass]);
   const save = async () => touchCareer(await autosave(cm));
   const act = async (label: string, f: () => void | Promise<void>) => {
     setBusy(label);
@@ -53,7 +56,7 @@ export function CareerScreen() {
     <main className={css.page}>
       <div className={css.row} style={{ justifyContent: 'space-between' }}>
         <h1 style={{ margin: 0 }} data-testid="career-week">
-          第{yearOf(s.week)}年 {weekOfYear(s.week)}週
+          {s.startYear ? `${s.startYear + yearOf(s.week) - 1}年` : `第${yearOf(s.week)}年`} {weekOfYear(s.week)}週
         </h1>
         <span className={css.note} data-testid="save-status">{saveStatus ?? ''}</span>
       </div>
@@ -116,7 +119,7 @@ export function CareerScreen() {
             return (
               <div key={o.raceId} className={css.horseCard} data-testid="offer">
                 <strong>
-                  {r.name}（{RACE_CLASS_LABEL[r.raceClass]}） {courseName(r.courseId)}{r.distance}m {GOING_LABEL_JA[r.going]}
+                  {r.name}（{raceLabel(r)}） {courseName(r.courseId)}{r.distance}m {GOING_LABEL_JA[r.going]}
                 </strong>
                 <small>
                   {d.name}（{STYLE_JA[d.aptitudes.runningStyle]}・{d.age}歳・{GROWTH_LABEL[h.growth]}） ・ 実力 {ranked.indexOf(o.horseId) + 1}/{r.horseIds.length}番手 ・ {h.record.starts}戦{h.record.wins}勝
@@ -140,17 +143,22 @@ export function CareerScreen() {
                         className={css.primary}
                         disabled={!!busy}
                         data-testid="ride-live"
-                        onClick={() => {
-                          requestRace({
-                            spec: cm.raceSpec(o.raceId),
-                            repo: cm.repository(),
-                            mode: 'career',
-                            raceId: o.raceId,
-                            instruction: INSTRUCTION_LABEL[r.instructions[i]!],
-                            title: `${r.name}（${RACE_CLASS_LABEL[r.raceClass]}） ${d.name}`,
-                          });
-                          go('race');
-                        }}
+                        onClick={() =>
+                          void act('live', async () => {
+                            // a race on a JRA venue brings its stands, screen and surroundings
+                            const v = r.venueId ? await venueRace(cm.repository(), r.venueId, r.courseId) : null;
+                            requestRace({
+                              spec: cm.raceSpec(o.raceId),
+                              repo: v?.repo ?? cm.repository(),
+                              mode: 'career',
+                              raceId: o.raceId,
+                              instruction: INSTRUCTION_LABEL[r.instructions[i]!],
+                              title: `${r.name}（${r.label ?? RACE_CLASS_LABEL[r.raceClass]}） ${d.name}`,
+                              venue: v?.venue ?? null,
+                            });
+                            go('race');
+                          })
+                        }
                       >
                         騎乗する
                       </button>

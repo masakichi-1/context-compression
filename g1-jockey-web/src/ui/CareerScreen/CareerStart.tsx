@@ -8,6 +8,8 @@ import type { SaveListing } from '../../save/SaveManager';
 export function CareerStart({ repo }: { repo: DataRepository }) {
   const { go, setCareer, touchCareer } = useApp();
   const [name, setName] = useState('新人騎手');
+  // the first season on the real programme (2000–2026); 0 = the sample courses
+  const [startYear, setStartYear] = useState(2026);
   const [existing, setExisting] = useState<SaveListing | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +65,18 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
           騎手名
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={12} data-testid="career-name" style={{ font: 'inherit', padding: 8 }} />
         </label>
+        <label className={css.field}>
+          開始年（JRA の実在 10 競馬場・2026 年の番組をその年に当てはめて開催）
+          <select value={startYear} onChange={(e) => setStartYear(Number(e.target.value))} data-testid="career-year" style={{ font: 'inherit', padding: 8 }}>
+            {Array.from({ length: 27 }, (_, i) => 2026 - i).map((y) => (
+              <option key={y} value={y}>
+                {y}年
+              </option>
+            ))}
+            <option value={0}>サンプルコース（旧カレンダー）</option>
+          </select>
+        </label>
+        <p className={css.note}>GⅠ ではその年の実際の勝ち馬（史実馬）が出走します。史実馬は強さ・毛色などだけを引き継ぎ、厩舎・馬主は架空です。</p>
         <p className={css.note}>{existing ? '新しく始めると、今のキャリアのセーブは上書きされます。' : ''}</p>
         <button
           className={css.primary}
@@ -70,7 +84,7 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
           data-testid="career-new"
           onClick={() =>
             run(async () => {
-              setCareer(await startCareer(repo, name.trim()));
+              setCareer(await startCareer(repo, name.trim(), startYear || undefined));
               touchCareer('新しいキャリアを保存しました');
               go('career');
             })

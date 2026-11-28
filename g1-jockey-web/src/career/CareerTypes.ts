@@ -109,6 +109,10 @@ export interface CareerRace {
   /** Trainer instructions per horse (same order). */
   instructions: Instruction[];
   seed: string;
+  /** Real programme races (Phase 10-C; absent in older saves): venue, date, printed class. */
+  venueId?: string;
+  date?: string;
+  label?: string;
 }
 
 export interface Offer {
@@ -157,6 +161,8 @@ export interface CareerState {
   rivalry: Record<string, { score: number; ahead: number; behind: number }>;
   /** Fixed per-career for the next new-horse crop etc. */
   nextHorseSerial: number;
+  /** Season of week 0 when the career runs on the real programme (Phase 10-C); absent: sample calendar. */
+  startYear?: number;
 }
 
 export const WEEKS_PER_YEAR = 52;

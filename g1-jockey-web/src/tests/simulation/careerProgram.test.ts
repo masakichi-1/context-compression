@@ -1,0 +1,82 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { CareerManager } from '../../career/CareerManager';
+import { ProgramCalendar } from '../../career/ProgramCalendar';
+import { WEEKS_PER_YEAR } from '../../career/CareerTypes';
+import { careerStateSchema } from '../../save/SaveSchema';
+import { historySchema } from '../../world/Historical';
+import { programSchema } from '../../world/Program';
+import { AI_JOCKEYS, ROOKIE } from '../helpers/fixtures';
+import { builtVenue, VENUE_SPECS } from '../helpers/jra';
+
+/** Phase 10-C: the career on the real programme and the JRA venues, with the real GI winners. */
+const template = programSchema.parse(JSON.parse(readFileSync('public/data/program/2026.json', 'utf8')));
+const history = historySchema.parse(JSON.parse(readFileSync('public/data/history/g1.json', 'utf8')));
+const built = VENUE_SPECS.map((v) => [v.id, builtVenue(v.id)] as const);
+const refs = new Map(built.map(([id, cs]) => [id, cs.map((c) => ({ key: c.key, variant: c.variant, id: c.data.id, surface: c.data.surface, distances: (c.data.starts ?? []).map((s) => s.distance) }))]));
+const courses = built.flatMap(([, cs]) => cs.map((c) => c.data));
+
+function career(seed: string, startYear: number) {
+  const ctx = { calendar: new ProgramCalendar(template, history, refs, seed, startYear), courses };
+  return CareerManager.newCareer({ seed, player: { name: 'テスト騎手', skills: ROOKIE.skills }, aiJockeys: AI_JOCKEYS, startYear }, ctx);
+}
+
+describe('career on the real programme (Phase 10-C)', () => {
+  it('offers each week three races of that weekend on implemented courses', () => {
+    const cal = new ProgramCalendar(template, history, refs, 'cal', 2005);
+    const ids = new Set(courses.map((c) => c.id));
+    let g1 = 0;
+    for (let w = 0; w < WEEKS_PER_YEAR; w++) {
+      const slots = cal.racesForWeek(w);
+      expect(slots.length, `week ${w}`).toBeGreaterThanOrEqual(2);
+      for (const s of slots) {
+        expect(ids.has(s.courseId), s.courseId).toBe(true);
+        expect(s.date!.startsWith('2005')).toBe(true);
+        expect(s.courseId.startsWith(s.venueId!)).toBe(true);
+        // 2005: the old class names
+        expect(s.label).not.toMatch(/勝クラス/);
+        if (s.raceClass === 'g1') g1++;
+      }
+    }
+    expect(g1).toBeGreaterThanOrEqual(20);
+    expect(cal.upcomingGraded(0, 4)).toHaveLength(4);
+  });
+
+  it('brings the real winner into its GI: ディープインパクト in the 2005 東京優駿', () => {
+    const cm = career('deep', 2005);
+    const cal = cm.ctx.calendar as ProgramCalendar;
+    const week = Array.from({ length: WEEKS_PER_YEAR }, (_, w) => w).find((w) => cal.racesForWeek(w).some((s) => s.historical?.name === 'ディープインパクト' && s.name.includes('東京優駿')))!;
+    expect(week).toBeGreaterThan(15);
+    while (cm.state.week < week) {
+      for (const o of cm.state.offers) if (o.status === 'open') cm.respond(o.raceId, false);
+      cm.advanceWeek();
+    }
+    const derby = cm.state.races.find((r) => r.name.includes('東京優駿'))!;
+    expect(derby).toBeDefined();
+    expect(derby.venueId).toBe('tokyo');
+    expect(derby.distance).toBe(2400);
+    expect(derby.date).toBe('2005-05-29');
+    const names = derby.horseIds.map((id) => cm.horse(id).data.name);
+    expect(names).toContain('ディープインパクト');
+    const deep = cm.state.horses.find((h) => h.data.name === 'ディープインパクト')!;
+    expect(deep.data.coat).toBe('鹿毛');
+    expect(deep.data.age).toBe(3);
+    // the save keeps the real-programme fields
+    const saved = careerStateSchema.parse(JSON.parse(JSON.stringify(cm.state)));
+    expect(saved.startYear).toBe(2005);
+    expect(saved.races.find((r) => r.id === derby.id)?.label).toMatch(/東京11R/);
+  });
+
+  it('runs a ride in full physics on the venue course', () => {
+    const cm = career('ride', 2026);
+    const o = cm.state.offers[0]!;
+    cm.respond(o.raceId, true);
+    const race = cm.race(o.raceId);
+    expect(race.venueId).toBeDefined();
+    const { result, outcome } = cm.autoRide(o.raceId);
+    expect(result.finished).toBe(true);
+    expect(outcome.place).toBeGreaterThanOrEqual(1);
+    cm.advanceWeek();
+    expect(cm.state.week).toBe(1);
+  }, 120_000);
+});

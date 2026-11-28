@@ -8,7 +8,7 @@ import type { CourseData } from '../racing/RaceCourse';
 import type { RaceResult, RunnerResult } from '../racing/RaceResult';
 import { RaceRecorder, buildRace, type RaceSpec } from '../simulation/RaceReplay';
 import { checkAchievements } from './AchievementManager';
-import type { CalendarManager } from './CalendarManager';
+import type { RaceCalendar } from './ProgramCalendar';
 import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, reputation, yearEnd } from './CareerProgression';
 import { WEEKS_PER_YEAR, isGraded, type CareerRace, type CareerState, type Instruction, PRIZE } from './CareerTypes';
 import { createCareer, type NewCareerOptions } from './CareerWorld';
@@ -20,7 +20,7 @@ import { updateRivalry } from './RivalManager';
 import { followedInstruction, trainerTrustDelta } from './TrainerRelations';
 
 export interface CareerContext {
-  calendar: CalendarManager;
+  calendar: RaceCalendar;
   courses: CourseData[];
 }
 

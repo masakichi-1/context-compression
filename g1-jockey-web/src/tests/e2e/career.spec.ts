@@ -18,7 +18,7 @@ test('career: new career → ride an offer live → result → next week → rel
   await page.getByTestId('to-career-mode').click();
   await page.getByTestId('career-name').fill('テスト騎手');
   await page.getByTestId('career-new').click();
-  await expect(page.getByTestId('career-week')).toHaveText('第1年 1週');
+  await expect(page.getByTestId('career-week')).toHaveText('2026年 1週');
   await expect(page.getByTestId('save-status')).toContainText('保存');
 
   // accept the first offer and ride it live
@@ -47,14 +47,14 @@ test('career: new career → ride an offer live → result → next week → rel
   }
   const record = await page.getByTestId('career-record').textContent();
   await page.getByTestId('next-week').click();
-  await expect(page.getByTestId('career-week')).toHaveText('第1年 2週', { timeout: 30_000 });
+  await expect(page.getByTestId('career-week')).toHaveText('2026年 2週', { timeout: 30_000 });
   await expect(page.getByTestId('save-status')).toContainText('2週');
 
   // reload the page: the career comes back from IndexedDB
   await page.reload();
   await page.getByTestId('to-career-mode').click();
   await page.getByTestId('career-continue').click();
-  await expect(page.getByTestId('career-week')).toHaveText('第1年 2週');
+  await expect(page.getByTestId('career-week')).toHaveText('2026年 2週');
   await expect(page.getByTestId('career-record')).toHaveText(record!);
   await expect(page.getByTestId('achievements')).toContainText('初騎乗');
   expect(realErrors(errors)).toEqual([]);
@@ -67,7 +67,7 @@ test('career: change the player silks → saved → still there after a reload',
   await page.getByTestId('to-career-mode').click();
   await page.getByTestId('career-name').fill('勝負服テスト');
   await page.getByTestId('career-new').click();
-  await expect(page.getByTestId('career-week')).toHaveText('第1年 1週');
+  await expect(page.getByTestId('career-week')).toHaveText('2026年 1週');
   await page.getByTestId('silks-edit').click();
   await page.getByTestId('silks-body').selectOption('#00843d');
   await page.getByTestId('silks-bodyPattern').selectOption('cross');
@@ -79,7 +79,7 @@ test('career: change the player silks → saved → still there after a reload',
   await page.reload();
   await page.getByTestId('to-career-mode').click();
   await page.getByTestId('career-continue').click();
-  await expect(page.getByTestId('career-week')).toHaveText('第1年 1週');
+  await expect(page.getByTestId('career-week')).toHaveText('2026年 1週');
   await page.getByTestId('silks-edit').click();
   await expect(page.getByTestId('silks-body')).toHaveValue('#00843d');
   await expect(page.getByTestId('silks-bodyPattern')).toHaveValue('cross');

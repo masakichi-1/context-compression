@@ -3,6 +3,7 @@ import { MAX_FATIGUE_TO_RACE } from '../horse/HorseCondition';
 import type { RaceSlot } from './CalendarManager';
 import { apprenticeAllowance, horseRating, reputation } from './CareerProgression';
 import type { CareerHorse, CareerJockey, CareerRace, CareerState, HorseClass, RaceClass } from './CareerTypes';
+import { ensureHistorical } from './HistoricalCareer';
 import { instructionFor } from './TrainerRelations';
 
 export const FIELD_SIZE = 14;
@@ -61,6 +62,11 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
   const id = `w${state.week}-r${index + 1}`;
   const rng = new RandomGenerator(`${state.seed}:${id}`);
   const field = selectField(state, slot, rng);
+  if (slot.historical) {
+    // that year's real winner of this GI runs in it
+    const real = ensureHistorical(state, slot.historical, rng.fork('historical'));
+    if (!field.includes(real)) field.splice(Math.min(field.length, FIELD_SIZE - 1), 1, real);
+  }
   if (field.length < 6) return null;
   const available = new Set(state.jockeys.filter((j) => j.isPlayer || rng.chance(AI_AVAILABILITY)).map((j) => j.id));
   const booked = new Map<string, string>(); // horseId -> jockeyId
@@ -118,6 +124,9 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
     jockeyIds: runners.map((h) => booked.get(h.data.id)!),
     instructions: runners.map((h) => instructionFor(h, rng)),
     seed: `${state.seed}:${id}`,
+    ...(slot.venueId ? { venueId: slot.venueId } : {}),
+    ...(slot.date ? { date: slot.date } : {}),
+    ...(slot.label ? { label: slot.label } : {}),
   };
 }
 

@@ -258,9 +258,9 @@ export function foundationParents(rng: RandomGenerator, n: number, kind: 'sire' 
  * The horse as the race engine's HorseData on a date: the 12 abilities spread around one level
  * from the form, shaped by the running style (as the career generator does).
  */
-export function toHorseData(h: WorldHorse, date: string): HorseData {
+export function toHorseData(h: WorldHorse, date: string, atPeak = false): HorseData {
   const rng = new RandomGenerator(`horse-data:${h.id}`);
-  const lvl = 30 + 0.5 * formOn(h, date);
+  const lvl = 30 + 0.5 * (atPeak ? h.rating : formOn(h, date));
   const a = (off = 0, sd = 4) => Math.round(clamp(lvl + off + rng.gaussian(0, sd), 20, 98));
   const off = { front: [3, 4, -4], stalker: [1, 1, 0], midpack: [0, 0, 2], closer: [0, -2, 6] }[h.style];
   const stay = (h.bestDistance - 1800) / 100; // stayers: more endurance, less speed

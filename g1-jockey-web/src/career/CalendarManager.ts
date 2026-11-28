@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import type { RaceCalendar } from './ProgramCalendar';
 import { RandomGenerator } from '../core/RandomGenerator';
 import type { Going } from '../core/Types';
+import type { HistoryHorse } from '../world/Historical';
 import { WEEKS_PER_YEAR, weekOfYear, type RaceClass } from './CareerTypes';
 
 export interface RaceSlot {
@@ -9,6 +11,12 @@ export interface RaceSlot {
   courseId: string;
   distance: number;
   going: Going;
+  /** Real programme (Phase 10-C): the JRA venue, the date and the class as printed that year. */
+  venueId?: string;
+  date?: string;
+  label?: string;
+  /** The real winner of this GI that year: it runs in the race. */
+  historical?: HistoryHorse;
 }
 
 const featureSchema = z.object({
@@ -30,7 +38,7 @@ const UNDERCARD_DISTANCES = [1200, 1400, 1600, 1800, 2000, 2400];
  * race, a conditions race (1勝/2勝/3勝 in rotation) and a feature (a graded
  * race from the calendar data, otherwise an open race). Deterministic.
  */
-export class CalendarManager {
+export class CalendarManager implements RaceCalendar {
   private readonly features: Map<number, CalendarData['features'][number]>;
 
   constructor(data: unknown, readonly seed: string) {

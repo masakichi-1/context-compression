@@ -76,6 +76,8 @@ export interface NewCareerOptions {
   player: { name: string; skills: JockeyData['skills'] };
   /** AI jockeys (rivals), e.g. the sample AI jockey data. */
   aiJockeys: JockeyData[];
+  /** First season on the real programme (Phase 10-C, 2000–2026); absent: the sample calendar. */
+  startYear?: number;
 }
 
 /** Creates the world of a new career (spec §12-1 新人騎手スタート). Deterministic per seed. */
@@ -150,5 +152,6 @@ export function createCareer(o: NewCareerOptions): CareerState {
     achievements: [],
     rivalry: Object.fromEntries(o.aiJockeys.map((j) => [j.id, { score: 0, ahead: 0, behind: 0 }])),
     nextHorseSerial: serial,
+    ...(o.startYear ? { startYear: o.startYear } : {}),
   };
 }
