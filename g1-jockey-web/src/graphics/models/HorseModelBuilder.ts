@@ -265,13 +265,14 @@ export function horseParts(p: BuildParams, boneNames: string[]): { body: Part[];
     const names = legJointNames(leg);
     const j = names.map((n) => POS[n]!);
     const z = j[0]![2];
-    const top: V3 = [j[0]![0], j[0]![1] + 0.06, z * 0.7];
+    // the top of the limb sinks into the body, so no cap or rim shows where it joins the flank
+    const top: V3 = [j[0]![0], j[0]![1] + 0.1, z * 0.45];
     // radii (half width, half depth) down the leg
     const r = fore
       ? // top, shoulder, elbow, forearm, knee, cannon, fetlock, pastern, hoof
-        [[0.13 * m, 0.17 * m], [0.12 * m, 0.16 * m], [0.095 * m, 0.12 * m], [0.072 * m, 0.088 * m], [0.058 * b, 0.064 * b], [0.04 * b, 0.05 * b], [0.05 * b, 0.056 * b], [0.04 * b, 0.045], [0.055, 0.06]]
+        [[0.1 * m, 0.15 * m], [0.115 * m, 0.155 * m], [0.095 * m, 0.12 * m], [0.072 * m, 0.088 * m], [0.058 * b, 0.064 * b], [0.04 * b, 0.05 * b], [0.05 * b, 0.056 * b], [0.04 * b, 0.045], [0.055, 0.06]]
       : // top, hip, stifle, gaskin, hock, cannon, fetlock, pastern, hoof
-        [[0.15 * m, 0.2 * m], [0.15 * m, 0.19 * m], [0.12 * m, 0.16 * m], [0.08 * m, 0.12 * m], [0.058 * b, 0.09 * b], [0.042 * b, 0.055 * b], [0.05 * b, 0.058 * b], [0.04 * b, 0.045], [0.056, 0.062]];
+        [[0.11 * m, 0.17 * m], [0.135 * m, 0.185 * m], [0.12 * m, 0.16 * m], [0.08 * m, 0.12 * m], [0.058 * b, 0.09 * b], [0.042 * b, 0.055 * b], [0.05 * b, 0.058 * b], [0.04 * b, 0.045], [0.056, 0.062]];
     const pts: V3[] = [top, j[0]!, j[1]!, v3.lerp(j[1]!, j[2]!, 0.5), j[2]!, v3.lerp(j[2]!, j[3]!, 0.5), j[3]!, v3.lerp(j[3]!, j[4]!, 0.6), j[4]!];
     const ground: V3 = [j[4]![0] + 0.03, 0.0, z];
     const sections: Section[] = pts.map((c, i) => {
