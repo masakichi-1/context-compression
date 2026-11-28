@@ -27,3 +27,41 @@
 .bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--accent); }
 .note { font-size: 0.8rem; color: var(--muted); }
+
+/* Phase 9-8: course information with a plan of the venue */
+.courseInfo {
+  display: grid;
+  grid-template-columns: minmax(180px, 320px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.courseInfo dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+.courseInfo dt {
+  opacity: 0.7;
+}
+.courseInfo dd {
+  margin: 0;
+}
+.plan {
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  background: rgba(127, 127, 127, 0.08);
+  border-radius: 8px;
+}
+.note {
+  grid-column: 1 / -1;
+  font-size: 0.85em;
+  opacity: 0.75;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .courseInfo {
+    grid-template-columns: 1fr;
+  }
+}

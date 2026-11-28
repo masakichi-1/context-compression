@@ -1,5 +1,5 @@
 import type { SimulationSystem } from '../core/GameEngine';
-import { NEUTRAL_RIDER_INPUT, type Going, type RiderInput } from '../core/Types';
+import { NEUTRAL_RIDER_INPUT, type Going, type RiderInput, type Weather } from '../core/Types';
 import type { DataRepository } from '../data/DataRepository';
 import type { HorseRaceDay } from '../horse/HorseEntity';
 import { RaceManager, type ExternalRider, type RaceEntry } from '../racing/RaceManager';
@@ -70,6 +70,8 @@ export interface RaceSpec {
   courseId: string;
   distance: number;
   going: Going;
+  /** 天候 (Phase 9-6); default from the going. */
+  weather?: Weather;
   seed: string;
   entries: { horseId: string; jockeyId: string; day?: HorseRaceDay }[];
   /** Index of the player's horse, or −1 when spectating. */
@@ -110,7 +112,7 @@ export function buildRace(spec: RaceSpec, repo: DataRepository, playerRider?: Ex
     ...(i === spec.playerIndex && playerRider ? { rider: playerRider } : {}),
   }));
   if (spec.playerIndex >= 0 && !playerRider) throw new Error('buildRace: the player horse needs a rider');
-  return new RaceManager({ course: repo.course(spec.courseId), distance: spec.distance, going: spec.going, seed: spec.seed, entries });
+  return new RaceManager({ course: repo.course(spec.courseId), distance: spec.distance, going: spec.going, ...(spec.weather ? { weather: spec.weather } : {}), seed: spec.seed, entries });
 }
 
 /** Re-creates a recorded race for replay (spec §14): same seed + same inputs ⇒ same race. */

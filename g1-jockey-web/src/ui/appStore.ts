@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import type { GraphicsQuality } from '../config/GraphicsConfig';
 import type { Difficulty } from '../config/DifficultyConfig';
-import type { Going } from '../core/Types';
+import type { Going, Weather } from '../core/Types';
+import type { VenueContext } from '../graphics/environment/Facilities';
 import type { RidingEvaluationResult } from '../jockey/RidingEvaluation';
 import type { RaceResult } from '../racing/RaceResult';
 import type { ReplayData, RaceSpec, TelemetrySample } from '../simulation/RaceReplay';
@@ -20,12 +21,18 @@ export interface RaceRequest {
   /** Trainer's instruction shown before the start (career mode). */
   instruction?: string;
   title?: string;
+  /** The JRA venue around the race (Phase 9-8), for the 3D scene. */
+  venue?: VenueContext | null;
 }
 
 export interface RaceSettings {
+  /** JRA venue id (Phase 9-8), or null for the sample courses. */
+  venueId: string | null;
   courseId: string;
   distance: number;
   going: Going;
+  /** 天候, or 'auto' (from the going). */
+  weather: Weather | 'auto';
   /** Index of the player's horse in the sample field. */
   horseIndex: number;
   jockeyId: string;
@@ -43,6 +50,8 @@ export interface FinishedRace {
   /** Career consequences of the ride (career mode). */
   career?: RideOutcome;
   title?: string;
+  /** The JRA venue (for the replay's scene). */
+  venue?: VenueContext | null;
 }
 
 interface AppState {
@@ -65,9 +74,11 @@ interface AppState {
 export const useApp = create<AppState>((set) => ({
   screen: 'title',
   settings: {
+    venueId: null,
     courseId: 'sample-toto-turf',
     distance: 2000,
     going: 'firm',
+    weather: 'auto',
     horseIndex: 4,
     jockeyId: 'sample-rookie',
     difficulty: 'standard',

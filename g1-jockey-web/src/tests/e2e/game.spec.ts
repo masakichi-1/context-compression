@@ -94,3 +94,36 @@ for (const vp of [
     await page.screenshot({ path: info.outputPath(`race-${vp.name}.png`) });
   });
 }
+
+/**
+ * Phase 9-8: choose a JRA venue, course and official distance in the setup; the course panel
+ * shows the official numbers and the plan; the race runs at the venue (its scene) to the finish.
+ */
+test('JRA venue: 新潟 芝 直線 1000m — course facts and plan, race to the finish', async ({ page }, info) => {
+  test.setTimeout(240_000);
+  const errors = collectErrors(page);
+  await page.goto('/?speed=4');
+  await page.getByRole('button', { name: 'レースに出る' }).click();
+  await page.getByTestId('setup-venue').selectOption('tokyo');
+  const panel = page.getByTestId('course-info');
+  await expect(panel).toContainText('2083.1m'); // 東京 芝 A: official lap
+  await expect(panel).toContainText('525.9m');
+  await expect(page.getByTestId('venue-plan')).toBeVisible();
+  // distances are the official start distances of the chosen course
+  const options = await page.getByTestId('setup-distance').locator('option').allTextContents();
+  expect(options).toEqual(['1400m', '1600m', '1800m', '2000m', '2300m', '2400m', '2500m', '2600m', '3400m']);
+  await page.getByTestId('setup-distance').selectOption('2000');
+  await expect(panel).toContainText('ポケット');
+  await page.screenshot({ path: info.outputPath('setup-tokyo.png'), fullPage: true });
+
+  await page.getByTestId('setup-venue').selectOption('niigata');
+  await page.getByTestId('setup-course').selectOption('niigata-turf-straight');
+  await expect(panel).toContainText('直線');
+  await expect(page.getByTestId('setup-distance').locator('option')).toHaveText(['1000m']);
+  await page.getByTestId('setup-quality').selectOption('low');
+  await page.getByTestId('setup-weather').selectOption('rain');
+  await page.getByTestId('setup-start').click();
+  await expect(page.getByTestId('race-canvas')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('result-table')).toBeVisible({ timeout: 180_000 });
+  expect(realErrors(errors)).toEqual([]);
+});

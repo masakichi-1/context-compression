@@ -19,6 +19,7 @@ export function specFromSettings(repo: DataRepository, s: RaceSettings, seed: st
     courseId: s.courseId,
     distance: s.distance,
     going: s.going,
+    ...(s.weather !== 'auto' ? { weather: s.weather } : {}),
     seed,
     playerIndex,
     entries: horses.map((h, i) => ({ horseId: h.id, jockeyId: i === playerIndex ? s.jockeyId : ai[i % ai.length]!.id })),

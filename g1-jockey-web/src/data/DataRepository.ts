@@ -85,6 +85,13 @@ export class DataRepository {
     return h;
   }
 
+  /** This repository plus more courses (Phase 9-8: a JRA venue's courses, built on demand). */
+  withCourses(extra: readonly CourseData[]): DataRepository {
+    const cm = new Map(this.courseMap);
+    for (const c of extra) if (!cm.has(c.id)) cm.set(c.id, parseCourse(c));
+    return new DataRepository(this.horseMap, cm, this.jockeyMap);
+  }
+
   course(id: string): CourseData {
     const c = this.courseMap.get(id);
     if (!c) throw new Error(`DataRepository: unknown course "${id}"`);
