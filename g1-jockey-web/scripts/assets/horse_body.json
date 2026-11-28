@@ -1,0 +1,69 @@
+{
+ "source": "\"Horse Rig\" by CreativeMachine (Sketchfab, via Objaverse uid bd71883bad9845389ef4ec2801004801), CC BY 4.0; retargeted to the game skeleton by scripts/retargetHorse.py",
+ "verts": 31394,
+ "tris": 42012,
+ "layout": [
+  {
+   "name": "position",
+   "offset": 0,
+   "dtype": "float32",
+   "shape": [
+    31394,
+    3
+   ]
+  },
+  {
+   "name": "normal",
+   "offset": 376728,
+   "dtype": "float32",
+   "shape": [
+    31394,
+    3
+   ]
+  },
+  {
+   "name": "skinIndex",
+   "offset": 753456,
+   "dtype": "uint16",
+   "shape": [
+    31394,
+    4
+   ]
+  },
+  {
+   "name": "skinWeight",
+   "offset": 1004608,
+   "dtype": "float32",
+   "shape": [
+    31394,
+    4
+   ]
+  },
+  {
+   "name": "color",
+   "offset": 1506912,
+   "dtype": "float32",
+   "shape": [
+    31394,
+    3
+   ]
+  },
+  {
+   "name": "_hair",
+   "offset": 1883640,
+   "dtype": "float32",
+   "shape": [
+    31394,
+    3
+   ]
+  },
+  {
+   "name": "index",
+   "offset": 2260368,
+   "dtype": "uint32",
+   "shape": [
+    126036
+   ]
+  }
+ ]
+}

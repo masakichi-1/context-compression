@@ -101,5 +101,14 @@
       "Jarod Guest"
     ],
     "licence": "CC0 1.0"
+  },
+  "horses/horse.glb (body mesh)": {
+    "asset": "Horse Rig",
+    "author": "CreativeMachine",
+    "url": "https://sketchfab.com/3d-models/bd71883bad9845389ef4ec2801004801",
+    "via": "https://huggingface.co/datasets/allenai/objaverse (uid bd71883bad9845389ef4ec2801004801)",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "retargeted to the game skeleton, fitted (joints, back under the saddle, withers, hooves), original tail removed, original textures not used; see scripts/retargetHorse.py"
   }
 }

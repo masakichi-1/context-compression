@@ -16,6 +16,10 @@ export function TitleScreen() {
         <button className={css.secondary} onClick={() => go('dev')}>開発用ツール</button>
       </div>
       <p className={css.note}>開発中のバージョンです。馬・騎手・コースはすべて架空の開発用サンプルデータ、3Dモデルは仮のものです。</p>
+      <p className={css.note} data-testid="credits">
+        馬の3Dモデル: “Horse Rig” by CreativeMachine（<a href="https://sketchfab.com/3d-models/bd71883bad9845389ef4ec2801004801" target="_blank" rel="noreferrer">Sketchfab</a>、
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>）を本ゲームの骨格に合わせて改変。
+      </p>
     </main>
   );
 }

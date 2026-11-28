@@ -94,12 +94,17 @@ interface Part {
   warp?: boolean;
   /** Custom skin weights (e.g. reins blending linearly between two bones). */
   weights?: (anchor: V3) => { idx: [number, number, number, number]; w: [number, number, number, number] };
+  /** Hair kept on an imported body (mane, forelock, tail). */
+  hair?: boolean;
 }
 
 function seg(bones: string[], names: string[], from: V3, to: V3, bone: string): ChainSegment {
   void names;
   return { bone: bones.indexOf(bone), from, to };
 }
+
+/** Where the tail hair goes on an imported body: its dock is ahead of the loft body's (m). */
+const TAIL_SHIFT: V3 = [0.14, 0.06, 0];
 
 /** Geometry (positions, masks, topology) for given build params; topology is the same for every param set. */
 /** Detail of the body mesh: 1 for the near model, lower for the distant LOD (ring segments, subdivisions). */
@@ -292,14 +297,14 @@ export function horseParts(p: BuildParams, boneNames: string[]): { body: Part[];
     body: [
       { data: body, chain: bodyChain },
       { data: neck, chain: neckChain, warp: true },
-      { data: mane, chain: neckChain, warp: true },
+      { data: mane, chain: neckChain, warp: true, hair: true },
       { data: head, chain: headChain, warp: true },
-      { data: forelock, chain: headChain, warp: true },
+      { data: forelock, chain: headChain, warp: true, hair: true },
       { data: chin, chain: headChain, warp: true },
       ...[...eyes, ...nostrils].map((data) => ({ data, chain: headChain, warp: true })),
       { data: ear(1), chain: [seg(boneNames, [], POS.earL!, [1.13, 2.28, 0.09], 'earL')], warp: true },
       { data: ear(-1), chain: [seg(boneNames, [], POS.earR!, [1.13, 2.28, -0.09], 'earR')], warp: true },
-      { data: tail, chain: tailChain },
+      { data: tail, chain: tailChain, hair: true },
       ...legs,
     ],
     tack: tackParts(boneNames, bodyChain, headChain),
@@ -519,7 +524,192 @@ function toGeometry(parts: Part[], morphs: Record<string, Part[]>): BufferGeomet
 }
 
 /** Builds the horse: a Group with the skeleton, "horse_body" and "horse_tack" skinned meshes. */
-export function buildHorseModel(): Group {
+/**
+ * A body mesh made elsewhere and already fitted to this skeleton (Phase 10-D): positions in bind
+ * space, skin indices into HORSE_BONES, masks (COLOR_0) and hair directions as the loft writes them.
+ * scripts/retargetHorse.py makes one from a CC-BY horse (scripts/assets/horse_body.*).
+ */
+export interface ImportedBody {
+  position: Float32Array;
+  normal: Float32Array;
+  skinIndex: Uint16Array;
+  skinWeight: Float32Array;
+  color: Float32Array;
+  _hair: Float32Array;
+  index: Uint32Array;
+}
+
+/** Geometry of an imported body, with "muscle" and "bone" morphs pushed along the normals. */
+function importedGeometry(b: ImportedBody, dropBones: number[] = []): BufferGeometry {
+  const g = new BufferGeometry();
+  if (dropBones.length) {
+    // leave out the triangles of these bones (the source's tail: the loft's hair tail replaces it)
+    const drop = (v: number) => {
+      let best = 0;
+      for (let k = 1; k < 4; k++) if (b.skinWeight[v * 4 + k]! > b.skinWeight[v * 4 + best]!) best = k;
+      return dropBones.includes(b.skinIndex[v * 4 + best]!) && b.position[v * 3]! < -0.78;
+    };
+    const kept: number[] = [];
+    for (let t = 0; t < b.index.length; t += 3) {
+      const [i, j, k] = [b.index[t]!, b.index[t + 1]!, b.index[t + 2]!];
+      if (!(drop(i) && drop(j) && drop(k))) kept.push(i, j, k);
+    }
+    b = { ...b, index: Uint32Array.from(kept) };
+  }
+  for (const k of ['position', 'normal', 'color', '_hair', 'skinWeight'] as const) g.setAttribute(k, new Float32BufferAttribute(b[k], k === 'skinWeight' ? 4 : 3));
+  g.setAttribute('skinIndex', new Uint16BufferAttribute(b.skinIndex, 4));
+  g.setIndex(Array.from(b.index));
+  const n = b.position.length / 3;
+  const muscle = new Float32Array(n * 3);
+  const bone = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const y = b.position[i * 3 + 1]!;
+    // muscle: the body and the upper limbs; bone: the cannons and joints of the lower legs
+    const km = 0.014 * Math.min(1, Math.max(0, (y - 0.6) / 0.25));
+    const kb = 0.007 * Math.min(1, Math.max(0, (0.62 - y) / 0.1)) * (y > 0.12 ? 1 : 0);
+    for (let k = 0; k < 3; k++) {
+      muscle[i * 3 + k] = b.normal[i * 3 + k]! * km;
+      bone[i * 3 + k] = b.normal[i * 3 + k]! * kb;
+    }
+  }
+  const m = new Float32BufferAttribute(muscle, 3);
+  m.name = 'muscle';
+  const bo = new Float32BufferAttribute(bone, 3);
+  bo.name = 'bone';
+  g.morphAttributes.position = [m, bo];
+  g.morphTargetsRelative = true;
+  return g;
+}
+
+/** Concatenates geometries with the same attributes and morphs. */
+function mergeGeos(gs: BufferGeometry[]): BufferGeometry {
+  const out = new BufferGeometry();
+  const names = Object.keys(gs[0]!.attributes);
+  for (const k of names) {
+    const a0 = gs[0]!.getAttribute(k);
+    const total = gs.reduce((s, g) => s + g.getAttribute(k).array.length, 0);
+    const arr = new (a0.array.constructor as Float32ArrayConstructor)(total);
+    let o = 0;
+    for (const g of gs) {
+      arr.set(g.getAttribute(k).array as ArrayLike<number>, o);
+      o += g.getAttribute(k).array.length;
+    }
+    out.setAttribute(k, k === 'skinIndex' ? new Uint16BufferAttribute(arr as unknown as Uint16Array, 4) : new Float32BufferAttribute(arr, a0.itemSize));
+  }
+  const idx: number[] = [];
+  let base = 0;
+  for (const g of gs) {
+    for (const i of g.getIndex()!.array) idx.push(i + base);
+    base += g.getAttribute('position').count;
+  }
+  out.setIndex(idx);
+  const morphs: Float32BufferAttribute[] = [];
+  for (let m = 0; m < (gs[0]!.morphAttributes.position?.length ?? 0); m++) {
+    const total = gs.reduce((s, g) => s + g.morphAttributes.position![m]!.array.length, 0);
+    const arr = new Float32Array(total);
+    let o = 0;
+    for (const g of gs) {
+      arr.set(g.morphAttributes.position![m]!.array as ArrayLike<number>, o);
+      o += g.morphAttributes.position![m]!.array.length;
+    }
+    const a = new Float32BufferAttribute(arr, 3);
+    a.name = gs[0]!.morphAttributes.position![m]!.name;
+    morphs.push(a);
+  }
+  if (morphs.length) {
+    out.morphAttributes.position = morphs;
+    out.morphTargetsRelative = true;
+  }
+  return out;
+}
+
+/**
+ * Radial profile of a surface round an axis: the largest distance from the axis in bins of
+ * position along it (s, 0..1) and angle round it, gaps filled from the neighbours.
+ */
+function radialProfile(pos: ArrayLike<number>, a: V3, b: V3, ns: number, nt: number, keep: (x: number, y: number, z: number) => boolean) {
+  const ax = v3.sub(b, a);
+  const L2 = v3.dot(ax, ax);
+  const u = v3.norm(ax);
+  const e1 = v3.norm(Math.abs(u[1]) < 0.9 ? v3.cross(u, [0, 1, 0]) : v3.cross(u, [1, 0, 0]));
+  const e2 = v3.cross(u, e1);
+  const r = new Float32Array(ns * nt).fill(-1);
+  const coords = (p: V3) => {
+    const d = v3.sub(p, a);
+    const s = v3.dot(d, ax) / L2;
+    const q = v3.sub(d, v3.mul(ax, s));
+    return { s, t: Math.atan2(v3.dot(q, e2), v3.dot(q, e1)), r: Math.hypot(...q), q };
+  };
+  for (let i = 0; i < pos.length / 3; i++) {
+    const p: V3 = [pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!];
+    if (!keep(...p)) continue;
+    const c = coords(p);
+    if (c.s < 0 || c.s > 1) continue;
+    const si = Math.min(ns - 1, Math.floor(c.s * ns));
+    const ti = Math.min(nt - 1, Math.floor(((c.t + Math.PI) / (2 * Math.PI)) * nt));
+    r[si * nt + ti] = Math.max(r[si * nt + ti]!, c.r);
+  }
+  for (let pass = 0; pass < 40 && r.some((v) => v < 0); pass++) {
+    const nr = r.slice();
+    for (let si = 0; si < ns; si++)
+      for (let ti = 0; ti < nt; ti++) {
+        if (r[si * nt + ti]! >= 0) continue;
+        const nbs = [[si - 1, ti], [si + 1, ti], [si, ti - 1], [si, ti + 1]].filter(([x]) => x! >= 0 && x! < ns).map(([x, y]) => r[x! * nt + ((y! + nt) % nt)]!).filter((v) => v >= 0);
+        if (nbs.length) nr[si * nt + ti] = nbs.reduce((p, q) => p + q, 0) / nbs.length;
+      }
+    r.set(nr);
+  }
+  const at = (s: number, t: number) => {
+    const fs = Math.max(0, Math.min(ns - 1.001, s * ns - 0.5));
+    const ft = (((t + Math.PI) / (2 * Math.PI)) * nt - 0.5 + nt) % nt;
+    const s0 = Math.floor(fs);
+    const t0 = Math.floor(ft);
+    const ws = fs - s0;
+    const wt = ft - t0;
+    const g = (si: number, ti: number) => r[Math.min(ns - 1, si) * nt + (ti % nt)]!;
+    return (1 - ws) * ((1 - wt) * g(s0, t0) + wt * g(s0, t0 + 1)) + ws * ((1 - wt) * g(s0 + 1, t0) + wt * g(s0 + 1, t0 + 1));
+  };
+  return { coords, at, a, ax };
+}
+
+/**
+ * Moves tack made for the code-built body onto another body: round an axis, each point keeps its
+ * height above the old surface and is set at that height above the new one.
+ */
+function wrapTack(tack: BufferGeometry, oldBody: BufferGeometry, newBody: BufferGeometry, a: V3, b: V3, select: (i: number) => boolean, region: (x: number, y: number, z: number) => boolean, clearance = 0.008, rigid?: (i: number) => string | null): void {
+  const OLD = radialProfile(oldBody.getAttribute('position').array, a, b, 70, 72, region);
+  const NEW = radialProfile(newBody.getAttribute('position').array, a, b, 70, 72, region);
+  const pos = tack.getAttribute('position');
+  // rigid pieces (rings, buckles) move as a whole by their mean displacement, so they keep their shape
+  const groups = new Map<string, { idx: number[]; d: V3 }>();
+  const before = new Float32Array(pos.array as ArrayLike<number>);
+  for (let i = 0; i < pos.count; i++) {
+    if (!select(i)) continue;
+    const p: V3 = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+    const c = OLD.coords(p);
+    if (c.s < 0 || c.s > 1 || c.r < 1e-6) continue;
+    // the same height over the new surface, and never inside it
+    const rn = NEW.at(c.s, c.t);
+    const r = Math.max(c.r - OLD.at(c.s, c.t) + rn, rn + clearance);
+    const q = v3.mul(c.q, r / c.r);
+    const np = v3.add(v3.add(a, v3.mul(OLD.ax, c.s)), q);
+    pos.setXYZ(i, np[0], np[1], np[2]);
+    const key = rigid?.(i);
+    if (key) {
+      const g0 = groups.get(key) ?? { idx: [], d: [0, 0, 0] as V3 };
+      g0.idx.push(i);
+      g0.d = v3.add(g0.d, v3.sub(np, p));
+      groups.set(key, g0);
+    }
+  }
+  for (const { idx, d } of groups.values()) {
+    const m = v3.mul(d, 1 / idx.length);
+    for (const i of idx) pos.setXYZ(i, before[i * 3]! + m[0], before[i * 3 + 1]! + m[1], before[i * 3 + 2]! + m[2]);
+  }
+  pos.needsUpdate = true;
+}
+
+export function buildHorseModel(imported: ImportedBody | null = null, importedLod: ImportedBody | null = null): Group {
   const boneNames = HORSE_BONES.map(([n]) => n);
   const bones = new Map<string, Bone>();
   for (const [name, parent] of HORSE_BONES) {
@@ -549,7 +739,49 @@ export function buildHorseModel(): Group {
   const lodGeo = toGeometry(lod[0]!.body, { muscle: lod[1]!.body, bone: lod[2]!.body });
   // creases and hollows darker (baked ambient occlusion, bind pose)
   for (const g of [bodyGeo, lodGeo]) g.setAttribute('_ao', new Float32BufferAttribute(bakeAO(g), 1));
-  const tackGeo = toGeometry(base.tack, { muscle: muscle.tack, bone: boneVar.tack });
+  let tackGeo = toGeometry(base.tack, { muscle: muscle.tack, bone: boneVar.tack });
+  if (imported) {
+    // the imported body, with the code-built mane, forelock and tail (the source horse has none);
+    // the tail is moved onto the source's dock, which sits further forward than the loft's
+    const hair = (parts: Part[]) => parts.filter((q) => q.hair);
+    const hairGeo = toGeometry(hair(base.body), { muscle: hair(muscle.body), bone: hair(boneVar.body) });
+    hairGeo.deleteAttribute('normal');
+    const hp = hairGeo.getAttribute('position');
+    for (let i = 0; i < hp.count; i++) if (hp.getX(i) < -0.9) hp.setXYZ(i, hp.getX(i) + TAIL_SHIFT[0], hp.getY(i) + TAIL_SHIFT[1], hp.getZ(i));
+    const body = importedGeometry(imported, [boneNames.indexOf('tail1'), boneNames.indexOf('tail2')]);
+    // mane and forelock onto the new crest and forehead, a little proud of the skin
+    const hairBone = (i: number) => boneNames[hairGeo.getAttribute('skinIndex').getComponent(i, 0)]!;
+    wrapTack(hairGeo, bodyGeo, body, [0.55, 1.42, 0], HORSE_POS.head!, (i) => hp.getX(i) > 0.5 && hp.getY(i) > 1.4 && hairBone(i) !== 'head', (x, y) => x > 0.45 && y > 1.3 && x < 1.35, 0.012);
+    wrapTack(hairGeo, bodyGeo, body, [1.08, 2.13, 0], [1.68, 1.5, 0], (i) => hairBone(i) === 'head', (x, y, z) => y > 1.45 && x > 1.0 && !(y > HORSE_POS.head![1] - 0.03 && Math.abs(z) > 0.035), 0.006);
+    hairGeo.computeVertexNormals();
+    const newBody = mergeGeos([body, hairGeo]);
+    newBody.setAttribute('_ao', new Float32BufferAttribute(bakeAO(newBody), 1));
+    // tack made for the code-built body: onto the new barrel, and the bridle onto the new head
+    const dominant = (i: number) => {
+      const si = tackGeo.getAttribute('skinIndex');
+      const sw = tackGeo.getAttribute('skinWeight');
+      let best = 0;
+      for (let k = 1; k < 4; k++) if (sw.getComponent(i, k) > sw.getComponent(i, best)) best = k;
+      return boneNames[si.getComponent(i, best)]!;
+    };
+    const onBody = (i: number) => ['pelvis', 'spine1', 'spine2', 'withers'].includes(dominant(i));
+    const onHead = (i: number) => dominant(i) === 'head';
+    // (the cloth is coarse: it stands off a little more so the body never shows through between its rings)
+    wrapTack(tackGeo, bodyGeo, body, [-0.55, 1.22, 0], [0.75, 1.22, 0], onBody, (x, y) => x > -0.6 && x < 0.8 && y > 0.75, 0.022);
+    // the head without the ears (the new ears are larger: the crownpiece goes behind them, not over them)
+    const skull = (x: number, y: number, z: number) => y > 1.45 && x > 1.0 && !(y > HORSE_POS.head![1] - 0.03 && Math.abs(z) > 0.035);
+    // the axis runs through the middle of the skull from behind the poll, so the crownpiece is covered too
+    const steel = (i: number) => (tackGeo.getAttribute('_mat').getX(i) === TACK_MAT.steel ? `steel${tackGeo.getAttribute('position').getZ(i) > 0.02 ? 'L' : tackGeo.getAttribute('position').getZ(i) < -0.02 ? 'R' : 'C'}` : null);
+    wrapTack(tackGeo, bodyGeo, body, [1.08, 2.13, 0], [1.68, 1.5, 0], onHead, skull, 0.006, steel);
+    tackGeo.computeVertexNormals();
+    bodyGeo.copy(newBody);
+    // the distant LOD: the clustered body (scripts/retargetHorse.py) with the same hair
+    if (importedLod) {
+      const lodBody = mergeGeos([importedGeometry(importedLod, [boneNames.indexOf('tail1'), boneNames.indexOf('tail2')]), hairGeo]);
+      lodBody.setAttribute('_ao', new Float32BufferAttribute(bakeAO(lodBody), 1));
+      lodGeo.copy(lodBody);
+    } else lodGeo.copy(newBody);
+  }
   for (const [name, geo, color] of [['horse_body', bodyGeo, 0x7a4426], ['horse_body_lod1', lodGeo, 0x7a4426], ['horse_tack', tackGeo, 0x333333]] as const) {
     const mat = new MeshStandardMaterial({ color, roughness: 0.6, vertexColors: true });
     mat.name = name === 'horse_tack' ? 'tack' : 'coat';

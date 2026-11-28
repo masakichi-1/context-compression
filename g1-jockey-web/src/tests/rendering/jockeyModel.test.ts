@@ -347,7 +347,7 @@ describe('horse–jockey coupling', () => {
         expect(gap, `${name}: knee ${S} away from the horse`).toBeLessThan(0.18);
       }
     }
-  });
+  }, 120_000); // ray casts against the dense imported body (31k vertices)
 
   it('follows the horse: rises and falls with the stride (partly absorbed) and leans into bends', () => {
     const r = rig();

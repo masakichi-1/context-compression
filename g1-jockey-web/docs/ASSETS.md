@@ -4,7 +4,7 @@
 
 | ファイル | 内容 | 作者・配布元 | ライセンス | 商用 | 改変 | 表記 | 再配布 | 骨格 | アニメ |
 |---|---|---|---|---|---|---|---|---|---|
-| `public/assets/horses/horse.glb` | 競走馬（骨格40本・スキン・体格モーフ・毛色マスク・鞍/ゼッケン/腹帯/頭絡・あぶみ革と鐙・手綱） | 本プロジェクト（`src/graphics/models/HorseModelBuilder.ts` からコードで生成、`npx vite-node scripts/buildModels.ts`） | 本プロジェクトのオリジナル | 可 | 可 | 不要 | 可 | あり | あり（stand/walk/trot/canter/gallop、各1完歩・GLB内蔵） |
+| `public/assets/horses/horse.glb` | 競走馬（骨格・スキン・体格モーフ・毛色マスク・鞍/ゼッケン/腹帯/頭絡・あぶみ革と鐙・手綱） | **馬体のメッシュ**: "Horse Rig" by **CreativeMachine**（https://sketchfab.com/3d-models/bd71883bad9845389ef4ec2801004801 、Objaverse 経由で取得）を本プロジェクトの骨格に付け替え（`scripts/retargetHorse.py`、`scripts/assets/horse_body*.bin`）。骨格・たてがみ・尾・馬具・歩法・毛色は本プロジェクト（`HorseModelBuilder.ts`、`npx vite-node scripts/buildModels.ts`） | 馬体: **CC BY 4.0**（https://creativecommons.org/licenses/by/4.0/）、その他: 本プロジェクトのオリジナル | 可 | 可（改変内容: 向き・大きさ・関節位置の合わせ込み、鞍の下の背中を下げ、き甲の両側を最大 6cm ふくらませ、蹄を接地、元の尾を除去、骨の重みを付け替え、遠景用に間引き。元のテクスチャは使わない） | **要**（作者名・出典・ライセンス・改変の旨） | 可（表記を保つ） | あり | あり（stand/walk/trot/canter/gallop、各1完歩・GLB内蔵） |
 | `public/assets/jockeys/jockey.glb` | 騎手（人型骨格24本・スキン1メッシュ＋遠景用簡略メッシュ、頭・顔・首・胴・腕・手・脚、ヘルメット＋帽子カバー、勝負服、白ズボン、ブーツ、手袋、ゴーグル、ムチ） | 本プロジェクト（`src/graphics/models/JockeyModelBuilder.ts` からコードで生成） | 本プロジェクトのオリジナル | 可 | 可 | 不要 | 可 | あり | 実行時の手続き的アニメーション（`JockeyAnimator.ts`、騎乗動作11種＋疲労・加減速・コーナー）。GLB内のクリップはなし |
 
 ## 外部素材（Phase 8-4 から）
@@ -31,9 +31,16 @@ npx vite-node scripts/buildModels.ts   # public/assets/**/*.glb を再生成
 モデルは断面のロフト（`src/graphics/models/Loft.ts`）で形を作り、骨の鎖からスキンウェイトを計算し、three.js の GLTFExporter で GLB に書き出す。
 ゲームは GLTFLoader（`AssetManager`）で読み込む。読み込めない場合は記録して、従来の図形モデルで描画を続ける。
 
+## 馬体の付け替え（Phase 10-D）
+
+写実的な馬の 3D モデルを、Hugging Face の Objaverse（Sketchfab の CC ライセンス付きモデル約 80 万点）から探し、CC BY 4.0 の "Horse Rig"（CreativeMachine）を採用した。
+`scripts/retargetHorse.py` が、元の骨（ポーランド語の解剖名）の関節位置からゲームの骨格への回転・拡大・移動を求め、関節ごとの残りのずれを骨に沿って（表面上で滑らかにならして）補正し、骨の重みをゲームの骨へ移す。
+馬具は `HorseModelBuilder.ts` の `wrapTack` で、古い体からの浮き量を保ったまま新しい体の表面へ移す。
+候補として描画して比べたが使わなかったもの: "Arabian Horse"（georgesd、CC BY-SA。造形は最良だが台座付きの彫刻で骨なし、継承条件あり）、ほか 9 点（漫画調・輓馬・頭だけなど）。
+
 ## 品質についての正直な注記
 
-これらは**プロのモデラーによる写実的なモデルではない**。解剖学的な比率と骨格は持つが、筋肉の細部・毛並み・テクスチャはない。
+Phase 10-D から、馬体は外部の写実的なモデル（上記）。騎手はまだコードで作った簡素なモデルで、**プロのモデラーによる写実的なモデルではない**。
 騎手の顔は目・口などの造形がない簡素なもの（ゴーグルとヘルメットで大半が隠れる距離で見る前提）。
 同じ骨格名の規約（`HorseModelBuilder.ts` 冒頭）に合わせれば、ライセンスの確認できる既製モデルに差し替えられる。
 
