@@ -26,6 +26,7 @@ export interface PlaceEntry {
   horseId: string;
   horseName: string;
   jockeyId: string;
+  trainerId: string;
   /** A real (historical) horse. */
   real: boolean;
 }
@@ -65,6 +66,8 @@ export interface YearLog {
   graded: StoredResult[];
   /** Races and starts by `${section}|${age}|${class}`. */
   fields: Record<string, [number, number]>;
+  /** Leading jockeys and trainers of the season (wins that year). */
+  leaders: { jockeys: { id: string; wins: number; rides: number }[]; trainers: { id: string; wins: number }[] };
 }
 
 export interface WorldState {
@@ -100,7 +103,7 @@ export interface WorldOptions {
   seed: string;
   mode: WorldMode;
   startYear?: number;
-  /** Foals per year (JRA: about 4,500 registered a year; the default keeps fields full). */
+  /** Foals per year (JRA registers about 4,500 a year; 4,200 keeps the fields full). */
   cropSize?: number;
   jockeys?: number;
   trainers?: number;
@@ -199,7 +202,7 @@ export function createWorld(o: WorldOptions, ctx: WorldContext): WorldState {
     mode: o.mode,
     startYear,
     year: first,
-    cropSize: o.cropSize ?? 3600,
+    cropSize: o.cropSize ?? 4200,
     horses: [],
     jockeys: people.jockeys,
     trainers: people.trainers,
@@ -225,6 +228,8 @@ export function createWorld(o: WorldOptions, ctx: WorldContext): WorldState {
 interface DayRace {
   race: ProgramRace;
   entries: WorldHorse[];
+  /** Entries shut out (除外). */
+  excluded?: number;
 }
 
 /** Runs the next season of the world and returns its log. */
@@ -237,9 +242,11 @@ export function simulateYear(state: WorldState, ctx: WorldContext): YearLog {
   const byName = new Map(state.horses.filter((h) => h.historical).map((h) => [h.name, h]));
   const overseas = new Map((ctx.history?.horses ?? []).filter((h) => h.overseas).map((h) => [h.name, h]));
   const trainers = new Map(state.trainers.map((t) => [t.id, t]));
-  const log: YearLog = { year, races: 0, starts: 0, shortFields: 0, oversubscribed: 0, demoted: 0, debuts: 0, retired: 0, newStallions: 0, classes: { newcomer: 0, maiden: 0, win1: 0, win2: 0, win3: 0, open: 0 }, graded: [], fields: {} };
+  const log: YearLog = { year, races: 0, starts: 0, shortFields: 0, oversubscribed: 0, demoted: 0, debuts: 0, retired: 0, newStallions: 0, classes: { newcomer: 0, maiden: 0, win1: 0, win2: 0, win3: 0, open: 0 }, graded: [], fields: {}, leaders: { jockeys: [], trainers: [] } };
 
   startOfYear(state, rng, year, program);
+  const jWins0 = new Map(state.jockeys.map((j) => [j.id, [j.wins, j.rides] as const]));
+  const tWins0 = new Map(state.trainers.map((t) => [t.id, t.wins]));
   // the dates of each historical horse's GI runs this year (it is kept fresh for them)
   const targets = new Map<string, string[]>();
   for (const r of program) {
@@ -278,6 +285,16 @@ export function simulateYear(state: WorldState, ctx: WorldContext): YearLog {
     }
     runDay(state, rng, date, races, year, { winners, byName, overseas, targets, trainers, log, ridesToday: new Map(), onRace: ctx.onRace });
   }
+  log.leaders = {
+    jockeys: state.jockeys
+      .map((j) => ({ id: j.id, wins: j.wins - (jWins0.get(j.id)?.[0] ?? 0), rides: j.rides - (jWins0.get(j.id)?.[1] ?? 0) }))
+      .sort((a, b) => b.wins - a.wins)
+      .slice(0, 10),
+    trainers: state.trainers
+      .map((t) => ({ id: t.id, wins: t.wins - (tWins0.get(t.id) ?? 0) }))
+      .sort((a, b) => b.wins - a.wins)
+      .slice(0, 10),
+  };
   endOfYear(state, rng, year, log, ctx);
   state.log.push(log);
   state.year = year + 1;
@@ -292,8 +309,8 @@ function startOfYear(state: WorldState, rng: RandomGenerator, year: number, prog
       // debut: early types and good ones from June of the 2-year-old season, the rest later
       const early = h.growth === 'early' ? 50 : h.growth === 'late' ? -40 : 0;
       // (most debut in the 2-year-old newcomer races, June–December; the late ones in January–February)
-      const days = Math.round(Math.max(0, rng.gaussian(105 - early - (h.rating - 47) * 2.5, 60)));
-      h.nextReady = h.historical ? addDays(firstNewcomer, Math.min(days, 150)) : rng.chance(0.05) ? null : addDays(firstNewcomer, Math.min(days, 250));
+      const days = Math.round(Math.max(0, rng.gaussian(125 - early - (h.rating - 47) * 2.5, 70)));
+      h.nextReady = h.historical ? addDays(firstNewcomer, Math.min(days, 150)) : rng.chance(0.05) ? null : addDays(firstNewcomer, Math.min(days, 255));
     }
     if (h.historical) {
       const jumpG1 = h.historical.g1.filter((g) => g.code === 'ngj' || g.code === 'daishogai').map((g) => g.year);
@@ -337,14 +354,15 @@ function runDay(state: WorldState, rng: RandomGenerator, date: string, races: Pr
     }
   }
   const taken = new Set(day.flatMap((d) => d.entries));
+  const alternatives = new Map<WorldHorse, DayRace[]>();
+  const spare: { h: WorldHorse; d: DayRace; s: number }[] = [];
   for (const h of state.horses) {
     if (taken.has(h) || !h.nextReady || h.nextReady > date) continue;
     if (h.status !== 'active' && h.status !== 'unraced') continue;
     const tg = h.historical ? c.targets.get(h.name) : undefined;
     if (tg?.some((t) => t > date && daysBetween(date, t) < 28)) continue; // kept fresh for its GI
     const waited = daysBetween(h.nextReady, date);
-    let best: DayRace | null = null;
-    let bestScore = 0;
+    const options: { d: DayRace; s: number }[] = [];
     const cls = horseClass(h);
     for (const d of day) {
       const r = d.race;
@@ -361,12 +379,38 @@ function runDay(state: WorldState, rng: RandomGenerator, date: string, races: Pr
       // the stable's centre: the nearer meetings a little more often
       if ((h.center === 'miho') !== EAST.has(r.venue)) s *= 0.96;
       s *= 1 + rng.gaussian(0, 0.03);
-      if (s > bestScore) {
-        bestScore = s;
-        best = d;
+      options.push({ d, s });
+    }
+    options.sort((a, b) => b.s - a.s);
+    const ok = options.filter((o, i) => o.s >= 0.9 || (i === 0 && waited > 35));
+    if (ok.length) {
+      ok[0]!.d.entries.push(h);
+      alternatives.set(h, ok.slice(1, 4).filter((o) => o.s >= 0.86).map((o) => o.d));
+    } else if (waited >= 14) {
+      for (const o of options) if (o.s >= 0.78) spare.push({ h, d: o.d, s: o.s });
+    }
+  }
+  // 除外: a horse shut out of a full race enters its next choice of the day that still has room
+  for (let pass = 0; pass < 2; pass++) {
+    for (const d of day) {
+      if (d.entries.length <= d.race.maxRunners) continue;
+      const kept = admit(d, forced.get(d) ?? null, date, year, rng, c);
+      const out = d.entries.filter((h) => !kept.includes(h));
+      d.entries = kept;
+      d.excluded = (d.excluded ?? 0) + out.length;
+      for (const h of out) {
+        const alt = alternatives.get(h)?.find((a) => a.entries.length < a.race.maxRunners);
+        if (alt) alt.entries.push(h);
       }
     }
-    if (best && (bestScore >= 0.9 || waited > 35)) best.entries.push(h);
+  }
+  // small fields: horses that found nothing they liked, but have waited, make up the numbers
+  spare.sort((a, b) => b.s - a.s);
+  const placed = new Set<WorldHorse>();
+  for (const x of spare) {
+    if (placed.has(x.h) || x.d.entries.length >= Math.min(8, x.d.race.maxRunners)) continue;
+    x.d.entries.push(x.h);
+    placed.add(x.h);
   }
   // jockeys at each venue of the day: riders go to their own region's meetings
   const venues = [...new Set(races.map((r) => r.venue))];
@@ -380,20 +424,27 @@ function runDay(state: WorldState, rng: RandomGenerator, date: string, races: Pr
   for (const d of day) runRace(state, rng, d, date, year, forced.get(d) ?? null, atVenue.get(d.race.venue)!, c);
 }
 
+/**
+ * Who gets in when a race has more entries than its field size: the GI's real winner first, then
+ * for open races the highest 収得賞金, for the others the longest rested (then a draw).
+ */
+function admit(d: DayRace, forced: WorldHorse | null, date: string, year: number, rng: RandomGenerator, c: DayCtx): WorldHorse[] {
+  const r = d.race;
+  const first = d.entries.filter((h) => h === forced || (h.historical && r.g1Code && c.winners.get(`${r.g1Code}-${year}`) === h.name));
+  const rest = d.entries.filter((h) => !first.includes(h));
+  if (r.class === 'open') rest.sort((a, b) => b.earnings - a.earnings || rng.next() - 0.5);
+  else {
+    const waited = new Map(rest.map((h) => [h, daysBetween(h.nextReady ?? date, date) + rng.next() * 21]));
+    rest.sort((a, b) => waited.get(b)! - waited.get(a)!);
+  }
+  return [...first, ...rest].slice(0, r.maxRunners);
+}
+
 function runRace(state: WorldState, rng: RandomGenerator, d: DayRace, date: string, year: number, forced: WorldHorse | null, riders: WorldJockey[], c: DayCtx): void {
   const r = d.race;
   let field = d.entries;
-  if (field.length > r.maxRunners) {
-    c.log.oversubscribed++;
-    const first = field.filter((h) => h === forced || (h.historical && r.g1Code && c.winners.get(`${r.g1Code}-${year}`) === h.name));
-    const rest = field.filter((h) => !first.includes(h));
-    if (r.class === 'open') rest.sort((a, b) => b.earnings - a.earnings || rng.next() - 0.5);
-    else {
-      const waited = new Map(rest.map((h) => [h, daysBetween(h.nextReady ?? date, date) + rng.next() * 21]));
-      rest.sort((a, b) => waited.get(b)! - waited.get(a)!);
-    }
-    field = [...first, ...rest].slice(0, r.maxRunners);
-  }
+  if (d.excluded) c.log.oversubscribed++;
+  if (field.length > r.maxRunners) field = admit(d, forced, date, year, rng, c);
   const fk = `${r.section}|${r.age}|${r.class}`;
   const fs = (c.log.fields[fk] ??= [0, 0]);
   fs[0]++;
@@ -481,7 +532,7 @@ function runRace(state: WorldState, rng: RandomGenerator, d: DayRace, date: stri
       surface: r.surface,
       distance: r.distance,
       runners: order.length,
-      top: order.slice(0, 3).map((h) => ({ horseId: h.id, horseName: h.name, jockeyId: rider.get(h)!.id, real: !!h.historical })),
+      top: order.slice(0, 3).map((h) => ({ horseId: h.id, horseName: h.name, jockeyId: rider.get(h)!.id, trainerId: h.trainerId, real: !!h.historical })),
       forced: !!forced,
     });
   }

@@ -153,6 +153,20 @@ describe('the racing world (Phase 10-C)', () => {
     expect(w.log).not.toBe(hist.log);
   }, 60_000);
 
+  it('at the game size, fills nearly every race like the real programme', () => {
+    const ctx: WorldContext = { template, history };
+    const w = createWorld({ seed: 'full', mode: 'if' }, ctx);
+    const log = simulateYear(w, ctx);
+    expect(log.races).toBeGreaterThan(3400);
+    // JRA averages about 14 runners; races of fewer than 5 are rare
+    expect(log.starts / log.races).toBeGreaterThan(13.5);
+    expect(log.starts / log.races).toBeLessThan(16);
+    expect(log.shortFields / log.races).toBeLessThan(0.04);
+    // the season's leading rider: a strong but believable year
+    expect(log.leaders.jockeys[0]!.wins).toBeGreaterThan(100);
+    expect(log.leaders.jockeys[0]!.wins).toBeLessThan(300);
+  }, 120_000);
+
   it('is deterministic for a seed', () => {
     const ctx: WorldContext = { template, history };
     const a = createWorld({ seed: 'same', mode: 'if', cropSize: 600, jockeys: 40, trainers: 40 }, ctx);

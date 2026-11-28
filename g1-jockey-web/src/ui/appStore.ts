@@ -9,7 +9,7 @@ import type { ReplayData, RaceSpec, TelemetrySample } from '../simulation/RaceRe
 import type { CareerManager, RideOutcome } from '../career/CareerManager';
 import type { DataRepository } from '../data/DataRepository';
 
-export type Screen = 'title' | 'setup' | 'race' | 'result' | 'replay' | 'dev' | 'career' | 'careerStart';
+export type Screen = 'title' | 'setup' | 'race' | 'result' | 'replay' | 'dev' | 'career' | 'careerStart' | 'world';
 
 /** A race to run on the race screen (quick race or career race). */
 export interface RaceRequest {

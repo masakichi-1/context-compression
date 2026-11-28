@@ -55,15 +55,20 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
-/** Peak rating of a GI winner: 82 for one GI, more for more and bigger ones, up to 96. */
+/**
+ * Peak rating of a GI winner: 82 for one GI (79 for a two-year-old GI only), then more for more
+ * wins with diminishing returns (4 × ln n), +0.8 for each win in the races of the highest standing
+ * (up to +4) and +0.5 for each further season with a GI win (up to +1.5). Jumpers: 66 on the flat.
+ */
 export function historicalRating(h: HistoryHorse): number {
   const flat = h.g1.filter((g) => !JUMP.has(g.code));
   if (flat.length === 0) return 66; // a jumper: its strength is in jump racing
   const grown = flat.filter((g) => !JUVENILE.has(g.code));
   const base = grown.length === 0 ? 79 : 82;
-  const more = Math.min(10, 2.3 * (flat.length - 1));
-  const top = Math.min(3, flat.filter((g) => TOP.has(g.code)).length);
-  return Math.min(96, base + more + top);
+  const more = 4 * Math.log(flat.length);
+  const top = Math.min(4, 0.8 * flat.filter((g) => TOP.has(g.code)).length);
+  const seasons = Math.min(1.5, 0.5 * (new Set(flat.map((g) => g.year)).size - 1));
+  return Math.round(Math.min(97, base + more + top + seasons) * 10) / 10;
 }
 
 export function historicalGrowth(h: HistoryHorse): GrowthType {

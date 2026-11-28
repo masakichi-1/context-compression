@@ -94,6 +94,13 @@ export const G1_CODES: [RegExp, string][] = [
   [/有馬記念/, 'arima'],
 ];
 
+/** Former names of GI races, as the history file writes them → the name of that time. */
+const OLD_NAMES: [RegExp, string][] = [
+  [/ジャパンカップダート|ジャパンCダート/, 'ジャパンカップダート'],
+  [/阪神3歳牝馬/, '阪神3歳牝馬ステークス'],
+  [/朝日杯3歳/, '朝日杯3歳ステークス'],
+];
+
 export function g1CodeOf(name: string | null): string | null {
   if (!name) return null;
   return G1_CODES.find(([re]) => re.test(name))?.[1] ?? null;
@@ -126,6 +133,7 @@ export function programFor(template: ProgramFile, year: number, history: G1Runni
     let date = shiftDate(t.date, year);
     let { venue, distance, surface } = t;
     let grade = t.grade;
+    let name = t.name;
     let notYetG1 = false;
     if (code && history.length > 0) {
       const run = runs.get(code);
@@ -134,6 +142,9 @@ export function programFor(template: ProgramFile, year: number, history: G1Runni
         if (run.venue) venue = run.venue;
         if (run.distance) distance = run.distance;
         if (run.surface === 'turf' || run.surface === 'dirt' || run.surface === 'jump') surface = run.surface;
+        // a race renamed since then keeps that year's name (ジャパンカップダート until 2013, 阪神3歳牝馬S in 2000)
+        const old = run.name ? OLD_NAMES.find(([re]) => re.test(run.name!)) : undefined;
+        if (old) name = old[1];
       } else {
         grade = t.section === 'jump' ? 'JG2' : 'G2';
         notYetG1 = true;
@@ -148,6 +159,7 @@ export function programFor(template: ProgramFile, year: number, history: G1Runni
       distance,
       surface,
       grade,
+      name,
       g1Code: code,
       notYetG1,
       classLabel: classLabel(t.class, date),

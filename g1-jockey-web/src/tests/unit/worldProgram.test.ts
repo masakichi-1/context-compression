@@ -142,11 +142,13 @@ describe('the 2026 programme as the template of every year (Phase 10-C)', () => 
   it('runs a GI on its real date and course of that year, and as a GII before it was a GI', () => {
     const history: G1Running[] = [
       { code: 'arima', year: 2000, date: '2000-12-24', venue: 'nakayama', surface: 'turf', distance: 2500 },
-      { code: 'jcd', year: 2000, date: '2000-11-25', venue: 'tokyo', surface: 'dirt', distance: 2100 },
+      { code: 'jcd', year: 2000, date: '2000-11-25', venue: 'tokyo', surface: 'dirt', distance: 2100, name: 'ジャパンカップダート' },
     ];
     const p = programFor(TEMPLATE, 2000, history);
     expect(p.find((r) => r.g1Code === 'arima')).toMatchObject({ date: '2000-12-24', grade: 'G1', notYetG1: false });
-    expect(p.find((r) => r.g1Code === 'jcd')).toMatchObject({ venue: 'tokyo', distance: 2100, surface: 'dirt' });
+    expect(p.find((r) => r.g1Code === 'jcd')).toMatchObject({ venue: 'tokyo', distance: 2100, surface: 'dirt', name: 'ジャパンカップダート' });
+    // the GI keeps its code under the old name
+    expect(p.find((r) => r.g1Code === 'arima')?.name).toBe('有馬記念');
     expect(p.find((r) => r.g1Code === 'osaka')).toMatchObject({ grade: 'G2', notYetG1: true });
   });
 });

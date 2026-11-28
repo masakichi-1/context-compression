@@ -28,7 +28,11 @@ describe('GI history (Phase 10-C)', () => {
     const one = history.horses.find((h) => h.g1.length === 1 && h.g1[0]!.code === 'takamatsu')!;
     expect(historicalRating(deep)).toBeGreaterThan(historicalRating(one));
     expect(historicalRating(one)).toBeGreaterThanOrEqual(82);
-    expect(historicalRating(deep)).toBeLessThanOrEqual(96);
+    expect(historicalRating(deep)).toBeLessThanOrEqual(97);
+    // the greatest are told apart: no shared ceiling at the top
+    const top = history.horses.map(historicalRating).sort((a, b) => b - a).slice(0, 20);
+    expect(new Set(top).size).toBeGreaterThanOrEqual(15);
+    expect(historicalRating(real('キタサンブラック'))).toBeGreaterThan(historicalRating(real('ドゥラメンテ')));
     const t = { id: 't', center: 'ritto' as const };
     const d = historicalHorse(deep, t);
     expect(d.turf).toBeGreaterThan(d.dirt);

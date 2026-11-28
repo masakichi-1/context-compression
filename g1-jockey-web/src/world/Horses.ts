@@ -110,6 +110,8 @@ function pickCoat(rng: RandomGenerator): string {
 }
 
 const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
+/** Mean best distance of the crops (the 2026 flat races average 1,641 m). */
+const DIST_MEAN = 1650;
 
 /**
  * Form as a share of the peak at a fractional age (years since 1 January of the year of birth).
@@ -198,7 +200,9 @@ export function createCrop(rng: RandomGenerator, o: CropOptions): WorldHorse[] {
     const mean = 47 + (sire ? 0.3 * (sire.rating - o.sireMean) : 0) + (dam ? 0.2 * (dam.rating - o.damMean) : 0);
     const rating = Math.round(clamp(rng.gaussian(mean, 10.5), 10, 99) * 10) / 10;
     const turfBias = (sire ? (sire.turf - sire.dirt) / 2 : 0) * 0.5 + rng.gaussian(0, 18);
-    const best = clamp(Math.round(((sire ? (sire.bestDistance + (dam?.bestDistance ?? 1800)) / 2 : 1800) * 0.5 + rng.gaussian(1800, 380) * 0.5) / 100) * 100, 1000, 3400);
+    // best distances spread like the programme's races (flat: mean about 1,640 m; dirt horses a little shorter)
+    const parents = sire ? (sire.bestDistance + (dam?.bestDistance ?? DIST_MEAN)) / 2 : DIST_MEAN;
+    const best = clamp(Math.round((parents * 0.5 + rng.gaussian(DIST_MEAN, 330) * 0.5 + turfBias * 4) / 100) * 100, 1000, 3400);
     const style: RunningStyle = best <= 1400 ? rng.pick(['front', 'front', 'stalker', 'stalker', 'midpack'] as const) : rng.pick(['front', 'stalker', 'stalker', 'midpack', 'midpack', 'closer'] as const);
     const sex: WorldSex = rng.chance(0.5) ? 'colt' : 'filly';
     const tr = pickTrainer(rating);
@@ -249,7 +253,7 @@ export function foundationParents(rng: RandomGenerator, n: number, kind: 'sire' 
       rating: Math.round(clamp(kind === 'sire' ? rng.gaussian(80, 5) : rng.gaussian(58, 9), 30, 95)),
       turf: Math.round(clamp(65 + t)),
       dirt: Math.round(clamp(65 - t)),
-      bestDistance: clamp(Math.round(rng.gaussian(1800, 350) / 100) * 100, 1000, 3200),
+      bestDistance: clamp(Math.round(rng.gaussian(DIST_MEAN, 330) / 100) * 100, 1000, 3200),
     };
   });
 }

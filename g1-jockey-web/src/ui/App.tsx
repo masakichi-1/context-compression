@@ -7,6 +7,7 @@ import { ResultScreen } from './ResultScreen/ResultScreen';
 import { PhysicsLab } from './DevTools/PhysicsLab';
 import { CareerScreen } from './CareerScreen/CareerScreen';
 import { CareerStart } from './CareerScreen/CareerStart';
+import { WorldScreen } from './WorldScreen/WorldScreen';
 import css from './screens.module.css';
 
 // Three.js is only downloaded for the 3D screens.
@@ -53,5 +54,7 @@ export function App() {
       return <CareerStart repo={repo} />;
     case 'career':
       return <CareerScreen />;
+    case 'world':
+      return <WorldScreen />;
   }
 }
