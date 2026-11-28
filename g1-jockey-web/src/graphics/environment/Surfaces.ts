@@ -1,3 +1,4 @@
+import type { Going } from '../../core/Types';
 import { BufferAttribute, BufferGeometry, Color, MeshStandardMaterial, Vector2, type Texture } from 'three';
 import type { RaceCourse } from '../../racing/RaceCourse';
 import type { EnvTextures } from './EnvAssets';
@@ -35,6 +36,7 @@ export function surfaceMaterial(kind: SurfaceKind, env: EnvTextures | null, deta
     uLight: { value: p.light },
     uWorn: { value: p.worn },
     uTile: { value: p.tile },
+    uWet: { value: 0 },
   };
   mat.userData.uniforms = u;
   mat.defines = { ...(detail ? { USE_DETAIL: '' } : {}), ...(detailLevel === 2 ? { FULL_DETAIL: '' } : {}), [`SURFACE_${kind.toUpperCase()}`]: '' };
@@ -45,14 +47,18 @@ export function surfaceMaterial(kind: SurfaceKind, env: EnvTextures | null, deta
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTrack = track;\nvWorld = (modelMatrix * vec4(position, 1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${SURFACE_GLSL}`)
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = surfaceColor(vWorld, vTrack);');
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = surfaceColor(vWorld, vTrack) * (1.0 - uWet * WET_DARKEN);')
+      // wet ground: darker and glossier (dirt with a sheen of water, turf a little)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - uWet * WET_GLOSS;');
   };
-  mat.customProgramCacheKey = () => `surface-v2-${kind}-${detail ? 1 : 0}-${detailLevel}`;
+  mat.defines.WET_DARKEN = kind === 'dirt' ? '0.42' : kind === 'turf' ? '0.24' : '0.18';
+  mat.defines.WET_GLOSS = kind === 'dirt' ? '0.62' : kind === 'turf' ? '0.35' : '0.2';
+  mat.customProgramCacheKey = () => `surface-v3-${kind}-${detail ? 1 : 0}-${detailLevel}`;
   return mat;
 }
 
 const SURFACE_GLSL = /* glsl */ `
-uniform sampler2D uDetail; uniform vec3 uDark; uniform vec3 uLight; uniform vec3 uWorn; uniform float uTile;
+uniform sampler2D uDetail; uniform vec3 uDark; uniform vec3 uLight; uniform vec3 uWorn; uniform float uTile; uniform float uWet;
 varying vec2 vTrack; varying vec3 vWorld;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -178,6 +184,15 @@ export function pathStrip(rc: RaceCourse, p0: number, p1: number, lane0: number,
     geo.computeVertexNormals();
   }
   return geo;
+}
+
+/** How wet the ground looks for a going (良 dry … 不良 soaked). */
+export const GOING_WETNESS: Record<Going, number> = { firm: 0, good: 0.35, yielding: 0.65, soft: 0.95 };
+
+/** Set the wetness (0..1) of a surface material made by surfaceMaterial. */
+export function setWetness(mat: MeshStandardMaterial, wet: number): void {
+  const u = mat.userData.uniforms as { uWet?: { value: number } } | undefined;
+  if (u?.uWet) u.uWet.value = wet;
 }
 
 export const SURFACE_TILE: Record<SurfaceKind, number> = { turf: PALETTE.turf.tile, dirt: PALETTE.dirt.tile, ground: PALETTE.ground.tile };

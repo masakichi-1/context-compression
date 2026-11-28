@@ -16,6 +16,8 @@ import { instantiateJockey, type JockeyInstance } from './JockeyModel';
 import { LightingManager } from './LightingManager';
 import { SceneManager } from './SceneManager';
 import type { VenueContext } from './environment/Facilities';
+import { Rain } from './environment/Rain';
+import { weatherForGoing, type Weather } from '../core/Types';
 import { silksOf } from '../jockey/Silks';
 import type { EnvTextures } from './environment/EnvAssets';
 import { frameAt, standSpan } from './environment/Venue';
@@ -69,6 +71,9 @@ export class RaceScene {
   private readonly finish: CameraContext['finish'];
   private readonly courseCentre: Vec3;
   lastSnapshots: HorseSnapshot[] = [];
+  /** 天候 (Phase 9-6). */
+  readonly weather: Weather;
+  private readonly rain: Rain | null = null;
 
   constructor(
     readonly race: RaceManager,
@@ -87,6 +92,9 @@ export class RaceScene {
   ) {
     this.world = new SceneManager(race.course, gfx, env, venue);
     this.lighting = new LightingManager(this.world.scene, gfx, env);
+    this.weather = race.setup.weather ?? weatherForGoing(race.course.going);
+    this.lighting.setWeather(this.weather);
+    if (this.weather === 'rain') this.rain = new Rain(this.world.scene, gfx.quality === 'low' ? 1500 : 4000);
     const n = race.runners.length;
     const clips = (horseModel?.userData.clips ?? []) as AnimationClip[];
     const production = horseModel !== null && clips.length > 0;
@@ -260,6 +268,7 @@ export class RaceScene {
       },
       dt,
     );
+    this.rain?.update(this.cameras.camera.position, dt);
     this.lighting.follow(focusSnap.x, focusSnap.y, focusSnap.z);
     this.instancer.sync(this.rigs);
   }
@@ -330,6 +339,7 @@ export class RaceScene {
   private headFocus = -1;
 
   dispose(): void {
+    this.rain?.dispose();
     for (const h of this.horses) h.jockey?.material.dispose();
     this.instancer.dispose();
     this.world.dispose();

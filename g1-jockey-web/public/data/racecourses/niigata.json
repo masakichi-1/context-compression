@@ -100,7 +100,8 @@
     "2000": "outerHome",
     "2200": "outerHome",
     "2400": "outerHome"
-   }
+   },
+   "grass": "noshiba"
   },
   {
    "key": "turf-outer",
@@ -163,7 +164,8 @@
    "startPockets": {
     "1800": "back",
     "2000": "back"
-   }
+   },
+   "grass": "noshiba"
   },
   {
    "key": "turf-straight",
@@ -180,7 +182,8 @@
     "along": "turf-outer",
     "length": 1000,
     "postGoal": 120
-   }
+   },
+   "grass": "noshiba"
   },
   {
    "key": "dirt",
@@ -284,5 +287,9 @@
    "at": -200,
    "inward": 50
   }
+ },
+ "surfaces": {
+  "turf": "野芝 (季節によりオーバーシードの洋芝を併用)。",
+  "dirt": "砂 (JRA のダートは砂を主とする)。"
  }
 }

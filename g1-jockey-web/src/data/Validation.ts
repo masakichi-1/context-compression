@@ -89,6 +89,7 @@ export const courseSchema = z
     homeStraightLength: z.number().positive(),
     open: z.boolean().optional(),
     origin: z.object({ x: z.number(), y: z.number(), heading: z.number() }).optional(),
+    grass: z.enum(['noshiba', 'yoshiba']).optional(),
     widthRange: z.tuple([z.number().positive(), z.number().positive()]).optional(),
     chutes: z
       .array(

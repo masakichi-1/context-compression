@@ -6,7 +6,7 @@ import { DEFAULT_RIDING_CONFIG, type RidingConfig } from '../config/RidingConfig
 import { PlayerController, type RiderFeedback } from '../controller/PlayerController';
 import { GameEngine, type SimulationSystem } from '../core/GameEngine';
 import { RandomGenerator } from '../core/RandomGenerator';
-import { NEUTRAL_RIDER_INPUT, type Going, type HorseRaceState, type RaceContext, type RiderInput } from '../core/Types';
+import { NEUTRAL_RIDER_INPUT, type Going, type HorseRaceState, type RaceContext, type RiderInput, type Weather } from '../core/Types';
 import { NORMAL_RACE_DAY, type HorseData, type HorseRaceDay } from '../horse/HorseEntity';
 import type { JockeyData } from '../jockey/JockeyEntity';
 import { ContactModel } from '../physics/ContactModel';
@@ -52,6 +52,8 @@ export interface RaceSetup {
   course: CourseData;
   distance: number;
   going: Going;
+  /** 天候 (Phase 9-6, visual): default from the going. */
+  weather?: Weather;
   entries: RaceEntry[];
   seed: number | string;
   physics?: PhysicsConfig;

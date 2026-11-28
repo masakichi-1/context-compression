@@ -1,3 +1,4 @@
+import type { Grass } from '../core/Types';
 import type { CourseData } from './RaceCourse';
 import { courseVariant, offsetSegments } from './CourseVariants';
 import { solveLayout } from './LayoutSolver';
@@ -44,6 +45,8 @@ export interface CourseSpec {
   key: string;
   name: string;
   surface: 'turf' | 'dirt';
+  /** Turf: the grass (洋芝 at 札幌・函館; default 野芝). */
+  grass?: Grass;
   /** Dotted paths into the venue's official data: per course variant (A–D) an object with lap/width (and straight). */
   official: { variants: Record<string, string>; straight?: string; elevation?: string; starts: string };
   /** Key of the elevation profile (profiles.json). */
@@ -555,6 +558,7 @@ export function buildVenue(
       finishLine: base.finish,
       homeStraightLength: base.finish,
       origin: base.origin,
+      ...(spec.grass ? { grass: spec.grass } : {}),
       ...(base.open ? { open: true } : {}),
       ...(chutes.length ? { chutes } : {}),
       starts,

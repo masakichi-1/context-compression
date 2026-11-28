@@ -49,7 +49,7 @@ export class HorsePhysics {
     this.stamina = new StaminaModel(this.profile, cfg);
     this.fatigue = new FatigueModel(this.profile, cfg);
     this.turning = new TurningModel(this.profile, cfg);
-    this.terrain = terrainFor(course.surface, course.going, this.profile);
+    this.terrain = terrainFor(course.surface, course.going, this.profile, course.data.grass);
   }
 
   createInitialState(lane: number, progress = 0): HorseRaceState {

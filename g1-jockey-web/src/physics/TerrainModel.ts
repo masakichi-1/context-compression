@@ -1,5 +1,5 @@
 import type { PhysicsConfig } from '../config/PhysicsConfig';
-import type { Going, Surface } from '../core/Types';
+import type { Going, Grass, Surface } from '../core/Types';
 import type { HorseProfile } from './HorseProfile';
 
 export interface TerrainFactors {
@@ -24,11 +24,13 @@ const GOING_TABLE: Record<Surface, Record<Going, TerrainFactors>> = {
     yielding: { speed: 0.975, cost: 1.07, accel: 0.93, grip: 0.93 },
     soft: { speed: 0.96, cost: 1.11, accel: 0.88, grip: 0.88 },
   },
+  // JRA dirt is sand: water binds it and it gets a little faster (and less tiring) as it gets
+  // wetter, unlike turf (Phase 9-6)
   dirt: {
     firm: { speed: 0.955, cost: 1.05, accel: 0.95, grip: 0.95 },
-    good: { speed: 0.96, cost: 1.04, accel: 0.96, grip: 0.95 },
+    good: { speed: 0.958, cost: 1.045, accel: 0.955, grip: 0.95 },
     yielding: { speed: 0.962, cost: 1.04, accel: 0.96, grip: 0.94 },
-    soft: { speed: 0.96, cost: 1.05, accel: 0.95, grip: 0.92 },
+    soft: { speed: 0.965, cost: 1.04, accel: 0.955, grip: 0.92 },
   },
 };
 
@@ -36,8 +38,27 @@ export function baseTerrain(surface: Surface, going: Going): TerrainFactors {
   return { ...GOING_TABLE[surface][going] };
 }
 
+/**
+ * 洋芝 (札幌・函館): denser, deeper cool-season grass than 野芝: a little slower and more tiring,
+ * so power and stamina count for more (estimated factors, Phase 9-6).
+ */
+export const YOSHIBA = { speed: 0.99, cost: 1.03, accel: 0.98 };
+
 /** Terrain factors adjusted for this horse's surface / heavy-going aptitude and power. */
-export function terrainFor(surface: Surface, going: Going, p: HorseProfile): TerrainFactors {
+export function terrainFor(surface: Surface, going: Going, p: HorseProfile, grass: Grass = 'noshiba'): TerrainFactors {
+  const t = terrainForGrass(surface, going, p);
+  if (surface !== 'turf' || grass !== 'yoshiba') return t;
+  // a powerful horse loses less of its speed in the deeper grass
+  const powerScale = 1.3 - 0.6 * p.powerN;
+  return {
+    speed: t.speed * (1 - (1 - YOSHIBA.speed) * powerScale),
+    cost: t.cost * YOSHIBA.cost,
+    accel: t.accel * (1 - (1 - YOSHIBA.accel) * powerScale),
+    grip: t.grip,
+  };
+}
+
+function terrainForGrass(surface: Surface, going: Going, p: HorseProfile): TerrainFactors {
   const base = baseTerrain(surface, going);
   const surfaceN = surface === 'turf' ? p.turfN : p.dirtN;
   // Surface aptitude: up to -3% top speed and +6% cost for a horse with no aptitude.

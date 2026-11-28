@@ -1,4 +1,4 @@
-import type { Going, Surface, Vector3 } from '../core/Types';
+import type { Going, Grass, Surface, Vector3 } from '../core/Types';
 import { TrackGeometry, mod, type TrackDirection, type TrackSegment } from './TrackGeometry';
 
 /** Course data as stored in public/data/courses/*.json (spec §10). */
@@ -37,6 +37,8 @@ export interface CourseData {
    * of one venue share a plane: a B–D course starts `offset` metres outside the A course.
    */
   origin?: { x: number; y: number; heading: number };
+  /** Turf courses: the grass (Phase 9-6; default 野芝). */
+  grass?: Grass;
 }
 
 export interface CourseSample {

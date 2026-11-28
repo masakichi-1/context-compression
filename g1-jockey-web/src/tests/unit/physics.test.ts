@@ -322,3 +322,27 @@ describe('HorsePhysics', () => {
     expect(vh).toBeLessThan(s.speed * 1.05);
   });
 });
+
+describe('surfaces and going (Phase 9-6)', () => {
+  it('洋芝 (札幌・函館) is slower and more tiring than 野芝; power loses less on it', () => {
+    const p = { turfN: 1, dirtN: 1, heavyGoingN: 0.5, powerN: 0.5 } as unknown as Parameters<typeof terrainFor>[2];
+    const strong = { ...p, powerN: 1 } as typeof p;
+    const no = terrainFor('turf', 'firm', p, 'noshiba');
+    const yo = terrainFor('turf', 'firm', p, 'yoshiba');
+    expect(yo.speed).toBeLessThan(no.speed);
+    expect(yo.cost).toBeGreaterThan(no.cost);
+    expect(terrainFor('turf', 'firm', strong, 'yoshiba').speed / terrainFor('turf', 'firm', strong, 'noshiba').speed).toBeGreaterThan(yo.speed / no.speed);
+    // grass does not touch dirt
+    expect(terrainFor('dirt', 'firm', p, 'yoshiba')).toEqual(terrainFor('dirt', 'firm', p, 'noshiba'));
+  });
+
+  it('JRA sand dirt gets a little faster as it gets wetter; turf gets slower', () => {
+    const d = (['firm', 'good', 'yielding', 'soft'] as const).map((g) => baseTerrain('dirt', g).speed);
+    const t = (['firm', 'good', 'yielding', 'soft'] as const).map((g) => baseTerrain('turf', g).speed);
+    for (let i = 1; i < 4; i++) {
+      expect(d[i]!).toBeGreaterThanOrEqual(d[i - 1]!);
+      expect(t[i]!).toBeLessThan(t[i - 1]!);
+    }
+    expect(baseTerrain('dirt', 'soft').speed).toBeLessThan(baseTerrain('turf', 'soft').speed + 0.01);
+  });
+});

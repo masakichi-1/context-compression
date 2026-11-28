@@ -1,8 +1,8 @@
-import { BufferAttribute, Group, Mesh, PlaneGeometry, Scene } from 'three';
+import { BufferAttribute, Group, Mesh, PlaneGeometry, Scene, type MeshStandardMaterial } from 'three';
 import type { GraphicsConfig } from '../config/GraphicsConfig';
 import type { RaceCourse } from '../racing/RaceCourse';
 import type { EnvTextures } from './environment/EnvAssets';
-import { SURFACE_TILE, courseStrip, pathStrip, surfaceMaterial } from './environment/Surfaces';
+import { GOING_WETNESS, SURFACE_TILE, courseStrip, pathStrip, setWetness, surfaceMaterial } from './environment/Surfaces';
 import { pondShapes, type VenueContext } from './environment/Facilities';
 import { buildVenue, courseBounds, disposeTree, groundHeight, innerCourse } from './environment/Venue';
 
@@ -30,6 +30,7 @@ export class SceneManager {
     this.scene.add(this.course);
     this.buildTrack();
     this.buildGround();
+    this.applyWetness();
     for (const o of buildVenue(raceCourse, { crowd: cfg.crowd, trees: cfg.trees, step: Math.max(2, cfg.courseStep / 1.5), venue })) this.course.add(o);
   }
 
@@ -91,6 +92,15 @@ export class SceneManager {
     ground.receiveShadow = true;
     ground.name = 'ground';
     this.course.add(ground);
+  }
+
+  /** Wet-looking ground for the going (Phase 9-6): every surface material of the scene. */
+  private applyWetness(): void {
+    const wet = GOING_WETNESS[this.raceCourse.going];
+    this.course.traverse((o) => {
+      const m = (o as Mesh).material as MeshStandardMaterial | undefined;
+      if (m && m.name?.startsWith('surface-')) setWetness(m, wet);
+    });
   }
 
   dispose(): void {

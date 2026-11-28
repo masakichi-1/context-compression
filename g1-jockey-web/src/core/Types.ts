@@ -22,6 +22,19 @@ export type Surface = 'turf' | 'dirt';
 /** 馬場状態: 良 / 稍重 / 重 / 不良 */
 export type Going = 'firm' | 'good' | 'yielding' | 'soft';
 
+/** 天候 (Phase 9-6): drives the lighting, fog and rain; not the physics (the going does that). */
+export type Weather = 'sunny' | 'cloudy' | 'rain';
+
+export const WEATHER_LABEL_JA: Record<Weather, string> = { sunny: '晴', cloudy: '曇', rain: '雨' };
+
+/** The weather that usually goes with a going (when a race does not say). */
+export function weatherForGoing(going: Going): Weather {
+  return going === 'firm' ? 'sunny' : going === 'good' ? 'cloudy' : 'rain';
+}
+
+/** 芝の種類 (Phase 9-6): 野芝 (Zoysia, most JRA venues) or 洋芝 (cool-season grasses: 札幌・函館). */
+export type Grass = 'noshiba' | 'yoshiba';
+
 export const GOING_LABEL_JA: Record<Going, string> = {
   firm: '良',
   good: '稍重',

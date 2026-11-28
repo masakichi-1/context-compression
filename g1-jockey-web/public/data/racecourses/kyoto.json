@@ -95,7 +95,8 @@
    "startPockets": {
     "1400": "back",
     "1600": "back"
-   }
+   },
+   "grass": "noshiba"
   },
   {
    "key": "turf-outer",
@@ -167,7 +168,8 @@
     "1600": "back",
     "1800": "back",
     "2400": "p4c"
-   }
+   },
+   "grass": "noshiba"
   },
   {
    "key": "dirt",
@@ -269,5 +271,9 @@
     "width": 110
    }
   ]
+ },
+ "surfaces": {
+  "turf": "野芝 (季節によりオーバーシードの洋芝を併用)。",
+  "dirt": "砂 (JRA のダートは砂を主とする)。"
  }
 }

@@ -10,6 +10,7 @@ import { loadRaceModels } from '../../graphics/models/modelLibrary';
 import { RaceManager, type RaceEntry } from '../../racing/RaceManager';
 import { SnapshotBuffer } from '../../simulation/RaceSnapshot';
 import { JraVenues } from '../../data/JraVenues';
+import type { Going, Weather } from '../../core/Types';
 import { venueContext, type FacilitySpec } from '../../graphics/environment/Facilities';
 
 /**
@@ -21,6 +22,7 @@ import { venueContext, type FacilitySpec } from '../../graphics/environment/Faci
  *      &eye=f,u,l&look=f,u,l   (free camera: metres forward / up / left of the focus horse;
  *      with &base=finish: forward / up / outward from the finish line on the inner rail)
  *      &course=<course id>&distance=<m>   (&venue=<JRA venue id>: a course of that venue, Phase 9)
+ *      &going=firm|good|yielding|soft &weather=sunny|cloudy|rain (Phase 9-6)
  */
 export function SceneShot({ repo }: { repo: DataRepository }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -55,7 +57,7 @@ export function SceneShot({ repo }: { repo: DataRepository }) {
       const ai = repo.jockeys().filter((j) => j.id.startsWith('sample-ai-'));
       const entries: RaceEntry[] = field.map((horse, i) => ({ horse, jockey: ai[i % ai.length]! }));
       const courseId = p.get('course') ?? repo.courses()[0]!.id;
-      const race = new RaceManager({ course: jra?.course ?? repo.course(courseId), distance: Number(p.get('distance') ?? 2000), going: 'good', seed: 'shot', entries });
+      const race = new RaceManager({ course: jra?.course ?? repo.course(courseId), distance: Number(p.get('distance') ?? 2000), going: (p.get('going') ?? 'good') as Going, ...(p.get('weather') ? { weather: p.get('weather') as Weather } : {}), seed: 'shot', entries });
       const snaps = new SnapshotBuffer(race.states, (i) => race.riderVisual(i).phase);
       const engine = new GameEngine();
       engine.addSystem(race);
