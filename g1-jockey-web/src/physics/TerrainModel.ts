@@ -40,9 +40,10 @@ export function baseTerrain(surface: Surface, going: Going): TerrainFactors {
 
 /**
  * 洋芝 (札幌・函館): denser, deeper cool-season grass than 野芝: a little slower and more tiring,
- * so power and stamina count for more (estimated factors, Phase 9-6).
+ * so power and stamina count for more. Estimated factors, set (Phase 9-7) so that a 1200 m at
+ * 函館 runs about 0.5–1 s slower than at 福島・小倉, as typical JRA times do.
  */
-export const YOSHIBA = { speed: 0.99, cost: 1.03, accel: 0.98 };
+export const YOSHIBA = { speed: 0.995, cost: 1.008, accel: 0.985 };
 
 /** Terrain factors adjusted for this horse's surface / heavy-going aptitude and power. */
 export function terrainFor(surface: Surface, going: Going, p: HorseProfile, grass: Grass = 'noshiba'): TerrainFactors {

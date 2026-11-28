@@ -343,6 +343,6 @@ describe('surfaces and going (Phase 9-6)', () => {
       expect(d[i]!).toBeGreaterThanOrEqual(d[i - 1]!);
       expect(t[i]!).toBeLessThan(t[i - 1]!);
     }
-    expect(baseTerrain('dirt', 'soft').speed).toBeLessThan(baseTerrain('turf', 'soft').speed + 0.01);
+    expect(baseTerrain('dirt', 'soft').speed).toBeLessThan(baseTerrain('turf', 'soft').speed + 0.01); // still not faster than wet turf
   });
 });

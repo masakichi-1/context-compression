@@ -173,9 +173,11 @@ export const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
   fatigueFrequencyLoss: 0.05,
   fatigueBalanceLoss: 0.3,
 
-  slopeSpeedLoss: 2.2,
+  // Phase 9-7: set against the official JRA profiles: 中山's 5.3 m (final hill 2.2 m) costs a
+  // 2000 m winner about 2 s and the last 600 m about 1 s, as typical 中山/東京 times differ
+  slopeSpeedLoss: 1.6,
   slopeAccelFactor: 0.7,
-  slopeUphillCost: 8,
+  slopeUphillCost: 5,
   slopeDownhillSaving: 4,
   powerSlopeRelief: 0.4,
 
