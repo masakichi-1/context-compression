@@ -1,3 +1,4 @@
+import { raceDayMotivation } from '../horse/HorseCharacter';
 import { JockeyAI, type AIView } from '../ai/JockeyAI';
 import { evenPaceSpeed } from '../ai/TacticalPlanner';
 import { DEFAULT_PHYSICS_CONFIG, type PhysicsConfig } from '../config/PhysicsConfig';
@@ -140,7 +141,12 @@ export class RaceManager implements SimulationSystem {
     this.runners = setup.entries.map((entry, index) => {
       if (ids.has(entry.horse.id)) throw new Error(`RaceManager: duplicate horse ${entry.horse.id}`);
       ids.add(entry.horse.id);
-      const physics = new HorsePhysics(entry.horse, entry.day ?? NORMAL_RACE_DAY, this.course, phys);
+      // the willingness of a horse with a character is drawn per race (unless the entry fixes it)
+      let day = entry.day ?? NORMAL_RACE_DAY;
+      if (entry.horse.character && day.motivation === NORMAL_RACE_DAY.motivation) {
+        day = { ...day, motivation: raceDayMotivation(entry.horse.character, new RandomGenerator(`motivation:${setup.seed}:${entry.horse.id}`)) };
+      }
+      const physics = new HorsePhysics(entry.horse, day, this.course, phys);
       const ctrl = new PlayerController(entry.horse, entry.jockey, physics, rng.fork(`ctrl-${index}`), setup.riding ?? DEFAULT_RIDING_CONFIG);
       const lane = Math.min(this.maxLane, this.cfg.firstGateLane + index * this.cfg.gateSpacing);
       const state = physics.createInitialState(lane);

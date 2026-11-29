@@ -1,0 +1,36 @@
+# Phase 10-E: 騎乗システム統合改修 (riding integration)
+
+Status as of this commit. "Done" means implemented, tested, and run; "Not done" means absent from the code.
+Estimates are marked (est.).
+
+## Phase A: inventory of the integration spec against the code
+
+| Spec item | State | Where |
+|---|---|---|
+| スタミナ (stamina) | existing | `physics/StaminaModel.ts` (critical-speed model, never regenerates), `physics/FatigueModel.ts` |
+| 手応え | existing | `horse/HandFeel.ts` (HandFeelSensor, noisy by rider perception) |
+| 折り合い / 掛かり | existing | `horse/HorseTemperament.ts` (HorseMind: kakari, focus/ソラ) |
+| ハミ / 手綱 | existing | `controller/ReinsController.ts` (gentle vs harsh pull, jerkiness) |
+| 追い (push, stroke rhythm) | existing | `controller/RhythmController.ts`, `PlayerController` |
+| ムチ | existing | `controller/WhipController.ts` (response, habituation, resentment) |
+| 根性 / duel | existing | `PlayerController` willingness (duelGuts) |
+| NPC AI (perception → tactics → path → decision) | existing | `ai/*` |
+| 馬の能力を数値一つ | **new, done** | `HorseData.rating`, `abilitiesFromRating` |
+| 3 riding states only, no steering / manual whip / stroke | **new, done** | `InputMapper RIDING_KEYMAP`, `assistPlayer` (JockeyAI supplies rein, strokes, posture, auto whip) |
+| Cameras: only 騎手目線 / 騎手の後ろ while riding | **new, done** | `RIDING_CAMERAS` |
+| Phone portrait + landscape, buttons + tilt (landscape) | **new, done**, tilt not tried on a real phone | `TiltInput.ts`, `Controls.tsx` |
+| One circular dial (手応え = 折り合い, stamina as ring) | **new, done** | `ui/HUD/Hud.tsx` |
+| Starting gate, horses start in stalls | **new, done** | `graphics/environment/StartingGate.ts` |
+| 個性・性格 (8 characters), random generation, shapes 気性/操縦性/根性/quirks | **new, done** | `horse/HorseCharacter.ts`, `CareerWorld.generateHorse`, `world/Horses.toHorseData` |
+| やる気 (motivation) per race, by character, affects effort | **new, done** | `raceDayMotivation`, `RaceManager`, `PlayerController` (±6 % of effort at the extremes) |
+| NPC AI rides to the character (drive earlier / later, presses the pace) | **new, done** (only for horses that record a character) | `JockeyAI` |
+| Potential (潜在能力: hidden headroom unlocked by good rides) | Not done | existing `growth` types only |
+| 手前替え (lead-leg change) | Not done | no model, no animation |
+| Character inheritance from sire / dam | Not done | characters are drawn from the horse id |
+| Tactical traits beyond running style and characters (e.g. per-race plans) | Not done | `RunningStyle` + character shift only |
+| Player-facing settings screen for controls | Not done | tilt is a toggle on the pad |
+| Balance simulation across characters | Partly | unit test shows direction (keen vs lazy); no win-rate study across the field |
+
+## Notes
+- Horses with a character reshape their `temperament`, `handling`, `guts`, `idling`, `whipResponse` once, at generation, so a saved horse stays the same. Older records without a character get a deterministic draw from the id for display (`characterOf`) but are **not** reshaped and not ridden to a character by the AI, so existing replays and balance tests are unchanged.
+- Tilt: turn the phone clockwise = 追う, anticlockwise = 抑える (14° on, 8° off); the rest position is learnt. Landscape and touch devices only. iOS asks for the motion permission when the toggle is pressed. Not verified on a physical phone.

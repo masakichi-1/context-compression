@@ -131,7 +131,8 @@ export class PlayerController {
     const sulk = c.whipSulk * Math.max(0, this.whip.habituation - c.whipResentThreshold);
     const duel = ctx.duel ? c.duelGuts * (2 * this.gutsN - 1) : 0;
     this.willingness = Math.max(0.7, Math.min(1, tiredWill + c.whipWill * this.whip.boost + duel) - sulk);
-    const effort = clamp01((own + (request - own) * control) * this.willingness);
+    // やる気: a keen horse on the day gives the full effort, a flat one a little less
+    const effort = clamp01((own + (request - own) * control) * this.willingness * (0.94 + 0.12 * state.motivation));
 
     // --- steering: rein vs モタれ, whip swerve, jinking when out of control ---
     const hang = this.bias * (c.hangBase + c.hangFatigue * state.fatigue + c.hangPush * input.push) * c.hangScale;

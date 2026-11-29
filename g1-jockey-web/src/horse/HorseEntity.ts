@@ -1,3 +1,4 @@
+import type { CharacterId } from './HorseCharacter';
 import { ratingFromAbilities, type HorseAbilities, type HorseAptitudes, type Rating } from './HorseAttributes';
 
 export type Sex = 'colt' | 'filly' | 'gelding' | 'horse' | 'mare';
@@ -18,6 +19,8 @@ export interface HorseData {
   aptitudes: HorseAptitudes;
   /** Left/right drift tendency -1 (hangs towards the rail) .. +1 (hangs out). モタれ / ササる. */
   lateralBias: number;
+  /** 個性 (Phase 10-E): the horse's character; absent on older records, see characterOf. */
+  character?: CharacterId;
   /** Behavioural quirks (0..100). */
   quirks: HorseQuirks;
 }

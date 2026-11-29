@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CHARACTERS, characterOf } from '../../horse/HorseCharacter';
 import { DIFFICULTY_LABEL, type Difficulty } from '../../config/DifficultyConfig';
 import { GOING_LABEL_JA, WEATHER_LABEL_JA, type Going, type Weather } from '../../core/Types';
 import type { DataRepository } from '../../data/DataRepository';
@@ -264,7 +265,7 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
             <button key={h.id} className={css.horseCard} aria-pressed={settings.horseIndex === i} onClick={() => setSettings({ horseIndex: i })}>
               <strong>{i + 1}番 {h.name}</strong>
               <small>
-                {STYLE_JA[h.aptitudes.runningStyle]} ・ 能力 {horseRating(h)}
+                {STYLE_JA[h.aptitudes.runningStyle]} ・ 能力 {horseRating(h)} ・ {CHARACTERS[characterOf(h)].name}
               </small>
             </button>
           ))}

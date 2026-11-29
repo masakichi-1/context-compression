@@ -1,4 +1,5 @@
 import { RandomGenerator } from '../core/RandomGenerator';
+import { randomCharacter, shapeByCharacter, type CharacterId } from '../horse/HorseCharacter';
 import { abilitiesFromRating, type RunningStyle } from '../horse/HorseAttributes';
 import type { HorseData } from '../horse/HorseEntity';
 import type { GrowthType } from '../career/CareerTypes';
@@ -43,6 +44,8 @@ export interface WorldHorse {
   bestDistance: number;
   distanceRange: number;
   style: RunningStyle;
+  /** 個性: absent on a world horse made earlier, then drawn from its id (see toHorseData). */
+  character?: CharacterId;
   sireId: string | null;
   damId: string | null;
   historical: HistoricalInfo | null;
@@ -268,6 +271,8 @@ export function toHorseData(h: WorldHorse, date: string, atPeak = false): HorseD
   const abilities = abilitiesFromRating(rating, h.style, h.bestDistance, rng);
   const age = Number(date.slice(0, 4)) - h.birthYear;
   const sex = h.sex === 'filly' && age >= 5 ? 'mare' : h.sex === 'colt' && age >= 5 ? 'horse' : h.sex;
+  const character = h.character ?? randomCharacter(new RandomGenerator(`character:${h.id}`), h.style);
+  const shaped = shapeByCharacter(abilities, { idling: rng.int(5, 75), whipResponse: rng.int(30, 85) }, character);
   return {
     id: h.id,
     name: h.name,
@@ -275,8 +280,9 @@ export function toHorseData(h: WorldHorse, date: string, atPeak = false): HorseD
     age,
     coat: h.coat,
     dataStatus: 'content',
-    abilities,
+    abilities: shaped.abilities,
     rating: Math.round(rating),
+    character,
     aptitudes: {
       surface: { turf: h.turf, dirt: h.dirt },
       heavyGoing: rng.int(25, 85),
@@ -284,6 +290,6 @@ export function toHorseData(h: WorldHorse, date: string, atPeak = false): HorseD
       runningStyle: h.style,
     },
     lateralBias: Math.round(rng.gaussian(0, 0.18) * 100) / 100,
-    quirks: { idling: rng.int(5, 75), whipResponse: rng.int(30, 85) },
+    quirks: shaped.quirks,
   };
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { silksSchema } from '../jockey/Silks';
 import { RandomGenerator } from '../core/RandomGenerator';
+import { CHARACTER_IDS, type CharacterId } from '../horse/HorseCharacter';
 import { abilitiesFromRating, type RunningStyle } from '../horse/HorseAttributes';
 import type { HorseData } from '../horse/HorseEntity';
 import type { JockeyData } from '../jockey/JockeyEntity';
@@ -39,6 +40,7 @@ export const horseSchema = z.object({
     runningStyle: z.enum(['front', 'stalker', 'midpack', 'closer']),
   }),
   lateralBias: z.number().min(-1).max(1),
+  character: z.enum(CHARACTER_IDS as [CharacterId, ...CharacterId[]]).optional(),
   quirks: z.object({ idling: ability, whipResponse: ability }),
 }) satisfies z.ZodType<HorseData>;
 
