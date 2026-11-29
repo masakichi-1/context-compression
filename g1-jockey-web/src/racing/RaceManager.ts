@@ -49,6 +49,12 @@ export interface RaceEntry {
 }
 
 export interface RaceSetup {
+  /**
+   * The external rider only chooses how hard to ride (抑える / 馬なり / 追う): the horse is steered, the strokes are
+   * timed and the whip is used by the jockey (as an AI jockey would), from the jockey's skills. Off by default:
+   * scripted riders and tests keep full control.
+   */
+  assistPlayer?: boolean;
   course: CourseData;
   distance: number;
   going: Going;
@@ -68,6 +74,10 @@ interface Runner {
   ctrl: PlayerController;
   state: HorseRaceState;
   ai: JockeyAI | null;
+  /** For an external rider with `assistPlayer`: the jockey's own route-finding, stroke timing and whip (the rider only chooses 追う / 馬なり / 抑える). */
+  assist: JockeyAI | null;
+  lastAutoWhip: number;
+  autoWhipSide: 'left' | 'right';
   finished: boolean;
   blockedTicks: number;
   laneSum: number;
@@ -144,6 +154,9 @@ export class RaceManager implements SimulationSystem {
         ai: entry.rider
           ? null
           : new JockeyAI(entry.horse, entry.jockey, rng.fork(`ai-${index}`), evenPaceSpeed(physics.stamina, physics.profile, setup.distance)),
+        assist: entry.rider && setup.assistPlayer ? new JockeyAI(entry.horse, entry.jockey, rng.fork(`assist-${index}`), evenPaceSpeed(physics.stamina, physics.profile, setup.distance)) : null,
+        lastAutoWhip: -Infinity,
+        autoWhipSide: 'right' as const,
         finished: false,
         blockedTicks: 0,
         laneSum: 0,
@@ -218,7 +231,8 @@ export class RaceManager implements SimulationSystem {
     if (this.holdAtGate) return;
     const active = this.active();
     for (const r of this.runners) {
-      if (!r.ai || r.finished) continue;
+      const planner = r.ai ?? r.assist;
+      if (!planner || r.finished) continue;
       const remaining = this.setup.distance - r.state.courseProgress;
       const view: AIView = {
         index: r.index,
@@ -236,7 +250,7 @@ export class RaceManager implements SimulationSystem {
         bodyWidth: this.cfg.bodyWidth,
         fb: r.ctrl.feedback(r.state),
       };
-      r.ai.plan(view);
+      planner.plan(view);
     }
   }
 
@@ -251,9 +265,18 @@ export class RaceManager implements SimulationSystem {
       }
       const fb = r.ctrl.feedback(r.state);
       const p = this.pack[r.index]!;
-      const input = r.ai
+      let input = r.ai
         ? r.ai.input(dt, r.state, fb)
         : r.entry.rider!({ index: r.index, state: r.state, fb, rank: this.ranks[r.index]!, fieldSize: this.runners.length, remaining, pack: p }, dt);
+      if (r.assist) {
+        // the rider chose how hard to ride; the jockey steers, times the strokes and uses the whip in the finish
+        input = { ...input, rein: r.assist.steer(r.state, fb), pushStroke: input.push > 0.3 && r.assist.strokeOnBeat(fb), posture: input.push > 0.5 ? 1 : 0, whip: null, showWhip: false };
+        if (input.push >= 0.9 && remaining < 300 && this.elapsed - r.lastAutoWhip >= 1.3) {
+          input.whip = r.autoWhipSide;
+          r.autoWhipSide = r.autoWhipSide === 'right' ? 'left' : 'right';
+          r.lastAutoWhip = this.elapsed;
+        }
+      }
       const cmd = r.ctrl.command(r.state, input, this.context(r), Math.max(0, remaining / d), dt);
       const leader = p.aheadIndex >= 0 ? this.states[p.aheadIndex] : undefined;
       cmd.speedLimit = this.contact.blockingSpeedLimit(r.state, leader, p.clearAhead);

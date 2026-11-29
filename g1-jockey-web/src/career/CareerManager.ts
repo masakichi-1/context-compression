@@ -149,14 +149,14 @@ export class CareerManager {
     return { result, evaluation, outcome };
   }
 
-  evaluate(raceId: string, result: RaceResult, samples: RaceRecorder['samples'][number]): RidingEvaluationResult {
+  evaluate(raceId: string, result: RaceResult, samples: RaceRecorder['samples'][number], assisted = false): RidingEvaluationResult {
     const race = this.race(raceId);
     const pi = race.jockeyIds.indexOf(this.state.playerId);
     const runner = result.runners.find((x) => x.index === pi)!;
     const horse = horseDataAt(this.horse(race.horseIds[pi]!), this.state.week);
     const course = this.ctx.courses.find((c) => c.id === race.courseId)!;
     const pot = potentialTime(horse, { condition: this.horse(race.horseIds[pi]!).condition, motivation: 0.5, weightDelta: -apprenticeAllowance(this.player) }, course, race.distance, race.going);
-    return evaluateRide(runner, samples, race.distance, pot);
+    return evaluateRide(runner, samples, race.distance, pot, assisted);
   }
 
   /** Records a race the player rode (live or auto) and updates the career. */

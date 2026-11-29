@@ -76,6 +76,11 @@ export interface RaceSpec {
   entries: { horseId: string; jockeyId: string; day?: HorseRaceDay }[];
   /** Index of the player's horse, or −1 when spectating. */
   playerIndex: number;
+  /**
+   * The game's riding: the player only chooses 抑える / 馬なり / 追う and the jockey steers, times strokes and whips.
+   * Saved with the spec so that a replay rides the same way. Scripted riders (tests) leave it off.
+   */
+  assist?: boolean;
 }
 
 /** A recorded race: its spec plus the player's input on every simulation tick. */
@@ -112,7 +117,7 @@ export function buildRace(spec: RaceSpec, repo: DataRepository, playerRider?: Ex
     ...(i === spec.playerIndex && playerRider ? { rider: playerRider } : {}),
   }));
   if (spec.playerIndex >= 0 && !playerRider) throw new Error('buildRace: the player horse needs a rider');
-  return new RaceManager({ course: repo.course(spec.courseId), distance: spec.distance, going: spec.going, ...(spec.weather ? { weather: spec.weather } : {}), seed: spec.seed, entries });
+  return new RaceManager({ course: repo.course(spec.courseId), distance: spec.distance, going: spec.going, ...(spec.weather ? { weather: spec.weather } : {}), seed: spec.seed, entries, ...(spec.playerIndex >= 0 && spec.assist ? { assistPlayer: true } : {}) });
 }
 
 /** Re-creates a recorded race for replay (spec §14): same seed + same inputs ⇒ same race. */

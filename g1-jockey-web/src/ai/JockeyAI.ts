@@ -113,16 +113,7 @@ export class JockeyAI {
     if (!d) return { ...NEUTRAL_RIDER_INPUT };
     const input: RiderInput = { ...NEUTRAL_RIDER_INPUT, restrain: d.restrain, push: d.push, posture: d.phase === 'kick' ? 1 : 0 };
     // Strokes on the stride beat, with a skill-dependent timing error.
-    if (d.push > 0) {
-      const crossed =
-        this.prevPhase <= fb.stridePhase
-          ? this.prevPhase < this.strokeTarget && fb.stridePhase >= this.strokeTarget
-          : this.prevPhase < this.strokeTarget || fb.stridePhase >= this.strokeTarget;
-      if (crossed) {
-        input.pushStroke = true;
-        this.resampleStroke();
-      }
-    }
+    if (d.push > 0 && this.strokeOnBeat(fb)) input.pushStroke = true;
     this.prevPhase = fb.stridePhase;
     if (d.whipEvery !== null && this.t - this.lastWhip >= d.whipEvery) {
       input.whip = 'right';
@@ -135,6 +126,26 @@ export class JockeyAI {
     const laneError = d.targetLane - state.lane;
     input.rein = Math.max(-1, Math.min(1, 0.8 * laneError - fb.hang * this.hangSkill));
     return input;
+  }
+
+  /**
+   * True the tick the stride crosses this jockey's (skill-dependent, slightly off) beat. The player's rider uses it
+   * too: the player decides how hard to push, the jockey's own timing makes the strokes.
+   */
+  strokeOnBeat(fb: RiderFeedback): boolean {
+    const crossed =
+      this.prevPhase <= fb.stridePhase
+        ? this.prevPhase < this.strokeTarget && fb.stridePhase >= this.strokeTarget
+        : this.prevPhase < this.strokeTarget || fb.stridePhase >= this.strokeTarget;
+    if (crossed) this.resampleStroke();
+    return crossed;
+  }
+
+  /** The route the jockey would take (the lane to steer to) and nothing else, for a rider who does not steer. */
+  steer(state: Readonly<HorseRaceState>, fb: RiderFeedback): number {
+    const d = this.decision;
+    if (!d) return 0;
+    return Math.max(-1, Math.min(1, 0.8 * (d.targetLane - state.lane) - fb.hang * this.hangSkill));
   }
 
   private resampleStroke(): void {

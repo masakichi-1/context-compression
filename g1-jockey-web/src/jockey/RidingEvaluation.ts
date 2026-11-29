@@ -63,6 +63,11 @@ export function evaluateRide(
   samples: readonly TelemetrySample[],
   distance: number,
   potential: number,
+  /**
+   * The game's riding (抑える / 馬なり / 追う only): the jockey finds the route and times the strokes and the whip, so
+   * 進路選択 and 操作精度 say nothing about the player and are left out.
+   */
+  assisted = false,
 ): RidingEvaluationResult {
   const items: EvaluationItem[] = [];
   const d = distance;
@@ -100,16 +105,18 @@ export function evaluateRide(
     comment: !kicked ? '最後まで追わなかった' : finalStamina > 0.18 ? '仕掛けが遅く、余力を残した' : fade > 0.07 ? '仕掛けが早く、最後に失速した' : '仕掛けのタイミングは適切',
   });
 
-  // 4. Route: ground lost and time boxed in during the run home.
-  const blockedLate = samples.filter((s) => s.progress >= d - 600 && s.blocked).length;
-  const dt = samples.length > 1 ? samples[1]!.t - samples[0]!.t : 0.1;
-  const blockedSeconds = blockedLate * dt;
-  const routeScore = clampScore(100 - 1.5 * Math.max(0, result.extraDistance - 10) - 12 * blockedSeconds);
-  items.push({
-    key: 'route',
-    score: routeScore,
-    comment: blockedSeconds > 1.5 ? '直線で進路が塞がった' : result.extraDistance > 25 ? '外を回って距離をロスした' : '無駄の少ない進路',
-  });
+  if (!assisted) {
+    // 4. Route: ground lost and time boxed in during the run home.
+    const blockedLate = samples.filter((s) => s.progress >= d - 600 && s.blocked).length;
+    const dt = samples.length > 1 ? samples[1]!.t - samples[0]!.t : 0.1;
+    const blockedSeconds = blockedLate * dt;
+    const routeScore = clampScore(100 - 1.5 * Math.max(0, result.extraDistance - 10) - 12 * blockedSeconds);
+    items.push({
+      key: 'route',
+      score: routeScore,
+      comment: blockedSeconds > 1.5 ? '直線で進路が塞がった' : result.extraDistance > 25 ? '外を回って距離をロスした' : '無駄の少ない進路',
+    });
+  }
 
   // 5. Stamina management: use it up, but not before the line.
   const emptyEarly = samples.some((s) => s.stamina < 0.01 && s.progress < d - 200);
@@ -120,16 +127,18 @@ export function evaluateRide(
     comment: emptyEarly ? 'ゴール前に余力が尽きた' : finalStamina > 0.15 ? '余力を使い切れなかった' : '余力をほぼ使い切った',
   });
 
-  // 6. Technique: rhythm while pushing, sensible whip use.
-  const pushing = samples.filter((s) => s.push > 0.5);
-  const sync = pushing.length ? pushing.reduce((a, s) => a + s.rhythmSync, 0) / pushing.length : 0.5;
-  const strikes = samples.at(-1)?.whipStrikes ?? 0;
-  const techniqueScore = clampScore(((sync - 0.25) / 0.65) * 100 - 3 * Math.max(0, strikes - 12));
-  items.push({
-    key: 'technique',
-    score: techniqueScore,
-    comment: strikes > 15 ? 'ムチを使いすぎた' : sync > 0.7 ? '完歩に合った追い' : sync < 0.45 ? '追いのリズムが合っていない' : '追いのリズムはまずまず',
-  });
+  if (!assisted) {
+    // 6. Technique: rhythm while pushing, sensible whip use.
+    const pushing = samples.filter((s) => s.push > 0.5);
+    const sync = pushing.length ? pushing.reduce((a, s) => a + s.rhythmSync, 0) / pushing.length : 0.5;
+    const strikes = samples.at(-1)?.whipStrikes ?? 0;
+    const techniqueScore = clampScore(((sync - 0.25) / 0.65) * 100 - 3 * Math.max(0, strikes - 12));
+    items.push({
+      key: 'technique',
+      score: techniqueScore,
+      comment: strikes > 15 ? 'ムチを使いすぎた' : sync > 0.7 ? '完歩に合った追い' : sync < 0.45 ? '追いのリズムが合っていない' : '追いのリズムはまずまず',
+    });
+  }
 
   // 7. Ability shown: race time vs the horse's own solo potential.
   const shown = Number.isFinite(result.time) && Number.isFinite(potential) ? potential / result.time : 0;
@@ -141,7 +150,7 @@ export function evaluateRide(
   });
 
   const weights: Record<EvaluationKey, number> = { pace: 1, composure: 1.2, timing: 1.2, route: 1, stamina: 1, technique: 0.8, ability: 1.5 };
-  const wsum = Object.values(weights).reduce((a, b) => a + b, 0);
+  const wsum = items.reduce((a, it) => a + weights[it.key], 0);
   const overall = Math.round(items.reduce((a, it) => a + it.score * weights[it.key], 0) / wsum);
   const grade = overall >= 90 ? 'S' : overall >= 80 ? 'A' : overall >= 65 ? 'B' : overall >= 50 ? 'C' : 'D';
   return { items, overall, grade, potentialTime: potential };

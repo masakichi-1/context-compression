@@ -21,6 +21,16 @@ export const DEFAULT_KEYMAP: Record<string, RiderButton> = {
 };
 
 /**
+ * The riding keys of the game: 抑える (↓ S), 追う (↑ W); nothing held is 馬なり. Nothing steers, strokes or whips: the jockey does.
+ */
+export const RIDING_KEYMAP: Record<string, RiderButton> = {
+  ArrowDown: 'restrain',
+  KeyS: 'restrain',
+  ArrowUp: 'push',
+  KeyW: 'push',
+};
+
+/**
  * Maps held / pressed buttons to RiderInput each sim tick.
  * - Holding 抑え/追い ramps tension smoothly (rampRate per second), so a held
  *   key is a steady pull rather than a yank. Tapping repeatedly is jerky.

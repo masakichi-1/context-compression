@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { CAMERA_MODES, CAMERA_MODE_LABEL, type CameraModeId } from '../../camera/CameraModes';
+import { CAMERA_MODE_LABEL, RIDING_CAMERAS, type CameraModeId } from '../../camera/CameraModes';
 import { DIFFICULTY_PRESETS } from '../../config/DifficultyConfig';
 import { GRAPHICS_PRESETS } from '../../config/GraphicsConfig';
-import { InputMapper } from '../../controller/InputMapper';
+import { InputMapper, RIDING_KEYMAP } from '../../controller/InputMapper';
 import { GameEngine } from '../../core/GameEngine';
 import type { DataRepository } from '../../data/DataRepository';
 import { handFeelLabel } from '../../horse/HandFeel';
@@ -28,7 +28,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
   const { settings, go, finishRace, raceRequest, career, touchCareer } = useApp();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const miniRef = useRef<HTMLCanvasElement>(null);
-  const mapper = useRef(new InputMapper()).current;
+  const mapper = useRef(new InputMapper(RIDING_KEYMAP)).current;
   const engineRef = useRef<GameEngine | null>(null);
   const rendererRef = useRef<Renderer3D | null>(null);
   const [hud, setHud] = useState<HudData | null>(null);
@@ -54,7 +54,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     if (!canvas || models === undefined) return;
     const req = raceRequest ?? { spec: specFromSettings(repo, settings, `race-${Date.now()}`), repo, mode: 'quick' as const };
     const raceRepo = req.repo;
-    const spec = req.spec;
+    const spec = { ...req.spec, assist: true };
     const me = spec.playerIndex;
     const recorder = new InputRecorder();
     const race = buildRace(spec, raceRepo, recorder.wrap((_v, dt) => mapper.sample(dt)));
@@ -116,14 +116,14 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
           let evaluation;
           let outcome;
           if (req.mode === 'career' && career && req.raceId) {
-            evaluation = career.evaluate(req.raceId, result, samples);
+            evaluation = career.evaluate(req.raceId, result, samples, true);
             outcome = career.applyPlayerRace(req.raceId, result, evaluation, false);
             touchCareer();
           } else {
             const mine = result.runners.find((x) => x.index === me)!;
             const horse = raceRepo.horse(spec.entries[me]!.horseId);
             const pot = potentialTime(horse, spec.entries[me]!.day, raceRepo.course(spec.courseId), spec.distance, spec.going);
-            evaluation = evaluateRide(mine, samples, spec.distance, pot);
+            evaluation = evaluateRide(mine, samples, spec.distance, pot, true);
           }
           finishRace({
             replay: { spec, inputs: recorder.inputs },
@@ -175,8 +175,8 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
         return;
       }
       const n = Number(e.key);
-      if (n >= 1 && n <= CAMERA_MODES.length) {
-        const m = CAMERA_MODES[n - 1]!;
+      if (n >= 1 && n <= RIDING_CAMERAS.length) {
+        const m = RIDING_CAMERAS[n - 1]!;
         renderer.view.setCameraMode(m);
         setCamera(m);
         return;
@@ -238,7 +238,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
         </button>
         {raceRequest?.mode !== 'career' && <button onClick={() => go('setup')}>レースをやめる</button>}
         {raceRequest?.title && <span>{raceRequest.title}</span>}
-        {CAMERA_MODES.slice(0, 7).map((m, i) => (
+        {RIDING_CAMERAS.map((m, i) => (
           <button key={m} aria-pressed={camera === m} onClick={() => chooseCamera(m)}>
             {i + 1} {CAMERA_MODE_LABEL[m]}
           </button>

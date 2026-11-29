@@ -63,6 +63,9 @@ export const CAMERA_MODE_LABEL: Record<CameraModeId, string> = {
 /** Key 1 = the standard view: third person behind the jockey. */
 export const CAMERA_MODES: readonly CameraModeId[] = ['rider', 'jockeyPov', 'chase', 'side', 'overhead', 'broadcast', 'finish', 'replay'];
 
+/** While the player rides: the jockey's own eyes and the view from behind the jockey. The other views are for the replay. */
+export const RIDING_CAMERAS: readonly CameraModeId[] = ['rider', 'jockeyPov'];
+
 export function forwardOf(heading: number): Vec3 {
   // world yaw = heading, forward = +X rotated about +Y
   return { x: Math.cos(heading), y: 0, z: -Math.sin(heading) };

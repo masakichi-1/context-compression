@@ -6,11 +6,25 @@
 .canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .bottom { padding: 6px 10px 10px; }
 .keys { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin: 0; }
-.pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.padBtn { font: inherit; font-size: 0.9rem; padding: 12px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.padBtn { font: inherit; font-size: 1rem; display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 14px 4px; min-height: 64px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
 .padBtn[data-active='true'] { background: #2f8f5b; }
 .touchOnly { display: none; }
 @media (pointer: coarse), (max-width: 900px) {
   .touchOnly { display: block; }
   .keys { display: none; }
+}
+
+/* A phone held sideways: the whole screen is the picture; the bar and the three riding buttons float over it. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .screen { grid-template-rows: 1fr; }
+  .bar { position: absolute; z-index: 3; top: 0; left: 0; right: 0; padding: 3px calc(6px + env(safe-area-inset-left, 0px)); gap: 4px; pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  .bar button { font-size: 0.7rem; padding: 2px 8px; background: rgba(10, 14, 12, 0.6); }
+  .bar button[aria-pressed='true'] { background: #2f8f5b; }
+  .bottom { position: absolute; z-index: 3; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding: 0; }
+  .touchOnly { display: block; }
+  .pad { display: flex; flex-direction: column; gap: 6px; }
+  .padBtn { width: 104px; min-height: 46px; padding: 6px; background: rgba(10, 14, 12, 0.62); }
+  .padBtn small { display: none; }
 }

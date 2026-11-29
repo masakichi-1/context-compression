@@ -38,18 +38,6 @@ function Gauge({ label, value, text }: { label: string; value: number; text: str
   );
 }
 
-function RhythmDial({ phase, sync }: { phase: number; sync: number }) {
-  const a = phase * Math.PI * 2 - Math.PI / 2;
-  return (
-    <svg width="78" height="78" viewBox="-40 -40 80 80" aria-label="リズム" role="img">
-      <circle r="30" fill="rgba(10,14,12,0.55)" stroke="rgba(255,255,255,0.5)" strokeWidth="3" />
-      <rect x="-2.5" y="-38" width="5" height="14" fill="#fff" />
-      <circle cx={30 * Math.cos(a)} cy={30 * Math.sin(a)} r="7" fill="#7ee2a8" />
-      <text y="5" textAnchor="middle" fontSize="13" fill="#fff">{Math.round(sync * 100)}</text>
-    </svg>
-  );
-}
-
 /** In-race HUD (spec §13): a separate layer over the 3D view, sized independently of it. */
 export function Hud({ d, cfg, miniRef }: { d: HudData; cfg: DifficultyConfig; miniRef: Ref<HTMLCanvasElement> }) {
   const staminaText = cfg.staminaDisplay === 'exact' ? `${Math.round(d.stamina * 100)}%` : '';
@@ -87,11 +75,7 @@ export function Hud({ d, cfg, miniRef }: { d: HudData; cfg: DifficultyConfig; mi
           </div>
         )}
       </div>
-      {cfg.showRhythmDial && (
-        <div className={css.bottomRight}>
-          <RhythmDial phase={d.phase} sync={d.rhythmSync} />
-        </div>
-      )}
+      {/* (no rhythm dial: the jockey times the strokes) */}
     </div>
   );
 }
