@@ -430,7 +430,7 @@ function tackParts(boneNames: string[], bodyChain: ChainSegment[], headChain: Ch
   P(strap([[1.115, 2.08, 0.126], [1.1, 2.135, 0.095], [1.088, 2.17, 0.045], [1.085, 2.18, 0], [1.088, 2.17, -0.045], [1.1, 2.135, -0.095], [1.115, 2.08, -0.126]], [1, 0, 0], 0.016), M.brownLeather, headChain, straps);
   P(strap([[1.13, 2.075, 0.127], [1.165, 2.1, 0.09], [1.19, 2.11, 0], [1.165, 2.1, -0.09], [1.13, 2.075, -0.127]], [1, 0, 0], 0.012), M.brownLeather, headChain, straps);
   P(strap([[1.112, 2.07, 0.127], [1.1, 1.98, 0.13], [1.085, 1.9, 0.09], [1.075, 1.875, 0], [1.085, 1.9, -0.09], [1.1, 1.98, -0.13], [1.112, 2.07, -0.127]], [1, 0, 0], 0.011), M.brownLeather, headChain, straps);
-  P(loft([{ c: [1.418, 1.742, 0], w: 0.091, h: 0.116, span: [0, Math.PI * 2] }, { c: [1.442, 1.718, 0], w: 0.091, h: 0.113, span: [0, Math.PI * 2] }], 18, [0, 1, 0]), M.brownLeather, headChain, head);
+  P(loft([{ c: [1.418, 1.742, 0], w: 0.091, h: 0.116, span: [0, Math.PI * 2] }, { c: [1.442, 1.718, 0], w: 0.091, h: 0.113, span: [0, Math.PI * 2] }], 18, [0, 1, 0]), M.brownLeather, headChain, straps);
   P(loft([{ c: RING(-1), w: 0.006, h: 0.006 }, { c: RING(1), w: 0.006, h: 0.006 }], 6, [1, 0, 0]), M.steel, headChain, head);
 
   // reins: bit ring → three control nodes → the hand end, rubber grips at the hand end
@@ -919,6 +919,14 @@ function headStraps(body: BufferGeometry, F: ReturnType<typeof headFrame>, rings
   const J0 = crown[0]!;
   const J1 = crown[crown.length - 1]!;
   strap([J0, ...toCrown(band[0]!, J0, Math.sign(J0[2])).reverse(), ...band, ...toCrown(band[band.length - 1]!, J1, Math.sign(J1[2])), J1], F.axis, 0.004, 0.011);
+  // noseband: a loop round the muzzle, square to the head's axis, over the nose bone
+  const NC = (u: number) => v3.add(v3.add(F.poll, v3.mul(F.axis, u * F.len)), v3.mul(F.perp, -0.02));
+  const nose = lay(steps(28).map((t) => {
+    const a = 2 * Math.PI * t;
+    return { c: NC(0.6), d: v3.add(v3.mul(F.perp, Math.cos(a)), [0, 0, Math.sin(a)]), lift: LIFT };
+  }));
+  nose[nose.length - 1] = nose[0]!;
+  strap(nose, F.axis, 0.004, 0.02);
   // cheekpieces: from the end of the crownpiece straight down the flat of the face to the top of
   // the bit ring, laid on the side of the head (out along z to the skin, smoothed)
   for (const bitRing of rings) {
