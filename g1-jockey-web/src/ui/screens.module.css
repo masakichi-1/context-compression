@@ -18,7 +18,7 @@
 .horseCard[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
 .horseCard small { color: var(--muted); display: block; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; display: block; overflow-x: auto; max-width: 100%; }
 .table th, .table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
 .me td { font-weight: 700; background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .scroll { overflow-x: auto; }
