@@ -1,5 +1,5 @@
 import { RandomGenerator } from '../core/RandomGenerator';
-import { randomCharacter, shapeByCharacter, type CharacterId } from '../horse/HorseCharacter';
+import { randomCharacters, shapeByCharacter, type CharacterId } from '../horse/HorseCharacter';
 import { abilitiesFromRating, type RunningStyle } from '../horse/HorseAttributes';
 import type { HorseData } from '../horse/HorseEntity';
 import type { GrowthType } from '../career/CareerTypes';
@@ -45,7 +45,7 @@ export interface WorldHorse {
   distanceRange: number;
   style: RunningStyle;
   /** 個性: absent on a world horse made earlier, then drawn from its id (see toHorseData). */
-  character?: CharacterId;
+  characters?: CharacterId[];
   sireId: string | null;
   damId: string | null;
   historical: HistoricalInfo | null;
@@ -165,9 +165,9 @@ export interface Parent {
   bestDistance: number;
 }
 
-/** A world horse's character: the one it has, or a fixed draw from its id. */
-export function worldCharacter(h: Pick<WorldHorse, 'id' | 'style' | 'character'>): CharacterId {
-  return h.character ?? randomCharacter(new RandomGenerator(`character:${h.id}`), h.style);
+/** A world horse's characters: the ones it has, or a fixed draw from its id. */
+export function worldCharacters(h: Pick<WorldHorse, 'id' | 'style' | 'characters'>): CharacterId[] {
+  return h.characters?.length ? h.characters : randomCharacters(new RandomGenerator(`character:${h.id}`), h.style);
 }
 
 export interface CropOptions {
@@ -276,8 +276,8 @@ export function toHorseData(h: WorldHorse, date: string, atPeak = false): HorseD
   const abilities = abilitiesFromRating(rating, h.style, h.bestDistance, rng);
   const age = Number(date.slice(0, 4)) - h.birthYear;
   const sex = h.sex === 'filly' && age >= 5 ? 'mare' : h.sex === 'colt' && age >= 5 ? 'horse' : h.sex;
-  const character = worldCharacter(h);
-  const shaped = shapeByCharacter(abilities, { idling: rng.int(5, 75), whipResponse: rng.int(30, 85) }, character);
+  const characters = worldCharacters(h);
+  const shaped = shapeByCharacter(abilities, { idling: rng.int(5, 75), whipResponse: rng.int(30, 85) }, characters);
   return {
     id: h.id,
     name: h.name,
@@ -287,7 +287,7 @@ export function toHorseData(h: WorldHorse, date: string, atPeak = false): HorseD
     dataStatus: 'content',
     abilities: shaped.abilities,
     rating: Math.round(rating),
-    character,
+    characters,
     aptitudes: {
       surface: { turf: h.turf, dirt: h.dirt },
       heavyGoing: rng.int(25, 85),

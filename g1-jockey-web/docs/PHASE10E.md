@@ -21,7 +21,7 @@ Estimates are marked (est.).
 | Phone portrait + landscape; buttons, and tilting the phone (landscape) to move left / right | **new, done**, tilt not tried on a real phone | `TiltInput.ts` (right = right, left = left, level = the jockey finds the way), `Controls.tsx` |
 | One circular dial (手応え = 折り合い, stamina as ring) | **new, done** | `ui/HUD/Hud.tsx` |
 | Starting gate, horses start in stalls | **new, done** | `graphics/environment/StartingGate.ts` |
-| 個性・性格 (8 characters), random generation, shapes 気性/操縦性/根性/quirks | **new, done** | `horse/HorseCharacter.ts`, `CareerWorld.generateHorse`, `world/Horses.toHorseData` |
+| 個性・性格 (8 characters, one to three per horse), random generation, shapes 気性/操縦性/根性/quirks | **new, done** | `horse/HorseCharacter.ts`, `CareerWorld.generateHorse`, `world/Horses.toHorseData` |
 | やる気 (motivation) per race, by character, affects effort | **new, done** | `raceDayMotivation`, `RaceManager`, `PlayerController` (±6 % of effort at the extremes) |
 | NPC AI rides to the character (drive earlier / later, presses the pace) | **new, done** (only for horses that record a character) | `JockeyAI` |
 | 潜在能力 (hidden headroom unlocked by good rides) | Dropped (the user does not want it: the jockey only rides) | — |
@@ -32,5 +32,5 @@ Estimates are marked (est.).
 | Balance simulation across characters | **new, small** | `tests/simulation/characterBalance.test.ts`: the same horse with each of the 8 characters, 4 races each: mean places 9.0–12.75 (spread 3.75, test limit 6). 4 races per character is too few to rank them; it only rules out a free win or a hopeless character |
 
 ## Notes
-- Horses with a character reshape their `temperament`, `handling`, `guts`, `idling`, `whipResponse` once, at generation, so a saved horse stays the same. Older records without a character get a deterministic draw from the id for display (`characterOf`) but are **not** reshaped and not ridden to a character by the AI, so existing replays and balance tests are unchanged.
+- A horse has one to three characters (55 % / 35 % / 10 %), none against another (calm–keen, calm–timid, keen–steady, lazy–sharp, game–timid); the second and third count 70 %. Horses with characters reshape their `temperament`, `handling`, `guts`, `idling`, `whipResponse` once, at generation, so a saved horse stays the same. Older records without a character get a deterministic draw from the id for display (`charactersOf`) but are **not** reshaped and not ridden to a character by the AI, so existing replays and balance tests are unchanged.
 - Tilt: turn the phone clockwise = move right, anticlockwise = move left (14° on, 8° off); 追う / 馬なり / 抑える are buttons only; the rest position is learnt. Landscape and touch devices only. iOS asks for the motion permission when the toggle is pressed. Not verified on a physical phone.

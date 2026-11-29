@@ -3,9 +3,10 @@ import type { HorseAbilities, RunningStyle } from './HorseAttributes';
 import type { HorseData, HorseQuirks } from './HorseEntity';
 
 /**
- * 馬の個性 (Phase 10-E): the character a horse has, apart from how strong it is. It shapes the temperament and the
- * quirks the engine already reads (so the same horse is the same every race), the horse's willingness on the day
- * and how the horse likes to be ridden (what the AI jockeys plan around).
+ * 馬の個性 (Phase 10-E): the characters a horse has, apart from how strong it is. A horse has one to three of them
+ * (a keen horse can also be a game one); together they shape the temperament and the quirks the engine already reads
+ * (so the same horse is the same every race), the horse's willingness on the day and how the horse likes to be ridden
+ * (what the AI jockeys plan around).
  */
 export type CharacterId = 'calm' | 'keen' | 'stubborn' | 'lazy' | 'sharp' | 'game' | 'timid' | 'steady';
 
@@ -46,26 +47,76 @@ export const CHARACTERS: Record<CharacterId, CharacterInfo> = {
 export const CHARACTER_IDS = Object.keys(CHARACTERS) as CharacterId[];
 const STYLE_COL: Record<RunningStyle, 0 | 1 | 2 | 3> = { front: 0, stalker: 1, midpack: 2, closer: 3 };
 
-/** A random character (for a new horse): front-runners are more often keen, closers more often lazy. */
-export function randomCharacter(rng: RandomGenerator, style: RunningStyle): CharacterId {
-  const w = CHARACTER_IDS.map((id) => CHARACTERS[id].weight[STYLE_COL[style]]);
-  let x = rng.next() * w.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < w.length; i++) {
-    x -= w[i]!;
-    if (x <= 0) return CHARACTER_IDS[i]!;
+/** Characters that cannot go together (a calm horse is not a keen one). */
+const CONFLICTS: [CharacterId, CharacterId][] = [
+  ['calm', 'keen'],
+  ['calm', 'timid'],
+  ['keen', 'steady'],
+  ['lazy', 'sharp'],
+  ['game', 'timid'],
+];
+const conflicts = (a: CharacterId, b: CharacterId) => CONFLICTS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+
+/** Up to this many characters on one horse. */
+export const MAX_CHARACTERS = 3;
+
+/**
+ * The characters of a new horse: one (55 %), two (35 %) or three (10 %), none of them against another; front-runners
+ * are more often keen, closers more often lazy.
+ */
+export function randomCharacters(rng: RandomGenerator, style: RunningStyle): CharacterId[] {
+  const r = rng.next();
+  const n = r < 0.55 ? 1 : r < 0.9 ? 2 : 3;
+  const out: CharacterId[] = [];
+  while (out.length < n) {
+    const ids = CHARACTER_IDS.filter((id) => !out.includes(id) && out.every((o) => !conflicts(o, id)));
+    if (!ids.length) break;
+    const w = ids.map((id) => CHARACTERS[id].weight[STYLE_COL[style]]);
+    let x = rng.next() * w.reduce((a, b) => a + b, 0);
+    let pick = ids[ids.length - 1]!;
+    for (let i = 0; i < ids.length; i++) {
+      x -= w[i]!;
+      if (x <= 0) {
+        pick = ids[i]!;
+        break;
+      }
+    }
+    out.push(pick);
   }
-  return 'steady';
+  return out;
 }
 
 const c100 = (v: number) => Math.round(Math.min(100, Math.max(0, v)));
 
-/** The 気性 / 操縦性 / 根性 and the quirks of a horse of this character, around a base horse. */
+/** The combined effect of several characters: the pulls add up, a little less than in full (the second and third count 70 %). */
+export function characterEffect(ids: readonly CharacterId[]): Omit<CharacterInfo, 'id' | 'name' | 'note' | 'weight'> {
+  const sum = { temperament: 0, handling: 0, idling: 0, whipResponse: 0, guts: 0, motivation: 0, motivationSpread: 0, kick: 0, pace: 0 };
+  ids.forEach((id, i) => {
+    const c = CHARACTERS[id];
+    const k = i === 0 ? 1 : 0.7;
+    sum.temperament += k * c.temperament;
+    sum.handling += k * c.handling;
+    sum.idling += k * c.idling;
+    sum.whipResponse += k * c.whipResponse;
+    sum.guts += k * c.guts;
+    sum.motivation += k * c.motivation;
+    sum.kick += k * c.kick;
+    sum.pace += k * c.pace;
+    sum.motivationSpread = Math.max(sum.motivationSpread, c.motivationSpread);
+  });
+  return sum;
+}
+
+/** The names of the characters, for the screens. */
+export const characterNames = (ids: readonly CharacterId[]): string => ids.map((id) => CHARACTERS[id].name).join('・');
+
+/** The 気性 / 操縦性 / 根性 and the quirks of a horse with these characters, around a base horse. */
 export function shapeByCharacter(
   abilities: HorseAbilities,
   quirks: HorseQuirks,
-  id: CharacterId,
+  ids: readonly CharacterId[],
 ): { abilities: HorseAbilities; quirks: HorseQuirks } {
-  const c = CHARACTERS[id];
+  const c = characterEffect(ids);
   return {
     abilities: { ...abilities, temperament: c100(abilities.temperament + c.temperament), handling: c100(abilities.handling + c.handling), guts: c100(abilities.guts + c.guts) },
     quirks: { idling: c100(quirks.idling + c.idling), whipResponse: c100(quirks.whipResponse + c.whipResponse) },
@@ -73,15 +124,15 @@ export function shapeByCharacter(
 }
 
 /**
- * The character of a horse: what the record says, or, for older records without one, a fixed draw from its id (so the
- * same horse always has the same character). The abilities of such a record are taken as they are (not reshaped).
+ * The characters of a horse: what the record says, or, for older records without any, a fixed draw from its id (so the
+ * same horse always has the same ones). The abilities of such a record are taken as they are (not reshaped).
  */
-export function characterOf(h: Pick<HorseData, 'id' | 'character' | 'aptitudes'>): CharacterId {
-  return h.character ?? randomCharacter(new RandomGenerator(`character:${h.id}`), h.aptitudes.runningStyle);
+export function charactersOf(h: Pick<HorseData, 'id' | 'characters' | 'aptitudes'>): CharacterId[] {
+  return h.characters?.length ? h.characters : randomCharacters(new RandomGenerator(`character:${h.id}`), h.aptitudes.runningStyle);
 }
 
-/** The willingness (やる気, 0..1) of a horse on a race day: its character's base and how it varies, drawn once per race. */
-export function raceDayMotivation(id: CharacterId, rng: RandomGenerator): number {
-  const c = CHARACTERS[id];
+/** The willingness (やる気, 0..1) of a horse on a race day: its characters' base and how it varies, drawn once per race. */
+export function raceDayMotivation(ids: readonly CharacterId[], rng: RandomGenerator): number {
+  const c = characterEffect(ids);
   return Math.min(1, Math.max(0, 0.5 + c.motivation + rng.gaussian(0, c.motivationSpread)));
 }

@@ -1,4 +1,4 @@
-import { CHARACTERS } from '../horse/HorseCharacter';
+import { characterEffect } from '../horse/HorseCharacter';
 import type { RiderFeedback } from '../controller/PlayerController';
 import type { RandomGenerator } from '../core/RandomGenerator';
 import { NEUTRAL_RIDER_INPUT, type HorseRaceState, type RiderInput } from '../core/Types';
@@ -63,7 +63,7 @@ export class JockeyAI {
     this.perceptionN = skillN(jockey.skills.perception);
     this.hangSkill = 1 + 0.6 * skillN(jockey.skills.restraint);
     // A horse with a known character is ridden to it: the drive starts earlier or later, the pace is pressed or not.
-    const ch = horse.character ? CHARACTERS[horse.character] : null;
+    const ch = horse.characters?.length ? characterEffect(horse.characters) : null;
     const jitter = rng.gaussian(0, 60 * (1.2 - this.perceptionN)) + (ch?.kick ?? 0);
     const paceIntent = Math.min(1, Math.max(0, this.personality.aggression + rng.gaussian(0, 0.25) + 0.3 * (ch?.pace ?? 0)));
     // Pace judgement: true even pace ± judgement error, pushed faster by intent to force it.

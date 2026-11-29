@@ -20,8 +20,8 @@ describe('horse characters: balance', () => {
         for (const k of [0, 1]) {
           const horses: HorseData[] = FIELD.map((h, i) => {
             if (i !== idx) return h;
-            const shaped = shapeByCharacter(h.abilities, h.quirks, id);
-            return { ...h, character: id, abilities: shaped.abilities, quirks: shaped.quirks };
+            const shaped = shapeByCharacter(h.abilities, h.quirks, [id]);
+            return { ...h, characters: [id], abilities: shaped.abilities, quirks: shaped.quirks };
           });
           const r = RaceManager.run({ course: TOTO, distance: 2000, going: 'firm', seed: `cb-${idx}-${k}`, entries: horses.map((horse, i) => ({ horse, jockey: AI_JOCKEYS[i]! })) });
           sum += r.runners.find((x) => x.index === idx)!.place;

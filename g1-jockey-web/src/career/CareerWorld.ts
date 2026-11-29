@@ -1,5 +1,5 @@
 import { RandomGenerator } from '../core/RandomGenerator';
-import { randomCharacter, shapeByCharacter } from '../horse/HorseCharacter';
+import { randomCharacters, shapeByCharacter } from '../horse/HorseCharacter';
 import type { HorseAbilities, RunningStyle } from '../horse/HorseAttributes';
 import type { HorseData } from '../horse/HorseEntity';
 import type { JockeyData } from '../jockey/JockeyEntity';
@@ -38,8 +38,8 @@ export function generateHorse(rng: RandomGenerator, serial: number, horseClass: 
     pitchAptitude: rng.int(25, 75), strideAptitude: rng.int(25, 75), fatigueResistance: a(-4, 7),
   };
   const growth = rng.pick(['early', 'normal', 'normal', 'late', 'sustained'] as const satisfies readonly GrowthType[]);
-  const character = randomCharacter(new RandomGenerator(`character:ch-${serial}`), style);
-  const shaped = shapeByCharacter(peak, { idling: rng.int(5, 75), whipResponse: rng.int(30, 85) }, character);
+  const characters = randomCharacters(new RandomGenerator(`character:ch-${serial}`), style);
+  const shaped = shapeByCharacter(peak, { idling: rng.int(5, 75), whipResponse: rng.int(30, 85) }, characters);
   const data: HorseData = {
     id: `ch-${String(serial).padStart(4, '0')}`,
     name: horseName(rng, used),
@@ -48,7 +48,7 @@ export function generateHorse(rng: RandomGenerator, serial: number, horseClass: 
     coat: rng.pick(['bay', 'bay', 'dark bay', 'chestnut', 'liver chestnut', 'grey', 'black', 'jet black']),
     dataStatus: 'content',
     abilities: shaped.abilities,
-    character,
+    characters,
     aptitudes: {
       surface: { turf: rng.int(55, 95), dirt: rng.int(30, 85) },
       heavyGoing: rng.int(25, 85),

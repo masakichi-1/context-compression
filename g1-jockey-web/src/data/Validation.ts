@@ -40,7 +40,7 @@ export const horseSchema = z.object({
     runningStyle: z.enum(['front', 'stalker', 'midpack', 'closer']),
   }),
   lateralBias: z.number().min(-1).max(1),
-  character: z.enum(CHARACTER_IDS as [CharacterId, ...CharacterId[]]).optional(),
+  characters: z.array(z.enum(CHARACTER_IDS as [CharacterId, ...CharacterId[]])).min(1).max(3).optional(),
   quirks: z.object({ idling: ability, whipResponse: ability }),
 }) satisfies z.ZodType<HorseData>;
 

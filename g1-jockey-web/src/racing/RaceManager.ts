@@ -141,8 +141,8 @@ export class RaceManager implements SimulationSystem {
       ids.add(entry.horse.id);
       // the willingness of a horse with a character is drawn per race (unless the entry fixes it)
       let day = entry.day ?? NORMAL_RACE_DAY;
-      if (entry.horse.character && day.motivation === NORMAL_RACE_DAY.motivation) {
-        day = { ...day, motivation: raceDayMotivation(entry.horse.character, new RandomGenerator(`motivation:${setup.seed}:${entry.horse.id}`)) };
+      if (entry.horse.characters?.length && day.motivation === NORMAL_RACE_DAY.motivation) {
+        day = { ...day, motivation: raceDayMotivation(entry.horse.characters, new RandomGenerator(`motivation:${setup.seed}:${entry.horse.id}`)) };
       }
       const physics = new HorsePhysics(entry.horse, day, this.course, phys);
       const ctrl = new PlayerController(entry.horse, entry.jockey, physics, rng.fork(`ctrl-${index}`), setup.riding ?? DEFAULT_RIDING_CONFIG);
