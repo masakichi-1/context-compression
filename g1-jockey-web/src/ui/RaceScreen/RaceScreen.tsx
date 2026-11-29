@@ -60,6 +60,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     const me = spec.playerIndex;
     const recorder = new InputRecorder();
     const race = buildRace(spec, raceRepo, recorder.wrap((_v, dt) => mapper.sample(dt)));
+    mapper.railOnLeft = race.course.data.direction === 'left';
     race.holdAtGate = true;
     const snaps = new SnapshotBuffer(race.states, (i) => race.riderVisual(i).phase);
     const telemetry = new RaceRecorder(race);

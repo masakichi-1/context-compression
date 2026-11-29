@@ -1,7 +1,7 @@
 import type { RiderInput } from '../core/Types';
 
 /** Logical buttons, independent of device (keyboard, touch, gamepad). */
-export type RiderButton = 'restrain' | 'push' | 'stroke' | 'whip' | 'whipLeft' | 'whipRight' | 'showWhip' | 'reinIn' | 'reinOut' | 'crouch' | 'sitUp';
+export type RiderButton = 'restrain' | 'push' | 'stroke' | 'whip' | 'whipLeft' | 'whipRight' | 'showWhip' | 'reinIn' | 'reinOut' | 'left' | 'right' | 'crouch' | 'sitUp';
 
 export const DEFAULT_KEYMAP: Record<string, RiderButton> = {
   ArrowDown: 'restrain',
@@ -21,7 +21,7 @@ export const DEFAULT_KEYMAP: Record<string, RiderButton> = {
 };
 
 /**
- * The riding keys of the game: 抑える (↓ S), 追う (↑ W); nothing held is 馬なり; Space is the ムチ (one strike a press, the sides alternate). Nothing steers or strokes: the jockey does.
+ * The riding keys of the game: 抑える (↓ S), 追う (↑ W); nothing held is 馬なり; Space is the ムチ (one strike a press, the sides alternate); ← → (A D) move the horse to the left or right of the screen while held (the jockey finds the way when none is held). The jockey times the strokes.
  */
 export const RIDING_KEYMAP: Record<string, RiderButton> = {
   ArrowDown: 'restrain',
@@ -29,6 +29,10 @@ export const RIDING_KEYMAP: Record<string, RiderButton> = {
   ArrowUp: 'push',
   KeyW: 'push',
   Space: 'whip',
+  ArrowLeft: 'left',
+  KeyA: 'left',
+  ArrowRight: 'right',
+  KeyD: 'right',
 };
 
 /**
@@ -43,6 +47,8 @@ export class InputMapper {
   private pressedEdges = new Set<RiderButton>();
   private restrain = 0;
   private push = 0;
+  /** Which side of the screen the rail is on (left-handed courses: left), to turn ← → into inwards / outwards. */
+  railOnLeft = true;
   /** The side of the next ムチ (the single whip button alternates). */
   private nextWhip: 'left' | 'right' = 'right';
   /** Steady restraint level reached when 抑え is held. */
@@ -100,7 +106,8 @@ export class InputMapper {
       pushStroke: edge('stroke'),
       whip: edge('whipLeft') ? 'left' : edge('whipRight') ? 'right' : edge('whip') ? this.takeWhipSide() : null,
       showWhip: edge('showWhip'),
-      rein: (h('reinOut') ? 1 : 0) - (h('reinIn') ? 1 : 0),
+      // ← → are the screen's sides: towards the rail is −, towards the outside +
+      rein: (h('reinOut') ? 1 : 0) - (h('reinIn') ? 1 : 0) + ((h('right') ? 1 : 0) - (h('left') ? 1 : 0)) * (this.railOnLeft ? 1 : -1),
       // Explicit posture keys win; otherwise pushing implies a forward crouch (追う時は前傾).
       posture: h('crouch') ? 1 : h('sitUp') ? -1 : this.push > 0.5 ? 1 : 0,
     };

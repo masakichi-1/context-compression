@@ -108,6 +108,25 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
           <small>{hint}</small>
         </button>
       ))}
+      <div className={css.steerRow}>
+        {(['left', 'right'] as const).map((side) => (
+          <button
+            key={side}
+            className={`${css.padBtn} ${css.steerBtn}`}
+            data-testid={`steer-${side}`}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              mapper.press(side);
+            }}
+            onPointerUp={() => mapper.release(side)}
+            onPointerCancel={() => mapper.release(side)}
+            onPointerLeave={() => mapper.release(side)}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            <strong>{side === 'left' ? '← 左' : '右 →'}</strong>
+          </button>
+        ))}
+      </div>
       <button
         className={`${css.padBtn} ${css.whipBtn}`}
         data-testid="whip"
@@ -132,4 +151,4 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
   );
 }
 
-export const KEY_GUIDE = '↑/W 追う ・ ↓/S 抑える ・ 何も押さない 馬なり ・ Space ムチ ・ 1 騎手の後ろ / 2 騎手の目線 ・ P 一時停止';
+export const KEY_GUIDE = '↑/W 追う ・ ↓/S 抑える ・ 何も押さない 馬なり ・ Space ムチ ・ ←/A 左 ・ →/D 右 ・ 1 騎手の後ろ / 2 騎手の目線 ・ P 一時停止';

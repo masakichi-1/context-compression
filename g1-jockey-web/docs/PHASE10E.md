@@ -16,7 +16,7 @@ Estimates are marked (est.).
 | 根性 / duel | existing | `PlayerController` willingness (duelGuts) |
 | NPC AI (perception → tactics → path → decision) | existing | `ai/*` |
 | 馬の能力を数値一つ | **new, done** | `HorseData.rating`, `abilitiesFromRating` |
-| 3 riding states, plus a ムチ button (one strike a press); no steering / stroke | **new, done** | `InputMapper RIDING_KEYMAP`, `assistPlayer` (JockeyAI supplies rein, strokes, posture, auto whip) |
+| 3 riding states, plus a ムチ button (one strike a press) and ← → buttons (move sideways while held; the jockey finds the way otherwise); no stroke control | **new, done** | `InputMapper RIDING_KEYMAP`, `assistPlayer` (JockeyAI supplies rein, strokes, posture, auto whip) |
 | Cameras: only 騎手目線 / 騎手の後ろ while riding | **new, done** | `RIDING_CAMERAS` |
 | Phone portrait + landscape, buttons + tilt (landscape) | **new, done**, tilt not tried on a real phone | `TiltInput.ts`, `Controls.tsx` |
 | One circular dial (手応え = 折り合い, stamina as ring) | **new, done** | `ui/HUD/Hud.tsx` |

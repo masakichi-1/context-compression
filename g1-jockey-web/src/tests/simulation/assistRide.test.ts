@@ -30,9 +30,9 @@ function ride(assist: boolean, push: number) {
 }
 
 describe('riding with three states (Phase 10-E)', () => {
-  it('the riding keys are 追う (↑ W), 抑える (↓ S) and the ムチ (Space); the riding cameras are the jockey\'s eyes and the view behind', () => {
-    expect(new Set(Object.values(RIDING_KEYMAP))).toEqual(new Set(['push', 'restrain', 'whip']));
-    expect(Object.keys(RIDING_KEYMAP).sort()).toEqual(['ArrowDown', 'ArrowUp', 'KeyS', 'KeyW', 'Space']);
+  it('the riding keys are 追う (↑ W), 抑える (↓ S), the ムチ (Space) and ← → (A D) to move sideways; the riding cameras are the jockey\'s eyes and the view behind', () => {
+    expect(new Set(Object.values(RIDING_KEYMAP))).toEqual(new Set(['push', 'restrain', 'whip', 'left', 'right']));
+    expect(Object.keys(RIDING_KEYMAP).sort()).toEqual(['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'KeyA', 'KeyD', 'KeyS', 'KeyW', 'Space']);
     expect([...RIDING_CAMERAS]).toEqual(['rider', 'jockeyPov']);
   });
 
@@ -51,6 +51,35 @@ describe('riding with three states (Phase 10-E)', () => {
       rm.simStep(1 / 60);
     }
     expect(rm.runners[8]!.ctrl.whip.strikes).toBeGreaterThan(5);
+  }, 120_000);
+
+  it('← → follow the screen: towards the rail on the rail side, towards the outside on the other', () => {
+    const left = new InputMapper(RIDING_KEYMAP); // left-handed course: the rail is on the left
+    left.keyDown('ArrowLeft');
+    expect(left.sample(1 / 60).rein).toBe(-1);
+    left.keyUp('ArrowLeft');
+    left.keyDown('ArrowRight');
+    expect(left.sample(1 / 60).rein).toBe(1);
+    const right = new InputMapper(RIDING_KEYMAP);
+    right.railOnLeft = false;
+    right.keyDown('ArrowLeft');
+    expect(right.sample(1 / 60).rein).toBe(1);
+  });
+
+  it('while a side is held the horse goes that way; let go and the jockey finds the way again', () => {
+    const run = (rein: number) => {
+      const entries: RaceEntry[] = fieldEntries();
+      entries[8] = { ...entries[8]!, rider: () => ({ ...NEUTRAL_RIDER_INPUT, push: 0.5, rein }) };
+      const rm = new RaceManager({ course, distance: 1600, going: 'good', seed: 'assist', entries, assistPlayer: true });
+      const start = rm.states[8]!.lane;
+      for (let t = 0; t < 60 * 6; t++) {
+        if (t % 6 === 0) rm.aiStep(0.1);
+        rm.simStep(1 / 60);
+      }
+      return rm.states[8]!.lane - start;
+    };
+    expect(run(1)).toBeGreaterThan(run(0) + 1);
+    expect(run(-1)).toBeLessThan(run(0) - 0.5);
   }, 120_000);
 
   it('one whip button: each press strikes once and the sides alternate', () => {

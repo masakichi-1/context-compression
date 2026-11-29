@@ -271,8 +271,9 @@ export class RaceManager implements SimulationSystem {
         ? r.ai.input(dt, r.state, fb)
         : r.entry.rider!({ index: r.index, state: r.state, fb, rank: this.ranks[r.index]!, fieldSize: this.runners.length, remaining, pack: p }, dt);
       if (r.assist) {
-        // the rider chose how hard to ride (and when to use the whip); the jockey steers and times the strokes
-        input = { ...input, rein: r.assist.steer(r.state, fb), pushStroke: input.push > 0.3 && r.assist.strokeOnBeat(fb), posture: input.push > 0.5 ? 1 : 0, showWhip: false };
+        // the rider chose how hard to ride, when to use the whip and, while a side is held, where to go; the jockey finds the way otherwise and times the strokes
+        const own = Math.abs(input.rein) > 0.05 ? Math.max(-1, Math.min(1, input.rein)) : null;
+        input = { ...input, rein: own ?? r.assist.steer(r.state, fb), pushStroke: input.push > 0.3 && r.assist.strokeOnBeat(fb), posture: input.push > 0.5 ? 1 : 0, showWhip: false };
       }
       const cmd = r.ctrl.command(r.state, input, this.context(r), Math.max(0, remaining / d), dt);
       const leader = p.aheadIndex >= 0 ? this.states[p.aheadIndex] : undefined;
