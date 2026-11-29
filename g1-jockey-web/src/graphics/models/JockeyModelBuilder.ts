@@ -236,6 +236,27 @@ function parts(boneNames: string[], d: Detail): Part[] {
         { start: true, end: true },
       ),
     });
+    // fingers curled over the rein and a thumb along the index finger (the fist alone was a tube)
+    {
+      const base = lerp(j('hand'), mirror(HAND_END, s), 0.5);
+      const at = (dx: number, dy: number, lat: number): V3 => [base[0] + dx, base[1] + dy, base[2] + lat * s];
+      for (let f = 0; f < 4; f++) {
+        const lat = (f - 1.5) * 0.0105;
+        const len = 1 - 0.1 * Math.abs(f - 1.2);
+        const pts: V3[] = [at(-0.005, 0.034, lat), at(0.02 * len, 0.042, lat), at(0.045 * len, 0.028, lat), at(0.05 * len, 0.006, lat), at(0.036 * len, -0.012, lat)];
+        out.push({
+          region: JOCKEY_REGION.fixed,
+          chain: armChain,
+          data: loft(pts.map((c, i) => ({ c, w: 0.0085 - i * 0.0006, h: 0.0085 - i * 0.0006, n: 2, mask: GLOVE })), 6, [0, 0, 1], { start: true, end: true }),
+        });
+      }
+      const thumb: V3[] = [at(-0.035, 0.012, -0.031), at(-0.005, 0.03, -0.028), at(0.03, 0.038, -0.02), at(0.05, 0.034, -0.014)];
+      out.push({
+        region: JOCKEY_REGION.fixed,
+        chain: armChain,
+        data: loft(thumb.map((c, i) => ({ c, w: 0.0105 - i * 0.0012, h: 0.0105 - i * 0.0012, n: 2, mask: GLOVE })), 6, [0, 0, 1], { start: true, end: true }),
+      });
+    }
     // goggle lens
     out.push({
       region: JOCKEY_REGION.fixed,
@@ -279,6 +300,23 @@ function parts(boneNames: string[], d: Detail): Part[] {
       { start: true, end: true },
     ),
   });
+  // ears
+  for (const side of [1, -1]) {
+    out.push({
+      region: JOCKEY_REGION.fixed,
+      chain: headChain,
+      data: loft(
+        [
+          { c: [0.0, 1.512, 0.075 * side], w: 0.004, h: 0.026, n: 2, mask: SKIN },
+          { c: [-0.002, 1.514, 0.083 * side], w: 0.008, h: 0.03, n: 2, mask: SKIN },
+          { c: [-0.004, 1.516, 0.088 * side], w: 0.003, h: 0.02, n: 2, mask: SKIN },
+        ],
+        ring(8),
+        [0, 1, 0],
+        { start: true, end: true },
+      ),
+    });
+  }
   // nose
   out.push({
     region: JOCKEY_REGION.fixed,
