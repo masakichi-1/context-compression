@@ -2,6 +2,7 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
+  CatmullRomCurve3,
   Color,
   CylinderGeometry,
   DoubleSide,
@@ -15,6 +16,7 @@ import {
   Object3D,
   Quaternion,
   SphereGeometry,
+  TubeGeometry,
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -83,9 +85,10 @@ function frameBox(fr: ReturnType<typeof frameAt>, f0: number, f1: number, y0: nu
 /** The venue objects, each named (rails, railPosts, furlongPoles, finishPost, grandstand, screen, trees, hills). */
 export function buildVenue(rc: RaceCourse, opt: VenueOptions): Object3D[] {
   const v = opt.venue;
-  if (!v) return [buildRailTubes(rc, opt.step), buildRailPosts(rc), buildFurlongPoles(rc), buildFinishPost(rc), buildGrandstand(rc, opt.crowd), buildScreen(rc), buildTrees(rc, opt.trees), buildHills(rc)];
+  const pocket = buildPocketRails(rc);
+  if (!v) return [buildRailTubes(rc, opt.step), buildRailPosts(rc), ...(pocket ? [pocket] : []), buildFurlongPoles(rc), buildFinishPost(rc), buildGrandstand(rc, opt.crowd), buildScreen(rc), buildTrees(rc, opt.trees), buildHills(rc)];
   const ground = groundHeight(rc, v.others);
-  const out: Object3D[] = [buildRailTubes(rc, opt.step, [-0.4, rc.width + 0.4]), buildRailPosts(rc, [-0.4, rc.width + 0.4]), buildFurlongPoles(rc), buildFinishPost(rc)];
+  const out: Object3D[] = [buildRailTubes(rc, opt.step, [-0.4, rc.width + 0.4]), buildRailPosts(rc, [-0.4, rc.width + 0.4]), ...(pocket ? [pocket] : []), buildFurlongPoles(rc), buildFinishPost(rc)];
   for (const o of v.others) {
     const lanes = [-0.4, o.width + 0.4];
     const rails = buildRailTubes(o, opt.step * 1.5, lanes);
@@ -130,43 +133,136 @@ export function innerCourse(rc: RaceCourse): { lane0: number; lane1: number; sur
   return { lane0, lane1, surface: rc.surface === 'turf' ? 'dirt' : 'turf' };
 }
 
+/**
+ * Where a pocket (引き込み線) runs over the rails of the loop, the rails are open: the pocket's centre line,
+ * sampled every 4 m, and the rail samples inside its strip (more than 1 m in from its edge) are left out.
+ * Where the pocket runs along the track (its edge meets the rail) nothing is cut.
+ */
+function pocketGap(rc: RaceCourse): ((p: Vector3) => boolean) | null {
+  if (!rc.chute) return null;
+  const pts: Vector3[] = [];
+  for (let q = 0; q <= rc.chute.pre; q += 4) pts.push(new Vector3(rc.worldPose(q, rc.width / 2).position.x, 0, rc.worldPose(q, rc.width / 2).position.z));
+  const r2 = (rc.width / 2 - 1) ** 2;
+  return (p) => pts.some((c) => (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < r2);
+}
+
 function buildRailTubes(rc: RaceCourse, step: number, lanes = railLanes(rc)): Mesh {
   const L = rc.geometry.length;
   const n = Math.ceil(L / step);
   const ring = 8;
   const geos: BufferGeometry[] = [];
   const outer = rc.width + 0.4;
+  const gap = pocketGap(rc);
   for (const lane of lanes) {
     // top rail (round), and a lower rail on the outer side of the race track
     const rails: [number, number][] = [[1.0, 0.065]];
     if (lane === outer) rails.push([0.5, 0.04]);
     for (const [h, r] of rails) {
-      const pos = new Float32Array((n + 1) * ring * 3);
-      const idx: number[] = [];
+      // the rail in runs: a gap (a pocket crossing it) ends one run and the next starts after it
+      let pos: number[] = [];
+      let idx: number[] = [];
+      let k0 = 0;
+      const flush = () => {
+        if (pos.length >= 2 * ring * 3) {
+          const g = new BufferGeometry();
+          g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+          g.setIndex(idx);
+          g.computeVertexNormals();
+          geos.push(g);
+        }
+        pos = [];
+        idx = [];
+        k0 = 0;
+      };
       for (let k = 0; k <= n; k++) {
         const fr = frameAt(rc, Math.min(L, k * step), lane);
+        if (gap?.(fr.pos)) {
+          flush();
+          continue;
+        }
         for (let j = 0; j < ring; j++) {
           const a = (j / ring) * Math.PI * 2;
           const p = fr.pos.clone().addScaledVector(fr.up, h + r * Math.sin(a)).addScaledVector(fr.out, r * Math.cos(a));
-          pos.set([p.x, p.y, p.z], (k * ring + j) * 3);
-          if (k < n) {
-            const i0 = k * ring + j;
-            const i1 = k * ring + ((j + 1) % ring);
+          pos.push(p.x, p.y, p.z);
+          if (k0 > 0) {
+            const i0 = (k0 - 1) * ring + j;
+            const i1 = (k0 - 1) * ring + ((j + 1) % ring);
             idx.push(i0, i1, i0 + ring, i1, i1 + ring, i0 + ring);
           }
         }
+        k0++;
       }
-      const g = new BufferGeometry();
-      g.setAttribute('position', new BufferAttribute(pos, 3));
-      g.setIndex(idx);
-      g.computeVertexNormals();
-      geos.push(g);
+      flush();
     }
   }
   const m = new Mesh(mergeGeometries(geos), mat('#f6f6f2', 0.45, 0, 'rail'));
   m.material.side = DoubleSide;
   m.castShadow = true;
   m.name = 'rails';
+  return m;
+}
+
+/**
+ * Rails along the two sides of a pocket where it runs outside the track (the part inside the loop's own
+ * rails needs none): a top tube with posts every 2.5 m. The pocket's world path is sampled every 2 m;
+ * whether a point lies outside the track is found from its nearest (s, lane) on the loop, searched
+ * coarsely near the junction and only every 8 m (the answer changes slowly).
+ */
+function buildPocketRails(rc: RaceCourse): Mesh | null {
+  const c = rc.chute;
+  if (!c) return null;
+  const L = rc.geometry.length;
+  const outsideLoop = (x: number, z: number): boolean => {
+    let best = Infinity;
+    let bl = 0;
+    for (let d = -c.pre - 160; d <= 20; d += 4) {
+      const s = rc.geometry.wrap(c.joinS + d);
+      for (let l = -45; l <= rc.width + 45; l += 3) {
+        const q = rc.geometry.pose(s, l).position;
+        const dd = (q.x - x) ** 2 + (q.z - z) ** 2;
+        if (dd < best) {
+          best = dd;
+          bl = l;
+        }
+      }
+    }
+    void L;
+    return bl < -1.5 || bl > rc.width + 1.5 || best > 25 * 25;
+  };
+  const geos: BufferGeometry[] = [];
+  const ring = 6;
+  for (const lane of [-0.4, rc.width + 0.4]) {
+    const keep: boolean[] = [];
+    const pts: Vector3[] = [];
+    for (let q = 0; q <= c.pre; q += 2) {
+      const w = rc.worldPose(q, lane).position;
+      pts.push(new Vector3(w.x, w.y, w.z));
+    }
+    // classify every 8 m, then hold the answer for the samples between
+    let last = true;
+    pts.forEach((p, i) => {
+      if (i % 4 === 0) last = outsideLoop(p.x, p.z);
+      keep.push(last);
+    });
+    // contiguous runs of kept samples become tubes; posts every ~2.5 m (every other sample)
+    let run: Vector3[] = [];
+    const flush = () => {
+      if (run.length >= 2) {
+        const path = new CatmullRomCurve3(run.map((p) => p.clone().setY(p.y + 1.0)));
+        geos.push(new TubeGeometry(path, Math.max(2, run.length * 2), 0.065, ring, false));
+        run.forEach((p, i) => {
+          if (i % 2 === 0) geos.push(new CylinderGeometry(0.045, 0.045, 1.0, 6).translate(p.x, p.y + 0.5, p.z));
+        });
+      }
+      run = [];
+    };
+    pts.forEach((p, i) => (keep[i] ? run.push(p) : flush()));
+    flush();
+  }
+  if (!geos.length) return null;
+  const m = new Mesh(mergeGeometries(geos), mat('#f6f6f2', 0.45, 0, 'rail'));
+  m.name = 'pocketRails';
+  m.castShadow = false;
   return m;
 }
 
@@ -183,6 +279,7 @@ function buildRailPosts(rc: RaceCourse, lanes = railLanes(rc)): InstancedMesh {
   const elbow = new CylinderGeometry(0.047, 0.047, 0.1, 6, 1, true).translate(0, 0.07, 0);
   const clamp = new CylinderGeometry(0.075, 0.075, 0.11, 8, 1, true).rotateX(Math.PI / 2).translate(0, 0.99, 0);
   const geo = mergeGeometries([post, foot, elbow, clamp]);
+  const gap = pocketGap(rc);
   const posts = new InstancedMesh(geo, mat('#f2f2ee', 0.5, 0, 'railPost'), per * lanes.length);
   posts.name = 'railPosts';
   const m = new Matrix4();
@@ -192,11 +289,13 @@ function buildRailPosts(rc: RaceCourse, lanes = railLanes(rc)): InstancedMesh {
   for (const lane of lanes) {
     for (let i = 0; i < per; i++) {
       const fr = frameAt(rc, i * spacing, lane);
+      if (gap?.(fr.pos)) continue;
       // +x of the post turns to the rail's outward direction (the inner rail's feet point into the infield as theirs do)
       q.setFromAxisAngle(fr.up, Math.atan2(-fr.out.z, fr.out.x));
       posts.setMatrixAt(k++, m.compose(fr.pos, q, one));
     }
   }
+  posts.count = k;
   posts.instanceMatrix.needsUpdate = true;
   posts.castShadow = false; // thin lines in the shadow map, thousands of instances
   return posts;
