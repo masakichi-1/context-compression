@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import type { RideOutcome } from '../../career/CareerManager';
+import { isPhotoFinish } from '../../racing/PhotoFinish';
 import { restlessness } from '../HUD/feelDial';
 import { lapFurlongs, lapTime } from '../../racing/LapFurlongs';
 import { CAMERA_MODE_LABEL, RIDING_CAMERAS, type CameraModeId } from '../../camera/CameraModes';
@@ -132,8 +134,8 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
           engine.stop();
           const result = race.result();
           const samples = telemetry.samples[me]!;
-          let evaluation;
-          let outcome;
+          let evaluation: ReturnType<typeof evaluateRide>;
+          let outcome: RideOutcome | undefined;
           if (req.mode === 'career' && career && req.raceId) {
             evaluation = career.evaluate(req.raceId, result, samples, true);
             outcome = career.applyPlayerRace(req.raceId, result, evaluation, false);
@@ -144,16 +146,24 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
             const pot = potentialTime(horse, spec.entries[me]!.day, raceRepo.course(spec.courseId), spec.distance, spec.going);
             evaluation = evaluateRide(mine, samples, spec.distance, pot, true);
           }
-          finishRace({
-            replay: { spec, inputs: recorder.inputs },
-            repo: raceRepo,
-            result,
-            playerTelemetry: samples,
-            evaluation,
-            ...(outcome ? { career: outcome } : {}),
-            ...(req.title ? { title: req.title } : {}),
-            ...(req.venue ? { venue: req.venue } : {}),
-          });
+          const photo = isPhotoFinish(result.runners);
+          const toResult = () => {
+            finishRace({
+              replay: { spec, inputs: recorder.inputs },
+              repo: raceRepo,
+              result,
+              playerTelemetry: samples,
+              evaluation,
+              ...(outcome ? { career: outcome } : {}),
+              ...(req.title ? { title: req.title } : {}),
+              ...(req.venue ? { venue: req.venue } : {}),
+            });
+          };
+          if (photo) {
+            // a margin under アタマ差: the judges look at the photograph
+            setBanner('写真判定…');
+            window.setTimeout(toResult, 2800);
+          } else toResult();
           return;
         }
         const now = performance.now();

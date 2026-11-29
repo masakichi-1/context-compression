@@ -100,7 +100,7 @@ describe('bookings and offers', () => {
 
 describe('relations', () => {
   const runner = (over: Partial<RunnerResult>): RunnerResult => ({
-    place: 5, index: 0, gate: 1, horseId: 'h', horseName: 'h', jockeyId: 'player', runningStyle: 'stalker', time: 100, margin: '',
+    place: 5, index: 0, gate: 1, horseId: 'h', horseName: 'h', jockeyId: 'player', runningStyle: 'stalker', time: 100, margin: '', marginLengths: 0,
     meanLane: 2, placeAt: [3, 3, 3], blockedSeconds: 0, contacts: 0, overtakes: 0, meanKakari: 0.3, finalStamina: 0.05,
     extraDistance: 10, last600: 36, behindAtHalf: 5, kickAt: null, external: true, ...over,
   });

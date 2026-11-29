@@ -1,4 +1,6 @@
 import type { DataRepository } from '../../data/DataRepository';
+import { PhotoFinishPanel } from './PhotoFinishPanel';
+import { isPhotoFinish } from '../../racing/PhotoFinish';
 import { EVALUATION_LABEL } from '../../jockey/RidingEvaluation';
 import type { RideOutcome } from '../../career/CareerManager';
 import { ACHIEVEMENTS } from '../../career/AchievementManager';
@@ -61,6 +63,7 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
           </div>
         </section>
       )}
+      {isPhotoFinish(result.runners) && <PhotoFinishPanel runners={result.runners} />}
       <section className={`${css.panel} ${css.scroll}`} aria-label="着順">
         <table className={css.table} data-testid="result-table">
           <thead>

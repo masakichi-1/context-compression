@@ -344,6 +344,7 @@ export class RaceManager implements SimulationSystem {
         runningStyle: r.entry.horse.aptitudes.runningStyle,
         time: f?.time ?? NaN,
         margin: f?.margin ?? '',
+        marginLengths: f?.lengthsBehindPrev ?? 0,
         meanLane: r.laneSum / Math.max(1, r.ticks),
         placeAt: [...r.placeAt],
         blockedSeconds: r.blockedTicks * dt,

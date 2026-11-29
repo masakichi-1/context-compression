@@ -12,6 +12,8 @@ export interface RunnerResult {
   time: number;
   /** 着差 to the horse in front. */
   margin: string;
+  /** The same margin in lengths (馬身); 0 for the winner. */
+  marginLengths: number;
   /** Mean lane over the race (m from rail). */
   meanLane: number;
   /** Place at fixed points (fractions 0.25, 0.5, 0.75 of the distance). */
