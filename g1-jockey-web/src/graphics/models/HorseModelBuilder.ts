@@ -544,6 +544,68 @@ export interface ImportedBody {
   index: Uint32Array;
 }
 
+/**
+ * The belly and flanks of the imported body, as the source rig skinned them, hang on the shoulders,
+ * elbows, hips and stifles of both sides (a vertex behind the girth could be 47% left shoulder).
+ * When the legs swing the other way the skin between them tears into spikes. Here a leg joint only
+ * keeps its pull on vertices near its own limb; the rest of its weight goes to the spine, by position
+ * along the back.
+ */
+function trunkWeights(b: ImportedBody): { skinIndex: Uint16Array; skinWeight: Float32Array } {
+  const names = HORSE_BONES.map(([n]) => n);
+  const idx = (n: string) => names.indexOf(n);
+  const limbs: { bone: number; a: V3; b: V3 }[] = [];
+  for (const leg of LEG_IDS) {
+    const joints = legJointNames(leg);
+    // the joints that carry the trunk: shoulder/elbow (fore) and hip/stifle (hind), each along its own limb
+    for (let k = 0; k < 2; k++) limbs.push({ bone: idx(joints[k]!), a: HORSE_POS[joints[k]!]!, b: HORSE_POS[joints[k + 1]!]! });
+  }
+  const spine = [['pelvis', -0.55], ['spine1', -0.15], ['spine2', 0.3], ['withers', 0.62]] as const;
+  const R0 = 0.13;
+  const R1 = 0.27;
+  const n = b.position.length / 3;
+  const outI = new Uint16Array(b.skinIndex);
+  const outW = new Float32Array(b.skinWeight);
+  const dist = (p: V3, l: { a: V3; b: V3 }) => {
+    const ab = v3.sub(l.b, l.a);
+    const t = Math.max(0, Math.min(1, v3.dot(v3.sub(p, l.a), ab) / v3.dot(ab, ab)));
+    return Math.hypot(...v3.sub(p, v3.add(l.a, v3.mul(ab, t))));
+  };
+  for (let i = 0; i < n; i++) {
+    const p: V3 = [b.position[i * 3]!, b.position[i * 3 + 1]!, b.position[i * 3 + 2]!];
+    if (p[1] < 0.7) continue;
+    const acc = new Map<number, number>();
+    let moved = 0;
+    for (let k = 0; k < 4; k++) {
+      const bi = b.skinIndex[i * 4 + k]!;
+      let w = b.skinWeight[i * 4 + k]!;
+      const limb = limbs.find((l) => l.bone === bi);
+      if (limb && w > 0) {
+        const keep = Math.max(0, Math.min(1, 1 - (dist(p, limb) - R0) / (R1 - R0)));
+        moved += w * (1 - keep);
+        w *= keep;
+      }
+      if (w > 0) acc.set(bi, (acc.get(bi) ?? 0) + w);
+    }
+    if (moved <= 0) continue;
+    // the released weight goes to the two spine bones either side of the vertex
+    const x = p[0];
+    let lo = 0;
+    while (lo < spine.length - 1 && x > spine[lo + 1]![1]) lo++;
+    const hi = Math.min(spine.length - 1, lo + 1);
+    const f = hi === lo ? 0 : Math.max(0, Math.min(1, (x - spine[lo]![1]) / (spine[hi]![1] - spine[lo]![1])));
+    acc.set(idx(spine[lo]![0]), (acc.get(idx(spine[lo]![0])) ?? 0) + moved * (1 - f));
+    if (f > 0) acc.set(idx(spine[hi]![0]), (acc.get(idx(spine[hi]![0])) ?? 0) + moved * f);
+    const top = [...acc].sort((u, v) => v[1] - u[1]).slice(0, 4);
+    const sum = top.reduce((t, [, w]) => t + w, 0) || 1;
+    for (let k = 0; k < 4; k++) {
+      outI[i * 4 + k] = top[k]?.[0] ?? 0;
+      outW[i * 4 + k] = top[k] ? top[k]![1] / sum : 0;
+    }
+  }
+  return { skinIndex: outI, skinWeight: outW };
+}
+
 /** Geometry of an imported body, with "muscle" and "bone" morphs pushed along the normals. */
 function importedGeometry(b: ImportedBody, dropBones: number[] = []): BufferGeometry {
   const g = new BufferGeometry();
@@ -561,6 +623,7 @@ function importedGeometry(b: ImportedBody, dropBones: number[] = []): BufferGeom
     }
     b = { ...b, index: Uint32Array.from(kept) };
   }
+  b = { ...b, ...trunkWeights(b) };
   for (const k of ['position', 'normal', 'color', '_hair', 'skinWeight'] as const) g.setAttribute(k, new Float32BufferAttribute(b[k], k === 'skinWeight' ? 4 : 3));
   g.setAttribute('skinIndex', new Uint16BufferAttribute(b.skinIndex, 4));
   g.setIndex(Array.from(b.index));

@@ -50,7 +50,7 @@ export function silksMaterial(s: JockeySilks): MeshPhysicalMaterial {
         }`)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.sheenColor = vRegion > 0.5 ? mix(diffuseColor.rgb, vec3(1.0), 0.55) * 0.55 : vec3(0.0);');
   };
-  mat.customProgramCacheKey = () => 'jockey-silks-v3';
+  mat.customProgramCacheKey = () => 'jockey-silks-v4';
   return mat;
 }
 
@@ -117,7 +117,7 @@ float capPattern(int m, vec3 p) {
 float creases(vec3 p, float region) {
   if (region < 0.5) return p.y < 1.0 && p.y > 0.5 ? 0.0012 * sin(p.y * 90.0 + sin(p.z * 40.0) * 2.0) : 0.0;
   if (region < 1.5) return 0.0028 * sin(p.y * 70.0 + 3.0 * sin(p.z * 23.0 + p.x * 17.0)) * (0.6 + 0.4 * sin(p.z * 31.0));
-  if (region < 2.5) return 0.0035 * sin((0.7 * p.x - 0.7 * p.y) * 95.0 + 2.5 * sin(p.z * 60.0));
+  if (region < 2.5) return 0.0011 * sin((0.7 * p.x - 0.7 * p.y) * 55.0 + 1.2 * sin(p.z * 34.0));
   return 0.0;
 }
 vec3 silkColor(float region, vec3 p) {
