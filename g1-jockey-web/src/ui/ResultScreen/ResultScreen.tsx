@@ -63,7 +63,7 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
           </div>
         </section>
       )}
-      {isPhotoFinish(result.runners) && <PhotoFinishPanel runners={result.runners} />}
+      {(isPhotoFinish(result.runners) || new URLSearchParams(location.search).get('photo') === 'always') && <PhotoFinishPanel runners={result.runners} photoUrl={lastRace.photoUrl} />}
       <section className={`${css.panel} ${css.scroll}`} aria-label="着順">
         <table className={css.table} data-testid="result-table">
           <thead>

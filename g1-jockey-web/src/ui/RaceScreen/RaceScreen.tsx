@@ -43,6 +43,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [slowLoad, setSlowLoad] = useState(false);
+  const [photoShow, setPhotoShow] = useState<string | null>(null);
   const cfg = DIFFICULTY_PRESETS[settings.difficulty];
   /** undefined = still loading; the parts that could not be loaded are null (primitive fallback). */
   const [models, setModels] = useState<RaceModels | undefined>(undefined);
@@ -99,6 +100,18 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     engine.addSystem(snaps);
     engine.addSystem(telemetry);
     engine.addRenderer(renderer);
+    // 判定写真: taken the moment the winner's nose reaches the line (the tick it crosses in, interpolated to the crossing)
+    let photoUrl: string | undefined;
+    let photoTaken = false;
+    engine.addSystem({
+      simStep: (dt) => {
+        if (photoTaken) return;
+        const t0 = race.firstFinishTime;
+        if (t0 === null) return;
+        photoTaken = true;
+        photoUrl = renderer.photoFinishShot(Math.min(1, Math.max(0, (t0 - (race.elapsed - dt)) / dt))) ?? undefined;
+      },
+    });
 
     // Countdown at the gate (real time), then release the field.
     let count = COUNTDOWN;
@@ -157,12 +170,14 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
               ...(outcome ? { career: outcome } : {}),
               ...(req.title ? { title: req.title } : {}),
               ...(req.venue ? { venue: req.venue } : {}),
+              ...(photoUrl ? { photoUrl } : {}),
             });
           };
           if (photo) {
             // a margin under アタマ差: the judges look at the photograph
             setBanner('写真判定…');
-            window.setTimeout(toResult, 2800);
+            if (photoUrl) setPhotoShow(photoUrl);
+            window.setTimeout(toResult, 3500);
           } else toResult();
           return;
         }
@@ -282,6 +297,11 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
         {banner && <Banner text={banner} />}
         {raceRequest?.instruction && hud && hud.time < 8 && <Banner text={`調教師の指示: ${raceRequest.instruction}`} />}
         {paused && <Banner text="一時停止中" />}
+        {photoShow && (
+          <div className={css.photoOverlay} data-testid="photo-overlay">
+            <img src={photoShow} alt="判定写真" />
+          </div>
+        )}
         {error && <Banner text={error} />}
         {models === undefined && !error && <Banner text={slowLoad ? '読み込みに時間がかかっています（通信が遅いかもしれません）…' : '読み込み中…'} />}
       </div>

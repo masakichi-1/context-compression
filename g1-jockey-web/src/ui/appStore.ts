@@ -52,6 +52,8 @@ export interface FinishedRace {
   title?: string;
   /** The JRA venue (for the replay's scene). */
   venue?: VenueContext | null;
+  /** The 判定写真 taken when the winner crossed the line (a JPEG data URL), if one was taken. */
+  photoUrl?: string;
 }
 
 interface AppState {

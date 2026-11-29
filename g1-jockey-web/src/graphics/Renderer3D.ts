@@ -280,6 +280,23 @@ export class RaceScene {
     this.instancer.sync(this.rigs);
   }
 
+  /**
+   * The 判定写真 camera: on the finish line's plane, in the infield just inside the inner rail (the outside is full of
+   * stands and rails), looking straight across the track, so that anything on the line is in the middle column of the
+   * picture and a nose past it is to one side.
+   */
+  photoPose(): { position: Vec3; target: Vec3; fov: number } {
+    const f = this.finish;
+    const w = this.race.course.width;
+    const l = Math.hypot(f.outward.x, f.outward.z) || 1;
+    const o = { x: f.outward.x / l, z: f.outward.z / l };
+    return {
+      position: { x: f.x - o.x * 7, y: f.y + 1.9, z: f.z - o.z * 7 },
+      target: { x: f.x + o.x * (w / 2), y: f.y + 1.4, z: f.z + o.z * (w / 2) },
+      fov: 34,
+    };
+  }
+
   /** At a JRA venue: the gantry on the venue's own stands, while the leader is in front of them. */
   private venueGantry(progress: number): Vec3 | null {
     const v = this.venue!;
@@ -409,6 +426,27 @@ export class Renderer3D implements FrameRenderer {
     const h = this.canvas.clientHeight || this.canvas.height;
     this.gl.setSize(w, h, false);
     this.view.cameras.setAspect(w / Math.max(1, h));
+  }
+
+  /**
+   * The 判定写真: the field `alpha` of the way through the last tick, seen from the finish post across the track, as a
+   * JPEG data URL (null if the browser cannot make one). The next ordinary frame puts the cameras back.
+   */
+  photoFinishShot(alpha: number): string | null {
+    try {
+      const v = this.view;
+      v.update(alpha, 0);
+      const cam = v.cameras.camera;
+      const pose = v.photoPose();
+      cam.position.set(pose.position.x, pose.position.y, pose.position.z);
+      cam.lookAt(pose.target.x, pose.target.y, pose.target.z);
+      cam.fov = pose.fov;
+      cam.updateProjectionMatrix();
+      this.gl.render(v.world.scene, cam);
+      return this.canvas.toDataURL('image/jpeg', 0.9);
+    } catch {
+      return null;
+    }
   }
 
   render(alpha: number): void {

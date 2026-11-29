@@ -180,6 +180,11 @@ export class RaceManager implements SimulationSystem {
     this.refreshRelations();
   }
 
+  /** Time (s) the first horse crossed the line, or null before that. */
+  get firstFinishTime(): number | null {
+    return this.judge.count > 0 ? this.judge.ordered()[0]!.time : null;
+  }
+
   get isFinished(): boolean {
     return this.runners.every((r) => r.finished);
   }

@@ -9,6 +9,8 @@
 .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .padBtn { font: inherit; font-size: 1rem; display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 14px 4px; min-height: 64px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
 .padBtn[data-active='true'] { background: #2f8f5b; }
+.photoOverlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.82); z-index: 5; }
+.photoOverlay img { max-width: 94%; max-height: 80%; border: 2px solid #f2f2f2; box-shadow: 0 0 24px rgba(0, 0, 0, 0.6); }
 .steerRow { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .steerBtn { min-height: 56px; flex-direction: row; justify-content: center; }
 .steerBtn:active { background: #2f6f9f; }
