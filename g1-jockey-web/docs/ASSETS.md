@@ -36,6 +36,7 @@
 | `facade_floor.jpg`、`facade_glass.jpg` | VNU-007 | スタンドの外壁（1 層分） | 切り出し |
 | `roof_truss.jpg` | VNU-006 | 屋根の裏の鉄骨 | 中央を 1024px、継ぎ目なし |
 | `concrete.jpg` | （手続きで生成） | コンクリート | なし |
+| `roof_top.jpg` | （手続きで生成） | 屋根の上面 | なし |
 | `crowd_seated.webp` | CRD-002 | 座席の観客（4 列） | 背景を抜き、列ごとに帯にする |
 | `crowd_standing.webp` | CRD-005、006、007 | 立ち見の観客 | 背景を抜く |
 

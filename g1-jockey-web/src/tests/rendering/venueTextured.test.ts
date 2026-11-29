@@ -16,7 +16,7 @@ import { builtVenue, VENUE_SPECS } from '../helpers/jra';
 const t = () => new Texture();
 const venueTex = (): VenueTextures => ({
   turfA: t(), turfB: t(), turfC: t(), turfNormal: t(), ground: t(), dirtA: t(), dirtB: t(), dirtNormal: t(), rake: t(),
-  facadeFloor: t(), facadeGlass: t(), roofTruss: t(), concrete: t(), crowdSeated: t(), crowdStanding: t(),
+  facadeFloor: t(), facadeGlass: t(), roofTruss: t(), roofTop: t(), concrete: t(), crowdSeated: t(), crowdStanding: t(),
 });
 const env = (): EnvTextures => ({ turf: t(), turfNormal: t(), ground: t(), dirt: t(), dirtNormal: t(), leather: t(), leatherNormal: t(), satinNormal: t(), sky: t(), hdr: t() as never, venue: venueTex() });
 

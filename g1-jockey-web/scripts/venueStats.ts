@@ -9,7 +9,7 @@ import { RaceCourse } from '../src/racing/RaceCourse';
 import { builtVenue, VENUE_SPECS } from '../src/tests/helpers/jra';
 
 const t = () => new Texture();
-const venue = (): VenueTextures => ({ turfA: t(), turfB: t(), turfC: t(), turfNormal: t(), ground: t(), dirtA: t(), dirtB: t(), dirtNormal: t(), rake: t(), facadeFloor: t(), facadeGlass: t(), roofTruss: t(), concrete: t(), crowdSeated: t(), crowdStanding: t() });
+const venue = (): VenueTextures => ({ turfA: t(), turfB: t(), turfC: t(), turfNormal: t(), ground: t(), dirtA: t(), dirtB: t(), dirtNormal: t(), rake: t(), facadeFloor: t(), facadeGlass: t(), roofTruss: t(), roofTop: t(), concrete: t(), crowdSeated: t(), crowdStanding: t() });
 const env = (v: boolean): EnvTextures => ({ turf: t(), turfNormal: t(), ground: t(), dirt: t(), dirtNormal: t(), leather: t(), leatherNormal: t(), satinNormal: t(), sky: t(), hdr: t() as never, venue: v ? venue() : null });
 const meshes = (o: Object3D) => {
   const out: Mesh[] = [];

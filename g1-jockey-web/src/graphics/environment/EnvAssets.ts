@@ -18,6 +18,7 @@ export interface VenueTextures {
   facadeFloor: Texture;
   facadeGlass: Texture;
   roofTruss: Texture;
+  roofTop: Texture;
   concrete: Texture;
   /** Four rows of six seated spectators (RGBA, background removed). */
   crowdSeated: Texture;
@@ -60,7 +61,7 @@ async function loadVenueTextures(base: string): Promise<VenueTextures | null> {
     return t;
   };
   try {
-    const [turfA, turfB, turfC, turfNormal, ground, dirtA, dirtB, dirtNormal, rake, facadeFloor, facadeGlass, roofTruss, concrete, crowdSeated, crowdStanding] = await Promise.all([
+    const [turfA, turfB, turfC, turfNormal, ground, dirtA, dirtB, dirtNormal, rake, facadeFloor, facadeGlass, roofTruss, roofTop, concrete, crowdSeated, crowdStanding] = await Promise.all([
       tex('turf_a.jpg', true),
       tex('turf_b.jpg', true),
       tex('turf_c.jpg', true),
@@ -73,11 +74,12 @@ async function loadVenueTextures(base: string): Promise<VenueTextures | null> {
       tex('facade_floor.jpg', true),
       tex('facade_glass.jpg', true),
       tex('roof_truss.jpg', true),
+      tex('roof_top.jpg', true),
       tex('concrete.jpg', true),
       tex('crowd_seated.webp', true, false),
       tex('crowd_standing.webp', true, false),
     ]);
-    return { turfA, turfB, turfC, turfNormal, ground, dirtA, dirtB, dirtNormal, rake, facadeFloor, facadeGlass, roofTruss, concrete, crowdSeated, crowdStanding };
+    return { turfA, turfB, turfC, turfNormal, ground, dirtA, dirtB, dirtNormal, rake, facadeFloor, facadeGlass, roofTruss, roofTop, concrete, crowdSeated, crowdStanding };
   } catch (e) {
     console.warn('venue textures not loaded, using the older procedural look', e);
     return null;

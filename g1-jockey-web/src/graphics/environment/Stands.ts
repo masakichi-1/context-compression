@@ -242,7 +242,7 @@ export function buildStandStructures(ctx: VenueContext, tex: VenueTextures, crow
         const uA = a / 9;
         const uB = a2 / 9;
         roofUnder.quad(at(fr, 0, yA, oA), at(fr2, 0, yA, oA), at(fr2, 0, yB, oB), at(fr, 0, yB, oB), [[uA, v0 / 9], [uB, v0 / 9], [uB, (v0 + len) / 9], [uA, (v0 + len) / 9]], new Vector3(0, -1, 0));
-        roofTop.quad(at(fr, 0, yA + prof.thick, oA), at(fr2, 0, yA + prof.thick, oA), at(fr2, 0, yB + prof.thick, oB), at(fr, 0, yB + prof.thick, oB), [[0, 0], [1, 0], [1, 1], [0, 1]], new Vector3(0, 1, 0));
+        roofTop.quad(at(fr, 0, yA + prof.thick, oA), at(fr2, 0, yA + prof.thick, oA), at(fr2, 0, yB + prof.thick, oB), at(fr, 0, yB + prof.thick, oB), [[a / 6, v0 / 6], [a2 / 6, v0 / 6], [a2 / 6, (v0 + len) / 6], [a / 6, (v0 + len) / 6]], new Vector3(0, 1, 0));
       }
       if (P.length) {
         // front edge (towards the track) and the two ends
@@ -269,6 +269,12 @@ export function buildStandStructures(ctx: VenueContext, tex: VenueTextures, crow
     for (const a of [st.from, st.to]) {
       const fr = courseFrame(rc, goal + a, lane);
       parts.concrete.push(frameBox(fr, -0.4, 0.4, 0, st.height, 0, 0.5 + st.tiers * DEPTH + bDepth));
+      // the end of the building: bands of windows over the rear part (the seats are open at the sides)
+      const dir = a === st.from ? -1 : 1;
+      for (let y = seatTop + 0.8; y + 2.4 < st.height - 0.4; y += 4.2) {
+        const f = dir * 0.42;
+        glassSurf.quad(at(fr, f, y, b0), at(fr, f, y, b0 + bDepth), at(fr, f, y + 2.0, b0 + bDepth), at(fr, f, y + 2.0, b0), [[0, 0.28], [bDepth / 17, 0.28], [bDepth / 17, 0.7], [0, 0.7]], fr.fwd.clone().multiplyScalar(dir));
+      }
     }
   }
   const concrete = triplanar(std(tone.concrete, 0.88, 0, 'standConcrete'), tex.concrete, 0.22);
@@ -292,7 +298,7 @@ export function buildStandStructures(ctx: VenueContext, tex: VenueTextures, crow
     surfaces.push(
       [sets[si]!.floor, std(glass, 0.4, 0.1, 'standFacade', tex.facadeFloor), `stand-facade-${si}`],
       [sets[si]!.glass, std(glass, 0.35, 0.15, 'standGlass', tex.facadeGlass), `stand-glass-${si}`],
-      [sets[si]!.roofTop, std(st.roofTone ?? tone.roof, 0.55, 0.1, 'standRoof'), `stand-roof-${si}`],
+      [sets[si]!.roofTop, std(st.roofTone ?? tone.roof, 0.5, 0.25, 'standRoof', tex.roofTop), `stand-roof-${si}`],
     );
   });
   for (const [s, m, name] of surfaces) {

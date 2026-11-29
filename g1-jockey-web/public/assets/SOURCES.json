@@ -215,5 +215,12 @@
     "author": "the project user (images supplied for this project)",
     "licence": "user-provided; no third-party licence recorded",
     "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/roof_top.jpg": {
+    "asset": "roof_top.jpg",
+    "source": "procedural (no source image)",
+    "author": "this project",
+    "licence": "original",
+    "changes": "scripts/buildVenueAssets.py"
   }
 }

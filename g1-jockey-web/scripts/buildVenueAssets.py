@@ -9,7 +9,7 @@ docs/ASSETS.md); nothing here is downloaded. What is made:
   dirt_a/b.jpg    seamless sand / earth tiles (SRF-006, -007)      rake.jpg     raked-sand lines (SRF-009)
   turf_n.jpg, dirt_n.jpg   normal maps made from the luminance of the tiles
   facade_floor.jpg, facade_glass.jpg   one floor of the stand's front, and a glazed floor (VNU-007)
-  roof_truss.jpg  the underside of a stand roof (VNU-006)          concrete.jpg   a concrete wall (made here: fbm noise, joints, streaks)
+  roof_top.jpg    the top of the roof (made here)   roof_truss.jpg  the underside of a stand roof (VNU-006)          concrete.jpg   a concrete wall (made here: fbm noise, joints, streaks)
   crowd_seated.webp   four rows of seated spectators, background removed (CRD-002)
   crowd_standing.webp three standing spectators, background removed (CRD-005, -006, -007)
 Not used: CRD-001 (a dense crowd, kept for a far-LOD that the cards made unnecessary), SRF-004 and SRF-008 (animal paw prints in the ground: wrong for a racecourse), SRF-005, SRF-010,
@@ -117,6 +117,14 @@ img = np.clip(base - 0.12 * joint + streak, 0, 1)
 conc = Image.fromarray((np.stack([img, img * 0.99, img * 0.97], -1) * 255).astype(np.uint8))
 save_jpg(conc, 'concrete.jpg', 84)
 
+
+# the top of the roof: standing-seam sheet metal, 6 m in 512 px (seams every 1.2 m, a little grain and weathering); made here
+rr = np.random.default_rng(11)
+ry, rx = np.mgrid[0:512, 0:512]
+top = 0.80 + 0.04 * (fbm(512, 4) - 0.5) + 0.02 * (rr.random((512, 512)).astype(np.float32) - 0.5)
+seam = ((rx % 102) < 3).astype(np.float32)
+top = np.clip(top - 0.16 * seam + 0.05 * (((rx % 102) > 3) & ((rx % 102) < 6)) + 0.03 * ((ry % 256) < 2), 0, 1)
+save_jpg(Image.fromarray((np.stack([top, top, top * 1.01], -1).clip(0, 1) * 255).astype(np.uint8)), 'roof_top.jpg', 84)
 
 # ---------------------------------------------------------------- spectators
 def key_out(img: Image.Image, tol_lo=26.0, tol_hi=58.0, bg_color=None) -> Image.Image:
