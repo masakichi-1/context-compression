@@ -1,5 +1,6 @@
-import type { Ref } from 'react';
+import { useRef, type Ref } from 'react';
 import type { DifficultyConfig } from '../../config/DifficultyConfig';
+import { trendOf, trendScale, wobble } from './feelDial';
 import css from './Hud.module.css';
 
 export interface HudData {
@@ -17,6 +18,10 @@ export interface HudData {
   composure: number;
   composureLabel: string;
   stamina: number;
+  /** How the horse answers and accelerates now, 0..1. */
+  response: number;
+  /** How unsettled the horse is (temper, 掛かり, balance), 0..1. */
+  restless: number;
   blocked: boolean;
   clearAhead: number;
   phase: number;
@@ -28,19 +33,30 @@ export interface HudData {
 const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 
 /**
- * One dial (after G1 JOCKEY): the disc in the middle is 手応え, coloured by it (blue-green when the horse has plenty
- * left and is settled, through yellow to red when it is gone or the horse is running keenly), and 折り合い is the
- * same thing seen from the other side, so it has no dial of its own: a horse that is 掛かって shows the dial red
- * with 掛かり in it. The ring round it is the stamina: a ring of five arcs on the coarse display, a smooth one on
- * the exact display, none when it is hidden.
+ * One dial (after G1 JOCKEY), see feelDial.ts: the centre dot is the present 手応え (colour and word); the inner
+ * circle shows how the horse answers and accelerates; the outer arc is the reserve (stamina: five arcs on the coarse
+ * display, a smooth one on the exact display, none when hidden); the whole circle wobbles with the horse's temper and
+ * unsteadiness, and swells or shrinks as the 手応え recovers or drains. (折り合い is the same reading as 手応え: a keen
+ * horse turns the dot red and says 掛かり.)
  */
-function FeelDial({ feel, word, stamina, display }: { feel: number; word: string; stamina: number; display: DifficultyConfig['staminaDisplay'] }) {
+function FeelDial({ feel, word, stamina, response, restless, display }: { feel: number; word: string; stamina: number; response: number; restless: number; display: DifficultyConfig['staminaDisplay'] }) {
   const v = Math.max(0, Math.min(1, feel));
   // hue from red (0°) through yellow to blue-green (160°)
   const hue = Math.round(160 * v);
   const R = 46;
   const C = 2 * Math.PI * R;
   const s = Math.max(0, Math.min(1, stamina));
+  const resp = Math.max(0, Math.min(1, response));
+  // the change of 手応え: smoothed rate, swelling / shrinking the circle
+  const trend = useRef({ feel: v, at: 0, ema: 0 });
+  const now = typeof performance !== 'undefined' ? performance.now() : 0;
+  if (trend.current.at === 0) trend.current = { feel: v, at: now, ema: 0 };
+  else if (now - trend.current.at >= 60) {
+    const dt = (now - trend.current.at) / 1000;
+    trend.current = { ema: trendOf(trend.current.ema, trend.current.feel, v, dt), feel: v, at: now };
+  }
+  const scale = trendScale(trend.current.ema);
+  const w = wobble(restless);
   const arcs =
     display === 'coarse'
       ? Array.from({ length: 5 }, (_, k) => {
@@ -52,12 +68,24 @@ function FeelDial({ feel, word, stamina, display }: { feel: number; word: string
         ? [<circle key="v" className={css.ringArc} data-on cx="50" cy="50" r={R} strokeDasharray={`${C * s} ${C}`} />]
         : [];
   return (
-    <div className={`${css.feel} ${v < 0.35 ? css.pulse : ''}`} role="meter" aria-label={`手応え ${word}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)} style={{ ['--feel' as string]: `hsl(${hue} 70% 46%)` }}>
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle className={css.ringTrack} cx="50" cy="50" r={R} />
-        <g transform="rotate(-90 50 50)">{arcs}</g>
-      </svg>
-      <div className={css.disc}>
+    <div
+      className={css.feel}
+      role="meter"
+      aria-label={`手応え ${word}`}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(v * 100)}
+      style={{ ['--feel' as string]: `hsl(${hue} 70% 46%)`, ['--scale' as string]: scale.toFixed(3), ['--amp' as string]: `calc(var(--size) * ${w.amp.toFixed(4)})`, ['--period' as string]: `${w.period.toFixed(2)}s` }}
+      data-wobble={w.amp > 0}
+    >
+      <div className={css.body}>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle className={css.ringTrack} cx="50" cy="50" r={R} />
+          <g transform="rotate(-90 50 50)">{arcs}</g>
+          {/* inner circle: the answer and acceleration of the horse (brighter and thicker when it has plenty) */}
+          <circle className={css.inner} data-testid="feel-inner" cx="50" cy="50" r="31" style={{ fillOpacity: 0.1 + 0.45 * resp, strokeWidth: 1.5 + 4.5 * resp }} />
+        </svg>
+        <div className={css.dot} data-testid="feel-dot" />
         <span className={css.discWord}>{word}</span>
         <span className={css.discLabel}>手応え</span>
       </div>
@@ -88,7 +116,7 @@ export function Hud({ d, cfg, miniRef }: { d: HudData; cfg: DifficultyConfig; mi
       )}
       <div className={css.dials}>
         {/* 折り合い is the same reading as 手応え: a keen horse (掛かっている) turns the dial red and says so */}
-        <FeelDial feel={Math.min(d.handFeel, d.composure + 0.25)} word={d.composure < 0.45 ? '掛かり' : d.handFeelLabel} stamina={d.stamina} display={cfg.staminaDisplay} />
+        <FeelDial feel={Math.min(d.handFeel, d.composure + 0.25)} word={d.composure < 0.45 ? '掛かり' : d.handFeelLabel} stamina={d.stamina} response={d.response} restless={d.restless} display={cfg.staminaDisplay} />
       </div>
       {/* (no rhythm dial: the jockey times the strokes) */}
     </div>

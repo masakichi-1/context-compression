@@ -13,8 +13,8 @@ export interface DifficultyConfig {
 
 export const DIFFICULTY_PRESETS: Record<Difficulty, DifficultyConfig> = {
   beginner: { difficulty: 'beginner', staminaDisplay: 'exact', showHints: true, showRhythmDial: true },
-  standard: { difficulty: 'standard', staminaDisplay: 'coarse', showHints: true, showRhythmDial: true },
-  expert: { difficulty: 'expert', staminaDisplay: 'hidden', showHints: false, showRhythmDial: false },
+  standard: { difficulty: 'standard', staminaDisplay: 'exact', showHints: true, showRhythmDial: true },
+  expert: { difficulty: 'expert', staminaDisplay: 'coarse', showHints: false, showRhythmDial: false },
 };
 
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = { beginner: '入門', standard: '標準', expert: '上級' };

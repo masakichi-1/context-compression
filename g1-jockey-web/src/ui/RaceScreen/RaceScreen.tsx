@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { restlessness } from '../HUD/feelDial';
 import { lapFurlongs, lapTime } from '../../racing/LapFurlongs';
 import { CAMERA_MODE_LABEL, RIDING_CAMERAS, type CameraModeId } from '../../camera/CameraModes';
 import { DIFFICULTY_PRESETS } from '../../config/DifficultyConfig';
@@ -158,6 +159,8 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
           composure: fb.composure,
           composureLabel: fb.composureLabel,
           stamina: s.stamina,
+          response: r.ctrl.readiness,
+          restless: restlessness({ composure: fb.composure, balance: s.balance, temperament: r.ctrl.temperament }),
           blocked: s.isBlocked,
           clearAhead: p.clearAhead,
           phase: fb.stridePhase,

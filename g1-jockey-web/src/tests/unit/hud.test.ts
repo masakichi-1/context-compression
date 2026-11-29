@@ -28,8 +28,8 @@ describe('HUD hints (操作ガイド)', () => {
 
   it('difficulty changes what the HUD reveals, not the race', () => {
     expect(DIFFICULTY_PRESETS.beginner.staminaDisplay).toBe('exact');
-    expect(DIFFICULTY_PRESETS.standard.staminaDisplay).toBe('coarse');
-    expect(DIFFICULTY_PRESETS.expert.staminaDisplay).toBe('hidden');
+    expect(DIFFICULTY_PRESETS.standard.staminaDisplay).toBe('exact');
+    expect(DIFFICULTY_PRESETS.expert.staminaDisplay).toBe('coarse');
     expect(DIFFICULTY_PRESETS.expert.showHints).toBe(false);
   });
 });

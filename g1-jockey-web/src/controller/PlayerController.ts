@@ -166,9 +166,21 @@ export class PlayerController {
     };
   }
 
+  /** How much of its full acceleration the horse has available right now, 0..1 (its answer to the rider; for the HUD). */
+  get readiness(): number {
+    return this.lastReadiness;
+  }
+  private lastReadiness = 1;
+
+  /** The horse's 気性, 0..1 (for the HUD). */
+  get temperament(): number {
+    return this.mind.temperamentN;
+  }
+
   /** Call after physics.step: updates 手応え and publishes rider-layer fields. */
   observe(state: HorseRaceState, diag: PhysicsDiagnostics, dt: number): void {
     const readiness = diag.availableAccel / this.physics.profile.accelMax;
+    this.lastReadiness = clamp01(readiness);
     this.feel.update(dt, {
       stamina: state.stamina,
       fatigue: state.fatigue,
