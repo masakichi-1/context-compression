@@ -38,7 +38,7 @@ test.describe('dev view', () => {
     await page.getByTestId('ride-start').click();
     const hud = page.getByTestId('ride-hud');
     await expect(hud).toBeVisible();
-    await expect(hud).toContainText('km/h');
+    await expect(hud).toContainText('残り');
     // time advances
     await page.waitForTimeout(1500);
     const remaining1 = Number((await hud.getByText(/ m$/).textContent())!.replace(/\D/g, ''));

@@ -101,7 +101,6 @@ export function Hud({ d, cfg, miniRef }: { d: HudData; cfg: DifficultyConfig; mi
         <span className={css.chip}>残り {Math.ceil(d.remaining)}m</span>
         <span className={css.chip}>{fmt(d.time)}</span>
         {d.lap !== null && <span className={css.chip}>前半{d.lapFurlongs}F {d.lap.toFixed(1)}</span>}
-        <span className={css.chip}>{Math.round(d.speed * 3.6)} km/h</span>
         <span className={css.chip}>{d.blocked ? '進路: 塞がれている' : Number.isFinite(d.clearAhead) && d.clearAhead < 8 ? `前の馬まで ${d.clearAhead.toFixed(1)}m` : '進路: 開いている'}</span>
       </div>
       <div className={css.topRight}>
