@@ -179,15 +179,40 @@ export function horseParts(p: BuildParams, boneNames: string[]): { body: Part[];
   ];
   // Mane: hair along the crest falling to the right side of the neck, and a forelock
   const crest = neckS.slice(0, 5).map((q) => [q.c[0], q.c[1] + q.h, 0] as V3);
-  const mane = loft(
-    refine(
-      crest.slice(1).map((c, i) => ({ c: [c[0] - 0.01, c[1] - 0.035 - 0.01 * i, -0.045] as V3, w: 0.06 - 0.006 * i, h: 0.07 - 0.008 * i, n: 2.1, mask: [1, 0, 0] as V3 })),
-      2,
-    ),
-    8,
-    [0, 1, 0],
-    { start: true, end: true },
-  );
+  // the mane as a row of locks, each over the crest and down the right side of the neck (one
+  // tube read as a plank standing off the neck)
+  const crestAt = (t: number): V3 => {
+    const f = t * (crest.length - 1);
+    const k = Math.min(crest.length - 2, Math.floor(f));
+    return v3.lerp(crest[k]!, crest[k + 1]!, f - k);
+  };
+  const MANE_LOCKS = 30;
+  let mane: MeshData = { positions: [], indices: [], masks: [], skinAnchors: [], ringOf: [], dirs: [] };
+  for (let k = 0; k < MANE_LOCKS; k++) {
+    const rnd = (a: number) => {
+      const v = Math.sin((k + 3) * a) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    const c = crestAt(0.04 + (0.9 * k) / (MANE_LOCKS - 1));
+    // longer over the withers, shorter towards the poll
+    const drop = (0.13 + 0.07 * (1 - k / (MANE_LOCKS - 1))) * (0.85 + 0.3 * rnd(12.9898));
+    const r = (a: number) => ({ w: a, h: a * 0.9, mask: [1, 0, 0] as V3 });
+    const lock = loft(
+      refine(
+        [
+          { c: [c[0], c[1] - 0.012, -0.004] as V3, ...r(0.017) },
+          { c: [c[0] - 0.012, c[1] - 0.025, -0.05] as V3, ...r(0.019) },
+          { c: [c[0] - 0.026, c[1] - 0.025 - drop * 0.5, -0.078 - 0.01 * rnd(7.7)] as V3, ...r(0.017) },
+          { c: [c[0] - 0.04 - 0.015 * rnd(3.3), c[1] - 0.025 - drop, -0.09 - 0.012 * rnd(7.7)] as V3, ...r(0.005) },
+        ],
+        2,
+      ),
+      D(6),
+      [0, 1, 0],
+      { start: true, end: true },
+    );
+    mane = merge(mane, lock);
+  }
   const forelock = loft(
     [
       { c: [1.105, 2.165, 0], w: 0.03, h: 0.012, mask: [1, 0, 0] },

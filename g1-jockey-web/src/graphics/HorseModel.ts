@@ -59,7 +59,7 @@ const FACE_TO = neckWarp([1.56, 1.66, 0]);
  * hair), dapples for 芦毛 and white markings (socks, star / stripe / blaze).
  */
 export function coatMaterial(spec: CoatSpec, marks: Markings = { socks: [0, 0, 0, 0], face: 0 }): MeshPhysicalMaterial {
-  const mat = new MeshPhysicalMaterial({ roughness: 0.44, metalness: 0, vertexColors: true, sheen: 0.55, sheenRoughness: 0.45 });
+  const mat = new MeshPhysicalMaterial({ roughness: 0.58, metalness: 0, vertexColors: true, sheen: 0.4, sheenRoughness: 0.6 });
   mat.sheenColor = new Color(spec.body).lerp(new Color(0xffffff), 0.35);
   mat.name = `coat-${spec.label}`;
   const u = {
@@ -173,7 +173,7 @@ float whiteMark(vec3 p) {
         }`,
       );
   };
-  mat.customProgramCacheKey = () => 'coat-masks-v4';
+  mat.customProgramCacheKey = () => 'coat-masks-v5';
   return mat;
 }
 
