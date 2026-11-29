@@ -796,7 +796,7 @@ function radialProfile(pos: ArrayLike<number>, a: V3, b: V3, ns: number, nt: num
  * Moves tack made for the code-built body onto another body: round an axis, each point keeps its
  * height above the old surface and is set at that height above the new one.
  */
-function wrapTack(tack: BufferGeometry, oldBody: BufferGeometry, newBody: BufferGeometry, a: V3, b: V3, select: (i: number) => boolean, region: (x: number, y: number, z: number) => boolean, clearance = 0.008, rigid?: (i: number) => string | null, smooth = 20): void {
+function wrapTack(tack: BufferGeometry, oldBody: BufferGeometry, newBody: BufferGeometry, a: V3, b: V3, select: (i: number) => boolean, region: (x: number, y: number, z: number) => boolean, clearance: number | ((i: number) => number) = 0.008, rigid?: (i: number) => string | null, smooth = 20): void {
   const OLD = radialProfile(oldBody.getAttribute('position').array, a, b, 70, 72, region);
   const NEW = radialProfile(newBody.getAttribute('position').array, a, b, 70, 72, region);
   const pos = tack.getAttribute('position');
@@ -810,7 +810,7 @@ function wrapTack(tack: BufferGeometry, oldBody: BufferGeometry, newBody: Buffer
     if (c.s < 0 || c.s > 1 || c.r < 1e-6) continue;
     // the same height over the new surface, and never inside it
     const rn = NEW.at(c.s, c.t);
-    const r = Math.max(c.r - OLD.at(c.s, c.t) + rn, rn + clearance);
+    const r = Math.max(c.r - OLD.at(c.s, c.t) + rn, rn + (typeof clearance === 'number' ? clearance : clearance(i)));
     const q = v3.mul(c.q, r / c.r);
     const np = v3.add(v3.add(a, v3.mul(OLD.ax, c.s)), q);
     pos.setXYZ(i, np[0], np[1], np[2]);
@@ -1138,7 +1138,11 @@ export function buildHorseModel(imported: ImportedBody | null = null, importedLo
     const onBody = (i: number) => ['pelvis', 'spine1', 'spine2', 'withers'].includes(dominant(i));
     const onHead = (i: number) => dominant(i) === 'head';
     // (the cloth is coarse: it stands off a little more so the body never shows through between its rings)
-    wrapTack(tackGeo, bodyGeo, body, [-0.55, 1.22, 0], [0.75, 1.22, 0], onBody, (x, y) => x > -0.6 && x < 0.8 && y > 0.75, 0.022);
+    // layers over the barrel: cloth and girth, then the pad, then the saddle, flaps and leathers; one
+    // clearance for all of them let the flaps and the seat poke through the cloth in patches
+    const mat = tackGeo.getAttribute('_mat');
+    const layer = (i: number) => (mat.getX(i) === TACK_MAT.cloth || mat.getX(i) === TACK_MAT.elastic ? 0.022 : mat.getX(i) === TACK_MAT.pad ? 0.031 : 0.04);
+    wrapTack(tackGeo, bodyGeo, body, [-0.55, 1.22, 0], [0.75, 1.22, 0], onBody, (x, y) => x > -0.6 && x < 0.8 && y > 0.75, layer);
     // the noseband, bit and rings as a whole onto the new head (they keep their shape); the straps
     // over the head made on its skin, down to the moved bit rings
     moveToHead(tackGeo, onHead, oldHead, newHead);
