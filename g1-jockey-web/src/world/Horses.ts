@@ -165,6 +165,11 @@ export interface Parent {
   bestDistance: number;
 }
 
+/** A world horse's character: the one it has, or a fixed draw from its id. */
+export function worldCharacter(h: Pick<WorldHorse, 'id' | 'style' | 'character'>): CharacterId {
+  return h.character ?? randomCharacter(new RandomGenerator(`character:${h.id}`), h.style);
+}
+
 export interface CropOptions {
   birthYear: number;
   size: number;
@@ -271,7 +276,7 @@ export function toHorseData(h: WorldHorse, date: string, atPeak = false): HorseD
   const abilities = abilitiesFromRating(rating, h.style, h.bestDistance, rng);
   const age = Number(date.slice(0, 4)) - h.birthYear;
   const sex = h.sex === 'filly' && age >= 5 ? 'mare' : h.sex === 'colt' && age >= 5 ? 'horse' : h.sex;
-  const character = h.character ?? randomCharacter(new RandomGenerator(`character:${h.id}`), h.style);
+  const character = worldCharacter(h);
   const shaped = shapeByCharacter(abilities, { idling: rng.int(5, 75), whipResponse: rng.int(30, 85) }, character);
   return {
     id: h.id,

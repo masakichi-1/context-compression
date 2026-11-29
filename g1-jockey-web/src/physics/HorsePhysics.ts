@@ -1,5 +1,7 @@
 import type { PhysicsConfig } from '../config/PhysicsConfig';
+import { LeadLegModel } from './LeadLegModel';
 import type { HorseMotorCommand, HorseRaceState } from '../core/Types';
+import { normalizeAbility } from '../horse/HorseAttributes';
 import type { HorseData, HorseRaceDay } from '../horse/HorseEntity';
 import type { RaceCourse } from '../racing/RaceCourse';
 import { FatigueModel } from './FatigueModel';
@@ -37,6 +39,7 @@ export class HorsePhysics {
   readonly fatigue: FatigueModel;
   readonly turning: TurningModel;
   readonly terrain: TerrainFactors;
+  readonly leadLeg: LeadLegModel;
 
   constructor(
     readonly horse: HorseData,
@@ -49,6 +52,7 @@ export class HorsePhysics {
     this.stamina = new StaminaModel(this.profile, cfg);
     this.fatigue = new FatigueModel(this.profile, cfg);
     this.turning = new TurningModel(this.profile, cfg);
+    this.leadLeg = new LeadLegModel(course.data.direction === 'left' ? 'left' : 'right', (normalizeAbility(horse.abilities.balance) + normalizeAbility(horse.abilities.handling)) / 2);
     this.terrain = terrainFor(course.surface, course.going, this.profile, course.data.grass);
   }
 
@@ -83,6 +87,8 @@ export class HorsePhysics {
       composure: 1,
       handFeel: 1,
       focus: 1,
+      lead: this.leadLeg.lead,
+      leadChanging: false,
     };
   }
 
@@ -114,9 +120,12 @@ export class HorsePhysics {
     const steer = clamp(Number.isFinite(cmd.steer) ? cmd.steer : 0, -1, 1);
     const metabolic = Math.max(0.5, cmd.metabolicMultiplier ?? 1);
     const boost = Math.max(0, cmd.accelerationBoost ?? 0);
-    const grip = clamp(cmd.gripMultiplier ?? 1, 0.8, 1.2);
-
     const sample = this.course.sample(state.courseProgress, state.lane);
+    // 手前: the horse's own, a little grip lost on the wrong leg in a bend or while changing
+    const leadGrip = this.leadLeg.update(dt, sample.curvature, state.speed);
+    state.lead = this.leadLeg.lead;
+    state.leadChanging = this.leadLeg.changing;
+    const grip = clamp((cmd.gripMultiplier ?? 1) * leadGrip, 0.8, 1.2);
     const capped = this.speedCap(state, sample.curvature, sample.grade, grip);
     const { turnLoad, drift } = capped;
     const drive = clamp(Number.isFinite(cmd.drive) ? (cmd.drive as number) : 0, 0, 1);

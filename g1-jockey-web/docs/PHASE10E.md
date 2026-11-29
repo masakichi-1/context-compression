@@ -25,8 +25,8 @@ Estimates are marked (est.).
 | やる気 (motivation) per race, by character, affects effort | **new, done** | `raceDayMotivation`, `RaceManager`, `PlayerController` (±6 % of effort at the extremes) |
 | NPC AI rides to the character (drive earlier / later, presses the pace) | **new, done** (only for horses that record a character) | `JockeyAI` |
 | Potential (潜在能力: hidden headroom unlocked by good rides) | Not done | existing `growth` types only |
-| 手前替え (lead-leg change) | Not done | no model, no animation |
-| Character inheritance from sire / dam | Not done | characters are drawn from the horse id |
+| 手前 / 手前替え (lead-leg change) | **new, done in the physics**; not in the animation | `physics/LeadLegModel.ts`: inside leg in bends, changes on the straight, a small grip loss on the wrong leg; `HorseRaceState.lead`. The gallop clips do not show the leading leg |
+| Character inheritance from sire / dam | Dropped (the user does not want bloodline elements) | characters are drawn from the horse id |
 | Tactical traits beyond running style and characters (e.g. per-race plans) | Not done | `RunningStyle` + character shift only |
 | Player-facing settings screen for controls | Not done | tilt is a toggle on the pad |
 | Balance simulation across characters | Partly | unit test shows direction (keen vs lazy); no win-rate study across the field |

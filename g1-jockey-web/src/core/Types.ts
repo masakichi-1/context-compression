@@ -98,6 +98,9 @@ export interface HorseRaceState {
   composure: number;
   /** (ext, Phase 2) 手応え as perceived by the rider, 0..1. */
   handFeel: number;
+  /** (ext, Phase 10-E) The leading leg of the gallop (手前), and whether the horse is changing it (手前替え). */
+  lead?: 'left' | 'right';
+  leadChanging?: boolean;
   /** (ext, Phase 2) Concentration, 1 = fully focused, low = ソラを使っている. */
   focus: number;
 }
