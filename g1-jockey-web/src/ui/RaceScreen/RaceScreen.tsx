@@ -40,13 +40,23 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
   const audio = useRef(new AudioManager()).current;
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [slowLoad, setSlowLoad] = useState(false);
   const cfg = DIFFICULTY_PRESETS[settings.difficulty];
-  /** undefined = still loading; null = unavailable (primitive fallback). */
+  /** undefined = still loading; the parts that could not be loaded are null (primitive fallback). */
   const [models, setModels] = useState<RaceModels | undefined>(undefined);
   useEffect(() => {
     let live = true;
-    void loadRaceModels().then((m) => live && setModels(m));
+    void loadRaceModels()
+      .then((m) => live && setModels(m))
+      .catch((e: unknown) => {
+        if (!live) return;
+        setError(`モデルを読み込めませんでした（簡易表示で続けます）: ${e instanceof Error ? e.message : String(e)}`);
+        setModels({ horse: null, jockey: null, env: null });
+      });
+    // a slow connection: say so instead of showing nothing
+    const slow = window.setTimeout(() => live && setSlowLoad(true), 15000);
     return () => {
+      window.clearTimeout(slow);
       live = false;
     };
   }, []);
@@ -59,7 +69,13 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     const spec = { ...req.spec, assist: true };
     const me = spec.playerIndex;
     const recorder = new InputRecorder();
-    const race = buildRace(spec, raceRepo, recorder.wrap((_v, dt) => mapper.sample(dt)));
+    let race: ReturnType<typeof buildRace>;
+    try {
+      race = buildRace(spec, raceRepo, recorder.wrap((_v, dt) => mapper.sample(dt)));
+    } catch (e) {
+      setError(`レースを準備できませんでした: ${e instanceof Error ? e.message : String(e)}`);
+      return;
+    }
     mapper.railOnLeft = race.course.data.direction === 'left';
     race.holdAtGate = true;
     const snaps = new SnapshotBuffer(race.states, (i) => race.riderVisual(i).phase);
@@ -257,6 +273,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
         {raceRequest?.instruction && hud && hud.time < 8 && <Banner text={`調教師の指示: ${raceRequest.instruction}`} />}
         {paused && <Banner text="一時停止中" />}
         {error && <Banner text={error} />}
+        {models === undefined && !error && <Banner text={slowLoad ? '読み込みに時間がかかっています（通信が遅いかもしれません）…' : '読み込み中…'} />}
       </div>
       <div className={css.bottom}>
         <div className={css.touchOnly}>
