@@ -29,6 +29,8 @@ export interface CourseData {
     segments: TrackSegment[];
     /** Heights along the pocket (s from its start); default: level at the junction's height. */
     elevation?: { s: number; h: number }[];
+    /** The ground the pocket is laid with when it differs from the course's (a dirt course starting from turf). */
+    surface?: Surface;
   }[];
   /** Official start distances; a start from a pocket names it. */
   starts?: { distance: number; chute?: string }[];
@@ -63,6 +65,8 @@ interface ActiveChute {
   tx: number;
   ty: number;
   elevation?: { s: number; h: number }[];
+  /** The ground the pocket is laid with, when it is not the course's own. */
+  surface?: Surface;
 }
 
 /** A course set up for one race: geometry + elevation + going + distance. */
@@ -121,6 +125,7 @@ export class RaceCourse {
           tx: j.x - (cr * end.x - sr * end.y),
           ty: j.y - (sr * end.x + cr * end.y),
           ...(c.elevation ? { elevation: [...c.elevation].sort((p, q) => p.s - q.s) } : {}),
+          ...(c.surface ? { surface: c.surface } : {}),
         };
       }
     }

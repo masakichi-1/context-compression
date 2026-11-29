@@ -89,11 +89,13 @@ export function buildVenue(rc: RaceCourse, opt: VenueOptions): Object3D[] {
   if (!v) return [buildRailTubes(rc, opt.step), buildRailPosts(rc), ...(pocket ? [pocket] : []), buildFurlongPoles(rc), buildFinishPost(rc), buildGrandstand(rc, opt.crowd), buildScreen(rc), buildTrees(rc, opt.trees), buildHills(rc)];
   const ground = groundHeight(rc, v.others);
   const out: Object3D[] = [buildRailTubes(rc, opt.step, [-0.4, rc.width + 0.4]), buildRailPosts(rc, [-0.4, rc.width + 0.4]), ...(pocket ? [pocket] : []), buildFurlongPoles(rc), buildFinishPost(rc)];
+  // the other courses' rails are open wherever the race's path crosses them (the horses start over them, or the track runs over them)
+  const gapOfRace = pathGap(rc);
   for (const o of v.others) {
     const lanes = [-0.4, o.width + 0.4];
-    const rails = buildRailTubes(o, opt.step * 1.5, lanes);
+    const rails = buildRailTubes(o, opt.step * 1.5, lanes, gapOfRace);
     rails.name = `rails-${o.data.id}`;
-    const posts = buildRailPosts(o, lanes);
+    const posts = buildRailPosts(o, lanes, gapOfRace);
     posts.name = `railPosts-${o.data.id}`;
     out.push(rails, posts);
   }
@@ -146,13 +148,29 @@ function pocketGap(rc: RaceCourse): ((p: Vector3) => boolean) | null {
   return (p) => pts.some((c) => (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < r2);
 }
 
-function buildRailTubes(rc: RaceCourse, step: number, lanes = railLanes(rc)): Mesh {
+/** `gap`: where the rails are left open (default: where the race's own pocket crosses this course; the venue's other courses take the race's pocket). */
+/**
+ * Where the race's path (the whole of it, from the gate to the goal) runs over the rails of another course of the
+ * venue (a dirt track crossing a turf loop's rail, a pocket start over it), those rails are left open: the path's
+ * centre line sampled every 4 m, and the rail samples inside the strip (more than 1 m in from its edge) left out.
+ * A rail along the strip's edge (shared with the race's own) is kept.
+ */
+function pathGap(rc: RaceCourse): (p: Vector3) => boolean {
+  const pts: Vector3[] = [];
+  for (let q = 0; q <= rc.distance + 4; q += 4) {
+    const w = rc.worldPose(q, rc.width / 2).position;
+    pts.push(new Vector3(w.x, 0, w.z));
+  }
+  const r2 = (rc.width / 2 - 1) ** 2;
+  return (p) => pts.some((c) => (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < r2);
+}
+
+function buildRailTubes(rc: RaceCourse, step: number, lanes = railLanes(rc), gap: ((p: Vector3) => boolean) | null = pocketGap(rc)): Mesh {
   const L = rc.geometry.length;
   const n = Math.ceil(L / step);
   const ring = 8;
   const geos: BufferGeometry[] = [];
   const outer = rc.width + 0.4;
-  const gap = pocketGap(rc);
   for (const lane of lanes) {
     // top rail (round), and a lower rail on the outer side of the race track
     const rails: [number, number][] = [[1.0, 0.065]];
@@ -229,6 +247,14 @@ function buildPocketRails(rc: RaceCourse): Mesh | null {
     void L;
     return bl < -1.5 || bl > rc.width + 1.5 || best > 25 * 25;
   };
+  // the rest of the race path (on the loop, after the junction) must stay clear of the pocket's rails too
+  const later: Vector3[] = [];
+  for (let q = c.pre + 2; q <= rc.distance + 4; q += 4) {
+    const w = rc.worldPose(q, rc.width / 2).position;
+    later.push(new Vector3(w.x, 0, w.z));
+  }
+  const r2 = (rc.width / 2 - 1) ** 2;
+  const onLaterPath = (p: Vector3) => later.some((x) => (x.x - p.x) ** 2 + (x.z - p.z) ** 2 < r2);
   const geos: BufferGeometry[] = [];
   const ring = 6;
   for (const lane of [-0.4, rc.width + 0.4]) {
@@ -242,7 +268,7 @@ function buildPocketRails(rc: RaceCourse): Mesh | null {
     let last = true;
     pts.forEach((p, i) => {
       if (i % 4 === 0) last = outsideLoop(p.x, p.z);
-      keep.push(last);
+      keep.push(last && !onLaterPath(p));
     });
     // contiguous runs of kept samples become tubes; posts every ~2.5 m (every other sample)
     let run: Vector3[] = [];
@@ -266,7 +292,7 @@ function buildPocketRails(rc: RaceCourse): Mesh | null {
   return m;
 }
 
-function buildRailPosts(rc: RaceCourse, lanes = railLanes(rc)): InstancedMesh {
+function buildRailPosts(rc: RaceCourse, lanes = railLanes(rc), gap: ((p: Vector3) => boolean) | null = pocketGap(rc)): InstancedMesh {
   const spacing = 2.5;
   const L = rc.geometry.length;
   const per = Math.floor(L / spacing);
@@ -279,7 +305,6 @@ function buildRailPosts(rc: RaceCourse, lanes = railLanes(rc)): InstancedMesh {
   const elbow = new CylinderGeometry(0.047, 0.047, 0.1, 6, 1, true).translate(0, 0.07, 0);
   const clamp = new CylinderGeometry(0.075, 0.075, 0.11, 8, 1, true).rotateX(Math.PI / 2).translate(0, 0.99, 0);
   const geo = mergeGeometries([post, foot, elbow, clamp]);
-  const gap = pocketGap(rc);
   const posts = new InstancedMesh(geo, mat('#f2f2ee', 0.5, 0, 'railPost'), per * lanes.length);
   posts.name = 'railPosts';
   const m = new Matrix4();

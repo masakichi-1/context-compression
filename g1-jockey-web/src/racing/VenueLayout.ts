@@ -38,6 +38,8 @@ export interface PocketSpec {
   length?: number;
   /** … or a route along another course of the venue (same goal line), from `fromBeforeGoal` on it to the junction. */
   route?: { course: string; fromBeforeGoal: number };
+  /** The ground of the pocket when it is not the course's own (芝からの発走 on a dirt course). */
+  surface?: 'turf' | 'dirt';
   note?: string;
 }
 
@@ -530,10 +532,10 @@ export function buildVenue(
           .map(([d, h]) => ({ s: mod(other.finish - d - from, other.lap), h }))
           .filter((q) => q.s <= to - from + 1e-6)
           .sort((q, r) => q.s - r.s);
-        return { id: p.id, joinS, segments, elevation: pts };
+        return { id: p.id, joinS, segments, elevation: pts, ...(p.surface ? { surface: p.surface } : {}) };
       }
       if (!(p.length && p.length > 0)) throw new Error(`${spec.key}: pocket ${p.id} needs a length or a route`);
-      return { id: p.id, joinS, segments: [{ type: 'straight' as const, length: p.length }] };
+      return { id: p.id, joinS, segments: [{ type: 'straight' as const, length: p.length }], ...(p.surface ? { surface: p.surface } : {}) };
     });
     const starts = (at(official, spec.official.starts) as number[]).map((distance) => {
       const chute = spec.startPockets?.[String(distance)];

@@ -46,8 +46,10 @@ export class SceneManager {
     this.course.add(mesh);
     if (rc.chute) {
       // the pocket the race starts from, up to (and a little over) the junction
-      const g = pathStrip(rc, 0, rc.chute.pre + this.cfg.courseStep, -0.5, rc.width + 0.5, this.cfg.courseStep, 0.012, SURFACE_TILE[kind]);
-      const pm = new Mesh(g, surfaceMaterial(kind, this.env, this.cfg.surfaceDetail));
+      // (a dirt course may start from turf: the pocket is turf up to the junction, then the dirt begins)
+      const pk = rc.chute.surface ? (rc.chute.surface === 'turf' ? 'turf' : 'dirt') : kind;
+      const g = pathStrip(rc, 0, rc.chute.pre + this.cfg.courseStep, -0.5, rc.width + 0.5, this.cfg.courseStep, 0.012, SURFACE_TILE[pk]);
+      const pm = new Mesh(g, surfaceMaterial(pk, this.env, this.cfg.surfaceDetail));
       pm.receiveShadow = true;
       pm.name = 'pocket';
       this.course.add(pm);

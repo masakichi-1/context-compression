@@ -1,4 +1,5 @@
 /** Phase 8-3: production jockey model, riding animation, horse–jockey coupling, silks, cameras. */
+import { MIN_EYE_ABOVE_GROUND } from '../../camera/JockeyPOV';
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { Vector3, type Bone, type Mesh, type SkinnedMesh } from 'three';
@@ -489,7 +490,10 @@ describe('Phase 8-3 in a race: 18 jockeys, silks, cameras, simulation untouched'
     expect(rel.y).toBeGreaterThan(0.8); // above, looking over the jockey to the ears
     const rv = scene.riderView()!;
     const pov = poseFor('jockeyPov', { focus: s, leader: s, groupCentre: s, finish: { ...s, outward: f, along: f }, courseCentre: s, outwardAtFocus: f, bob: 0, time: 0, rider: rv });
-    expect(Math.hypot(pov.position.x - rv.eye.x, pov.position.y - rv.eye.y, pov.position.z - rv.eye.z)).toBeLessThan(1e-9);
+    // from the jockey's eyes, lifted (never lowered) when the crouch would put them below the horse's ears, and a little forward
+    expect(Math.hypot(pov.position.x - rv.eye.x, pov.position.y - rv.eye.y, pov.position.z - rv.eye.z)).toBeLessThan(1.5);
+    expect(pov.position.y).toBeGreaterThanOrEqual(rv.eye.y - 1e-9);
+    expect(pov.position.y).toBeGreaterThanOrEqual(s.y + MIN_EYE_ABOVE_GROUND - 1e-9);
     expect(new Vector3(rv.eye.x, rv.eye.y, rv.eye.z).distanceTo(head)).toBeLessThan(0.3);
     scene.dispose();
   });

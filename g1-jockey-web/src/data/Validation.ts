@@ -103,6 +103,7 @@ export const courseSchema = z
           joinS: z.number().min(0),
           segments: z.array(segment).min(1),
           elevation: z.array(z.object({ s: z.number().min(0), h: z.number() })).min(2).optional(),
+          surface: z.enum(['turf', 'dirt']).optional(),
         }),
       )
       .optional(),

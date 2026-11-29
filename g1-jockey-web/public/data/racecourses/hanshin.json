@@ -237,12 +237,14 @@
      "id": "back",
      "joinSection": "向正面",
      "length": 240,
+     "surface": "turf",
      "note": "2コーナー奥の芝からの発走。平面図から推定"
     },
     {
      "id": "p4c",
      "join": 352.7,
      "length": 150,
+     "surface": "turf",
      "note": "4コーナー奥の芝からの発走 (ホームストレッチの延長)。平面図から推定"
     }
    ],

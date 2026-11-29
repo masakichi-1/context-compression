@@ -50,4 +50,17 @@ describe('rails at a pocket start', () => {
     sm.course.traverse((o) => names.add(o.name));
     expect(names.has('pocketRails') === (sm.raceCourse.chute !== null)).toBe(true);
   }, 120_000);
+
+  it('a dirt course that starts from turf (東京 ダート 1600 m) lays its pocket with turf, and the loop itself is dirt', () => {
+    const { rc, sm } = build('tokyo', 'tokyo-dirt', 1600);
+    expect(rc.chute?.surface).toBe('turf');
+    expect(((sm.course.getObjectByName('pocket') as Mesh).material as { name: string }).name).toBe('surface-turf');
+    expect(((sm.course.getObjectByName('track') as Mesh).material as { name: string }).name).toBe('surface-dirt');
+  }, 120_000);
+
+  it('the pocket surface survives the data validation (it is not stripped from the record)', async () => {
+    const { parseCourse } = await import('../../data/Validation');
+    const data = builtVenue('tokyo').find((b) => b.data.id === 'tokyo-dirt')!.data;
+    expect(parseCourse(JSON.parse(JSON.stringify(data))).chutes?.[0]?.surface).toBe('turf');
+  });
 });
