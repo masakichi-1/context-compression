@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { TILT_ANGLES, loadControls, saveControls, type ControlSettings } from '../../controller/ControlSettings';
 import { CHARACTERS, characterOf } from '../../horse/HorseCharacter';
 import { DIFFICULTY_LABEL, type Difficulty } from '../../config/DifficultyConfig';
 import { GOING_LABEL_JA, WEATHER_LABEL_JA, type Going, type Weather } from '../../core/Types';
@@ -84,6 +85,12 @@ function VenuePlan({ courses, selected, distance }: { courses: BuiltCourse[]; se
 
 export function RaceSetup({ repo }: { repo: DataRepository }) {
   const { settings, setSettings, go, requestRace } = useApp();
+  const [controls, setControls] = useState<ControlSettings>(loadControls);
+  const updateControls = (patch: Partial<ControlSettings>) => {
+    const next = { ...controls, ...patch };
+    setControls(next);
+    saveControls(next);
+  };
   const horses = fieldHorses(repo);
   const jockeys = playerJockeys(repo);
   const [venues, setVenues] = useState<{ id: string; name: string }[]>([]);
@@ -221,6 +228,30 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
             {(Object.keys(DIFFICULTY_LABEL) as Difficulty[]).map((d) => (
               <option key={d} value={d}>{DIFFICULTY_LABEL[d]}</option>
             ))}
+          </select>
+        </label>
+        <label className={css.field}>
+          傾き操作の感度（スマホを横にして右＝追う／左＝抑える）
+          <select value={controls.tiltAngle} onChange={(e) => updateControls({ tiltAngle: Number(e.target.value) })} data-testid="setup-tilt-angle">
+            {TILT_ANGLES.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={css.field}>
+          傾きの向き
+          <select value={controls.tiltInvert ? 'inv' : 'std'} onChange={(e) => updateControls({ tiltInvert: e.target.value === 'inv' })} data-testid="setup-tilt-invert">
+            <option value="std">標準（右＝追う）</option>
+            <option value="inv">逆（左＝追う）</option>
+          </select>
+        </label>
+        <label className={css.field}>
+          傾き操作
+          <select value={controls.tiltAuto ? 'on' : 'off'} onChange={(e) => updateControls({ tiltAuto: e.target.value === 'on' })} data-testid="setup-tilt-auto">
+            <option value="off">レース中にボタンでオンにする</option>
+            <option value="on">最初からオン（Android）</option>
           </select>
         </label>
         <label className={css.field}>

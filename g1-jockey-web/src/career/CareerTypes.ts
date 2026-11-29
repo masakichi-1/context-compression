@@ -41,6 +41,9 @@ export interface CareerHorse {
   fatigue: number;
   /** 0..1, 0.5 normal (調子). */
   condition: number;
+  /** 潜在能力 (hidden): ability points the horse can still gain beyond its peak, and how many it has gained. Absent on older saves = none. */
+  potential?: number;
+  developed?: number;
   /** 主戦騎手 */
   mainJockeyId: string | null;
   /** Consecutive rides by the player on this horse. */

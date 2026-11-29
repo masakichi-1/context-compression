@@ -24,12 +24,12 @@ Estimates are marked (est.).
 | 個性・性格 (8 characters), random generation, shapes 気性/操縦性/根性/quirks | **new, done** | `horse/HorseCharacter.ts`, `CareerWorld.generateHorse`, `world/Horses.toHorseData` |
 | やる気 (motivation) per race, by character, affects effort | **new, done** | `raceDayMotivation`, `RaceManager`, `PlayerController` (±6 % of effort at the extremes) |
 | NPC AI rides to the character (drive earlier / later, presses the pace) | **new, done** (only for horses that record a character) | `JockeyAI` |
-| Potential (潜在能力: hidden headroom unlocked by good rides) | Not done | existing `growth` types only |
+| 潜在能力 (hidden headroom unlocked by good rides) | **new, done for career horses** | `CareerHorse.potential/developed` (0–12 points, drawn at generation); a player ride scored 65+ in the better half adds 0.4–1.0 to the peak physical abilities until used up (`developHorse`); shown on the result screen. World horses (`world/`) and AI-ridden races do not develop |
 | 手前 / 手前替え (lead-leg change) | **new, done in the physics**; not in the animation | `physics/LeadLegModel.ts`: inside leg in bends, changes on the straight, a small grip loss on the wrong leg; `HorseRaceState.lead`. The gallop clips do not show the leading leg |
 | Character inheritance from sire / dam | Dropped (the user does not want bloodline elements) | characters are drawn from the horse id |
 | Tactical traits beyond running style and characters (e.g. per-race plans) | Not done | `RunningStyle` + character shift only |
-| Player-facing settings screen for controls | Not done | tilt is a toggle on the pad |
-| Balance simulation across characters | Partly | unit test shows direction (keen vs lazy); no win-rate study across the field |
+| Settings for the controls | **new, done** | race setup screen: tilt sensitivity (8/14/22°), direction, start with tilt on (Android; iOS still needs the button for the permission); saved on the device (`controller/ControlSettings.ts`) |
+| Balance simulation across characters | **new, small** | `tests/simulation/characterBalance.test.ts`: the same horse with each of the 8 characters, 4 races each: mean places 9.0–12.75 (spread 3.75, test limit 6). 4 races per character is too few to rank them; it only rules out a free win or a hopeless character |
 
 ## Notes
 - Horses with a character reshape their `temperament`, `handling`, `guts`, `idling`, `whipResponse` once, at generation, so a saved horse stays the same. Older records without a character get a deterministic draw from the id for display (`characterOf`) but are **not** reshaped and not ridden to a character by the AI, so existing replays and balance tests are unchanged.

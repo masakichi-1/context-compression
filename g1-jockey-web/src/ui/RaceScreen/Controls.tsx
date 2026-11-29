@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { loadControls } from '../../controller/ControlSettings';
 import { TiltSteering, type Stance } from '../../controller/TiltInput';
 import type { InputMapper, RiderButton } from '../../controller/InputMapper';
 import css from './RaceScreen.module.css';
@@ -27,6 +28,7 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
   chooseRef.current = choose;
 
   // Tilting the phone (sideways only): right = 追う, left = 抑える, level = 馬なり. The buttons keep working.
+  const controls = useRef(loadControls()).current;
   const [tilt, setTilt] = useState(false);
   const [landscape, setLandscape] = useState(() => typeof matchMedia === 'function' && matchMedia('(orientation: landscape)').matches);
   const supported = typeof window !== 'undefined' && 'DeviceMotionEvent' in window && (typeof matchMedia !== 'function' || matchMedia('(pointer: coarse)').matches);
@@ -37,7 +39,7 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
-  const steer = useRef(new TiltSteering()).current;
+  const steer = useRef(new TiltSteering(controls.tiltAngle, controls.tiltAngle * 0.57)).current;
   useEffect(() => {
     if (!tilt || !landscape) return;
     let last = performance.now();
@@ -53,7 +55,8 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
         steer.calibrate(a.x, a.y);
         first = false;
       }
-      const next = steer.update(a.x, a.y, dt);
+      let next = steer.update(a.x, a.y, dt);
+      if (controls.tiltInvert) next = next === 'push' ? 'restrain' : next === 'restrain' ? 'push' : next;
       chooseIfChanged(next);
     };
     let current: Stance = 'natural';
@@ -68,7 +71,13 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
       window.removeEventListener('devicemotion', onMotion);
       chooseRef.current('natural');
     };
-  }, [tilt, landscape, steer]);
+  }, [tilt, landscape, steer, controls]);
+  // 'start with the tilt on' (the motion permission of iOS still needs the button: see toggleTilt)
+  useEffect(() => {
+    const DME = (window as unknown as { DeviceMotionEvent?: { requestPermission?: unknown } }).DeviceMotionEvent;
+    if (controls.tiltAuto && supported && DME && typeof DME.requestPermission !== 'function') setTilt(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const toggleTilt = async () => {
     if (tilt) return setTilt(false);
     const DME = (window as unknown as { DeviceMotionEvent?: { requestPermission?: () => Promise<string> } }).DeviceMotionEvent;

@@ -120,6 +120,7 @@ function CareerOutcome({ o }: { o: RideOutcome }) {
       <p className={css.note}>
         技術の成長: {grown.map((k) => `${SKILL_JA[k]} ${o.skillsBefore[k as never] as number}→${(o.skillsAfter[k as never] as number).toFixed(1)}`).join(' ・ ') || 'なし'}
       </p>
+      {o.horseGain > 0 && <p data-testid="horse-gain">馬の潜在能力が引き出された（脚力 +{o.horseGain.toFixed(1)}）</p>}
       {o.newAchievements.length > 0 && <p>実績解除: {o.newAchievements.map((id) => ACHIEVEMENTS.find((a) => a.id === id)?.label ?? id).join('、')}</p>}
     </section>
   );
