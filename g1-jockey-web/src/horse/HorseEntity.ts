@@ -1,4 +1,4 @@
-import type { HorseAbilities, HorseAptitudes } from './HorseAttributes';
+import { ratingFromAbilities, type HorseAbilities, type HorseAptitudes, type Rating } from './HorseAttributes';
 
 export type Sex = 'colt' | 'filly' | 'gelding' | 'horse' | 'mare';
 
@@ -11,7 +11,10 @@ export interface HorseData {
   coat: string;
   /** Data provenance flag: `sample` records are development fixtures, not game content. */
   dataStatus: 'sample' | 'content';
+  /** The detailed abilities the physics reads (derived from `rating` when a record gives only the rating). */
   abilities: HorseAbilities;
+  /** The horse's ability as one number, 0..100 (Phase 10-E); absent on older records: see horseRating. */
+  rating?: Rating;
   aptitudes: HorseAptitudes;
   /** Left/right drift tendency -1 (hangs towards the rail) .. +1 (hangs out). モタれ / ササる. */
   lateralBias: number;
@@ -37,3 +40,6 @@ export interface HorseRaceDay {
 }
 
 export const NORMAL_RACE_DAY: HorseRaceDay = { condition: 0.5, motivation: 0.5 };
+
+/** The single number a horse's ability is shown and authored as. */
+export const horseRating = (h: HorseData): Rating => h.rating ?? ratingFromAbilities(h.abilities);

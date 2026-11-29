@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DIFFICULTY_LABEL, type Difficulty } from '../../config/DifficultyConfig';
 import { GOING_LABEL_JA, WEATHER_LABEL_JA, type Going, type Weather } from '../../core/Types';
 import type { DataRepository } from '../../data/DataRepository';
+import { horseRating } from '../../horse/HorseEntity';
 import { jraVenues, loadVenue, venueRace } from '../../data/jraStore';
 import type { GraphicsQuality } from '../../config/GraphicsConfig';
 import { RaceCourse, type CourseData } from '../../racing/RaceCourse';
@@ -263,8 +264,7 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
             <button key={h.id} className={css.horseCard} aria-pressed={settings.horseIndex === i} onClick={() => setSettings({ horseIndex: i })}>
               <strong>{i + 1}番 {h.name}</strong>
               <small>
-                {STYLE_JA[h.aptitudes.runningStyle]} ・ 気性 {h.abilities.temperament >= 65 ? '荒い' : h.abilities.temperament >= 40 ? '普通' : '穏やか'} ・
-                スピード {h.abilities.speed} ・ 持久力 {h.abilities.endurance} ・ 瞬発力 {h.abilities.burst}
+                {STYLE_JA[h.aptitudes.runningStyle]} ・ 能力 {horseRating(h)}
               </small>
             </button>
           ))}

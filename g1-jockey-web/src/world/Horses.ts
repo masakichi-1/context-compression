@@ -1,5 +1,5 @@
 import { RandomGenerator } from '../core/RandomGenerator';
-import type { HorseAbilities, RunningStyle } from '../horse/HorseAttributes';
+import { abilitiesFromRating, type RunningStyle } from '../horse/HorseAttributes';
 import type { HorseData } from '../horse/HorseEntity';
 import type { GrowthType } from '../career/CareerTypes';
 import type { Center } from './People';
@@ -264,15 +264,8 @@ export function foundationParents(rng: RandomGenerator, n: number, kind: 'sire' 
  */
 export function toHorseData(h: WorldHorse, date: string, atPeak = false): HorseData {
   const rng = new RandomGenerator(`horse-data:${h.id}`);
-  const lvl = 30 + 0.5 * (atPeak ? h.rating : formOn(h, date));
-  const a = (off = 0, sd = 4) => Math.round(clamp(lvl + off + rng.gaussian(0, sd), 20, 98));
-  const off = { front: [3, 4, -4], stalker: [1, 1, 0], midpack: [0, 0, 2], closer: [0, -2, 6] }[h.style];
-  const stay = (h.bestDistance - 1800) / 100; // stayers: more endurance, less speed
-  const abilities: HorseAbilities = {
-    speed: a(off[0]! - stay * 0.6), acceleration: a(off[1]!), endurance: a(stay * 1.2, 5), burst: a(off[2]!), power: a(0, 6),
-    guts: Math.round(clamp(40 + rng.gaussian(15, 15), 30, 95)), handling: rng.int(35, 85), balance: a(0, 6), temperament: rng.int(15, 85),
-    pitchAptitude: rng.int(25, 75), strideAptitude: rng.int(25, 75), fatigueResistance: a(-4, 6),
-  };
+  const rating = atPeak ? h.rating : formOn(h, date);
+  const abilities = abilitiesFromRating(rating, h.style, h.bestDistance, rng);
   const age = Number(date.slice(0, 4)) - h.birthYear;
   const sex = h.sex === 'filly' && age >= 5 ? 'mare' : h.sex === 'colt' && age >= 5 ? 'horse' : h.sex;
   return {
@@ -283,6 +276,7 @@ export function toHorseData(h: WorldHorse, date: string, atPeak = false): HorseD
     coat: h.coat,
     dataStatus: 'content',
     abilities,
+    rating: Math.round(rating),
     aptitudes: {
       surface: { turf: h.turf, dirt: h.dirt },
       heavyGoing: rng.int(25, 85),

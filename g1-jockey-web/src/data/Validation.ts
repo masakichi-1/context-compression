@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { silksSchema } from '../jockey/Silks';
+import { RandomGenerator } from '../core/RandomGenerator';
+import { abilitiesFromRating, type RunningStyle } from '../horse/HorseAttributes';
 import type { HorseData } from '../horse/HorseEntity';
 import type { JockeyData } from '../jockey/JockeyEntity';
 import type { CourseData } from '../racing/RaceCourse';
@@ -13,6 +15,7 @@ export const horseSchema = z.object({
   age: z.number().int().min(2).max(12),
   coat: z.string(),
   dataStatus: z.enum(['sample', 'content']),
+  rating: ability.optional(),
   abilities: z.object({
     speed: ability,
     acceleration: ability,
@@ -125,6 +128,20 @@ function parseWith<T>(schema: z.ZodType<T>, kind: string, raw: unknown): T {
   return result.data;
 }
 
-export const parseHorse = (raw: unknown): HorseData => parseWith(horseSchema, 'horse', raw);
+/**
+ * A horse record may give its ability as one number (`rating`, 0..100) with no `abilities`: the detailed abilities
+ * are then derived from the rating, the running style and the best distance (the middle of the distance range).
+ * A record that gives `abilities` is read as it is (its rating, if absent, is worked out when asked).
+ */
+export const parseHorse = (raw: unknown): HorseData => {
+  const r = raw as { rating?: unknown; abilities?: unknown; id?: unknown; aptitudes?: { runningStyle?: RunningStyle; distance?: { min?: number; max?: number } } } | null;
+  if (r && typeof r === 'object' && r.abilities === undefined && typeof r.rating === 'number' && r.aptitudes) {
+    const d = r.aptitudes.distance;
+    const best = d?.min && d?.max ? (d.min + d.max) / 2 : 1800;
+    const abilities = abilitiesFromRating(r.rating, r.aptitudes.runningStyle ?? 'stalker', best, new RandomGenerator(`rating:${String(r.id)}`));
+    return parseWith(horseSchema, 'horse', { ...(raw as object), abilities });
+  }
+  return parseWith(horseSchema, 'horse', raw);
+};
 export const parseCourse = (raw: unknown): CourseData => parseWith(courseSchema, 'course', raw);
 export const parseJockey = (raw: unknown): JockeyData => parseWith(jockeySchema, 'jockey', raw);
