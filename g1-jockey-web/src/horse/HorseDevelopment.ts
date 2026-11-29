@@ -10,7 +10,7 @@ const CURVES: Record<GrowthType, [number, number, number]> = {
 };
 
 /** Abilities that grow and decline with age (temperament, aptitudes etc. do not). */
-export const PHYSICAL: (keyof HorseAbilities)[] = ['speed', 'acceleration', 'endurance', 'burst', 'power', 'fatigueResistance'];
+const PHYSICAL: (keyof HorseAbilities)[] = ['speed', 'acceleration', 'endurance', 'burst', 'power', 'fatigueResistance'];
 
 /**
  * Fraction of peak ability at a given age (spec §11 成長・衰え):

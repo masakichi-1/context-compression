@@ -1,5 +1,4 @@
 import { GameEngine } from '../core/GameEngine';
-import { PHYSICAL } from '../horse/HorseDevelopment';
 import { RandomGenerator } from '../core/RandomGenerator';
 import { DataRepository } from '../data/DataRepository';
 import { raceFatigue, weeklyRecovery } from '../horse/HorseCondition';
@@ -11,7 +10,7 @@ import { RaceRecorder, buildRace, type RaceSpec } from '../simulation/RaceReplay
 import { checkAchievements } from './AchievementManager';
 import type { RaceCalendar } from './ProgramCalendar';
 import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, reputation, yearEnd } from './CareerProgression';
-import { WEEKS_PER_YEAR, isGraded, type CareerHorse, type CareerRace, type CareerState, type Instruction, PRIZE } from './CareerTypes';
+import { WEEKS_PER_YEAR, isGraded, type CareerRace, type CareerState, type Instruction, PRIZE } from './CareerTypes';
 import { createCareer, type NewCareerOptions } from './CareerWorld';
 import { considerMainJockey, ownerTrustDelta } from './OwnerRelations';
 import { quickRace, type QuickPlacing } from './QuickRaceModel';
@@ -42,8 +41,6 @@ export interface RideOutcome {
   becameMainJockey: boolean;
   lostMainJockey: boolean;
   newAchievements: string[];
-  /** 潜在能力: ability points the horse gained from this ride (0 = none). */
-  horseGain: number;
   skillsBefore: CareerState['jockeys'][number]['skills'];
   skillsAfter: CareerState['jockeys'][number]['skills'];
 }
@@ -233,8 +230,6 @@ export class CareerManager {
     s.trust.trainers[trainer.id] = clamp((s.trust.trainers[trainer.id] ?? 30) + dT);
     s.trust.owners[owner.id] = clamp((s.trust.owners[owner.id] ?? 30) + dO);
 
-    // A good ride draws out a horse's hidden potential: its physical abilities rise a little, up to what it has in it.
-    const horseGain = developHorse(h, evalScore, mine.place, n);
     const before = { ...this.player.skills };
     this.player.skills = gainExperience(this.player.skills, race.raceClass, player.evaluation);
 
@@ -271,7 +266,6 @@ export class CareerManager {
       becameMainJockey: decision === 'appoint',
       lostMainJockey: decision === 'dismiss',
       newAchievements: checkAchievements(s),
-      horseGain,
       skillsBefore: before,
       skillsAfter: { ...this.player.skills },
     };
@@ -302,17 +296,4 @@ export class CareerManager {
 
 function clamp(v: number): number {
   return Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
-}
-
-/**
- * 潜在能力: a ride scored 65+ that finished in the better half draws 0.4–1.0 ability points out of the horse (all
- * physical abilities of its peak), until the horse has given what it has in it. Returns the points gained.
- */
-export function developHorse(h: CareerHorse, score: number | null, place: number, fieldSize: number): number {
-  const left = (h.potential ?? 0) - (h.developed ?? 0);
-  if (score === null || score < 65 || place > Math.ceil(fieldSize / 2) || left <= 0) return 0;
-  const gain = Math.round(Math.min(left, 0.4 + 0.6 * Math.min(1, (score - 65) / 35)) * 10) / 10;
-  for (const k of PHYSICAL) h.peak[k] = Math.min(100, Math.round((h.peak[k] + gain) * 10) / 10);
-  h.developed = Math.round(((h.developed ?? 0) + gain) * 10) / 10;
-  return gain;
 }

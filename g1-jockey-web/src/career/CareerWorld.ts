@@ -67,9 +67,6 @@ export function generateHorse(rng: RandomGenerator, serial: number, horseClass: 
     trainerId: rng.pick(trainers).id,
     horseClass,
     record: { starts: 0, wins: 0, places: 0, earnings: 0 },
-    // 潜在能力: drawn apart from the main stream so the rest of the world is unchanged
-    potential: Math.round(Math.min(12, Math.max(0, new RandomGenerator(`potential:ch-${serial}`).gaussian(5, 3))) * 10) / 10,
-    developed: 0,
     fatigue: rng.range(0, 0.3),
     condition: 0.5,
     mainJockeyId: null,

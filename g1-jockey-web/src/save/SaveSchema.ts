@@ -42,8 +42,6 @@ export const careerStateSchema = z.object({
       record,
       fatigue: z.number().min(0).max(1),
       condition: z.number().min(0).max(1),
-      potential: z.number().min(0).optional(),
-      developed: z.number().min(0).optional(),
       mainJockeyId: z.string().nullable(),
       playerRides: z.number().int().min(0),
       retired: z.boolean(),
