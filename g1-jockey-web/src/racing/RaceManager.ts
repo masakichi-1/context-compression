@@ -75,10 +75,8 @@ interface Runner {
   ctrl: PlayerController;
   state: HorseRaceState;
   ai: JockeyAI | null;
-  /** For an external rider with `assistPlayer`: the jockey's own route-finding, stroke timing and whip (the rider only chooses 追う / 馬なり / 抑える). */
+  /** For an external rider with `assistPlayer`: the jockey's own route-finding and stroke timing (the rider chooses 追う / 馬なり / 抑える and when to use the whip). */
   assist: JockeyAI | null;
-  lastAutoWhip: number;
-  autoWhipSide: 'left' | 'right';
   finished: boolean;
   blockedTicks: number;
   laneSum: number;
@@ -161,8 +159,6 @@ export class RaceManager implements SimulationSystem {
           ? null
           : new JockeyAI(entry.horse, entry.jockey, rng.fork(`ai-${index}`), evenPaceSpeed(physics.stamina, physics.profile, setup.distance)),
         assist: entry.rider && setup.assistPlayer ? new JockeyAI(entry.horse, entry.jockey, rng.fork(`assist-${index}`), evenPaceSpeed(physics.stamina, physics.profile, setup.distance)) : null,
-        lastAutoWhip: -Infinity,
-        autoWhipSide: 'right' as const,
         finished: false,
         blockedTicks: 0,
         laneSum: 0,
@@ -275,13 +271,8 @@ export class RaceManager implements SimulationSystem {
         ? r.ai.input(dt, r.state, fb)
         : r.entry.rider!({ index: r.index, state: r.state, fb, rank: this.ranks[r.index]!, fieldSize: this.runners.length, remaining, pack: p }, dt);
       if (r.assist) {
-        // the rider chose how hard to ride; the jockey steers, times the strokes and uses the whip in the finish
-        input = { ...input, rein: r.assist.steer(r.state, fb), pushStroke: input.push > 0.3 && r.assist.strokeOnBeat(fb), posture: input.push > 0.5 ? 1 : 0, whip: null, showWhip: false };
-        if (input.push >= 0.9 && remaining < 300 && this.elapsed - r.lastAutoWhip >= 1.3) {
-          input.whip = r.autoWhipSide;
-          r.autoWhipSide = r.autoWhipSide === 'right' ? 'left' : 'right';
-          r.lastAutoWhip = this.elapsed;
-        }
+        // the rider chose how hard to ride (and when to use the whip); the jockey steers and times the strokes
+        input = { ...input, rein: r.assist.steer(r.state, fb), pushStroke: input.push > 0.3 && r.assist.strokeOnBeat(fb), posture: input.push > 0.5 ? 1 : 0, showWhip: false };
       }
       const cmd = r.ctrl.command(r.state, input, this.context(r), Math.max(0, remaining / d), dt);
       const leader = p.aheadIndex >= 0 ? this.states[p.aheadIndex] : undefined;

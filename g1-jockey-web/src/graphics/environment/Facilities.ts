@@ -68,6 +68,8 @@ export interface VenueContext {
   main: RaceCourse;
   /** The other courses of the venue (drawn with surfaces and rails). */
   others: RaceCourse[];
+  /** The race's own course laid out like the others: things in the infield stand inside it as well (a dirt course runs inside the turf one at 中山). */
+  own: RaceCourse;
   facilities: FacilitySpec;
 }
 
@@ -86,6 +88,7 @@ export function venueContext(courses: readonly { key: string; variant: string; d
   return {
     main: mk(mainData),
     others: base.filter((c) => c.key !== raceKey).map((c) => mk(c.data)),
+    own: mk(base.find((c) => c.key === raceKey)?.data ?? race),
     facilities,
   };
 }
@@ -248,7 +251,7 @@ export function buildStands(ctx: VenueContext, crowdShare: number, crowd: (seate
 function innermostLane(ctx: VenueContext, s: number): number {
   const fr = courseFrame(ctx.main, s, 0);
   let lane = 0;
-  for (const o of ctx.others) {
+  for (const o of [...ctx.others, ctx.own]) {
     // how far inside the main rail the other course's rail is, near this point
     let best = Infinity;
     for (let t = 0; t < o.geometry.length; t += 10) {
@@ -405,7 +408,8 @@ export function buildJudgeTower(ctx: VenueContext): Group {
   const g = new Group();
   g.name = 'judgeTower';
   const rc = ctx.main;
-  const fr = courseFrame(rc, rc.data.finishLine, -4.5);
+  // inside every course (the dirt course of 中山 runs inside the turf one: a tower 4.5 m inside the turf rail stood on it)
+  const fr = courseFrame(rc, rc.data.finishLine, innermostLane(ctx, rc.data.finishLine) - 4.5);
   const steel: BufferGeometry[] = [];
   const glass: BufferGeometry[] = [];
   const b = (f0: number, f1: number, y0: number, y1: number, o0: number, o1: number, to = steel) => to.push(frameBox(fr, f0, f1, y0, y1, o0, o1));

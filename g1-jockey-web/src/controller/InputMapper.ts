@@ -1,7 +1,7 @@
 import type { RiderInput } from '../core/Types';
 
 /** Logical buttons, independent of device (keyboard, touch, gamepad). */
-export type RiderButton = 'restrain' | 'push' | 'stroke' | 'whipLeft' | 'whipRight' | 'showWhip' | 'reinIn' | 'reinOut' | 'crouch' | 'sitUp';
+export type RiderButton = 'restrain' | 'push' | 'stroke' | 'whip' | 'whipLeft' | 'whipRight' | 'showWhip' | 'reinIn' | 'reinOut' | 'crouch' | 'sitUp';
 
 export const DEFAULT_KEYMAP: Record<string, RiderButton> = {
   ArrowDown: 'restrain',
@@ -21,13 +21,14 @@ export const DEFAULT_KEYMAP: Record<string, RiderButton> = {
 };
 
 /**
- * The riding keys of the game: 抑える (↓ S), 追う (↑ W); nothing held is 馬なり. Nothing steers, strokes or whips: the jockey does.
+ * The riding keys of the game: 抑える (↓ S), 追う (↑ W); nothing held is 馬なり; Space is the ムチ (one strike a press, the sides alternate). Nothing steers or strokes: the jockey does.
  */
 export const RIDING_KEYMAP: Record<string, RiderButton> = {
   ArrowDown: 'restrain',
   KeyS: 'restrain',
   ArrowUp: 'push',
   KeyW: 'push',
+  Space: 'whip',
 };
 
 /**
@@ -42,6 +43,8 @@ export class InputMapper {
   private pressedEdges = new Set<RiderButton>();
   private restrain = 0;
   private push = 0;
+  /** The side of the next ムチ (the single whip button alternates). */
+  private nextWhip: 'left' | 'right' = 'right';
   /** Steady restraint level reached when 抑え is held. */
   restrainHoldLevel = 0.55;
 
@@ -78,6 +81,12 @@ export class InputMapper {
     this.held.clear();
   }
 
+  private takeWhipSide(): 'left' | 'right' {
+    const s = this.nextWhip;
+    this.nextWhip = s === 'right' ? 'left' : 'right';
+    return s;
+  }
+
   /** Produce the input for one tick and consume edge-triggered presses. */
   sample(dt: number): RiderInput {
     const h = (b: RiderButton) => this.held.has(b);
@@ -89,7 +98,7 @@ export class InputMapper {
       restrain: this.restrain,
       push: this.push,
       pushStroke: edge('stroke'),
-      whip: edge('whipLeft') ? 'left' : edge('whipRight') ? 'right' : null,
+      whip: edge('whipLeft') ? 'left' : edge('whipRight') ? 'right' : edge('whip') ? this.takeWhipSide() : null,
       showWhip: edge('showWhip'),
       rein: (h('reinOut') ? 1 : 0) - (h('reinIn') ? 1 : 0),
       // Explicit posture keys win; otherwise pushing implies a forward crouch (追う時は前傾).

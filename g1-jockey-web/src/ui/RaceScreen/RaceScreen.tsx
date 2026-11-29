@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { lapFurlongs, lapTime } from '../../racing/LapFurlongs';
 import { CAMERA_MODE_LABEL, RIDING_CAMERAS, type CameraModeId } from '../../camera/CameraModes';
 import { DIFFICULTY_PRESETS } from '../../config/DifficultyConfig';
 import { GRAPHICS_PRESETS } from '../../config/GraphicsConfig';
@@ -149,7 +150,8 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
           fieldSize: race.runners.length,
           remaining,
           time: race.elapsed,
-          lap: splits.length >= 2 ? splits.at(-1)! - splits.at(-2)! : splits.length === 1 ? splits[0]! : null,
+          lap: lapTime(race.setup.distance, splits),
+          lapFurlongs: lapFurlongs(race.setup.distance),
           speed: s.speed,
           handFeel: fb.handFeel,
           handFeelLabel: handFeelLabel(fb.handFeel),

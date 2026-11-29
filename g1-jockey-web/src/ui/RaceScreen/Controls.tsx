@@ -108,6 +108,21 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
           <small>{hint}</small>
         </button>
       ))}
+      <button
+        className={`${css.padBtn} ${css.whipBtn}`}
+        data-testid="whip"
+        onPointerDown={(e) => {
+          e.preventDefault();
+          mapper.press('whip');
+        }}
+        onPointerUp={() => mapper.release('whip')}
+        onPointerCancel={() => mapper.release('whip')}
+        onPointerLeave={() => mapper.release('whip')}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <strong>ムチ</strong>
+        <small>1回タップで1発</small>
+      </button>
       {supported && landscape && (
         <button className={css.tiltBtn} aria-pressed={tilt} data-testid="tilt-toggle" onClick={toggleTilt}>
           {tilt ? '傾き操作 オン（右＝追う／左＝抑える）' : '傾き操作 オフ'}
@@ -117,4 +132,4 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
   );
 }
 
-export const KEY_GUIDE = '↑/W 追う ・ ↓/S 抑える ・ 何も押さない 馬なり ・ 1 騎手の後ろ / 2 騎手の目線 ・ P 一時停止';
+export const KEY_GUIDE = '↑/W 追う ・ ↓/S 抑える ・ 何も押さない 馬なり ・ Space ムチ ・ 1 騎手の後ろ / 2 騎手の目線 ・ P 一時停止';

@@ -1,11 +1,11 @@
 /**
  * The game's riding: the player only chooses 抑える / 馬なり / 追う (Phase 10-E). With `assistPlayer` the jockey
- * steers, times the strokes on the stride and uses the whip in the finish, from its own skills; without it
+ * steers and times the strokes on the stride, from its own skills (the rider uses the whip); without it
  * (scripted riders, tests) nothing is added to what the rider sends.
  */
 import { describe, expect, it } from 'vitest';
 import { NEUTRAL_RIDER_INPUT } from '../../core/Types';
-import { RIDING_KEYMAP } from '../../controller/InputMapper';
+import { InputMapper, RIDING_KEYMAP } from '../../controller/InputMapper';
 import { RIDING_CAMERAS } from '../../camera/CameraModes';
 import { RaceManager, type RaceEntry } from '../../racing/RaceManager';
 import { builtVenue } from '../helpers/jra';
@@ -30,19 +30,40 @@ function ride(assist: boolean, push: number) {
 }
 
 describe('riding with three states (Phase 10-E)', () => {
-  it('the riding keys are only 追う (↑ W) and 抑える (↓ S); the riding cameras are the jockey\'s eyes and the view behind', () => {
-    expect(new Set(Object.values(RIDING_KEYMAP))).toEqual(new Set(['push', 'restrain']));
-    expect(Object.keys(RIDING_KEYMAP).sort()).toEqual(['ArrowDown', 'ArrowUp', 'KeyS', 'KeyW']);
+  it('the riding keys are 追う (↑ W), 抑える (↓ S) and the ムチ (Space); the riding cameras are the jockey\'s eyes and the view behind', () => {
+    expect(new Set(Object.values(RIDING_KEYMAP))).toEqual(new Set(['push', 'restrain', 'whip']));
+    expect(Object.keys(RIDING_KEYMAP).sort()).toEqual(['ArrowDown', 'ArrowUp', 'KeyS', 'KeyW', 'Space']);
     expect([...RIDING_CAMERAS]).toEqual(['rider', 'jockeyPov']);
   });
 
-  it('pushing all the way: the assisted jockey uses the whip in the finish; an unassisted rider that sends only a push does not', () => {
-    const on = ride(true, 1);
-    const off = ride(false, 1);
-    expect(on.strikes).toBeGreaterThan(2);
-    expect(on.strikes).toBeLessThan(30);
-    expect(off.strikes).toBe(0);
+  it('the jockey never uses the whip by itself: only the strikes the rider sends are struck', () => {
+    expect(ride(true, 1).strikes).toBe(0);
+    expect(ride(false, 1).strikes).toBe(0);
   }, 120_000);
+
+  it('a whip the rider sends passes through the assisted jockey', () => {
+    const entries: RaceEntry[] = fieldEntries();
+    let n = 0;
+    entries[8] = { ...entries[8]!, rider: () => ({ ...NEUTRAL_RIDER_INPUT, push: 1, whip: ++n % 60 === 0 ? 'left' : null }) };
+    const rm = new RaceManager({ course, distance: 1600, going: 'good', seed: 'assist', entries, assistPlayer: true });
+    for (let t = 0; t < 60 * 40; t++) {
+      if (t % 6 === 0) rm.aiStep(0.1);
+      rm.simStep(1 / 60);
+    }
+    expect(rm.runners[8]!.ctrl.whip.strikes).toBeGreaterThan(5);
+  }, 120_000);
+
+  it('one whip button: each press strikes once and the sides alternate', () => {
+    const m = new InputMapper(RIDING_KEYMAP);
+    const sides: (string | null)[] = [];
+    for (let i = 0; i < 4; i++) {
+      m.keyDown('Space');
+      sides.push(m.sample(1 / 60).whip);
+      sides.push(m.sample(1 / 60).whip); // held: no second strike
+      m.keyUp('Space');
+    }
+    expect(sides).toEqual(['right', null, 'left', null, 'right', null, 'left', null]);
+  });
 
   it('馬なり (no push) gets no whip even when assisted', () => {
     expect(ride(true, 0).strikes).toBe(0);
