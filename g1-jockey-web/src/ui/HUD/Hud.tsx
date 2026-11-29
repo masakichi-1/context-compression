@@ -26,37 +26,46 @@ export interface HudData {
 const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 
 /**
- * A circular meter (after G1 JOCKEY's 手応え dial): a ring that fills clockwise from the top, coloured by how good the
- * value is (green, amber below half, red below a third), the word for it in the middle and the name beneath.
- * `segments` draws the ring as separate arcs (the coarse stamina display).
+ * One dial (after G1 JOCKEY): the disc in the middle is 手応え, coloured by it (blue-green when the horse has plenty
+ * left and is settled, through yellow to red when it is gone or the horse is running keenly), and 折り合い is the
+ * same thing seen from the other side, so it has no dial of its own: a horse that is 掛かって shows the dial red
+ * with 掛かり in it. The ring round it is the stamina: a ring of five arcs on the coarse display, a smooth one on
+ * the exact display, none when it is hidden.
  */
-function Dial({ label, value, text, size, segments }: { label: string; value: number; text: string; size: 'big' | 'small'; segments?: number }) {
-  const v = Math.max(0, Math.min(1, value));
-  const R = 40;
+function FeelDial({ feel, word, stamina, display }: { feel: number; word: string; stamina: number; display: DifficultyConfig['staminaDisplay'] }) {
+  const v = Math.max(0, Math.min(1, feel));
+  // hue from red (0°) through yellow to blue-green (160°)
+  const hue = Math.round(160 * v);
+  const R = 46;
   const C = 2 * Math.PI * R;
-  const tone = v < 0.3 ? css.danger : v < 0.5 ? css.warn : '';
-  const arcs = segments
-    ? Array.from({ length: segments }, (_, k) => {
-        const gap = 4;
-        const len = C / segments - gap;
-        return <circle key={k} className={css.dialArc} data-on={v > k / segments} cx="50" cy="50" r={R} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-(k * C) / segments} />;
-      })
-    : [<circle key="v" className={css.dialArc} data-on cx="50" cy="50" r={R} strokeDasharray={`${C * v} ${C}`} />];
+  const s = Math.max(0, Math.min(1, stamina));
+  const arcs =
+    display === 'coarse'
+      ? Array.from({ length: 5 }, (_, k) => {
+          const gap = 5;
+          const len = C / 5 - gap;
+          return <circle key={k} className={css.ringArc} data-on={s > k / 5} cx="50" cy="50" r={R} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-(k * C) / 5} />;
+        })
+      : display === 'exact'
+        ? [<circle key="v" className={css.ringArc} data-on cx="50" cy="50" r={R} strokeDasharray={`${C * s} ${C}`} />]
+        : [];
   return (
-    <div className={`${css.dial} ${size === 'big' ? css.dialBig : ''} ${tone}`} role="meter" aria-label={`${label} ${text}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)}>
+    <div className={`${css.feel} ${v < 0.35 ? css.pulse : ''}`} role="meter" aria-label={`手応え ${word}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)} style={{ ['--feel' as string]: `hsl(${hue} 70% 46%)` }}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle className={css.dialTrack} cx="50" cy="50" r={R} />
+        <circle className={css.ringTrack} cx="50" cy="50" r={R} />
         <g transform="rotate(-90 50 50)">{arcs}</g>
       </svg>
-      <span className={css.dialText}>{text}</span>
-      <span className={css.dialLabel}>{label}</span>
+      <div className={css.disc}>
+        <span className={css.discWord}>{word}</span>
+        <span className={css.discLabel}>手応え</span>
+      </div>
+      {display !== 'hidden' && <span className={css.ringLabel}>スタミナ{display === 'exact' ? ` ${Math.round(s * 100)}%` : ''}</span>}
     </div>
   );
 }
 
 /** In-race HUD (spec §13): a separate layer over the 3D view, sized independently of it. */
 export function Hud({ d, cfg, miniRef }: { d: HudData; cfg: DifficultyConfig; miniRef: Ref<HTMLCanvasElement> }) {
-  const staminaText = cfg.staminaDisplay === 'exact' ? `${Math.round(d.stamina * 100)}%` : '';
   return (
     <div className={css.layer} data-testid="hud">
       <div className={css.topLeft}>
@@ -76,10 +85,8 @@ export function Hud({ d, cfg, miniRef }: { d: HudData; cfg: DifficultyConfig; mi
         </div>
       )}
       <div className={css.dials}>
-        <Dial label="手応え" value={d.handFeel} text={d.handFeelLabel} size="big" />
-        <Dial label="折り合い" value={d.composure} text={d.composureLabel} size="small" />
-        {cfg.staminaDisplay === 'exact' && <Dial label="スタミナ" value={d.stamina} text={staminaText} size="small" />}
-        {cfg.staminaDisplay === 'coarse' && <Dial label="スタミナ" value={d.stamina} text={`${Math.ceil(d.stamina * 5)}/5`} size="small" segments={5} />}
+        {/* 折り合い is the same reading as 手応え: a keen horse (掛かっている) turns the dial red and says so */}
+        <FeelDial feel={Math.min(d.handFeel, d.composure + 0.25)} word={d.composure < 0.45 ? '掛かり' : d.handFeelLabel} stamina={d.stamina} display={cfg.staminaDisplay} />
       </div>
       {/* (no rhythm dial: the jockey times the strokes) */}
     </div>

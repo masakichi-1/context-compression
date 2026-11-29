@@ -16,6 +16,7 @@ import { instantiateJockey, type JockeyInstance } from './JockeyModel';
 import { LightingManager } from './LightingManager';
 import { SceneManager } from './SceneManager';
 import type { VenueContext } from './environment/Facilities';
+import { buildStartingGate, type StartingGate } from './environment/StartingGate';
 import { Rain } from './environment/Rain';
 import { weatherForGoing, type Weather } from '../core/Types';
 import { silksOf } from '../jockey/Silks';
@@ -74,6 +75,8 @@ export class RaceScene {
   /** 天候 (Phase 9-6). */
   readonly weather: Weather;
   private readonly rain: Rain | null = null;
+  /** The starting gate (Phase 10-E). */
+  private readonly gate: StartingGate;
 
   constructor(
     readonly race: RaceManager,
@@ -96,6 +99,9 @@ export class RaceScene {
     this.lighting.setWeather(this.weather);
     if (this.weather === 'rain') this.rain = new Rain(this.world.scene, gfx.quality === 'low' ? 1500 : 4000);
     const n = race.runners.length;
+    this.gate = buildStartingGate(race.course, n, race.cfg);
+    this.world.scene.add(this.gate.group);
+    this.gate.update(race.elapsed);
     const clips = (horseModel?.userData.clips ?? []) as AnimationClip[];
     const production = horseModel !== null && clips.length > 0;
     this.horses = production
@@ -155,6 +161,7 @@ export class RaceScene {
 
   /** Update every rig and the camera for this frame. */
   update(alpha: number, dt: number): void {
+    this.gate.update(this.race.elapsed);
     const snaps = this.snapshots.sample(alpha);
     this.lastSnapshots = snaps;
     const cam = this.cameras.camera.position;
