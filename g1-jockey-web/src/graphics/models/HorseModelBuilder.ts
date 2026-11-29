@@ -249,16 +249,14 @@ export function horseParts(p: BuildParams, boneNames: string[]): { body: Part[];
       [1, 0, 0],
       { start: true, end: true },
     );
-  // Tail: the dock from the top of the croup, then a full fall of hair
-  const tail = loft(
+  // Tail: the dock from the top of the croup, then a fall of hair in overlapping locks of different
+  // lengths (one smooth tube read as a rubber blade)
+  const dock = loft(
     refine(
       [
-        { c: [-0.99, 1.47, 0], w: 0.055, h: 0.05, mask: [1, 0, 0] },
-        { c: [-1.08, 1.3, 0], w: 0.08, h: 0.065, mask: [1, 0, 0] },
-        { c: [-1.14, 1.06, 0], w: 0.12, h: 0.075, mask: [1, 0, 0] },
-        { c: [-1.18, 0.82, 0], w: 0.135, h: 0.08, mask: [1, 0, 0] },
-        { c: [-1.21, 0.6, 0], w: 0.11, h: 0.065, mask: [1, 0, 0] },
-        { c: [-1.225, 0.46, 0], w: 0.03, h: 0.02, mask: [1, 0, 0] },
+        { c: [-0.97, 1.42, 0], w: 0.04, h: 0.04, mask: [1, 0, 0] },
+        { c: [-1.06, 1.3, 0], w: 0.055, h: 0.05, mask: [1, 0, 0] },
+        { c: [-1.12, 1.17, 0], w: 0.07, h: 0.06, mask: [1, 0, 0] },
       ],
       2,
     ),
@@ -266,6 +264,35 @@ export function horseParts(p: BuildParams, boneNames: string[]): { body: Part[];
     [1, 0, 0],
     { start: true, end: true },
   );
+  const LOCKS = 17;
+  let tail = dock;
+  for (let k = 0; k < LOCKS; k++) {
+    const rnd = (a: number) => {
+      const v = Math.sin((k + 1) * a) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    const t = k / (LOCKS - 1);
+    const z = (t - 0.5) * 0.17;
+    const xo = ((k % 3) - 1) * 0.022;
+    const end = 0.4 + 0.3 * rnd(12.9898);
+    const r = (a: number, b: number) => ({ w: a, h: a * b, mask: [1, 0, 0] as V3 });
+    const lock = loft(
+      refine(
+        [
+          { c: [-1.07 + xo, 1.28 - 0.06 * rnd(4.1414), z * 0.5], ...r(0.04, 0.9) },
+          { c: [-1.16 + xo, 1.04, z * 0.95], ...r(0.046, 0.9) },
+          { c: [-1.27 + xo * 0.6, 0.8 - 0.05 * rnd(7.7), z * 1.25], ...r(0.038, 0.85) },
+          { c: [-1.34 + xo * 0.4 - 0.02 * rnd(3.3), (0.8 + end) / 2, z * 1.45], ...r(0.027, 0.8) },
+          { c: [-1.38 + xo * 0.3 - 0.04 * rnd(3.3), end, z * 1.55], ...r(0.004, 0.8) },
+        ],
+        2,
+      ),
+      D(7),
+      [1, 0, 0],
+      { start: true, end: true },
+    );
+    tail = merge(tail, lock);
+  }
   const tailChain = ['tail1', 'tail2', 'tail3', 'tail4'].map((n, i, a) => seg(boneNames, [], POS[n]!, i < a.length - 1 ? POS[a[i + 1]!]! : [-1.2, 0.5, 0], n));
 
   const legs: Part[] = LEG_IDS.map((leg) => {
