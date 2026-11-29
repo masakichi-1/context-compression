@@ -2,10 +2,34 @@ import { EquirectangularReflectionMapping, LinearSRGBColorSpace, RepeatWrapping,
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
 /**
- * Textures of the environment and materials (Phase 8-4), all CC0 from Poly Haven
- * (public/assets/SOURCES.json, docs/ASSETS.md). Loaded in the browser; scenes built
+ * Textures of the environment and materials (Phase 8-4), CC0 from Poly Haven, and (Phase 10-D) the
+ * venue textures made from the user's own images (public/assets/SOURCES.json, docs/ASSETS.md). Loaded in the browser; scenes built
  * without them (tests, a failed download) fall back to plain colours.
  */
+/**
+ * Textures made from the user's batch04 venue images (Phase 10-D, scripts/buildVenueAssets.py): the
+ * turf, sand and lawn of the ground, the stand's facade, roof and concrete, and the spectators.
+ */
+export interface VenueTextures {
+  turfA: Texture;
+  turfB: Texture;
+  turfC: Texture;
+  turfNormal: Texture;
+  ground: Texture;
+  dirtA: Texture;
+  dirtB: Texture;
+  dirtNormal: Texture;
+  rake: Texture;
+  facadeFloor: Texture;
+  facadeGlass: Texture;
+  roofTruss: Texture;
+  concrete: Texture;
+  /** Four rows of six seated spectators (RGBA, background removed). */
+  crowdSeated: Texture;
+  /** Three standing spectators side by side (RGBA). */
+  crowdStanding: Texture;
+}
+
 export interface EnvTextures {
   turf: Texture;
   turfNormal: Texture;
@@ -19,6 +43,45 @@ export interface EnvTextures {
   sky: Texture;
   /** HDR sky for image-based lighting (turned into a PMREM by the renderer). */
   hdr: DataTexture;
+  /** The venue textures (null if they did not load: the older procedural look is used). */
+  venue: VenueTextures | null;
+}
+
+/** x position and width (px) of the three standing spectators in crowd_standing, and the atlas size. */
+export const STANDING_CELLS = { size: [582, 576] as const, cells: [[8, 168], [184, 166], [358, 216]] as const };
+
+async function loadVenueTextures(base: string): Promise<VenueTextures | null> {
+  const tl = new TextureLoader();
+  const tex = async (file: string, color: boolean, repeat = true) => {
+    const t = await tl.loadAsync(`${base}venue/${file}`);
+    if (repeat) t.wrapS = t.wrapT = RepeatWrapping;
+    t.colorSpace = color ? SRGBColorSpace : LinearSRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  try {
+    const [turfA, turfB, turfC, turfNormal, ground, dirtA, dirtB, dirtNormal, rake, facadeFloor, facadeGlass, roofTruss, concrete, crowdSeated, crowdStanding] = await Promise.all([
+      tex('turf_a.jpg', true),
+      tex('turf_b.jpg', true),
+      tex('turf_c.jpg', true),
+      tex('turf_n.jpg', false),
+      tex('ground.jpg', true),
+      tex('dirt_a.jpg', true),
+      tex('dirt_b.jpg', true),
+      tex('dirt_n.jpg', false),
+      tex('rake.jpg', false),
+      tex('facade_floor.jpg', true),
+      tex('facade_glass.jpg', true),
+      tex('roof_truss.jpg', true),
+      tex('concrete.jpg', true),
+      tex('crowd_seated.webp', true, false),
+      tex('crowd_standing.webp', true, false),
+    ]);
+    return { turfA, turfB, turfC, turfNormal, ground, dirtA, dirtB, dirtNormal, rake, facadeFloor, facadeGlass, roofTruss, concrete, crowdSeated, crowdStanding };
+  } catch (e) {
+    console.warn('venue textures not loaded, using the older procedural look', e);
+    return null;
+  }
 }
 
 /** Sun direction of the HDR sky (measured from its brightest pixel), world space, unit. */
@@ -51,7 +114,7 @@ export async function loadEnvTextures(base: string): Promise<EnvTextures | null>
     sky.mapping = EquirectangularReflectionMapping;
     sky.colorSpace = SRGBColorSpace;
     hdr.mapping = EquirectangularReflectionMapping;
-    return { turf, turfNormal, ground, dirt, dirtNormal, leather, leatherNormal, satinNormal, sky, hdr };
+    return { turf, turfNormal, ground, dirt, dirtNormal, leather, leatherNormal, satinNormal, sky, hdr, venue: await loadVenueTextures(base) };
   } catch (e) {
     console.warn('environment textures not loaded, using plain colours', e);
     return null;

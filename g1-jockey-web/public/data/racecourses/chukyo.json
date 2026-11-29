@@ -195,7 +195,10 @@
     "tiers": 18,
     "floors": 4,
     "roof": "flat",
-    "tone": "#d7d3ca"
+    "tone": "#d7d3ca",
+    "facade": "strip",
+    "glass": "#e4dcd2",
+    "roofTone": "#e9e6e0"
    },
    {
     "name": "ツインハットスタンド",
@@ -206,7 +209,10 @@
     "floors": 4,
     "roof": "hat",
     "tone": "#e2ded6",
-    "seats": "#6b2f2f"
+    "seats": "#6b2f2f",
+    "facade": "balcony",
+    "glass": "#d8e4ee",
+    "roofTone": "#f5f5f2"
    }
   ],
   "screen": {
@@ -214,7 +220,8 @@
    "height": 10,
    "at": -180,
    "inward": 45
-  }
+  },
+  "lookNote": "外観 (窓の様式 facade・ガラスと屋根の色調) は公開写真の印象からの推定 (Phase 10-D)。寸法と位置は従来のデータのまま。"
  },
  "surfaces": {
   "turf": "野芝 (季節によりオーバーシードの洋芝を併用)。",

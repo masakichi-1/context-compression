@@ -267,7 +267,10 @@
     "tiers": 14,
     "floors": 3,
     "roof": "flat",
-    "tone": "#d3d0c8"
+    "tone": "#d3d0c8",
+    "facade": "strip",
+    "glass": "#dfe3e6",
+    "roofTone": "#e4e4e0"
    },
    {
     "name": "スタンド",
@@ -278,7 +281,10 @@
     "floors": 5,
     "roof": "cantilever",
     "tone": "#dcd9d1",
-    "seats": "#2f5d7c"
+    "seats": "#2f5d7c",
+    "facade": "curtain",
+    "glass": "#d3e3ec",
+    "roofTone": "#eeeeea"
    }
   ],
   "screen": {
@@ -286,7 +292,8 @@
    "height": 10,
    "at": -200,
    "inward": 50
-  }
+  },
+  "lookNote": "外観 (窓の様式 facade・ガラスと屋根の色調) は公開写真の印象からの推定 (Phase 10-D)。寸法と位置は従来のデータのまま。"
  },
  "surfaces": {
   "turf": "野芝 (季節によりオーバーシードの洋芝を併用)。",

@@ -20,7 +20,8 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DIGIT_GLYPHS } from '../HorseModel';
 import type { RaceCourse } from '../../racing/RaceCourse';
-import { atSea, buildBigScreen, buildLandmarks, buildPonds, buildStands, buildSurroundings, treeMeshes, type VenueContext } from './Facilities';
+import type { VenueTextures } from './EnvAssets';
+import { atSea, buildBigScreen, buildJudgeTower, buildLandmarks, buildPonds, buildStands, buildSurroundings, treeMeshes, type VenueContext } from './Facilities';
 
 /**
  * The racecourse around the track (Phase 8-4), built from course data: rails,
@@ -38,6 +39,8 @@ export interface VenueOptions {
   step: number;
   /** A JRA venue (Phase 9-5): its other courses' rails and its own facilities replace the generic ones. */
   venue?: VenueContext | null;
+  /** The venue textures (Phase 10-D): photographic stands, spectators; null keeps the older procedural look. */
+  textures?: VenueTextures | null;
 }
 
 /** Course frame at s and lane: position, forward, up, and the outward (lane +1) direction. */
@@ -92,8 +95,9 @@ export function buildVenue(rc: RaceCourse, opt: VenueOptions): Object3D[] {
     out.push(rails, posts);
   }
   out.push(
-    buildStands(v, opt.crowd, buildCrowd),
+    buildStands(v, opt.crowd, buildCrowd, opt.textures ?? null),
     buildBigScreen(v),
+    buildJudgeTower(v),
     buildPonds(v, ground),
     buildLandmarks(v, ground),
     buildSurroundings(v, courseBounds(rc, v.others), ground),
@@ -169,17 +173,27 @@ function buildRailPosts(rc: RaceCourse, lanes = railLanes(rc)): InstancedMesh {
   const spacing = 2.5;
   const L = rc.geometry.length;
   const per = Math.floor(L / spacing);
-  // six-sided and open: the rail covers the top (12 triangles a post, thousands of posts)
-  const geo = new CylinderGeometry(0.04, 0.05, 1.0, 6, 1, true);
-  geo.translate(0, 0.5, 0);
+  // J-shaped posts like the JRA rails' (Phase 10-D): a pipe down from the rail, its foot turning outwards,
+  // and a clamp round the top rail. Six-sided and open: thousands of them.
+  const post = new CylinderGeometry(0.04, 0.045, 0.94, 6, 1, true);
+  post.translate(0, 0.47, 0);
+  const foot = new CylinderGeometry(0.045, 0.045, 0.3, 6, 1, true);
+  foot.rotateZ(-Math.PI / 2).translate(0.15, 0.045, 0); // along +x, which is turned to the outside of the track below
+  const elbow = new CylinderGeometry(0.047, 0.047, 0.1, 6, 1, true).translate(0, 0.07, 0);
+  const clamp = new CylinderGeometry(0.075, 0.075, 0.11, 8, 1, true).rotateX(Math.PI / 2).translate(0, 0.99, 0);
+  const geo = mergeGeometries([post, foot, elbow, clamp]);
   const posts = new InstancedMesh(geo, mat('#f2f2ee', 0.5, 0, 'railPost'), per * lanes.length);
   posts.name = 'railPosts';
   const m = new Matrix4();
+  const q = new Quaternion();
+  const one = new Vector3(1, 1, 1);
   let k = 0;
   for (const lane of lanes) {
     for (let i = 0; i < per; i++) {
       const fr = frameAt(rc, i * spacing, lane);
-      posts.setMatrixAt(k++, m.makeTranslation(fr.pos.x, fr.pos.y, fr.pos.z));
+      // +x of the post turns to the rail's outward direction (the inner rail's feet point into the infield as theirs do)
+      q.setFromAxisAngle(fr.up, Math.atan2(-fr.out.z, fr.out.x));
+      posts.setMatrixAt(k++, m.compose(fr.pos, q, one));
     }
   }
   posts.instanceMatrix.needsUpdate = true;
@@ -580,8 +594,9 @@ function buildVenueTrees(rc: RaceCourse, v: VenueContext, share: number): Group 
   const ok = spots.filter((p) => !clear.some((c) => (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < c.r * c.r) && !atSea(v, b, p.x, p.z));
   const ground = groundHeight(rc, v.others);
   for (const p of ok) p.setY(ground(p.x, p.z));
-  const [trunks, crowns] = treeMeshes(ok, rand);
-  g.add(trunks, crowns);
+  // conifers where the venue lies in mountains or by the sea (estimated from the venue's surroundings)
+  const conifer = { mountains: 0.45, hills: 0.2, sea: 0.35, city: 0.05 }[v.facilities.surroundings] ?? 0.1;
+  g.add(...treeMeshes(ok, rand, { conifer, detail: share < 0.5 ? 0 : 1 }));
   return g;
 }
 

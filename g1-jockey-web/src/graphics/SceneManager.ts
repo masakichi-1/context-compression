@@ -32,7 +32,7 @@ export class SceneManager {
     this.buildTrack();
     this.buildGround();
     this.applyWetness();
-    for (const o of buildVenue(raceCourse, { crowd: cfg.crowd, trees: cfg.trees, step: Math.max(2, cfg.courseStep / 1.5), venue })) this.course.add(o);
+    for (const o of buildVenue(raceCourse, { crowd: cfg.crowd, trees: cfg.trees, step: Math.max(2, cfg.courseStep / 1.5), venue, textures: this.env?.venue ?? null })) this.course.add(o);
   }
 
   private buildTrack(): void {
@@ -40,7 +40,7 @@ export class SceneManager {
     const kind = rc.surface === 'turf' ? 'turf' : 'dirt';
     const geo = courseStrip(rc, -0.5, rc.width + 0.5, this.cfg.courseStep, 0.01, SURFACE_TILE[kind]);
     this.trackVertexCount = geo.getAttribute('position').count;
-    const mesh = new Mesh(geo, surfaceMaterial(kind, this.env, this.cfg.surfaceDetail));
+    const mesh = new Mesh(geo, surfaceMaterial(kind, this.env, this.cfg.surfaceDetail, [-0.5, rc.width + 0.5]));
     mesh.receiveShadow = true;
     mesh.name = 'track';
     this.course.add(mesh);
@@ -56,7 +56,7 @@ export class SceneManager {
     for (const o of this.venue?.others ?? []) {
       const k = o.surface === 'turf' ? 'turf' : 'dirt';
       const og = courseStrip(o, -0.5, o.width + 0.5, this.cfg.courseStep * 1.5, 0.006, SURFACE_TILE[k]);
-      const om = new Mesh(og, surfaceMaterial(k, this.env, this.cfg.surfaceDetail));
+      const om = new Mesh(og, surfaceMaterial(k, this.env, this.cfg.surfaceDetail, [-0.5, o.width + 0.5]));
       om.receiveShadow = true;
       om.name = `course-${o.data.id}`;
       this.course.add(om);
@@ -64,7 +64,7 @@ export class SceneManager {
     const inner = this.venue ? null : innerCourse(rc);
     if (inner) {
       const g2 = courseStrip(rc, inner.lane0, inner.lane1, this.cfg.courseStep, 0.008, SURFACE_TILE[inner.surface]);
-      const m2 = new Mesh(g2, surfaceMaterial(inner.surface, this.env, this.cfg.surfaceDetail));
+      const m2 = new Mesh(g2, surfaceMaterial(inner.surface, this.env, this.cfg.surfaceDetail, [inner.lane0, inner.lane1]));
       m2.receiveShadow = true;
       m2.name = 'innerCourse';
       this.course.add(m2);

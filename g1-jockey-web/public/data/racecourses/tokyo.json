@@ -189,7 +189,10 @@
     "tiers": 18,
     "floors": 4,
     "roof": "flat",
-    "tone": "#d9d4c7"
+    "tone": "#d9d4c7",
+    "facade": "strip",
+    "glass": "#d8e0e6",
+    "roofTone": "#d9d9d6"
    },
    {
     "name": "フジビュースタンド",
@@ -200,7 +203,10 @@
     "floors": 6,
     "roof": "cantilever",
     "tone": "#e4e2dc",
-    "seats": "#3a4f6b"
+    "seats": "#3a4f6b",
+    "facade": "curtain",
+    "glass": "#cfe0f2",
+    "roofTone": "#f3f3f0"
    }
   ],
   "screen": {
@@ -216,7 +222,8 @@
     "at": -880,
     "inward": 25
    }
-  ]
+  ],
+  "lookNote": "外観 (窓の様式 facade・ガラスと屋根の色調) は公開写真の印象からの推定 (Phase 10-D)。寸法と位置は従来のデータのまま。"
  },
  "surfaces": {
   "turf": "野芝 (季節によりオーバーシードの洋芝を併用)。",

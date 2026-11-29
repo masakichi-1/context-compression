@@ -20,10 +20,14 @@ const PALETTE: Record<SurfaceKind, { dark: Color; light: Color; worn: Color; til
   ground: { dark: lin('#2a4a1b'), light: lin('#5a7f33'), worn: lin('#6f6c42'), tile: 4.5, normal: 0.6, rough: 0.95 },
 };
 
-export function surfaceMaterial(kind: SurfaceKind, env: EnvTextures | null, detailLevel: 1 | 2 = 2): MeshStandardMaterial {
+/** The tone the photographic tiles are multiplied by (linear): the colour of each surface at the venue. */
+const TONE: Record<SurfaceKind, Color> = { turf: lin('#bccaa2'), dirt: lin('#cdb08e'), ground: lin('#aebd8f') };
+
+export function surfaceMaterial(kind: SurfaceKind, env: EnvTextures | null, detailLevel: 1 | 2 = 2, edge: [number, number] | null = null): MeshStandardMaterial {
   const p = PALETTE[kind];
+  const vt = env?.venue ?? null;
   const detail: Texture | null = env ? (kind === 'dirt' ? env.dirt : kind === 'turf' ? env.turf : env.ground) : null;
-  const normal: Texture | null = env ? (kind === 'dirt' ? env.dirtNormal : kind === 'turf' ? env.turfNormal : null) : null;
+  const normal: Texture | null = vt ? (kind === 'dirt' ? vt.dirtNormal : kind === 'turf' ? vt.turfNormal : null) : env ? (kind === 'dirt' ? env.dirtNormal : kind === 'turf' ? env.turfNormal : null) : null;
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: p.rough, metalness: 0 });
   mat.name = `surface-${kind}`;
   if (normal && detailLevel === 2) {
@@ -33,13 +37,19 @@ export function surfaceMaterial(kind: SurfaceKind, env: EnvTextures | null, deta
   const u = {
     uDetail: { value: detail },
     uDark: { value: p.dark },
-    uLight: { value: p.light },
+    uLight: { value: vt ? TONE[kind] : p.light },
     uWorn: { value: p.worn },
     uTile: { value: p.tile },
     uWet: { value: 0 },
+    // the venue textures (turf / sand / lawn in three variants, raked lines), and where the strip's edges are
+    uTA: { value: vt ? (kind === 'dirt' ? vt.dirtA : kind === 'turf' ? vt.turfA : vt.ground) : null },
+    uTB: { value: vt ? (kind === 'dirt' ? vt.dirtB : kind === 'turf' ? vt.turfB : vt.turfB) : null },
+    uTC: { value: vt ? (kind === 'turf' ? vt.turfC : kind === 'dirt' ? vt.dirtB : vt.turfC) : null },
+    uRake: { value: vt?.rake ?? null },
+    uEdge: { value: new Vector2(edge ? edge[0] : -1e4, edge ? edge[1] : 1e4) },
   };
   mat.userData.uniforms = u;
-  mat.defines = { ...(detail ? { USE_DETAIL: '' } : {}), ...(detailLevel === 2 ? { FULL_DETAIL: '' } : {}), [`SURFACE_${kind.toUpperCase()}`]: '' };
+  mat.defines = { ...(detail ? { USE_DETAIL: '' } : {}), ...(vt ? { VENUE_TEX: '' } : {}), ...(detailLevel === 2 ? { FULL_DETAIL: '' } : {}), [`SURFACE_${kind.toUpperCase()}`]: '' };
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
     shader.vertexShader = shader.vertexShader
@@ -53,18 +63,69 @@ export function surfaceMaterial(kind: SurfaceKind, env: EnvTextures | null, deta
   };
   mat.defines.WET_DARKEN = kind === 'dirt' ? '0.42' : kind === 'turf' ? '0.24' : '0.18';
   mat.defines.WET_GLOSS = kind === 'dirt' ? '0.62' : kind === 'turf' ? '0.35' : '0.2';
-  mat.customProgramCacheKey = () => `surface-v3-${kind}-${detail ? 1 : 0}-${detailLevel}`;
+  mat.customProgramCacheKey = () => `surface-v4-${kind}-${detail ? 1 : 0}-${vt ? 1 : 0}-${detailLevel}`;
   return mat;
 }
 
 const SURFACE_GLSL = /* glsl */ `
 uniform sampler2D uDetail; uniform vec3 uDark; uniform vec3 uLight; uniform vec3 uWorn; uniform float uTile; uniform float uWet;
+uniform sampler2D uTA; uniform sampler2D uTB; uniform sampler2D uTC; uniform sampler2D uRake; uniform vec2 uEdge;
 varying vec2 vTrack; varying vec3 vWorld;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
   vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), u.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), u.x), u.y);
 }
+#ifdef VENUE_TEX
+// Photographic tiles (the user's images): three variants of each surface, each at its own scale and
+// offset so they do not repeat together, mixed by large soft patches so the colour is never uniform.
+vec3 surfaceColor(vec3 w, vec2 tr) {
+  vec2 p = w.xz / uTile;
+  vec3 a = texture2D(uTA, p).rgb;
+#ifdef FULL_DETAIL
+  vec3 b = texture2D(uTB, p * 0.83 + 0.31).rgb;
+  vec3 d = texture2D(uTC, p * 1.13 + 0.7).rgb;
+  float m1 = 0.65 * vnoise(w.xz / 13.0) + 0.35 * vnoise(w.xz / 4.1 + 3.0);
+  float m2 = 0.6 * vnoise(w.xz / 37.0 + 9.0) + 0.4 * vnoise(w.xz / 11.0 + 21.0);
+  vec3 c = mix(a, b, smoothstep(0.38, 0.72, m1) * 0.85);
+  c = mix(c, d, smoothstep(0.45, 0.8, m2) * 0.6);
+  // a second, larger sample of the first tile breaks the repeat further
+  c = mix(c, texture2D(uTA, w.xz / (uTile * 3.9) + 0.53).rgb, 0.3);
+  float big = 0.6 * vnoise(w.xz / 23.0) + 0.4 * vnoise(w.xz / 71.0);
+  c *= 0.9 + 0.2 * big;
+#else
+  vec3 c = a;
+#endif
+  c *= uLight;   // tone: the venue colour of this surface (turf green, dirt brown) applied to the photograph
+#ifdef SURFACE_TURF
+  // mown lanes parallel to the rail, and wear on the inside where the field runs
+  float lane = step(0.5, fract(tr.y / 4.0));
+  c *= mix(0.9, 1.1, lane);
+#ifdef FULL_DETAIL
+  float wear = (1.0 - smoothstep(0.5, 6.5, tr.y)) * smoothstep(0.3, 0.7, vnoise(w.xz / 2.1));
+  c = mix(c, uWorn, 0.4 * wear);
+#endif
+  // the strip's edges: a clipped, slightly darker border where the track meets the lawn
+  float e = min(tr.y - uEdge.x, uEdge.y - tr.y);
+  c *= 1.0 - 0.28 * (1.0 - smoothstep(0.0, 0.7, e));
+#endif
+#ifdef SURFACE_DIRT
+  // raked lines along the course (grayscale tile, lines run with the course), darker where the field runs
+  float rk = texture2D(uRake, vec2(tr.x / 3.2, tr.y / 2.4)).r;
+  c *= 0.9 + 0.2 * rk;
+#ifdef FULL_DETAIL
+  c = mix(c, uWorn, 0.3 * (1.0 - smoothstep(1.0, 8.0, tr.y)) * vnoise(w.xz / 1.3));
+#endif
+  float e = min(tr.y - uEdge.x, uEdge.y - tr.y);
+  c *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, 0.8, e));
+#endif
+#ifdef SURFACE_GROUND
+  vec2 q = floor(w.xz / 14.0);
+  c *= mix(0.95, 1.05, mod(q.x + q.y, 2.0));
+#endif
+  return c;
+}
+#else
 vec3 surfaceColor(vec3 w, vec2 tr) {
   float L = 0.5;
 #ifdef USE_DETAIL
@@ -106,6 +167,7 @@ vec3 surfaceColor(vec3 w, vec2 tr) {
 #endif
   return c;
 }
+#endif
 `;
 
 /**

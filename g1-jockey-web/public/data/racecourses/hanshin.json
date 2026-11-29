@@ -266,7 +266,10 @@
     "floors": 6,
     "roof": "cantilever",
     "tone": "#d8d4ca",
-    "seats": "#2b4f7a"
+    "seats": "#2b4f7a",
+    "facade": "curtain",
+    "glass": "#d6e2f0",
+    "roofTone": "#e8e8e6"
    }
   ],
   "screen": {
@@ -274,7 +277,8 @@
    "height": 10,
    "at": -150,
    "inward": 50
-  }
+  },
+  "lookNote": "外観 (窓の様式 facade・ガラスと屋根の色調) は公開写真の印象からの推定 (Phase 10-D)。寸法と位置は従来のデータのまま。"
  },
  "surfaces": {
   "turf": "野芝 (季節によりオーバーシードの洋芝を併用)。",

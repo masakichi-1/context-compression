@@ -176,7 +176,10 @@
     "floors": 4,
     "roof": "flat",
     "tone": "#dad7cf",
-    "seats": "#2e5f86"
+    "seats": "#2e5f86",
+    "facade": "strip",
+    "glass": "#d4e0ea",
+    "roofTone": "#e6e8ea"
    }
   ],
   "screen": {
@@ -184,7 +187,8 @@
    "height": 9,
    "at": -120,
    "inward": 40
-  }
+  },
+  "lookNote": "外観 (窓の様式 facade・ガラスと屋根の色調) は公開写真の印象からの推定 (Phase 10-D)。寸法と位置は従来のデータのまま。"
  },
  "surfaces": {
   "turf": "洋芝 (寒地型の芝: ケンタッキーブルーグラス・トールフェスク等)。JRA が公表している札幌・函館の芝の種類。速さ・消耗への影響の大きさは推定。",

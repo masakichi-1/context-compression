@@ -254,7 +254,10 @@
     "floors": 6,
     "roof": "arch",
     "tone": "#e0ddd5",
-    "seats": "#5d2a2a"
+    "seats": "#5d2a2a",
+    "facade": "balcony",
+    "glass": "#e6e3dc",
+    "roofTone": "#c9ccd0"
    }
   ],
   "screen": {
@@ -270,7 +273,8 @@
     "length": 260,
     "width": 110
    }
-  ]
+  ],
+  "lookNote": "外観 (窓の様式 facade・ガラスと屋根の色調) は公開写真の印象からの推定 (Phase 10-D)。寸法と位置は従来のデータのまま。"
  },
  "surfaces": {
   "turf": "野芝 (季節によりオーバーシードの洋芝を併用)。",

@@ -15,8 +15,10 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RaceCourse, type CourseData } from '../../racing/RaceCourse';
+import type { VenueTextures } from './EnvAssets';
+import { buildCrowdCards, buildStandStructures } from './Stands';
 
 /**
  * Venue facilities (Phase 9-5), built from each venue's `facilities` data (estimated from the
@@ -40,6 +42,11 @@ export interface StandSpec {
   /** Concrete / cladding tone. */
   tone?: string;
   seats?: string;
+  /** Tint of the facade glass and of the roof's top (Phase 10-D; estimated from public photographs). */
+  glass?: string;
+  roofTone?: string;
+  /** Window style of the front: balconies with seats ('balcony'), curtain glazing ('curtain'), strip windows in concrete ('strip'). */
+  facade?: 'balcony' | 'curtain' | 'strip';
 }
 
 export interface FacilitySpec {
@@ -62,7 +69,7 @@ export interface VenueContext {
   facilities: FacilitySpec;
 }
 
-type Frame = { pos: Vector3; fwd: Vector3; out: Vector3; up: Vector3 };
+export type Frame = { pos: Vector3; fwd: Vector3; out: Vector3; up: Vector3 };
 
 /**
  * The venue around a race: the A (or only) course of every other part of the venue, and the
@@ -108,7 +115,7 @@ export function courseFrame(rc: RaceCourse, s: number, lane: number): Frame {
 }
 
 /** A box spanning [f0,f1] forward, [y0,y1] up and [o0,o1] outward from a frame. */
-function box(fr: Frame, f0: number, f1: number, y0: number, y1: number, o0: number, o1: number): BufferGeometry {
+export function frameBox(fr: Frame, f0: number, f1: number, y0: number, y1: number, o0: number, o1: number): BufferGeometry {
   const g = new BoxGeometry(Math.abs(f1 - f0), Math.abs(y1 - y0), Math.abs(o1 - o0));
   const m = new Matrix4().makeBasis(fr.fwd, fr.up, fr.out);
   m.setPosition(fr.pos.clone().addScaledVector(fr.fwd, (f0 + f1) / 2).addScaledVector(fr.up, (y0 + y1) / 2).addScaledVector(fr.out, (o0 + o1) / 2));
@@ -120,7 +127,13 @@ function box(fr: Frame, f0: number, f1: number, y0: number, y1: number, o0: numb
 }
 
 /** The stands along the main course's home straight, with spectators. */
-export function buildStands(ctx: VenueContext, crowdShare: number, crowd: (seated: { fr: Frame; f: number; y: number; o: number }[], standing: { fr: Frame; f: number; o: number }[], rand: () => number) => Group): Group {
+export function buildStands(ctx: VenueContext, crowdShare: number, crowd: (seated: { fr: Frame; f: number; y: number; o: number }[], standing: { fr: Frame; f: number; o: number }[], rand: () => number) => Group, textures: VenueTextures | null = null): Group {
+  if (textures) {
+    // with the venue textures: photographic facade, roof truss, concrete and spectators (Stands.ts)
+    const sb = buildStandStructures(ctx, textures, crowdShare);
+    sb.group.add(buildCrowdCards(sb, textures, crowdShare, rng(23)));
+    return sb.group;
+  }
   const g = new Group();
   g.name = 'grandstand';
   const rc = ctx.main;
@@ -144,24 +157,24 @@ export function buildStands(ctx: VenueContext, crowdShare: number, crowd: (seate
       const fr = courseFrame(rc, goal + a, lane);
       const w0 = -0.02;
       const w1 = Math.min(step, st.to - a) + 0.02;
-      parts.concrete.push(box(fr, w0, w1, -0.2, 0.12, -(st.setback ?? 12) + 1, 0)); // apron to the rail
-      parts.concrete.push(box(fr, w0, w1, 0, front, 0, 0.5));
+      parts.concrete.push(frameBox(fr, w0, w1, -0.2, 0.12, -(st.setback ?? 12) + 1, 0)); // apron to the rail
+      parts.concrete.push(frameBox(fr, w0, w1, 0, front, 0, 0.5));
       for (let i = 0; i < st.tiers; i++) {
         const o0 = 0.5 + i * DEPTH;
         const y1 = front + (i + 1) * rise;
-        parts.concrete.push(box(fr, w0, w1, 0, y1, o0, o0 + DEPTH));
-        parts.seat.push(box(fr, w0 + 0.15, w1 - 0.15, y1, y1 + 0.38, o0 + 0.45, o0 + 0.8));
+        parts.concrete.push(frameBox(fr, w0, w1, 0, y1, o0, o0 + DEPTH));
+        parts.seat.push(frameBox(fr, w0 + 0.15, w1 - 0.15, y1, y1 + 0.38, o0 + 0.45, o0 + 0.8));
         for (let f = 0.3; f < w1; f += 0.62) if (rand() < 0.97) seated.push({ fr, f, y: y1 + 0.32, o: o0 + 0.5 });
       }
       const b0 = 0.5 + back;
       // the building: glazed floors on its front
-      parts.concrete.push(box(fr, w0, w1, 0, st.height, b0, b0 + bDepth));
+      parts.concrete.push(frameBox(fr, w0, w1, 0, st.height, b0, b0 + bDepth));
       const top = st.height;
       const fh = Math.min(4.2, (top - (front + st.tiers * rise)) / Math.max(1, st.floors));
       for (let fl = 0; fl < st.floors; fl++) {
         const y = front + st.tiers * rise + 0.6 + fl * fh;
         if (y + fh > top - 0.5) break;
-        parts.glass.push(box(fr, w0, w1, y, y + fh * 0.72, b0 - 0.25, b0));
+        parts.glass.push(frameBox(fr, w0, w1, y, y + fh * 0.72, b0 - 0.25, b0));
       }
       // roofs: the shapes differ between venues
       if (st.roof === 'cantilever') {
@@ -171,11 +184,11 @@ export function buildStands(ctx: VenueContext, crowdShare: number, crowd: (seate
           const oA = b0 + bDepth - ((b0 + bDepth - 2) * k) / n;
           const oB = b0 + bDepth - ((b0 + bDepth - 2) * (k + 1)) / n;
           const yA = top + 1.5 - (2.5 * k) / n;
-          parts.roof.push(box(fr, w0, w1, yA, yA + 0.5, Math.min(oA, oB), Math.max(oA, oB)));
+          parts.roof.push(frameBox(fr, w0, w1, yA, yA + 0.5, Math.min(oA, oB), Math.max(oA, oB)));
         }
-        if (Math.round((a - st.from) / step) % 3 === 0) parts.steel.push(box(fr, 0, 0.6, top, top + 1.6, b0 - 0.3, b0 + 0.3));
+        if (Math.round((a - st.from) / step) % 3 === 0) parts.steel.push(frameBox(fr, 0, 0.6, top, top + 1.6, b0 - 0.3, b0 + 0.3));
       } else if (st.roof === 'flat') {
-        parts.roof.push(box(fr, w0, w1, top, top + 0.8, b0 - 4, b0 + bDepth));
+        parts.roof.push(frameBox(fr, w0, w1, top, top + 0.8, b0 - 4, b0 + bDepth));
       } else if (st.roof === 'hat') {
         // a pitched roof over the building: two slopes up to a ridge (ツインハット)
         const span = bDepth + 6;
@@ -184,7 +197,7 @@ export function buildStands(ctx: VenueContext, crowdShare: number, crowd: (seate
         for (let k = 0; k < n; k++) {
           const t0 = k / n;
           const y = top + ridge * (1 - Math.abs(2 * (t0 + 0.5 / n) - 1));
-          parts.roof.push(box(fr, w0, w1, y, y + 0.7, b0 - 3 + span * t0, b0 - 3 + span * (t0 + 1 / n) + 0.3));
+          parts.roof.push(frameBox(fr, w0, w1, y, y + 0.7, b0 - 3 + span * t0, b0 - 3 + span * (t0 + 1 / n) + 0.3));
         }
       } else if (st.roof === 'arch') {
         // a curved roof over seats and building
@@ -193,9 +206,9 @@ export function buildStands(ctx: VenueContext, crowdShare: number, crowd: (seate
           const o0 = (span * k) / 8;
           const t = (k + 0.5) / 8;
           const y = top + 4 * Math.sin(Math.PI * t);
-          parts.roof.push(box(fr, w0, w1, y, y + 0.5, o0, o0 + span / 8 + 0.2));
+          parts.roof.push(frameBox(fr, w0, w1, y, y + 0.5, o0, o0 + span / 8 + 0.2));
         }
-        if (Math.round((a - st.from) / step) % 4 === 0) parts.steel.push(box(fr, 0, 0.5, 0, top + 2, 1.2, 1.7));
+        if (Math.round((a - st.from) / step) % 4 === 0) parts.steel.push(frameBox(fr, 0, 0.5, 0, top + 2, 1.2, 1.7));
       }
       for (let f = 0.4; f < w1; f += 0.75) {
         for (let o = -(st.setback ?? 12) + 2; o < -0.5; o += 0.9) {
@@ -206,7 +219,7 @@ export function buildStands(ctx: VenueContext, crowdShare: number, crowd: (seate
     // end walls
     for (const a of [st.from, st.to]) {
       const fr = courseFrame(rc, goal + a, lane);
-      parts.concrete.push(box(fr, -0.4, 0.4, 0, st.height, 0, 0.5 + st.tiers * DEPTH + bDepth));
+      parts.concrete.push(frameBox(fr, -0.4, 0.4, 0, st.height, 0, 0.5 + st.tiers * DEPTH + bDepth));
     }
   }
   const tone = tones[0] ?? { concrete: '#cfccc4', seat: '#2d6a52' };
@@ -246,7 +259,10 @@ function innermostLane(ctx: VenueContext, s: number): number {
   return lane;
 }
 
-/** The big screen in the infield, facing the stands. */
+/**
+ * The big screen in the infield, facing the stands (Phase 10-D: on a steel truss like the venue's real
+ * ones — chords, struts and four braced legs — with a display of dark pixels and a glow).
+ */
 export function buildBigScreen(ctx: VenueContext): Group {
   const g = new Group();
   g.name = 'screen';
@@ -254,21 +270,80 @@ export function buildBigScreen(ctx: VenueContext): Group {
   const s = ctx.main.data.finishLine + sc.at;
   const fr = courseFrame(ctx.main, s, innermostLane(ctx, s) - sc.inward);
   const legH = 6;
-  const parts = [
-    // the frame behind the display (the display faces outward, to the stands)
-    box(fr, -sc.width / 2 - 1, sc.width / 2 + 1, legH, legH + sc.height + 2, -1.2, 0),
-    box(fr, -sc.width / 3 - 1, -sc.width / 3 + 1, 0, legH, -1.0, -0.2),
-    box(fr, sc.width / 3 - 1, sc.width / 3 + 1, 0, legH, -1.0, -0.2),
-  ];
-  const frame = new Mesh(mergeGeometries(parts), mat('#3a3f45', 0.5, 0.4, 'screenFrame'));
-  const panel = new Mesh(box(fr, -sc.width / 2, sc.width / 2, legH + 1, legH + 1 + sc.height, 0, 0.35), mat('#0e1a24', 0.18, 0.2, 'screenPanel'));
-  (panel.material as MeshStandardMaterial).emissive = new Color('#1b3a52');
-  (panel.material as MeshStandardMaterial).emissiveIntensity = 0.6;
+  const W = sc.width;
+  const H = sc.height;
+  const steel: BufferGeometry[] = [];
+  const b = (f0: number, f1: number, y0: number, y1: number, o0: number, o1: number) => steel.push(frameBox(fr, f0, f1, y0, y1, o0, o1));
+  // chords (top and bottom of the frame), a strut every 4 m, and a walkway behind the top
+  b(-W / 2 - 1, W / 2 + 1, legH, legH + 0.45, -1.4, -0.4);
+  b(-W / 2 - 1, W / 2 + 1, legH + H + 1.6, legH + H + 2, -1.4, -0.4);
+  b(-W / 2 - 1, W / 2 + 1, legH + H + 0.2, legH + H + 0.5, -1.4, -0.4);
+  for (let f = -W / 2 - 1; f <= W / 2 + 1; f += 4) b(f - 0.12, f + 0.12, legH, legH + H + 2, -1.4, -0.4);
+  // the legs: four columns each side with horizontal braces every 1.5 m
+  for (const lf of [-W / 3, W / 3]) {
+    for (const df of [-0.7, 0.7]) for (const dz of [-1.6, -0.5]) b(lf + df - 0.1, lf + df + 0.1, 0, legH, dz - 0.1, dz + 0.1);
+    for (let y = 0.8; y < legH; y += 1.5) {
+      b(lf - 0.8, lf + 0.8, y, y + 0.12, -1.7, -1.5);
+      b(lf - 0.8, lf + 0.8, y, y + 0.12, -0.6, -0.4);
+      b(lf - 0.8, lf - 0.6, y, y + 0.12, -1.7, -0.4);
+      b(lf + 0.6, lf + 0.8, y, y + 0.12, -1.7, -0.4);
+    }
+  }
+  const frame = new Mesh(mergeGeometries(steel), mat('#7d848a', 0.45, 0.6, 'screenFrame'));
+  const panel = new Mesh(frameBox(fr, -W / 2, W / 2, legH + 0.5, legH + 0.5 + H, 0, 0.35), mat('#0e1a24', 0.18, 0.2, 'screenPanel'));
+  const pm = panel.material as MeshStandardMaterial;
+  pm.emissive = new Color('#1b3a52');
+  pm.emissiveIntensity = 0.7;
+  // a pixel grid and a soft glow from the middle, so the display reads as lit LEDs, not a black slab
+  pm.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPx; varying vec3 vPn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPx = uv; vPn = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPx; varying vec3 vPn;').replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+       vec2 g = fract(vPx * vec2(${Math.round(W * 4)}.0, ${Math.round(H * 4)}.0));
+       float px = smoothstep(0.0, 0.18, min(g.x, g.y)) * 0.55 + 0.45;
+       float glow = 1.0 - 0.55 * length(vPx - 0.5);
+       totalEmissiveRadiance *= px * glow * (0.8 + 0.6 * vPx.y);`,
+    );
+  };
+  pm.customProgramCacheKey = () => 'screen-led-v1';
   g.add(frame, panel);
   return g;
 }
 
-/** Where the ponds are (for levelling the ground under them). */
+/** The judges' tower by the finish post (Phase 10-D, after the venue images): a steel lattice mast under a glazed cab with a small roof. */
+export function buildJudgeTower(ctx: VenueContext): Group {
+  const g = new Group();
+  g.name = 'judgeTower';
+  const rc = ctx.main;
+  const fr = courseFrame(rc, rc.data.finishLine, -4.5);
+  const steel: BufferGeometry[] = [];
+  const glass: BufferGeometry[] = [];
+  const b = (f0: number, f1: number, y0: number, y1: number, o0: number, o1: number, to = steel) => to.push(frameBox(fr, f0, f1, y0, y1, o0, o1));
+  b(-1.6, 1.6, 0, 0.25, -1.6, 1.6); // platform
+  for (const f of [-1.1, 1.1]) for (const o of [-1.1, 1.1]) b(f - 0.1, f + 0.1, 0.25, 6.4, o - 0.1, o + 0.1);
+  for (let y = 0.8; y < 6.2; y += 1.2) {
+    b(-1.2, 1.2, y, y + 0.08, -1.2, -1.0);
+    b(-1.2, 1.2, y, y + 0.08, 1.0, 1.2);
+    b(-1.2, -1.0, y, y + 0.08, -1.2, 1.2);
+    b(1.0, 1.2, y, y + 0.08, -1.2, 1.2);
+  }
+  b(-1.8, 1.8, 6.4, 6.6, -1.8, 1.8); // the cab's floor and rail
+  b(-1.8, 1.8, 6.6, 7.6, 1.6, 1.8);
+  b(-1.8, 1.8, 6.6, 7.6, -1.8, -1.6);
+  b(-1.8, -1.6, 6.6, 7.6, -1.8, 1.8);
+  b(1.6, 1.8, 6.6, 7.6, -1.8, 1.8);
+  b(-2.0, 2.0, 8.4, 8.6, -2.0, 2.0); // roof
+  b(-0.6, 0.6, 8.6, 8.9, -0.6, 0.6);
+  // the glazing of the cab, facing the finish line across the track
+  b(-1.7, 1.7, 7.6, 8.4, -1.7, 1.7, glass);
+  const mesh = new Mesh(mergeGeometries(steel), mat('#aab0b5', 0.4, 0.5, 'judgeSteel'));
+  const cab = new Mesh(mergeGeometries(glass), mat('#2d4358', 0.1, 0.7, 'judgeGlass'));
+  mesh.castShadow = cab.castShadow = true;
+  g.add(mesh, cab);
+  return g;
+}
+
 export function pondShapes(ctx: VenueContext): { x: number; z: number; fx: number; fz: number; ox: number; oz: number; rx: number; rz: number }[] {
   return (ctx.facilities.ponds ?? []).map((p) => {
     const s = ctx.main.data.finishLine + p.at;
@@ -447,30 +522,102 @@ export function atSea(ctx: VenueContext, bounds: { cx: number; cz: number; r: nu
   return (x - bounds.cx) * away.x + (z - bounds.cz) * away.z > bounds.r + 100;
 }
 
-/** Instanced trees at the given spots (on the ground). */
-export function treeMeshes(spots: Vector3[], rand: () => number): [InstancedMesh, InstancedMesh] {
-  const trunk = new CylinderGeometry(0.25, 0.35, 1, 6);
-  trunk.translate(0, 0.5, 0);
-  const lumps = [
-    [0, 0, 0, 1],
-    [0.55, -0.15, 0.2, 0.72],
-    [-0.45, -0.2, -0.35, 0.74],
-    [0.1, 0.45, -0.1, 0.64],
-  ].map(([x, y, z, r]) => new IcosahedronGeometry(r!, 0).translate(x!, y!, z!));
-  const crown = mergeGeometries(lumps);
-  const trunks = new InstancedMesh(trunk, mat('#4b3a2a', 0.9, 0, 'treeTrunk'), spots.length);
-  const crowns = new InstancedMesh(crown, mat('#ffffff', 0.9, 0, 'treeCrown'), spots.length);
+/** A mesh of lumps with the shared vertices welded and jittered by position, so the crown is round but not smooth like a ball. */
+function organic(g: BufferGeometry, amount: number): BufferGeometry {
+  g.deleteAttribute('uv');
+  g.deleteAttribute('normal');
+  const w = mergeVertices(g);
+  const pos = w.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const h = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453;
+    const j = 1 + amount * ((h - Math.floor(h)) - 0.5) * 2;
+    pos.setXYZ(i, x * j, y * j, z * j);
+  }
+  w.computeVertexNormals();
+  return w;
+}
+
+/** The foliage material: clumps of leaves from a hashed grid in the crown's own space, darker towards the underside. */
+function foliageMaterial(name: string): MeshStandardMaterial {
+  const m = mat('#ffffff', 0.92, 0, name);
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTp = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTp;\nfloat lh(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }').replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+       float lc = lh(floor(vTp * 5.0)) * 0.6 + lh(floor(vTp * 11.0)) * 0.4;
+       diffuseColor.rgb *= (0.7 + 0.55 * lc) * mix(0.6, 1.12, clamp(vTp.y * 0.55 + 0.55, 0.0, 1.0));`,
+    );
+  };
+  m.customProgramCacheKey = () => 'foliage-v1';
+  return m;
+}
+
+/**
+ * Instanced trees at the given spots (on the ground): broadleaf trees (a crown of seven jittered lumps)
+ * and, for the share `conifer`, conifers (stacked cones, darker). Foliage is lit with leaf clumps in the shader.
+ */
+export function treeMeshes(spots: Vector3[], rand: () => number, opt: { conifer?: number; detail?: 0 | 1 } = {}): InstancedMesh[] {
+  const detail = opt.detail ?? 1;
+  const broad: Vector3[] = [];
+  const cone: Vector3[] = [];
+  for (const p of spots) (rand() < (opt.conifer ?? 0) ? cone : broad).push(p);
+  const out: InstancedMesh[] = [];
   const m = new Matrix4();
   const c = new Color();
   const q = new Quaternion();
-  spots.forEach((p, i) => {
-    const h = 6 + rand() * 9;
-    const w = 3 + rand() * 3.5;
-    trunks.setMatrixAt(i, m.compose(p, q.identity(), new Vector3(1, h * 0.45, 1)));
-    q.setFromAxisAngle(new Vector3(0, 1, 0), rand() * 6.28);
-    crowns.setMatrixAt(i, m.compose(p.clone().setY(p.y + h * 0.45 + w * 0.7), q, new Vector3(w, w * (0.9 + rand() * 0.5), w)));
-    crowns.setColorAt(i, c.setHSL(0.24 + rand() * 0.08, 0.35 + rand() * 0.2, 0.17 + rand() * 0.1));
-  });
-  crowns.castShadow = trunks.castShadow = false;
-  return [trunks, crowns];
+  const y = new Vector3(0, 1, 0);
+  const trunk = new CylinderGeometry(0.25, 0.35, 1, 6);
+  trunk.translate(0, 0.5, 0);
+  const trunks = new InstancedMesh(trunk, mat('#4b3a2a', 0.9, 0, 'treeTrunk'), Math.max(1, broad.length));
+  trunks.count = broad.length;
+  if (broad.length) {
+    const lumps = [
+      [0, 0, 0, 1],
+      [0.62, -0.18, 0.2, 0.72],
+      [-0.55, -0.2, -0.35, 0.74],
+      [0.1, 0.5, -0.1, 0.66],
+      [-0.3, 0.1, 0.55, 0.6],
+      [0.35, 0.15, -0.55, 0.58],
+      [0.0, -0.35, 0.0, 0.8],
+    ].map(([x, yy, z, r]) => new IcosahedronGeometry(r!, detail).translate(x!, yy!, z!));
+    const crown = organic(mergeGeometries(lumps), 0.07);
+    const crowns = new InstancedMesh(crown, foliageMaterial('treeCrown'), broad.length);
+    broad.forEach((p, i) => {
+      const h = 6 + rand() * 9;
+      const w = 3 + rand() * 3.5;
+      q.identity();
+      trunks.setMatrixAt(i, m.compose(p, q, new Vector3(1, h * 0.45, 1)));
+      q.setFromAxisAngle(y, rand() * 6.28);
+      crowns.setMatrixAt(i, m.compose(p.clone().setY(p.y + h * 0.45 + w * 0.7), q, new Vector3(w, w * (0.9 + rand() * 0.5), w)));
+      crowns.setColorAt(i, c.setHSL(0.22 + rand() * 0.09, 0.38 + rand() * 0.22, 0.2 + rand() * 0.11));
+    });
+    crowns.castShadow = false;
+    out.push(crowns);
+  }
+  if (cone.length) {
+    // four stacked cones, wide at the bottom
+    const tiers = [
+      [0, 0.0, 1.0, 1.5],
+      [0, 0.8, 0.8, 1.4],
+      [0, 1.55, 0.6, 1.3],
+      [0, 2.25, 0.38, 1.2],
+    ].map(([, yy, r, h]) => new CylinderGeometry(0.0, r!, h!, 9, 1).translate(0, yy! + h! / 2, 0));
+    const tree = organic(mergeGeometries(tiers.map((t) => t.toNonIndexed())), 0.05);
+    const cones = new InstancedMesh(tree, foliageMaterial('treeConifer'), cone.length);
+    cone.forEach((p, i) => {
+      const h = 7 + rand() * 9;
+      const w = h * (0.32 + rand() * 0.08);
+      q.setFromAxisAngle(y, rand() * 6.28);
+      cones.setMatrixAt(i, m.compose(p.clone().setY(p.y + 0.8), q, new Vector3(w, h / 3.6, w)));
+      cones.setColorAt(i, c.setHSL(0.34 + rand() * 0.07, 0.36 + rand() * 0.16, 0.13 + rand() * 0.07));
+    });
+    cones.castShadow = false;
+    out.push(cones);
+  }
+  trunks.castShadow = false;
+  return broad.length ? [trunks, ...out] : out;
 }
