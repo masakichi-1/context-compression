@@ -18,7 +18,7 @@ Estimates are marked (est.).
 | 馬の能力を数値一つ | **new, done** | `HorseData.rating`, `abilitiesFromRating` |
 | 3 riding states, plus a ムチ button (one strike a press) and ← → buttons (move sideways while held; the jockey finds the way otherwise); no stroke control | **new, done** | `InputMapper RIDING_KEYMAP`, `assistPlayer` (JockeyAI supplies rein, strokes, posture, auto whip) |
 | Cameras: only 騎手目線 / 騎手の後ろ while riding | **new, done** | `RIDING_CAMERAS` |
-| Phone portrait + landscape, buttons + tilt (landscape) | **new, done**, tilt not tried on a real phone | `TiltInput.ts`, `Controls.tsx` |
+| Phone portrait + landscape; buttons, and tilting the phone (landscape) to move left / right | **new, done**, tilt not tried on a real phone | `TiltInput.ts` (right = right, left = left, level = the jockey finds the way), `Controls.tsx` |
 | One circular dial (手応え = 折り合い, stamina as ring) | **new, done** | `ui/HUD/Hud.tsx` |
 | Starting gate, horses start in stalls | **new, done** | `graphics/environment/StartingGate.ts` |
 | 個性・性格 (8 characters), random generation, shapes 気性/操縦性/根性/quirks | **new, done** | `horse/HorseCharacter.ts`, `CareerWorld.generateHorse`, `world/Horses.toHorseData` |
@@ -33,4 +33,4 @@ Estimates are marked (est.).
 
 ## Notes
 - Horses with a character reshape their `temperament`, `handling`, `guts`, `idling`, `whipResponse` once, at generation, so a saved horse stays the same. Older records without a character get a deterministic draw from the id for display (`characterOf`) but are **not** reshaped and not ridden to a character by the AI, so existing replays and balance tests are unchanged.
-- Tilt: turn the phone clockwise = 追う, anticlockwise = 抑える (14° on, 8° off); the rest position is learnt. Landscape and touch devices only. iOS asks for the motion permission when the toggle is pressed. Not verified on a physical phone.
+- Tilt: turn the phone clockwise = move right, anticlockwise = move left (14° on, 8° off); 追う / 馬なり / 抑える are buttons only; the rest position is learnt. Landscape and touch devices only. iOS asks for the motion permission when the toggle is pressed. Not verified on a physical phone.

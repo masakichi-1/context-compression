@@ -231,7 +231,7 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
           </select>
         </label>
         <label className={css.field}>
-          傾き操作の感度（スマホを横にして右＝追う／左＝抑える）
+          傾き操作の感度（スマホを横にして、右へ傾けると右へ／左へ傾けると左へ）
           <select value={controls.tiltAngle} onChange={(e) => updateControls({ tiltAngle: Number(e.target.value) })} data-testid="setup-tilt-angle">
             {TILT_ANGLES.map((t) => (
               <option key={t.value} value={t.value}>
@@ -243,8 +243,8 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
         <label className={css.field}>
           傾きの向き
           <select value={controls.tiltInvert ? 'inv' : 'std'} onChange={(e) => updateControls({ tiltInvert: e.target.value === 'inv' })} data-testid="setup-tilt-invert">
-            <option value="std">標準（右＝追う）</option>
-            <option value="inv">逆（左＝追う）</option>
+            <option value="std">標準（右へ傾けると右へ）</option>
+            <option value="inv">逆（右へ傾けると左へ）</option>
           </select>
         </label>
         <label className={css.field}>

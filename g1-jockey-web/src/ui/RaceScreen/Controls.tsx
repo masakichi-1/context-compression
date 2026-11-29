@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadControls } from '../../controller/ControlSettings';
-import { TiltSteering, type Stance } from '../../controller/TiltInput';
+import { TiltSteering, type TiltSide } from '../../controller/TiltInput';
 import type { InputMapper, RiderButton } from '../../controller/InputMapper';
 import css from './RaceScreen.module.css';
+
+/** The three ways to ride: 抑える (hold the horse back), 馬なり (leave it), 追う (ride it out). */
+type Stance = 'restrain' | 'natural' | 'push';
 
 const STANCES: { s: Stance; label: string; hint: string }[] = [
   { s: 'restrain', label: '抑える', hint: '折り合いをつける' },
@@ -24,10 +27,9 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
     if (next !== 'natural') mapper.press(BUTTON[next]);
     setStance(next);
   };
-  const chooseRef = useRef(choose);
-  chooseRef.current = choose;
 
-  // Tilting the phone (sideways only): right = 追う, left = 抑える, level = 馬なり. The buttons keep working.
+  // Tilting the phone (held sideways): to the right moves the horse right, to the left moves it left; level lets the jockey
+  // find the way. The ← → buttons keep working; 追う / 馬なり / 抑える are the buttons only.
   const controls = useRef(loadControls()).current;
   const [tilt, setTilt] = useState(false);
   const [landscape, setLandscape] = useState(() => typeof matchMedia === 'function' && matchMedia('(orientation: landscape)').matches);
@@ -56,22 +58,24 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
         first = false;
       }
       let next = steer.update(a.x, a.y, dt);
-      if (controls.tiltInvert) next = next === 'push' ? 'restrain' : next === 'restrain' ? 'push' : next;
+      if (controls.tiltInvert) next = next === 'right' ? 'left' : next === 'left' ? 'right' : next;
       chooseIfChanged(next);
     };
-    let current: Stance = 'natural';
-    const chooseIfChanged = (next: Stance) => {
-      if (next !== current) {
-        current = next;
-        chooseRef.current(next);
-      }
+    let current: TiltSide = 'center';
+    const chooseIfChanged = (next: TiltSide) => {
+      if (next === current) return;
+      current = next;
+      mapper.release('left');
+      mapper.release('right');
+      if (next !== 'center') mapper.press(next);
     };
     window.addEventListener('devicemotion', onMotion);
     return () => {
       window.removeEventListener('devicemotion', onMotion);
-      chooseRef.current('natural');
+      mapper.release('left');
+      mapper.release('right');
     };
-  }, [tilt, landscape, steer, controls]);
+  }, [tilt, landscape, steer, controls, mapper]);
   // 'start with the tilt on' (the motion permission of iOS still needs the button: see toggleTilt)
   useEffect(() => {
     const DME = (window as unknown as { DeviceMotionEvent?: { requestPermission?: unknown } }).DeviceMotionEvent;
@@ -144,7 +148,7 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
       </button>
       {supported && landscape && (
         <button className={css.tiltBtn} aria-pressed={tilt} data-testid="tilt-toggle" onClick={toggleTilt}>
-          {tilt ? '傾き操作 オン（右＝追う／左＝抑える）' : '傾き操作 オフ'}
+          {tilt ? '傾き操作 オン（右へ傾ける＝右へ／左へ＝左へ）' : '傾き操作 オフ'}
         </button>
       )}
     </div>

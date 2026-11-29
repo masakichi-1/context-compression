@@ -13,23 +13,23 @@ const run = (t: TiltSteering, deg: number, secs = 1, sign = 1) => {
 };
 
 describe('riding by tilting the phone (Phase 10-E)', () => {
-  it('level is 馬なり; turned right it is 追う; turned left it is 抑える', () => {
+  it('level asks for nothing; turned right it is the right; turned left it is the left', () => {
     const t = new TiltSteering();
     t.calibrate(...g(0));
-    expect(run(t, 0)).toBe('natural');
-    expect(run(t, 25)).toBe('push');
-    expect(run(t, 0)).toBe('natural');
-    expect(run(t, -25)).toBe('restrain');
+    expect(run(t, 0)).toBe('center');
+    expect(run(t, 25)).toBe('right');
+    expect(run(t, 0)).toBe('center');
+    expect(run(t, -25)).toBe('left');
   });
 
-  it('does not flip on a small wobble, and has hysteresis: it stays 追う until nearly level again', () => {
+  it('does not flip on a small wobble, and has hysteresis: it stays on the right until nearly level again', () => {
     const t = new TiltSteering();
     t.calibrate(...g(0));
-    expect(run(t, 8)).toBe('natural');
-    expect(run(t, -8)).toBe('natural');
-    expect(run(t, 25)).toBe('push');
-    expect(run(t, 11)).toBe('push');
-    expect(run(t, 3)).toBe('natural');
+    expect(run(t, 8)).toBe('center');
+    expect(run(t, -8)).toBe('center');
+    expect(run(t, 25)).toBe('right');
+    expect(run(t, 11)).toBe('right');
+    expect(run(t, 3)).toBe('center');
   });
 
   it('the answer is the same whichever sign convention the platform uses for gravity', () => {
@@ -37,17 +37,17 @@ describe('riding by tilting the phone (Phase 10-E)', () => {
     const b = new TiltSteering();
     a.calibrate(...g(0, 1));
     b.calibrate(...g(0, -1));
-    expect(run(a, 30, 1, 1)).toBe('push');
-    expect(run(b, 30, 1, -1)).toBe('push');
+    expect(run(a, 30, 1, 1)).toBe('right');
+    expect(run(b, 30, 1, -1)).toBe('right');
   });
 
   it('the rest position follows a hand that settles at another angle, and a phone lying flat asks for nothing', () => {
     const t = new TiltSteering();
     t.calibrate(...g(0));
-    // held 6° turned for a long time: stays 馬なり, and the rest position moves there, so 20° more is 追う
+    // held 6° turned for a long time: stays centred, and the rest position moves there, so 25° more is the right
     for (let i = 0; i < 60 * 30; i++) t.update(...g(6), 1 / 60);
-    expect(run(t, 6 + 25)).toBe('push');
+    expect(run(t, 6 + 25)).toBe('right');
     const flat = new TiltSteering();
-    expect(flat.update(0, 0.1, 0.016)).toBe('natural');
+    expect(flat.update(0, 0.1, 0.016)).toBe('center');
   });
 });

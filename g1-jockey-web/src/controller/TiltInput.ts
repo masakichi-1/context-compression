@@ -1,9 +1,10 @@
-/** The three ways to ride: 抑える (hold the horse back), 馬なり (leave it), 追う (ride it out). */
-export type Stance = 'restrain' | 'natural' | 'push';
+/** Which way the phone is tilted: to the left, level, or to the right. */
+export type TiltSide = 'left' | 'center' | 'right';
 
 /**
- * Riding by tilting a phone held sideways (Phase 10-E): turn it like a steering wheel to the right (clockwise) to
- * 追う, to the left to 抑える; near level is 馬なり. Works from the accelerometer's gravity reading in the device's
+ * Moving sideways by tilting a phone held sideways (Phase 10-E): turn it like a steering wheel to the right
+ * (clockwise) to move the horse to the right, to the left (anticlockwise) to move it left; near level asks for
+ * nothing (the jockey finds the way). Works from the accelerometer's gravity reading in the device's
  * own x / y axes: the angle between that vector now and at the rest position is how far the phone has been turned,
  * whatever the sign convention of the platform (a flipped sign flips both vectors, not the angle between them).
  *
@@ -15,8 +16,8 @@ export type Stance = 'restrain' | 'natural' | 'push';
 export class TiltSteering {
   private base: [number, number] | null = null;
   private smooth = 0;
-  private stance: Stance = 'natural';
-  /** Degrees from rest to switch to 追う / 抑える, and back to 馬なり (smaller). */
+  private side: TiltSide = 'center';
+  /** Degrees from rest to switch to the left / right, and back to centre (smaller). */
   constructor(
     private readonly on = 14,
     private readonly off = 8,
@@ -27,7 +28,7 @@ export class TiltSteering {
   calibrate(x: number, y: number): void {
     this.base = norm(x, y);
     this.smooth = 0;
-    this.stance = 'natural';
+    this.side = 'center';
   }
 
   /** The turn from rest (degrees, clockwise positive) after the latest reading, smoothed. */
@@ -35,9 +36,9 @@ export class TiltSteering {
     return this.smooth;
   }
 
-  /** Feed a gravity reading (m/s², device x and y) `dt` seconds after the last; returns the stance it asks for. */
-  update(x: number, y: number, dt: number): Stance {
-    if (Math.hypot(x, y) < 2) return this.stance; // lying flat: no direction to read
+  /** Feed a gravity reading (m/s², device x and y) `dt` seconds after the last; returns the side it asks for. */
+  update(x: number, y: number, dt: number): TiltSide {
+    if (Math.hypot(x, y) < 2) return this.side; // lying flat: no direction to read
     if (!this.base) this.calibrate(x, y);
     const b = this.base!;
     const c = norm(x, y);
@@ -46,17 +47,17 @@ export class TiltSteering {
     const k = Math.min(1, dt * 8);
     this.smooth += (deg - this.smooth) * k;
     const a = this.smooth;
-    if (this.stance === 'natural') {
-      if (a > this.on) this.stance = 'push';
-      else if (a < -this.on) this.stance = 'restrain';
-    } else if (this.stance === 'push' && a < this.off) this.stance = 'natural';
-    else if (this.stance === 'restrain' && a > -this.off) this.stance = 'natural';
+    if (this.side === 'center') {
+      if (a > this.on) this.side = 'right';
+      else if (a < -this.on) this.side = 'left';
+    } else if (this.side === 'right' && a < this.off) this.side = 'center';
+    else if (this.side === 'left' && a > -this.off) this.side = 'center';
     // near rest the rest position follows the hand slowly
     if (Math.abs(a) < this.off) {
       const m = Math.min(1, dt * this.drift);
       this.base = norm(b[0] * (1 - m) + c[0] * m, b[1] * (1 - m) + c[1] * m);
     }
-    return this.stance;
+    return this.side;
   }
 }
 
