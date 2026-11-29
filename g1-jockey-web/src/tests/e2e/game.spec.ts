@@ -29,7 +29,7 @@ test('full flow: title → setup → countdown → race → finish → result & 
   await expect(page.getByTestId('banner')).toBeVisible({ timeout: 20_000 });
   const hud = page.getByTestId('hud');
   await expect(hud).toContainText('番手', { timeout: 20_000 });
-  await expect(hud).toContainText('スタミナ'); // beginner shows stamina
+  await expect(hud).toContainText('%'); // beginner shows the stamina as a number
   await page.waitForTimeout(3000);
   await page.screenshot({ path: info.outputPath('race-desktop.png') });
 

@@ -33,7 +33,7 @@ export interface HudData {
 const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 
 /**
- * One dial (after G1 JOCKEY), see feelDial.ts: the centre dot is the present 手応え (colour and word); the inner
+ * One dial (after G1 JOCKEY), see feelDial.ts: the centre dot is the present 手応え (its colour; no words on the dial, the word is only for screen readers); the inner
  * circle shows how the horse answers and accelerates; the outer arc is the reserve (stamina: five arcs on the coarse
  * display, a smooth one on the exact display, none when hidden); the whole circle wobbles with the horse's temper and
  * unsteadiness, and swells or shrinks as the 手応え recovers or drains. (折り合い is the same reading as 手応え: a keen
@@ -86,10 +86,8 @@ function FeelDial({ feel, word, stamina, response, restless, display }: { feel: 
           <circle className={css.inner} data-testid="feel-inner" cx="50" cy="50" r="31" style={{ fillOpacity: 0.1 + 0.45 * resp, strokeWidth: 1.5 + 4.5 * resp }} />
         </svg>
         <div className={css.dot} data-testid="feel-dot" />
-        <span className={css.discWord}>{word}</span>
-        <span className={css.discLabel}>手応え</span>
       </div>
-      {display !== 'hidden' && <span className={css.ringLabel}>スタミナ{display === 'exact' ? ` ${Math.round(s * 100)}%` : ''}</span>}
+      {display === 'exact' && <span className={css.ringLabel}>{Math.round(s * 100)}%</span>}
     </div>
   );
 }
