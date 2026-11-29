@@ -1,19 +1,21 @@
 .layer { position: absolute; inset: 0; pointer-events: none; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; gap: 8px; padding: 8px; }
 .topLeft { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
 .topRight { justify-self: end; }
-.bottomLeft { grid-column: 1; grid-row: 3; display: grid; gap: 4px; width: min(260px, 60vw); }
+.dials { grid-column: 1; grid-row: 3; display: flex; gap: 8px; align-items: flex-end; }
 .bottomRight { grid-column: 2; grid-row: 3; justify-self: end; align-self: end; }
 .hint { grid-column: 1 / span 2; grid-row: 2; align-self: end; justify-self: center; }
 .chip { background: rgba(10, 14, 12, 0.62); color: #fff; border-radius: 8px; padding: 3px 9px; font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .big { font-size: 1.1rem; font-weight: 700; }
-.gauge { background: rgba(10, 14, 12, 0.62); color: #fff; border-radius: 8px; padding: 4px 8px; font-size: 0.78rem; display: grid; grid-template-columns: 4.5em 1fr 4em; gap: 6px; align-items: center; }
-.bar { height: 7px; background: rgba(255, 255, 255, 0.2); border-radius: 4px; overflow: hidden; }
-.bar > span { display: block; height: 100%; background: #7ee2a8; }
-.warn > span { background: #f2b84b; }
-.danger > span { background: #ef6a5a; }
-.blocks { display: flex; gap: 3px; }
-.blocks i { display: block; width: 14px; height: 7px; border-radius: 2px; background: rgba(255, 255, 255, 0.2); }
-.blocks i[data-on='true'] { background: #7ee2a8; }
+.dial { --dial: 64px; --tone: #7ee2a8; position: relative; width: var(--dial); height: var(--dial); display: grid; place-items: center; background: rgba(10, 14, 12, 0.55); border-radius: 50%; color: #fff; }
+.dialBig { --dial: 104px; }
+.warn { --tone: #f2b84b; }
+.danger { --tone: #ef6a5a; }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dialTrack { fill: none; stroke: rgba(255, 255, 255, 0.2); stroke-width: 9; }
+.dialArc { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 9; stroke-linecap: butt; transition: stroke-dasharray 0.25s linear; }
+.dialArc[data-on='true'] { stroke: var(--tone); }
+.dialText { position: relative; font-size: calc(var(--dial) * 0.17); font-weight: 700; line-height: 1.05; text-align: center; max-width: 70%; font-variant-numeric: tabular-nums; }
+.dialLabel { position: absolute; bottom: -2px; left: 50%; transform: translate(-50%, 50%); font-size: calc(var(--dial) * 0.15); white-space: nowrap; background: rgba(10, 14, 12, 0.7); border-radius: 6px; padding: 0 6px; }
 .hintText { background: rgba(250, 200, 70, 0.92); color: #2a1d00; border-radius: 10px; padding: 6px 12px; font-size: 0.9rem; font-weight: 600; }
 .mini { width: 150px; height: 94px; background: rgba(10, 14, 12, 0.45); border-radius: 8px; display: block; }
 .banner { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
@@ -27,9 +29,9 @@
   .layer { padding: 26px 8px 6px; gap: 4px; }
   .chip { font-size: 0.68rem; padding: 2px 7px; }
   .big { font-size: 0.85rem; }
-  .gauge { font-size: 0.66rem; padding: 2px 6px; gap: 4px; grid-template-columns: auto 1fr auto; white-space: nowrap; }
-  .bottomLeft { width: min(210px, 34vw); gap: 3px; }
+  .dial { --dial: 52px; }
+  .dialBig { --dial: 84px; }
+  .dials { gap: 14px; padding-bottom: 8px; }
   .mini { width: 96px; height: 60px; }
   .hintText { font-size: 0.75rem; padding: 3px 9px; }
-  .blocks i { width: 10px; height: 6px; }
 }

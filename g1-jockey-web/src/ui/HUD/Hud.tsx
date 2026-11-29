@@ -25,15 +25,31 @@ export interface HudData {
 
 const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 
-function Gauge({ label, value, text }: { label: string; value: number; text: string }) {
-  const tone = value < 0.3 ? css.danger : value < 0.5 ? css.warn : '';
+/**
+ * A circular meter (after G1 JOCKEY's 手応え dial): a ring that fills clockwise from the top, coloured by how good the
+ * value is (green, amber below half, red below a third), the word for it in the middle and the name beneath.
+ * `segments` draws the ring as separate arcs (the coarse stamina display).
+ */
+function Dial({ label, value, text, size, segments }: { label: string; value: number; text: string; size: 'big' | 'small'; segments?: number }) {
+  const v = Math.max(0, Math.min(1, value));
+  const R = 40;
+  const C = 2 * Math.PI * R;
+  const tone = v < 0.3 ? css.danger : v < 0.5 ? css.warn : '';
+  const arcs = segments
+    ? Array.from({ length: segments }, (_, k) => {
+        const gap = 4;
+        const len = C / segments - gap;
+        return <circle key={k} className={css.dialArc} data-on={v > k / segments} cx="50" cy="50" r={R} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-(k * C) / segments} />;
+      })
+    : [<circle key="v" className={css.dialArc} data-on cx="50" cy="50" r={R} strokeDasharray={`${C * v} ${C}`} />];
   return (
-    <div className={css.gauge}>
-      <span>{label}</span>
-      <div className={`${css.bar} ${tone}`}>
-        <span style={{ width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%` }} />
-      </div>
-      <span>{text}</span>
+    <div className={`${css.dial} ${size === 'big' ? css.dialBig : ''} ${tone}`} role="meter" aria-label={`${label} ${text}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle className={css.dialTrack} cx="50" cy="50" r={R} />
+        <g transform="rotate(-90 50 50)">{arcs}</g>
+      </svg>
+      <span className={css.dialText}>{text}</span>
+      <span className={css.dialLabel}>{label}</span>
     </div>
   );
 }
@@ -59,21 +75,11 @@ export function Hud({ d, cfg, miniRef }: { d: HudData; cfg: DifficultyConfig; mi
           <span className={css.hintText} data-testid="hud-hint">{d.hint}</span>
         </div>
       )}
-      <div className={css.bottomLeft}>
-        <Gauge label="手応え" value={d.handFeel} text={d.handFeelLabel} />
-        <Gauge label="折り合い" value={d.composure} text={d.composureLabel} />
-        {cfg.staminaDisplay === 'exact' && <Gauge label="スタミナ" value={d.stamina} text={staminaText} />}
-        {cfg.staminaDisplay === 'coarse' && (
-          <div className={css.gauge}>
-            <span>スタミナ</span>
-            <div className={css.blocks} aria-label={`スタミナ ${Math.ceil(d.stamina * 5)}/5`}>
-              {[0, 1, 2, 3, 4].map((k) => (
-                <i key={k} data-on={d.stamina > k / 5} />
-              ))}
-            </div>
-            <span />
-          </div>
-        )}
+      <div className={css.dials}>
+        <Dial label="手応え" value={d.handFeel} text={d.handFeelLabel} size="big" />
+        <Dial label="折り合い" value={d.composure} text={d.composureLabel} size="small" />
+        {cfg.staminaDisplay === 'exact' && <Dial label="スタミナ" value={d.stamina} text={staminaText} size="small" />}
+        {cfg.staminaDisplay === 'coarse' && <Dial label="スタミナ" value={d.stamina} text={`${Math.ceil(d.stamina * 5)}/5`} size="small" segments={5} />}
       </div>
       {/* (no rhythm dial: the jockey times the strokes) */}
     </div>
