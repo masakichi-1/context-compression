@@ -65,6 +65,7 @@ const BOOT = srgb('#151515');
 const BOOT_TOP = srgb('#7a4a22');
 const GLOVE = srgb('#ececec');
 const GOGGLE = srgb('#1d2228');
+const LIP = srgb('#a8635a');
 const STRAP = srgb('#2a2a2a');
 const WHIP = srgb('#1a1a1a');
 const SILK = srgb('#ffffff');
@@ -332,6 +333,23 @@ function parts(boneNames: string[], d: Detail): Part[] {
       { start: true, end: true },
     ),
   });
+  // mouth: a closed lip line and a slightly fuller lower lip, on the face's front a little below the nose
+  for (const [y, w, h, x] of [[1.466, 0.021, 0.0028, 0.0], [1.458, 0.017, 0.0032, 0.001]] as const) {
+    out.push({
+      region: JOCKEY_REGION.fixed,
+      chain: headChain,
+      data: loft(
+        [
+          { c: [0.092 + x, y, 0], w, h, mask: LIP },
+          { c: [0.101 + x, y, 0], w, h, mask: LIP },
+          { c: [0.1055 + x, y, 0], w: w * 0.8, h: h * 0.6, mask: LIP },
+        ],
+        ring(8),
+        [0, 1, 0],
+        { start: true, end: true },
+      ),
+    });
+  }
   // goggles strap around the head
   out.push({
     region: JOCKEY_REGION.fixed,
