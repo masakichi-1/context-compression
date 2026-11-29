@@ -1,9 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { TiltSteering, type Stance } from '../../controller/TiltInput';
 import type { InputMapper, RiderButton } from '../../controller/InputMapper';
 import css from './RaceScreen.module.css';
-
-/** The three ways to ride: 抑える (hold the horse back), 馬なり (leave it), 追う (ride it out). */
-type Stance = 'restrain' | 'natural' | 'push';
 
 const STANCES: { s: Stance; label: string; hint: string }[] = [
   { s: 'restrain', label: '抑える', hint: '折り合いをつける' },
@@ -25,6 +23,62 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
     if (next !== 'natural') mapper.press(BUTTON[next]);
     setStance(next);
   };
+  const chooseRef = useRef(choose);
+  chooseRef.current = choose;
+
+  // Tilting the phone (sideways only): right = 追う, left = 抑える, level = 馬なり. The buttons keep working.
+  const [tilt, setTilt] = useState(false);
+  const [landscape, setLandscape] = useState(() => typeof matchMedia === 'function' && matchMedia('(orientation: landscape)').matches);
+  const supported = typeof window !== 'undefined' && 'DeviceMotionEvent' in window && (typeof matchMedia !== 'function' || matchMedia('(pointer: coarse)').matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia('(orientation: landscape)');
+    const on = () => setLandscape(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  const steer = useRef(new TiltSteering()).current;
+  useEffect(() => {
+    if (!tilt || !landscape) return;
+    let last = performance.now();
+    let first = true;
+    const onMotion = (e: DeviceMotionEvent) => {
+      const a = e.accelerationIncludingGravity;
+      if (!a || a.x == null || a.y == null) return;
+      const now = performance.now();
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      // in landscape the screen's own axes are swapped against the device's: use the device's, the angle is the same
+      if (first) {
+        steer.calibrate(a.x, a.y);
+        first = false;
+      }
+      const next = steer.update(a.x, a.y, dt);
+      chooseIfChanged(next);
+    };
+    let current: Stance = 'natural';
+    const chooseIfChanged = (next: Stance) => {
+      if (next !== current) {
+        current = next;
+        chooseRef.current(next);
+      }
+    };
+    window.addEventListener('devicemotion', onMotion);
+    return () => {
+      window.removeEventListener('devicemotion', onMotion);
+      chooseRef.current('natural');
+    };
+  }, [tilt, landscape, steer]);
+  const toggleTilt = async () => {
+    if (tilt) return setTilt(false);
+    const DME = (window as unknown as { DeviceMotionEvent?: { requestPermission?: () => Promise<string> } }).DeviceMotionEvent;
+    try {
+      if (DME?.requestPermission && (await DME.requestPermission()) !== 'granted') return;
+    } catch {
+      return;
+    }
+    setTilt(true);
+  };
   return (
     <div className={css.pad} data-testid="touchpad" role="radiogroup" aria-label="騎乗">
       {STANCES.map(({ s, label, hint }) => (
@@ -45,6 +99,11 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
           <small>{hint}</small>
         </button>
       ))}
+      {supported && landscape && (
+        <button className={css.tiltBtn} aria-pressed={tilt} data-testid="tilt-toggle" onClick={toggleTilt}>
+          {tilt ? '傾き操作 オン（右＝追う／左＝抑える）' : '傾き操作 オフ'}
+        </button>
+      )}
     </div>
   );
 }
