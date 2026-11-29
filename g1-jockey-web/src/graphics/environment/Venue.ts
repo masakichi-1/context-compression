@@ -21,7 +21,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DIGIT_GLYPHS } from '../HorseModel';
 import type { RaceCourse } from '../../racing/RaceCourse';
 import type { VenueTextures } from './EnvAssets';
-import { atSea, buildBigScreen, buildJudgeTower, buildLandmarks, buildPonds, buildStands, buildSurroundings, treeMeshes, type VenueContext } from './Facilities';
+import { atSea, buildBigScreen, buildJudgeTower, buildLandmarks, buildPaddock, buildPonds, buildStands, buildSurroundings, treeMeshes, type VenueContext } from './Facilities';
 
 /**
  * The racecourse around the track (Phase 8-4), built from course data: rails,
@@ -98,6 +98,7 @@ export function buildVenue(rc: RaceCourse, opt: VenueOptions): Object3D[] {
     buildStands(v, opt.crowd, buildCrowd, opt.textures ?? null),
     buildBigScreen(v),
     buildJudgeTower(v),
+    buildPaddock(v, ground),
     buildPonds(v, ground),
     buildLandmarks(v, ground),
     buildSurroundings(v, courseBounds(rc, v.others), ground),

@@ -227,6 +227,11 @@ export function buildStandStructures(ctx: VenueContext, tex: VenueTextures, crow
           parts.concrete.push(frameBox(fr, mf, mf + 0.35, gy, gy + gh, b0 - 0.35, b0));
         }
       }
+      // the back of the building (seen from the paddock side and from the air): bands of windows in the wall
+      for (let y = 3.5; y + 2.6 < top - 0.5; y += 4.2) {
+        const o = b0 + bDepth + 0.03;
+        glassSurf.quad(at(fr, 0, y, o), at(fr2, 0, y, o), at(fr2, 0, y + 2.2, o), at(fr, 0, y + 2.2, o), [[a / 17, 0.28], [a2 / 17, 0.28], [a2 / 17, 0.7], [a / 17, 0.7]], side);
+      }
       // the roof: top, underside with the truss, and a thick front edge
       const P = prof.pts;
       for (let k = 0; k < P.length - 1; k++) {
@@ -256,7 +261,7 @@ export function buildStandStructures(ctx: VenueContext, tex: VenueTextures, crow
       // standing spectators on the apron in front of the stand
       for (let f = 0.4; f < w1; f += 0.75) {
         for (let o = -setback + 2; o < -0.5; o += 0.9) {
-          if (rand() < 0.5 * crowdShare) apron.push({ fr, f: f + (rand() - 0.5) * 0.3, o: o + (rand() - 0.5) * 0.4 });
+          if (rand() < 0.5 * Math.max(crowdShare, 0.5)) apron.push({ fr, f: f + (rand() - 0.5) * 0.3, o: o + (rand() - 0.5) * 0.4 });
         }
       }
     }
@@ -317,12 +322,11 @@ export function buildCrowdCards(build: StandBuild, tex: VenueTextures, crowdShar
   const CARD_W = 3.9;
   const CARD_H = 0.95; // the photographed bust, stretched a little: the cards must cover the seat rows
   const rows: { m: Matrix4; v: number[]; c: Color }[] = [];
-  // the low preset draws every other row, mostly full (the cards are cheap, but there are thousands)
+  // the low preset still fills most seats: a card is two triangles, so the crowd costs nearly nothing
   const low = crowdShare < 0.3;
   for (const r of build.seats) {
-    if (low && r.tier % 2 === 1) continue;
     // sparser at the front-most tiers' edges and in the highest rows: a stand is never full to the last seat
-    const rowFill = Math.max(crowdShare, low ? 0.6 : 0) * (0.92 - 0.22 * Math.abs(r.tier / Math.max(1, r.tiers - 1) - 0.45));
+    const rowFill = Math.max(crowdShare, low ? 0.85 : 0) * (0.92 - 0.22 * Math.abs(r.tier / Math.max(1, r.tiers - 1) - 0.45));
     const n = Math.max(1, Math.round(r.len / CARD_W));
     for (let k = 0; k < n; k++) {
       const f = r.f + ((k + 0.5) * r.len) / n;

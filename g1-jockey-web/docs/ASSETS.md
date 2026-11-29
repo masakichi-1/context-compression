@@ -22,6 +22,26 @@
 | `env/sky_1k.hdr` | Kloofendal 48d Partly Cloudy (Pure Sky)（Greg Zaal, Jarod Guest） | 環境光（IBL） | なし | HDRI |
 | `env/sky_4k.jpg` | 同上の 4k HDR | 空の背景 | ACES で LDR に変換・4096×2048 | HDRI 由来 |
 
+## 競馬場のテクスチャ（Phase 10-D）
+
+ユーザーが用意した画像（バッチ04、リポジトリ `masakichi-1/g1-jockey-assets`）から `python3 scripts/buildVenueAssets.py` で作った。外部からのダウンロードはない。**画像の生成元ツールの利用条件はユーザー側で確認済みとして扱う**（本プロジェクトでは第三者のライセンス表示のない、ユーザー提供の素材として記録する）。
+
+| ファイル（`public/assets/venue/`） | 元の画像 | 用途 | 改変 |
+|---|---|---|---|
+| `turf_a.jpg`、`turf_b.jpg`、`turf_c.jpg` | SRF-001、003、002 | 芝（3 種を混ぜる） | 中央を 1024px、継ぎ目なしに加工 |
+| `ground.jpg` | SRF-011 | コース外の芝生 | 768px、継ぎ目なし |
+| `dirt_a.jpg`、`dirt_b.jpg` | SRF-006、007 | ダート（砂と土） | 1024px、継ぎ目なし |
+| `rake.jpg` | SRF-009 | 掃き目の線 | グレースケール、継ぎ目なし |
+| `turf_n.jpg`、`dirt_n.jpg` | 上のタイルの明るさ | 法線マップ | 明るさから生成 |
+| `facade_floor.jpg`、`facade_glass.jpg` | VNU-007 | スタンドの外壁（1 層分） | 切り出し |
+| `roof_truss.jpg` | VNU-006 | 屋根の裏の鉄骨 | 中央を 1024px、継ぎ目なし |
+| `concrete.jpg` | （手続きで生成） | コンクリート | なし |
+| `crowd_seated.webp` | CRD-002 | 座席の観客（4 列） | 背景を抜き、列ごとに帯にする |
+| `crowd_standing.webp` | CRD-005、006、007 | 立ち見の観客 | 背景を抜く |
+
+Phase 8-4 の Poly Haven の芝・ダート（上の表の `textures/turf_*`、`dirt*`、`ground_grass.jpg`）は、新しいテクスチャが読み込めなかったときの代替として残す。新しいテクスチャが読み込めたときは取得しない。
+CC BY 4.0 の表記（馬体の "Horse Rig"）は変更していない。
+
 ## 生成手順
 
 ```bash

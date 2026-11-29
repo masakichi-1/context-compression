@@ -2,11 +2,6 @@ import { EquirectangularReflectionMapping, LinearSRGBColorSpace, RepeatWrapping,
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
 /**
- * Textures of the environment and materials (Phase 8-4), CC0 from Poly Haven, and (Phase 10-D) the
- * venue textures made from the user's own images (public/assets/SOURCES.json, docs/ASSETS.md). Loaded in the browser; scenes built
- * without them (tests, a failed download) fall back to plain colours.
- */
-/**
  * Textures made from the user's batch04 venue images (Phase 10-D, scripts/buildVenueAssets.py): the
  * turf, sand and lawn of the ground, the stand's facade, roof and concrete, and the spectators.
  */
@@ -30,6 +25,11 @@ export interface VenueTextures {
   crowdStanding: Texture;
 }
 
+/**
+ * Textures of the environment and materials (Phase 8-4), CC0 from Poly Haven, and (Phase 10-D) the
+ * venue textures made from the user's own images (public/assets/SOURCES.json, docs/ASSETS.md). Loaded in
+ * the browser; scenes built without them (tests, a failed download) fall back to plain colours.
+ */
 export interface EnvTextures {
   turf: Texture;
   turfNormal: Texture;
@@ -99,12 +99,13 @@ export async function loadEnvTextures(base: string): Promise<EnvTextures | null>
     return t;
   };
   try {
-    const [turf, turfNormal, ground, dirt, dirtNormal, leather, leatherNormal, satinNormal, sky, hdr] = await Promise.all([
-      tex('turf_detail.jpg', true),
-      tex('turf_normal.jpg', false),
-      tex('ground_grass.jpg', true),
-      tex('dirt.jpg', true),
-      tex('dirt_normal.jpg', false),
+    // the venue textures first: when they are there, the older turf / dirt / lawn photographs (about
+    // 1.6 MB) are not needed and are not fetched; their slots hold the venue's tiles instead
+    const venue = await loadVenueTextures(base);
+    const old = venue
+      ? null
+      : await Promise.all([tex('turf_detail.jpg', true), tex('turf_normal.jpg', false), tex('ground_grass.jpg', true), tex('dirt.jpg', true), tex('dirt_normal.jpg', false)]);
+    const [leather, leatherNormal, satinNormal, sky, hdr] = await Promise.all([
       tex('leather.jpg', true),
       tex('leather_normal.jpg', false),
       tex('satin_normal.jpg', false),
@@ -114,7 +115,8 @@ export async function loadEnvTextures(base: string): Promise<EnvTextures | null>
     sky.mapping = EquirectangularReflectionMapping;
     sky.colorSpace = SRGBColorSpace;
     hdr.mapping = EquirectangularReflectionMapping;
-    return { turf, turfNormal, ground, dirt, dirtNormal, leather, leatherNormal, satinNormal, sky, hdr, venue: await loadVenueTextures(base) };
+    const [turf, turfNormal, ground, dirt, dirtNormal] = old ?? [venue!.turfA, venue!.turfNormal, venue!.ground, venue!.dirtA, venue!.dirtNormal];
+    return { turf, turfNormal, ground, dirt, dirtNormal, leather, leatherNormal, satinNormal, sky, hdr, venue };
   } catch (e) {
     console.warn('environment textures not loaded, using plain colours', e);
     return null;

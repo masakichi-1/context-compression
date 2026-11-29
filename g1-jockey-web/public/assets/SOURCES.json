@@ -110,5 +110,110 @@
     "licence": "CC BY 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "retargeted to the game skeleton, fitted (joints, back under the saddle, withers, hooves), original tail removed, original textures not used; see scripts/retargetHorse.py"
+  },
+  "venue/turf_a.jpg": {
+    "asset": "turf_a.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image SRF-001",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/turf_b.jpg": {
+    "asset": "turf_b.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image SRF-003",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/turf_c.jpg": {
+    "asset": "turf_c.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image SRF-002",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/ground.jpg": {
+    "asset": "ground.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image SRF-011",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/dirt_a.jpg": {
+    "asset": "dirt_a.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image SRF-006",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/dirt_b.jpg": {
+    "asset": "dirt_b.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image SRF-007",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/rake.jpg": {
+    "asset": "rake.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image SRF-009",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/turf_n.jpg": {
+    "asset": "turf_n.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image SRF-001 (normal map from luminance)",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/dirt_n.jpg": {
+    "asset": "dirt_n.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image SRF-007 (normal map from luminance)",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/facade_floor.jpg": {
+    "asset": "facade_floor.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image VNU-007",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/facade_glass.jpg": {
+    "asset": "facade_glass.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image VNU-007",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/roof_truss.jpg": {
+    "asset": "roof_truss.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image VNU-006",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/crowd_seated.webp": {
+    "asset": "crowd_seated.webp",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image CRD-002",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/crowd_standing.webp": {
+    "asset": "crowd_standing.webp",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image CRD-005, CRD-006, CRD-007",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
+  },
+  "venue/concrete.jpg": {
+    "asset": "concrete.jpg",
+    "source": "user-supplied image set batch04 (repo masakichi-1/g1-jockey-assets), image procedural (no source image)",
+    "author": "the project user (images supplied for this project)",
+    "licence": "user-provided; no third-party licence recorded",
+    "changes": "scripts/buildVenueAssets.py (crop / seamless tiling / background removal / normal map)"
   }
 }

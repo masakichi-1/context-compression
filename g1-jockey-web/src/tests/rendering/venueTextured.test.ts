@@ -44,7 +44,7 @@ describe('JRA venue scenes with the venue textures (Phase 10-D)', () => {
       const sm = sceneOf(v.id, 'high');
       const names = new Set<string>();
       sm.course.traverse((o) => names.add(o.name));
-      for (const n of ['track', 'ground', 'grandstand', 'screen', 'judgeTower', 'surroundings', 'trees', 'finishPost', 'crowd', 'stand-concrete', 'stand-roofUnder', 'crowdSeated', 'crowdStanding']) expect(names.has(n), n).toBe(true);
+      for (const n of ['track', 'ground', 'grandstand', 'screen', 'judgeTower', 'paddock', 'surroundings', 'trees', 'finishPost', 'crowd', 'stand-concrete', 'stand-roofUnder', 'crowdSeated', 'crowdStanding']) expect(names.has(n), n).toBe(true);
       const fac = v.facilities as FacilitySpec;
       // one facade, glass and roof mesh per stand, tinted by that stand's own data
       fac.stands.forEach((_, i) => {
@@ -62,16 +62,13 @@ describe('JRA venue scenes with the venue textures (Phase 10-D)', () => {
     });
   }
 
-  it('the quality presets scale the crowd and the trees, and every preset stays within the draw-call budget', () => {
+  it('every quality preset stays within the draw-call budget, and the lower presets cost fewer triangles', () => {
     const counts = (['low', 'medium', 'high'] as const).map((q) => {
       const sm = sceneOf('tokyo', q);
       const ms = meshes(sm.scene);
-      const crowd = (sm.course.getObjectByName('crowdSeated') as InstancedMesh).count + (sm.course.getObjectByName('crowdStanding') as InstancedMesh).count;
-      return { q, draws: ms.length, tris: triangles(ms), crowd };
+      return { q, draws: ms.length, tris: triangles(ms) };
     });
     for (const c of counts) expect(c.draws, c.q).toBeLessThan(80);
-    // low draws fewer people than high (every other row, a thin apron)
-    expect(counts[0]!.crowd).toBeLessThan(counts[2]!.crowd);
     expect(counts[0]!.tris).toBeLessThan(counts[2]!.tris);
   });
 

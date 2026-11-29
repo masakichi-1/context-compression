@@ -3,6 +3,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  CatmullRomCurve3,
   CylinderGeometry,
   DoubleSide,
   Group,
@@ -13,6 +14,7 @@ import {
   MeshStandardMaterial,
   PlaneGeometry,
   Quaternion,
+  TubeGeometry,
   Vector3,
 } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -308,6 +310,93 @@ export function buildBigScreen(ctx: VenueContext): Group {
   };
   pm.customProgramCacheKey = () => 'screen-led-v1';
   g.add(frame, panel);
+  return g;
+}
+
+/**
+ * The paddock behind the main stand (Phase 10-D, after the venue images of a paddock): an oval lawn with a
+ * gravel walkway, a white rail on posts, a clump of trees in the middle and an entrance gate beside it.
+ * Where it stands is estimated (behind the stand's middle); seen from the aerial and rear cameras.
+ */
+export function buildPaddock(ctx: VenueContext, ground: (x: number, z: number) => number): Group {
+  const g = new Group();
+  g.name = 'paddock';
+  const rc = ctx.main;
+  const st = ctx.facilities.stands.reduce((a, b) => (b.height > a.height ? b : a));
+  const setback = st.setback ?? 12;
+  const behind = 0.5 + st.tiers * 0.85 + Math.max(12, st.height * 0.45) + 58;
+  const fr = courseFrame(rc, rc.data.finishLine + (st.from + st.to) / 2, rc.width + setback + behind);
+  const cx = fr.pos.x;
+  const cz = fr.pos.z;
+  const y0 = ground(cx, cz) + 0.06;
+  const ax = 34;
+  const bz = 21;
+  // the lawn and the walkway round it, as flat meshes in the stand's frame (long axis along the home straight)
+  const toWorld = (u: number, v: number, y: number) => new Vector3(cx + fr.fwd.x * u + fr.out.x * v, y, cz + fr.fwd.z * u + fr.out.z * v);
+  const ring = (rx: number, rz: number, n = 56) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * Math.PI * 2) * rx, Math.sin((i / n) * Math.PI * 2) * rz] as const);
+  const flat = (outer: readonly (readonly [number, number])[], inner: readonly (readonly [number, number])[] | null, y: number): BufferGeometry => {
+    const pos: number[] = [];
+    const idx: number[] = [];
+    const n = outer.length;
+    outer.forEach(([u, v]) => pos.push(...toWorld(u, v, y).toArray()));
+    if (inner) {
+      inner.forEach(([u, v]) => pos.push(...toWorld(u, v, y).toArray()));
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        idx.push(i, n + i, j, j, n + i, n + j);
+      }
+    } else {
+      pos.push(...toWorld(0, 0, y).toArray());
+      for (let i = 0; i < n; i++) idx.push(n, i, (i + 1) % n);
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    // all faces up (the winding depends on which way the frame is handed)
+    const nrm = geo.getAttribute('normal');
+    if (nrm.getY(0) < 0) {
+      const ix = geo.getIndex()!;
+      for (let i = 0; i < ix.count; i += 3) {
+        const t = ix.getX(i + 1);
+        ix.setX(i + 1, ix.getX(i + 2));
+        ix.setX(i + 2, t);
+      }
+      geo.computeVertexNormals();
+    }
+    return geo;
+  };
+  const lawn = new Mesh(flat(ring(ax - 4, bz - 4), null, y0), mat('#5f8240', 0.95, 0, 'paddockLawn'));
+  const walk = new Mesh(flat(ring(ax, bz), ring(ax - 4, bz - 4), y0 + 0.02), mat('#c2b393', 0.95, 0, 'paddockWalk'));
+  lawn.receiveShadow = walk.receiveShadow = true;
+  // a white rail (two tubes) on posts all round
+  const rails: BufferGeometry[] = [];
+  for (const [h, r] of [[1.05, 0.05], [0.55, 0.035]] as const) {
+    const curve = ring(ax + 0.6, bz + 0.6, 48).map(([u, v]) => toWorld(u, v, y0 + h));
+    const path = new CatmullRomCurve3(curve, true);
+    rails.push(new TubeGeometry(path, 96, r, 6, true));
+  }
+  for (const [u, v] of ring(ax + 0.6, bz + 0.6, 48)) rails.push(new CylinderGeometry(0.05, 0.05, 1.1, 6).translate(0, 0.55, 0).translate(toWorld(u, v, y0).x, y0, toWorld(u, v, y0).z));
+  const rail = new Mesh(mergeGeometries(rails), mat('#f4f4f0', 0.45, 0, 'paddockRail'));
+  // trees in the middle
+  const rand = rng(41);
+  const spots: Vector3[] = [];
+  for (let i = 0; i < 9; i++) {
+    const a = rand() * Math.PI * 2;
+    const r = rand() * 0.7;
+    spots.push(toWorld(Math.cos(a) * (ax - 9) * r, Math.sin(a) * (bz - 9) * r, y0));
+  }
+  g.add(lawn, walk, rail, ...treeMeshes(spots, rand, { conifer: 0.1, detail: 0 }));
+  // the entrance gate: two stone-faced pillars, a beam and a sign, on the walkway's long side facing the stand
+  const gate: BufferGeometry[] = [];
+  const gf = courseFrame(rc, rc.data.finishLine + (st.from + st.to) / 2 + 55, rc.width + setback + behind - 28);
+  gf.pos.y = ground(gf.pos.x, gf.pos.z);
+  for (const f of [-4.5, 4.5]) gate.push(frameBox(gf, f - 0.7, f + 0.7, 0, 5.4, -0.7, 0.7));
+  gate.push(frameBox(gf, -5.6, 5.6, 5.4, 6.4, -0.9, 0.9));
+  gate.push(frameBox(gf, -3.5, 3.5, 6.4, 7.6, -0.25, 0.25));
+  const gateMesh = new Mesh(mergeGeometries(gate), mat('#d8d3c6', 0.8, 0, 'paddockGate'));
+  gateMesh.castShadow = true;
+  g.add(gateMesh);
   return g;
 }
 
