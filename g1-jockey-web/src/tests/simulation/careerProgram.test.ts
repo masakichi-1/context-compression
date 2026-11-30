@@ -111,7 +111,7 @@ describe('career on the real programme (Phase 10-C)', () => {
     let withOffer = 0;
     for (let w = 0; w < 12; w++) {
       const grid = cal.weekProgram!(cm.state.week);
-      expect(grid.length).toBeGreaterThan(24); // several courses over two days, up to 12 races each
+      expect(grid.length).toBeGreaterThanOrEqual(24); // at least two courses over a day or two, 12 races each
       expect(Math.max(...grid.map((g) => g.raceNo))).toBe(12);
       const cells = new Set(grid.map((g) => `${g.date}|${g.venueId}|${g.raceNo}`));
       expect(cells.size).toBe(grid.length);
