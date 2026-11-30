@@ -9,11 +9,12 @@ import type { RaceResult, RunnerResult } from '../racing/RaceResult';
 import { RaceRecorder, buildRace, type RaceSpec } from '../simulation/RaceReplay';
 import { checkAchievements } from './AchievementManager';
 import { introduceTrainers } from './Introductions';
+import { applyPlan, evaluateSuggestion, settlePlan, weeksSinceAsked, type SuggestionResult } from './Suggestions';
 import { closeSeason, recordSeason } from './Leading';
 import { GRADED_WIN_TRUST, RANKS, checkGoals, rankIndex, trophies, type Trophy } from './Goals';
 import type { RaceCalendar } from './ProgramCalendar';
 import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, reputation, yearEnd } from './CareerProgression';
-import { WEEKS_PER_YEAR, isGraded, type CareerRace, type CareerState, type Instruction, PRIZE } from './CareerTypes';
+import { WEEKS_PER_YEAR, isGraded, type SuggestionKind, type CareerRace, type CareerState, type Instruction, PRIZE } from './CareerTypes';
 import { createCareer, type NewCareerOptions } from './CareerWorld';
 import { considerMainJockey, ownerTrustDelta } from './OwnerRelations';
 import { quickRace, type QuickPlacing } from './QuickRaceModel';
@@ -119,6 +120,27 @@ export class CareerManager {
   race(id: string): CareerRace {
     const r = this.state.races.find((x) => x.id === id);
     if (!r) throw new Error(`CareerManager: unknown race ${id}`);
+    return r;
+  }
+
+  /**
+   * 進言: as a horse's 主戦騎手 the player asks its connections for something; they may say no (see Suggestions.ts).
+   * Returns the answer with the reasons. An accepted request changes the horse's plan; asking again too soon costs a little trust.
+   */
+  suggest(horseId: string, kind: SuggestionKind): SuggestionResult {
+    const s = this.state;
+    const h = this.horse(horseId);
+    if (h.mainJockeyId !== s.playerId || h.retired) throw new Error('CareerManager: only the 主戦騎手 of a horse can make a suggestion');
+    const since = weeksSinceAsked(s, horseId);
+    const r = evaluateSuggestion(s, h, kind);
+    if (r.accepted) applyPlan(s, h, kind);
+    if (since < 1) {
+      // asking again in the same week annoys the trainer
+      s.trust.trainers[h.trainerId] = clamp((s.trust.trainers[h.trainerId] ?? 30) - 1);
+    } else if (r.accepted) {
+      s.trust.trainers[h.trainerId] = clamp((s.trust.trainers[h.trainerId] ?? 30) + 0.5);
+    }
+    s.suggestions = [...(s.suggestions ?? []), { week: s.week, horseId, kind, accepted: r.accepted }].slice(-40);
     return r;
   }
 
@@ -255,6 +277,7 @@ export class CareerManager {
         j.record.places++;
       }
       h.fatigue = Math.min(1, h.fatigue + raceFatigue(race.distance));
+      settlePlan(s, h, { graded: race.raceClass === 'g1' || race.raceClass === 'g2' || race.raceClass === 'g3' });
       h.playerRides = p.jockeyId === s.playerId ? h.playerRides + 1 : 0;
     }
     updateRivalry(s, placings, race.raceClass);
@@ -344,6 +367,7 @@ export class CareerManager {
     const rng = new RandomGenerator(`${this.state.seed}:recovery:${this.state.week}`);
     for (const h of this.state.horses) {
       if (h.retired) continue;
+      if (h.plan) settlePlan(this.state, h, null);
       const r = weeklyRecovery(h.fatigue, h.condition, rng);
       h.fatigue = r.fatigue;
       h.condition = r.condition;

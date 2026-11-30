@@ -46,6 +46,28 @@ export interface CareerHorse {
   /** Consecutive rides by the player on this horse. */
   playerRides: number;
   retired: boolean;
+  /** 進言: what the connections agreed to after the jockey's suggestion (see Suggestions.ts). */
+  plan?: HorsePlan;
+}
+
+export type SuggestionKind = 'rest' | 'shorter' | 'longer' | 'graded' | 'front' | 'settle' | 'closer';
+export interface HorsePlan {
+  /** The week it was agreed. */
+  week: number;
+  /** Not entered in a race before this week. */
+  restUntil?: number;
+  /** Next entry at a shorter / longer distance than the last. */
+  distance?: 'shorter' | 'longer';
+  /** Next entry in a graded race (open-class horses). */
+  graded?: boolean;
+  /** The instruction for the next race. */
+  tactic?: Instruction;
+}
+export interface SuggestionRecord {
+  week: number;
+  horseId: string;
+  kind: SuggestionKind;
+  accepted: boolean;
 }
 
 export type OwnerPolicy = 'loyal' | 'results' | 'bigName';
@@ -198,6 +220,8 @@ export interface CareerState {
   leadingHistory?: { season: number; jockeyId: string; name: string; wins: number; playerRank: number; playerWins: number }[];
   /** 騎乗停止: jockey id → the first week they may ride again. */
   suspensions?: Record<string, number>;
+  /** 進言 the player has made (latest last, at most 40). */
+  suggestions?: SuggestionRecord[];
   /** Index of the player's current rank (Goals.ts RANKS), kept to notice a rank-up. */
   rank?: number;
 }

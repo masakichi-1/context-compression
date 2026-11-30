@@ -46,6 +46,15 @@ export const careerStateSchema = z.object({
       mainJockeyId: z.string().nullable(),
       playerRides: z.number().int().min(0),
       retired: z.boolean(),
+      plan: z
+        .object({
+          week: z.number().int(),
+          restUntil: z.number().int().optional(),
+          distance: z.enum(['shorter', 'longer']).optional(),
+          graded: z.boolean().optional(),
+          tactic: z.enum(['front', 'settle', 'closer', 'free']).optional(),
+        })
+        .optional(),
     }),
   ),
   trainers: z.array(z.object({ id: z.string(), name: z.string(), strictness: z.number().min(0).max(1), style: z.enum(['mentor', 'winner', 'closed']).optional(), center: z.enum(['miho', 'ritto']).optional() })),
@@ -76,6 +85,7 @@ export const careerStateSchema = z.object({
   pinnedGoals: z.array(z.string()).optional(),
   goalsDone: z.array(z.object({ id: z.string(), week: z.number().int() })).optional(),
   rank: z.number().int().min(0).optional(),
+  suggestions: z.array(z.object({ week: z.number().int(), horseId: z.string(), kind: z.enum(['rest', 'shorter', 'longer', 'graded', 'front', 'settle', 'closer']), accepted: z.boolean() })).optional(),
   suspensions: z.record(z.string(), z.number().int()).optional(),
   leading: z.object({ season: z.number().int(), stats: z.record(z.string(), z.object({ rides: z.number(), wins: z.number(), graded: z.number(), earnings: z.number() })) }).optional(),
   leadingHistory: z.array(z.object({ season: z.number().int(), jockeyId: z.string(), name: z.string(), wins: z.number(), playerRank: z.number().int(), playerWins: z.number() })).optional(),

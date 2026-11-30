@@ -13,6 +13,8 @@ import { WeekGrid, cellKey, raceNoOf } from './WeekGrid';
 import { playerStanding } from '../../career/Leading';
 import { RANKS, rankIndex } from '../../career/Goals';
 import { regularMounts } from '../../career/Mounts';
+import { SUGGESTION_GROUP, SUGGESTION_LABEL, weeksSinceAsked, type SuggestionResult } from '../../career/Suggestions';
+import type { SuggestionKind } from '../../career/CareerTypes';
 import { CENTER_LABEL } from '../../career/CareerTypes';
 import css from '../screens.module.css';
 import local from './career.module.css';
@@ -34,6 +36,8 @@ export function CareerScreen() {
   const [more, setMore] = useState<'leading' | 'trophy' | 'stable' | 'record' | 'plan'>('leading');
   const view = tab === 'more' ? more : tab;
   // the cell of the week grid shown in detail (reset when the week changes)
+  // 進言: the horse being talked about, the chosen request and the answer
+  const [sug, setSug] = useState<{ horseId: string; kind: SuggestionKind; result: SuggestionResult | null } | null>(null);
   const [picked, setPicked] = useState<{ week: number; key: string } | null>(null);
   void careerRev; // re-render trigger
   if (!cm) {
@@ -83,6 +87,18 @@ export function CareerScreen() {
   const selKey = picked && picked.week === s.week ? picked.key : firstOffered;
   const gridOn = program !== null && program.length > 0;
   const shownOffers = gridOn ? s.offers.filter((o) => keyOf(cm.race(o.raceId)) === selKey) : s.offers;
+
+  /** What the connections have agreed to for a horse after a 進言, in words. */
+  const planText = (h: ReturnType<typeof cm.horse>): string => {
+    const p = h.plan;
+    if (!p) return '';
+    const out: string[] = [];
+    if (p.restUntil !== undefined && p.restUntil > s.week) out.push(`休養中（あと${p.restUntil - s.week}週）`);
+    if (p.graded) out.push('次は重賞に挑戦');
+    if (p.distance) out.push(p.distance === 'shorter' ? '次は距離を短く' : '次は距離を延ばす');
+    if (p.tactic) out.push(`次の作戦: ${INSTRUCTION_LABEL[p.tactic]}`);
+    return out.length ? `進言の結果: ${out.join(' ・ ')}` : '';
+  };
 
   const offerCards = (
     <div className={local.offers}>
@@ -297,6 +313,58 @@ export function CareerScreen() {
                         {m.trainerName}{m.style ? `（${TRAINER_STYLE[m.style].label}）` : ''}{m.center ? ` ・ ${CENTER_LABEL[m.center]}` : ''}
                         {m.next ? <> ・ 今週: <b>{m.next}</b></> : ''}
                       </div>
+                      {planText(cm.horse(m.horseId)) && <div className={local.planNote}>{planText(cm.horse(m.horseId))}</div>}
+                      {m.main && !m.retired && (
+                        <div className={local.suggest}>
+                          {sug?.horseId !== m.horseId ? (
+                            <Button size="sm" variant="secondary" onClick={() => setSug({ horseId: m.horseId, kind: 'rest', result: null })} data-testid="suggest-open">
+                              進言する
+                            </Button>
+                          ) : (
+                            <fieldset className={local.suggestBox} data-testid="suggest-box">
+                              <legend>調教師・馬主に何を伝える？</legend>
+                              {SUGGESTION_GROUP.map((g) => (
+                                <div key={g.label} className={local.suggestGroup}>
+                                  <span className={css.note}>{g.label}</span>
+                                  {g.kinds.map((k) => (
+                                    <label key={k} className={local.suggestOpt}>
+                                      <input type="radio" name={`sug-${m.horseId}`} checked={sug.kind === k} onChange={() => setSug({ horseId: m.horseId, kind: k, result: null })} />
+                                      {SUGGESTION_LABEL[k]}
+                                    </label>
+                                  ))}
+                                </div>
+                              ))}
+                              {weeksSinceAsked(s, m.horseId) < 1 && <p className={css.note}>今週はもう進言しています。続けて頼むと、しつこいと思われます。</p>}
+                              <div className={local.after}>
+                                <Button
+                                  size="sm"
+                                  variant="primary"
+                                  disabled={!!busy}
+                                  data-testid="suggest-send"
+                                  onClick={() => act('suggest', () => void setSug({ horseId: m.horseId, kind: sug.kind, result: cm.suggest(m.horseId, sug.kind) }))}
+                                >
+                                  進言する
+                                </Button>
+                                <Button size="sm" variant="ghost" onClick={() => setSug(null)}>閉じる</Button>
+                              </div>
+                              {sug.result && (
+                                <div className={local.answer} data-testid="suggest-answer" data-accepted={sug.result.accepted ? 'yes' : 'no'}>
+                                  <Chip tone={sug.result.accepted ? 'ok' : 'bad'}>{sug.result.accepted ? '聞き入れられた' : '断られた'}</Chip>
+                                  <p>{sug.result.message}</p>
+                                  <ul className={local.reasons}>
+                                    {sug.result.reasons.filter((r) => Math.abs(r.value) >= 1).sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).map((r) => (
+                                      <li key={r.text} className={r.value > 0 ? local.pro : local.con}>
+                                        <span>{r.text}</span>
+                                        <b>{r.value > 0 ? '+' : ''}{Math.round(r.value)}</b>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </fieldset>
+                          )}
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>

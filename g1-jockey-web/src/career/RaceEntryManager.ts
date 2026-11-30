@@ -6,6 +6,7 @@ import { CENTER_VENUES, type CareerHorse, type CareerJockey, type CareerRace, ty
 import { ensureHistorical } from './HistoricalCareer';
 import { instructionFor } from './TrainerRelations';
 import { isSuspended } from './RideOfferManager';
+import { lastDistanceOf } from './Suggestions';
 
 export const FIELD_SIZE = 14;
 
@@ -43,7 +44,7 @@ const horseClassFor = (rc: RaceClass): HorseClass => (rc === 'maiden' || rc === 
 /** Picks the field for a race slot: eligible, rested horses of the right class (spec §12 出走). */
 export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGenerator): CareerHorse[] {
   const cls = horseClassFor(slot.raceClass);
-  const eligible = state.horses.filter((h) => !h.retired && h.horseClass === cls && h.fatigue <= MAX_FATIGUE_TO_RACE);
+  const eligible = state.horses.filter((h) => !h.retired && h.horseClass === cls && h.fatigue <= MAX_FATIGUE_TO_RACE && !(h.plan?.restUntil !== undefined && h.plan.restUntil > state.week));
   const scored = eligible.map((h) => {
     const r = horseRating(h, state.week);
     // Graded races take the best; others are a mix, depending on each stable's plans.
@@ -54,7 +55,14 @@ export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGener
     // 美浦・栗東: a stable sends its horses first to the courses near its own centre (graded races draw from both)
     const graded = slot.raceClass === 'g1' || slot.raceClass === 'g2' || slot.raceClass === 'g3';
     const near = slot.venueId && !graded ? centerFit(state, h.trainerId, slot.venueId) : 0;
-    return { h, s: r + 0.002 * h.record.earnings + noise + homeBonus + near };
+    // 進言 that the connections accepted: a graded race, or a different distance, is looked for in the next entry
+    let plan = 0;
+    if (h.plan?.graded) plan += graded ? 10 : -8;
+    if (h.plan?.distance) {
+      const ref = lastDistanceOf(state, h) ?? (h.data.aptitudes.distance.min + h.data.aptitudes.distance.max) / 2;
+      plan += h.plan.distance === 'shorter' ? (slot.distance < ref - 150 ? 10 : -6) : slot.distance > ref + 150 ? 10 : -6;
+    }
+    return { h, s: r + 0.002 * h.record.earnings + noise + homeBonus + near + plan };
   });
   scored.sort((a, b) => b.s - a.s);
   return scored.slice(0, FIELD_SIZE).map((x) => x.h);
@@ -214,7 +222,7 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
     going: slot.going,
     horseIds: runners.map((h) => h.data.id),
     jockeyIds: runners.map((h) => booked.get(h.data.id)!),
-    instructions: runners.map((h) => instructionFor(h, rng)),
+    instructions: runners.map((h) => h.plan?.tactic ?? instructionFor(h, rng)),
     seed: `${state.seed}:${id}`,
     ...(slot.venueId ? { venueId: slot.venueId } : {}),
     ...(slot.date ? { date: slot.date } : {}),
