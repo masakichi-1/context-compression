@@ -134,6 +134,7 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
       <button
         className={`${css.padBtn} ${css.whipBtn}`}
         data-testid="whip"
+        data-nofx=""
         onPointerDown={(e) => {
           e.preventDefault();
           mapper.press('whip');

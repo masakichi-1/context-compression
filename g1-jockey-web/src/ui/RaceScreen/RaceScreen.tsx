@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { FeedbackFx } from '../FeedbackFx';
+import { feedback } from '../feedback';
 import { Haptics } from './haptics';
 import { loadControls } from '../../controller/ControlSettings';
 import type { RideOutcome } from '../../career/CareerManager';
@@ -130,7 +132,8 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     }, 1000 / baseSpeed);
 
     const splits: number[] = [];
-    const haptics = new Haptics(loadControls().vibration);
+    feedback.mode = loadControls().feedback;
+    const haptics = new Haptics();
     let lastHud = 0;
     let announced = false;
     let finishing = false;
@@ -298,6 +301,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
       </div>
       <div className={css.stage}>
         <canvas ref={canvasRef} className={css.canvas} data-testid="race-canvas" />
+        <FeedbackFx />
         {hud && <Hud d={hud} cfg={cfg} miniRef={miniRef} />}
         {banner && <Banner text={banner} />}
         {raceRequest?.instruction && hud && hud.time < 8 && <Banner text={`調教師の指示: ${raceRequest.instruction}`} />}

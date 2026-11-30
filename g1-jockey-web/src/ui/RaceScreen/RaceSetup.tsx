@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { FEEDBACK_MODES, type FeedbackMode } from '../feedback';
 import { TILT_ANGLES, loadControls, saveControls, type ControlSettings } from '../../controller/ControlSettings';
 import { Button, Chip, GateNumber, Icon, Panel, ScreenHeader, frameOf } from '../ds';
 import { HorseProfile } from '../HorseProfile/HorseProfile';
@@ -357,10 +358,13 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
             </select>
           </label>
           <label className={css.field}>
-            振動（接触・ムチ・スタート・ゴール。Android のブラウザのみ）
-            <select value={controls.vibration ? 'on' : 'off'} onChange={(e) => updateControls({ vibration: e.target.value === 'on' })} data-testid="setup-vibration">
-              <option value="on">オン</option>
-              <option value="off">オフ</option>
+            触覚フィードバック（ボタン・接触・ムチ・スタート・ゴール）
+            <select value={controls.feedback} onChange={(e) => updateControls({ feedback: e.target.value as FeedbackMode })} data-testid="setup-feedback">
+              {FEEDBACK_MODES.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
             </select>
           </label>
           <label className={css.field}>

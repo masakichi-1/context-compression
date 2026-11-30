@@ -1,0 +1,9 @@
+.fx { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 5; }
+.fx[data-cue='contact'] { box-shadow: inset 0 0 90px 20px rgba(217, 61, 42, 0.75); }
+.fx[data-cue='whip'] { background: rgba(255, 255, 255, 0.22); }
+.fx[data-cue='start'], .fx[data-cue='goal'] { background: rgba(216, 192, 138, 0.28); }
+.go { animation: fx 260ms ease-out; }
+.fx[data-cue='contact'].go { animation: fx 260ms ease-out, shake 200ms linear; }
+@keyframes fx { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes shake { 0%, 100% { transform: none; } 25% { transform: translate(-3px, 2px); } 75% { transform: translate(3px, -2px); } }
+@media (prefers-reduced-motion: reduce) { .go, .fx[data-cue='contact'].go { animation: fx 160ms linear; } }

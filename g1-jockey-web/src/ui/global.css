@@ -29,3 +29,8 @@ h1, h2, h3 { margin: 0; font-weight: 800; }
 /* a fine grain over the ground: the page is a surface, not a flat fill */
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+/* 触覚フィードバックの代替 (画面): a pressed button flashes where the device cannot vibrate (see ui/feedback.ts) */
+.g1-flash { animation: g1flash 300ms ease-out; }
+@keyframes g1flash { 0% { filter: brightness(1.7); transform: scale(0.96); } 100% { filter: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .g1-flash { animation: none; } }
