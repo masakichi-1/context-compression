@@ -13,6 +13,12 @@ import { buildVenue, courseBounds, disposeTree, groundHeight, innerCourse } from
  * lawns, rails, furlong poles, finish post, grandstand with crowd, screen,
  * trees and hills.
  */
+/** Heights (m) above the ground of the surfaces, from the bottom: the venue's other courses, the inner course, the track, the start pocket. */
+const Y_OTHER = 0.02;
+const Y_INNER = 0.03;
+const Y_TRACK = 0.045;
+const Y_POCKET = 0.06;
+
 export class SceneManager {
   readonly scene = new Scene();
   readonly course: Group;
@@ -35,12 +41,25 @@ export class SceneManager {
     for (const o of buildVenue(raceCourse, { crowd: cfg.crowd, trees: cfg.trees, step: Math.max(2, cfg.courseStep / 1.5), venue, textures: this.env?.venue ?? null })) this.course.add(o);
   }
 
+  /**
+   * The surfaces lie on the ground one above the other. A few millimetres between them is less than the depth buffer can
+   * tell apart at a hundred metres, so a turf course or the grass of the ground showed through the dirt in specks. They are
+   * kept centimetres apart, and each is also pulled toward the camera by an amount that grows with its rank (the track
+   * and its pocket on top), so the one that should be seen always wins.
+   */
+  private static lift<T extends MeshStandardMaterial>(m: T, rank: number): T {
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = -rank;
+    m.polygonOffsetUnits = -rank * 2;
+    return m;
+  }
+
   private buildTrack(): void {
     const rc = this.raceCourse;
     const kind = rc.surface === 'turf' ? 'turf' : 'dirt';
-    const geo = courseStrip(rc, -0.5, rc.width + 0.5, this.cfg.courseStep, 0.01, SURFACE_TILE[kind]);
+    const geo = courseStrip(rc, -0.5, rc.width + 0.5, this.cfg.courseStep, Y_TRACK, SURFACE_TILE[kind]);
     this.trackVertexCount = geo.getAttribute('position').count;
-    const mesh = new Mesh(geo, surfaceMaterial(kind, this.env, this.cfg.surfaceDetail, [-0.5, rc.width + 0.5]));
+    const mesh = new Mesh(geo, SceneManager.lift(surfaceMaterial(kind, this.env, this.cfg.surfaceDetail, [-0.5, rc.width + 0.5]), 4));
     mesh.receiveShadow = true;
     mesh.name = 'track';
     this.course.add(mesh);
@@ -48,8 +67,8 @@ export class SceneManager {
       // the pocket the race starts from, up to (and a little over) the junction
       // (a dirt course may start from turf: the pocket is turf up to the junction, then the dirt begins)
       const pk = rc.chute.surface ? (rc.chute.surface === 'turf' ? 'turf' : 'dirt') : kind;
-      const g = pathStrip(rc, 0, rc.chute.pre + this.cfg.courseStep, -0.5, rc.width + 0.5, this.cfg.courseStep, 0.012, SURFACE_TILE[pk]);
-      const pm = new Mesh(g, surfaceMaterial(pk, this.env, this.cfg.surfaceDetail));
+      const g = pathStrip(rc, 0, rc.chute.pre + this.cfg.courseStep, -0.5, rc.width + 0.5, this.cfg.courseStep, Y_POCKET, SURFACE_TILE[pk]);
+      const pm = new Mesh(g, SceneManager.lift(surfaceMaterial(pk, this.env, this.cfg.surfaceDetail), 5));
       pm.receiveShadow = true;
       pm.name = 'pocket';
       this.course.add(pm);
@@ -57,16 +76,16 @@ export class SceneManager {
     // the venue's other courses (turf and dirt, inner and outer loops), each on its own surface
     for (const o of this.venue?.others ?? []) {
       const k = o.surface === 'turf' ? 'turf' : 'dirt';
-      const og = courseStrip(o, -0.5, o.width + 0.5, this.cfg.courseStep * 1.5, 0.006, SURFACE_TILE[k]);
-      const om = new Mesh(og, surfaceMaterial(k, this.env, this.cfg.surfaceDetail, [-0.5, o.width + 0.5]));
+      const og = courseStrip(o, -0.5, o.width + 0.5, this.cfg.courseStep * 1.5, Y_OTHER, SURFACE_TILE[k]);
+      const om = new Mesh(og, SceneManager.lift(surfaceMaterial(k, this.env, this.cfg.surfaceDetail, [-0.5, o.width + 0.5]), 2));
       om.receiveShadow = true;
       om.name = `course-${o.data.id}`;
       this.course.add(om);
     }
     const inner = this.venue ? null : innerCourse(rc);
     if (inner) {
-      const g2 = courseStrip(rc, inner.lane0, inner.lane1, this.cfg.courseStep, 0.008, SURFACE_TILE[inner.surface]);
-      const m2 = new Mesh(g2, surfaceMaterial(inner.surface, this.env, this.cfg.surfaceDetail, [inner.lane0, inner.lane1]));
+      const g2 = courseStrip(rc, inner.lane0, inner.lane1, this.cfg.courseStep, Y_INNER, SURFACE_TILE[inner.surface]);
+      const m2 = new Mesh(g2, SceneManager.lift(surfaceMaterial(inner.surface, this.env, this.cfg.surfaceDetail, [inner.lane0, inner.lane1]), 3));
       m2.receiveShadow = true;
       m2.name = 'innerCourse';
       this.course.add(m2);
