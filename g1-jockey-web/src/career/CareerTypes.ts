@@ -224,6 +224,8 @@ export interface CareerState {
   suspensions?: Record<string, number>;
   /** 進言 the player has made (latest last, at most 40). */
   suggestions?: SuggestionRecord[];
+  /** Where the player chose to ride on each date of the running week (date → venue); the default is worked out. */
+  venueChoice?: Record<string, string>;
   /** Index of the player's current rank (Goals.ts RANKS), kept to notice a rank-up. */
   rank?: number;
 }

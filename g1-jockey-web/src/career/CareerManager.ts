@@ -13,12 +13,13 @@ import { applyPlan, evaluateSuggestion, settlePlan, weeksSinceAsked, type Sugges
 import { closeSeason, recordSeason } from './Leading';
 import { GRADED_WIN_TRUST, RANKS, checkGoals, rankIndex, trophies, type Trophy } from './Goals';
 import type { RaceCalendar } from './ProgramCalendar';
-import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, reputation, yearEnd } from './CareerProgression';
+import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, reputation, topUpMaidens, yearEnd } from './CareerProgression';
 import { WEEKS_PER_YEAR, isGraded, type SuggestionKind, type CareerRace, type CareerState, type Instruction, PRIZE } from './CareerTypes';
-import { createCareer, type NewCareerOptions } from './CareerWorld';
+import { MAIDEN_POOL, createCareer, type NewCareerOptions } from './CareerWorld';
 import { considerMainJockey, ownerTrustDelta } from './OwnerRelations';
 import { quickRace, type QuickPlacing } from './QuickRaceModel';
-import { buildCareerRace, dayVenuesOf, type DayVenues, ensureDebutRide, rebookWithoutPlayer } from './RaceEntryManager';
+import { buildCareerRace, dayVenuesOf, type DayVenues, ensureDebutRide, rebookWithoutPlayer, venueOnDate, type WeekBuild } from './RaceEntryManager';
+import { runAbstractVenues } from './AbstractDay';
 import { offersFor } from './RideOfferManager';
 import { updateRivalry } from './RivalManager';
 import { followedInstruction, trainerTrustDelta } from './TrainerRelations';
@@ -59,6 +60,8 @@ export interface RideOutcome {
 }
 
 const SHARE = [1, 0.4, 0.25, 0.15, 0.1];
+/** A full programme gives about three and a half times the rides of the old three races a week; each teaches less so a season's growth is the same. */
+const FULL_DAY_XP_SCALE = 0.3;
 
 /** Career loop (spec §12): weekly offers → rides → results → relations / growth → next week. */
 import { silksSchema, type JockeySilks } from '../jockey/Silks';
@@ -106,11 +109,51 @@ export class CareerManager {
     }
   }
 
+  /** Where the player rides on each date of the week: the choice made, else the default for the player (see venueOnDate). */
+  playerVenues(): Record<string, string> {
+    const cal = this.ctx.calendar;
+    const program = cal.weekProgram?.(this.state.week) ?? [];
+    const info = dayVenuesOf(program.map((g) => ({ date: g.date, venueId: g.venueId, raceClass: g.raceClass })));
+    const out: Record<string, string> = {};
+    for (const [date, d] of info) {
+      const chosen = this.state.venueChoice?.[date];
+      out[date] = chosen && d.venues.includes(chosen) ? chosen : venueOnDate(this.state, this.player, date, d);
+    }
+    return out;
+  }
+
+  /** Choose the course to ride at on a date. Only before any ride of the week; the week's offers are made again for that course. */
+  chooseVenue(date: string, venueId: string): void {
+    if (this.state.done.length > 0) throw new Error('CareerManager: the course cannot be changed once a ride of the week has been run');
+    const program = this.ctx.calendar.weekProgram?.(this.state.week) ?? [];
+    if (!program.some((g) => g.date === date && g.venueId === venueId)) throw new Error('CareerManager: no such course on that date');
+    this.state.venueChoice = { ...(this.state.venueChoice ?? {}), [date]: venueId };
+    this.prepareWeek();
+  }
+
   /** Builds this week's races, bookings and the player's offers. */
   prepareWeek(): void {
-    const slots = this.ctx.calendar.racesForWeek(this.state.week);
-    const dv = dayVenuesOf(slots);
-    this.state.races = slots.map((s, i) => buildCareerRace(this.state, s, i, dv)).filter((r): r is CareerRace => r !== null);
+    const cal = this.ctx.calendar;
+    if (cal.weekProgram && cal.slotsAt && cal.weekProgram(this.state.week).length > 0) {
+      // the real programme: the player is at one course each day and the whole day's races (1R–12R) are run there
+      const venues = this.playerVenues();
+      const slots = cal.slotsAt(this.state.week, venues);
+      const info = dayVenuesOf(cal.weekProgram(this.state.week).map((g) => ({ date: g.date, venueId: g.venueId, raceClass: g.raceClass })));
+      const build: WeekBuild = { taken: new Set(), rides: new Map() };
+      const rank: Record<string, number> = { g1: 6, g2: 5, g3: 4, open: 3, c3: 2, c2: 1, c1: 0, maiden: 0 };
+      // the big races choose their field and jockeys first; the races keep their order of the day
+      const order = slots.map((s, i) => i).sort((a, b) => (rank[slots[b]!.raceClass] ?? 0) - (rank[slots[a]!.raceClass] ?? 0) || a - b);
+      const built = new Map<number, CareerRace>();
+      for (const i of order) {
+        const r = buildCareerRace(this.state, slots[i]!, i, info, build);
+        if (r) built.set(i, r);
+      }
+      this.state.races = slots.map((_, i) => built.get(i)).filter((r): r is CareerRace => r !== undefined);
+    } else {
+      const slots = cal.racesForWeek(this.state.week);
+      const dv = dayVenuesOf(slots);
+      this.state.races = slots.map((s, i) => buildCareerRace(this.state, s, i, dv)).filter((r): r is CareerRace => r !== null);
+    }
     this.oneCoursePerDay();
     ensureDebutRide(this.state);
     this.state.offers = offersFor(this.state, this.state.races);
@@ -250,6 +293,9 @@ export class CareerManager {
       if (open) this.respond(r.id, false);
       this.applyResult(r, quickRace(this.state, r), null);
     }
+    // the courses the player is not at: only the jockeys' results
+    const program = this.ctx.calendar.weekProgram?.(this.state.week);
+    if (program && program.length > 0) runAbstractVenues(this.state, program, this.playerVenues());
   }
 
   private applyResult(race: CareerRace, placings: QuickPlacing[], player: { runner: RunnerResult | null; evaluation: RidingEvaluationResult | null; auto: boolean } | null): RideOutcome | null {
@@ -306,7 +352,7 @@ export class CareerManager {
     }
 
     const before = { ...this.player.skills };
-    this.player.skills = gainExperience(this.player.skills, race.raceClass, player.evaluation);
+    this.player.skills = gainExperience(this.player.skills, race.raceClass, player.evaluation, this.ctx.calendar.slotsAt ? FULL_DAY_XP_SCALE : 1);
 
     const rng = new RandomGenerator(`${race.seed}:main`);
     const rivalRep = Math.max(...s.jockeys.filter((j) => !j.isPlayer).map((j) => reputation(j, s.week)));
@@ -374,7 +420,9 @@ export class CareerManager {
     }
     this.state.week++;
     if (this.state.week % WEEKS_PER_YEAR === 0) closeSeason(this.state);
-    if (this.state.week % WEEKS_PER_YEAR === 0) yearEnd(this.state, new RandomGenerator(`${this.state.seed}:year:${this.state.week}`));
+    const full = this.ctx.calendar.slotsAt !== undefined;
+    if (this.state.week % WEEKS_PER_YEAR === 0) yearEnd(this.state, new RandomGenerator(`${this.state.seed}:year:${this.state.week}`), full ? 0 : undefined);
+    if (full) topUpMaidens(this.state, new RandomGenerator(`${this.state.seed}:top:${this.state.week}`), MAIDEN_POOL);
     checkAchievements(this.state);
     introduceTrainers(this.state);
     this.prepareWeek();

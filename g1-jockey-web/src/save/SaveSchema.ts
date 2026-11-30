@@ -85,6 +85,7 @@ export const careerStateSchema = z.object({
   pinnedGoals: z.array(z.string()).optional(),
   goalsDone: z.array(z.object({ id: z.string(), week: z.number().int() })).optional(),
   rank: z.number().int().min(0).optional(),
+  venueChoice: z.record(z.string(), z.string()).optional(),
   suggestions: z.array(z.object({ week: z.number().int(), horseId: z.string(), kind: z.enum(['rest', 'shorter', 'longer', 'graded', 'front', 'settle', 'closer']), accepted: z.boolean() })).optional(),
   suspensions: z.record(z.string(), z.number().int()).optional(),
   leading: z.object({ season: z.number().int(), stats: z.record(z.string(), z.object({ rides: z.number(), wins: z.number(), graded: z.number(), earnings: z.number() })) }).optional(),

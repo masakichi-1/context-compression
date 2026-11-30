@@ -43,16 +43,31 @@ const NEXT: Record<HorseClass, HorseClass> = { maiden: 'c1', c1: 'c2', c2: 'c3',
 export const promote = (c: HorseClass): HorseClass => NEXT[c];
 
 /** Year end: retire old / unsuccessful horses, add a new crop of 3-year-old maidens. */
-export function yearEnd(state: CareerState, rng: RandomGenerator): void {
+/** New three-year-olds each year (the maiden pool is fed by the wins of its races). */
+export const NEW_HORSES_PER_YEAR = 40;
+
+export function yearEnd(state: CareerState, rng: RandomGenerator, crop = NEW_HORSES_PER_YEAR): void {
   for (const h of state.horses) {
     if (h.retired) continue;
     const age = horseAgeYears(h, state.week);
     if (age >= 7.2 || (age >= 5 && h.horseClass === 'maiden') || (age >= 6.2 && h.record.wins === 0)) h.retired = true;
   }
   const used = new Set(state.horses.map((h) => h.data.name));
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < crop; i++) {
     const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', 3, state.owners, state.trainers, used);
     // ageWeeks0 is measured at career week 0
+    h.ageWeeks0 -= state.week;
+    state.horses.push(h);
+  }
+}
+
+/** Weekly top-up of the maiden pool of a full programme: new three-year-olds arrive as maiden winners move up. */
+export function topUpMaidens(state: CareerState, rng: RandomGenerator, target: number): void {
+  const have = state.horses.filter((h) => !h.retired && h.horseClass === 'maiden').length;
+  if (have >= target) return;
+  const used = new Set(state.horses.map((h) => h.data.name));
+  for (let i = have; i < target; i++) {
+    const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', 3, state.owners, state.trainers, used);
     h.ageWeeks0 -= state.week;
     state.horses.push(h);
   }

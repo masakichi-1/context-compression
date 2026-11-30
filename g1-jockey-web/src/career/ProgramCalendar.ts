@@ -19,6 +19,8 @@ export interface RaceCalendar {
   upcomingGraded(week: number, count?: number): { week: number; name: string; raceClass: RaceClass }[];
   /** Every race of the week's meetings (all venues, all days, 1R–12R) for the schedule grid; absent for the sample calendar. */
   weekProgram?(week: number): GridRace[];
+  /** All races (1R–12R) of the given venue on each given date: where the player is that day. */
+  slotsAt?(week: number, venueByDate: Record<string, string>): RaceSlot[];
 }
 
 /** One race of the week's programme as the schedule grid shows it. */
@@ -28,6 +30,9 @@ export interface GridRace {
   raceNo: number;
   /** Two or three characters: 新馬, 未勝利, 1勝, 2勝, 3勝, OP, GⅠ… */
   short: string;
+  raceClass: RaceClass;
+  /** A graded race (重賞・GI). */
+  graded: boolean;
 }
 
 const SHORT_CLASS: Record<string, string> = { newcomer: '新馬', maiden: '未勝利', win1: '1勝', win2: '2勝', win3: '3勝', open: 'OP' };
@@ -111,6 +116,7 @@ export class ProgramCalendar implements RaceCalendar {
       going,
       venueId: r.venue,
       raceNo: r.raceNo,
+      maxRunners: r.maxRunners,
       date: r.date,
       label: `${VENUE_JA[r.venue] ?? r.venue}${r.raceNo}R ${r.ageLabel}${r.fillies ? '牝馬' : ''} ${r.classLabel}`,
       ...(real && this.realHorses.has(real) ? { historical: this.realHorses.get(real)! } : {}),
@@ -133,7 +139,22 @@ export class ProgramCalendar implements RaceCalendar {
   }
 
   weekProgram(week: number): GridRace[] {
-    return this.weekend(week).map((r) => ({ date: r.date, venueId: r.venue, raceNo: r.raceNo, short: (r.grade && SHORT_GRADE[r.grade]) || SHORT_CLASS[r.class] || 'OP' }));
+    return this.weekend(week).map((r) => ({
+      date: r.date,
+      venueId: r.venue,
+      raceNo: r.raceNo,
+      short: (r.grade && SHORT_GRADE[r.grade]) || SHORT_CLASS[r.class] || 'OP',
+      raceClass: raceClassOf(r),
+      graded: r.grade === 'G1' || r.grade === 'G2' || r.grade === 'G3',
+    }));
+  }
+
+  slotsAt(week: number, venueByDate: Record<string, string>): RaceSlot[] {
+    const going = this.going(week);
+    return this.weekend(week)
+      .filter((r) => venueByDate[r.date] === r.venue)
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.raceNo - b.raceNo))
+      .map((r) => this.slot(r, going));
   }
 
   upcomingGraded(week: number, count = 4): { week: number; name: string; raceClass: RaceClass }[] {

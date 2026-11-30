@@ -9,8 +9,10 @@ export const CAREER_VERSION = 1;
 
 const SYL = ['ア', 'カ', 'サ', 'タ', 'ナ', 'ハ', 'マ', 'ヤ', 'ラ', 'ワ', 'キ', 'シ', 'チ', 'ニ', 'ヒ', 'ミ', 'リ', 'ク', 'ス', 'ツ', 'ヌ', 'フ', 'ム', 'ユ', 'ル', 'ケ', 'セ', 'テ', 'ネ', 'ヘ', 'メ', 'レ', 'コ', 'ソ', 'ト', 'ノ', 'ホ', 'モ', 'ヨ', 'ロ'];
 const TAIL = ['ー', 'ン', 'ッ', ''];
-const SURNAMES = ['青山', '石田', '内田', '遠藤', '小川', '片山', '北村', '久保', '近藤', '坂本', '島田', '杉山', '高木', '谷口', '中島', '野村', '橋本', '福田', '前田', '松井', '宮本', '森田', '山本', '吉川', '渡辺'];
-const OWNER_NAMES = ['サンライズ', 'ノーザン', 'グリーン', 'ブルースカイ', 'ミラクル', 'スターダスト', 'ホワイトベル', 'ゴールド', 'シルバー', 'フォレスト', 'オーシャン', 'レインボー'];
+const SURNAMES = ['青山', '石田', '内田', '遠藤', '小川', '片山', '北村', '久保', '近藤', '坂本', '島田', '杉山', '高木', '谷口', '中島', '野村', '橋本', '福田', '前田', '松井', '宮本', '森田', '山本', '吉川', '渡辺', '内藤', '児玉', '上野', '白石', '柏木', '池上', '佐久間', '堀', '瀬戸', '林', '武田', '田口', '安田', '藤原', '松田', '藤田', '村田', '原', '小池', '松尾', '橘', '森', '東条', '西村', '永田', '篠田', '三浦', '高野', '泉', '寺田', '沼田', '今野', '浜田', '市川', '萩原', '米田', '倉田', '水野', '大久保', '高田', '赤松', '星野', '日高', '古田', '木下', '塚本', '横山', '滝沢', '中尾', '千田', '宮田', '梅田', '長谷', '宮崎', '斉藤', '本田', '加納', '山田', '吉田', '岡本', '桑原', '福島', '小栗', '八木', '石原', '神谷', '奥田', '中川', '稲垣', '丸山', '野田', '下田', '杉本', '江口', '関根'];
+const OWNER_NAMES = ['サンライズ', 'ノーザン', 'グリーン', 'ブルースカイ', 'ミラクル', 'スターダスト', 'ホワイトベル', 'ゴールド', 'シルバー', 'フォレスト', 'オーシャン', 'レインボー', 'アサヒ', 'ミズキ', 'サクラ', 'ハヤブサ', 'ケンシン', 'ダイヤ', 'ロイヤル', 'エース', 'ヒカリ', 'クラウン', 'アルファ', 'ベータ', 'ミドリ', 'ニシキ', 'マルス', 'トモエ', 'コスモ', 'ヤマト', 'ユニバース', 'リバー', 'ドリーム', 'パール', 'ライジング', 'ダイナミック', 'ファースト', 'グランド', 'エクセル', 'ホープ', 'セイカ', 'タイガー', 'ポラリス', 'フジ', 'アトラス', 'クレスト', 'ウィンド', 'モーニング', 'トワイライト', 'ストーム', 'リボン', 'ルビー', 'エメラルド', 'サファイア', 'アメジスト', 'ブロンズ', 'プラチナ', 'コメット', 'オリオン', 'カメリア'];
+
+const OWNER_SUFFIX = ['ホースクラブ', 'レーシング', 'ファーム', 'ステーブル', '牧場'];
 
 function horseName(rng: RandomGenerator, used: Set<string>, crest?: string): string {
   // 冠名: most horses of an owner with a crest start with it; the rest of the name is shorter (a name is at most 9 characters)
@@ -98,10 +100,11 @@ export interface NewCareerOptions {
 
 /** Creates the world of a new career (spec §12-1 新人騎手スタート). Deterministic per seed. */
 /** The eight stables of a new career: names and personalities are fixed so the start screen can offer them as 師匠 (25 of them). */
-export const TRAINER_COUNT = 25;
+export const TRAINER_COUNT = 100;
 const STYLE_CYCLE = ['mentor', 'winner', 'closed', 'mentor', 'winner', 'mentor', 'closed', 'winner', 'mentor', 'winner', 'closed', 'mentor'] as const satisfies readonly TrainerStyle[];
 /** 美浦 (M) and 栗東 (R) of the 25 stables, mixed across the three personalities. */
-const CENTER_PATTERN = 'MRMRRMMRMRRMRMMRRMRMMRRMR';
+const CENTER_PATTERN_25 = 'MRMRRMMRMRRMRMMRRMRMMRRMR';
+const CENTER_PATTERN = Array.from({ length: 100 }, (_, i) => (i < 25 ? CENTER_PATTERN_25[i]! : (i * 7 + 3) % 11 < 5 ? 'M' : 'R')).join('');
 export const TRAINER_PROFILES: { id: string; name: string; style: TrainerStyle; center: TrainingCenter }[] = Array.from({ length: TRAINER_COUNT }, (_, i) => ({
   id: `tr-${i + 1}`,
   name: `${SURNAMES[i]}厩舎`,
@@ -109,28 +112,36 @@ export const TRAINER_PROFILES: { id: string; name: string; style: TrainerStyle; 
   center: CENTER_PATTERN[i] === 'M' ? 'miho' : 'ritto',
 }));
 
+/** Horses of a new career by class: enough for a full day's races (1R–12R) at the player's course, two days a week. */
+export const HORSE_PLAN: Record<HorseClass, number> = { maiden: 500, c1: 300, c2: 200, c3: 120, open: 130 };
+export const SAMPLE_HORSE_PLAN: Record<HorseClass, number> = { maiden: 54, c1: 40, c2: 28, c3: 18, open: 24 };
+/** The maiden pool is topped up to this many each week (the wins of its races take horses out of it). */
+export const MAIDEN_POOL = 500;
+
 export function createCareer(o: NewCareerOptions): CareerState {
   const rng = new RandomGenerator(`career:${o.seed}`);
   const trainers: Trainer[] = TRAINER_PROFILES.map((t) => ({ ...t, strictness: Math.round(rng.range(0.3, 0.9) * 100) / 100 }));
   const home = trainers.find((t) => t.id === o.homeTrainerId) ?? trainers[0]!;
-  const owners: Owner[] = OWNER_NAMES.slice(0, 10).map((s, i) => ({
+  const owners: Owner[] = OWNER_NAMES.map((s, i) => ({
     id: `ow-${i + 1}`,
-    name: `${s}ホースクラブ`,
+    name: `${s}${OWNER_SUFFIX[i % OWNER_SUFFIX.length]}`,
     policy: rng.pick(['loyal', 'results', 'results', 'bigName'] as const satisfies readonly OwnerPolicy[]),
   }));
   // 有名馬主 (a name owner) carries a 冠名; make sure there are a few
-  for (const k of [2, 7]) if (owners.filter((x) => x.policy === 'bigName').length < 3 && owners[k]!.policy !== 'bigName') owners[k]!.policy = 'bigName';
+  for (const k of [2, 7, 13, 21, 34, 47]) if (owners.filter((x) => x.policy === 'bigName').length < 8 && owners[k]!.policy !== 'bigName') owners[k]!.policy = 'bigName';
   owners.forEach((ow, i) => {
     if (ow.policy === 'bigName') ow.crest = OWNER_NAMES[i];
   });
   const used = new Set<string>();
   let serial = 1;
   const horses: CareerHorse[] = [];
-  const plan: [HorseClass, number][] = [['maiden', 54], ['c1', 40], ['c2', 28], ['c3', 18], ['open', 24]];
+  // the real programme (a start year) runs whole days of races, the sample calendar only three a week
+  const sizes = o.startYear !== undefined ? HORSE_PLAN : SAMPLE_HORSE_PLAN;
+  const plan: [HorseClass, number][] = [['maiden', sizes.maiden], ['c1', sizes.c1], ['c2', sizes.c2], ['c3', sizes.c3], ['open', sizes.open]];
   for (const [cls, n] of plan) {
     for (let i = 0; i < n; i++) {
       const age = cls === 'maiden' ? 3 : rng.int(3, 6);
-      const boost = cls === 'open' && i < 8 ? 5 : 0; // a few genuine G1 horses
+      const boost = cls === 'open' && i < (o.startYear !== undefined ? 24 : 8) ? 5 : 0; // a few genuine G1 horses
       horses.push(generateHorse(rng, serial++, cls, age, owners, trainers, used, boost));
     }
   }

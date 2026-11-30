@@ -7,10 +7,10 @@ import type { JockeySkills } from './JockeySkills';
  * more in big races and more in what the ride was good at. Diminishing returns
  * near 100. Returns the new skills (input is not modified).
  */
-export function gainExperience(skills: JockeySkills, raceClass: RaceClass, ev: RidingEvaluationResult | null): JockeySkills {
+export function gainExperience(skills: JockeySkills, raceClass: RaceClass, ev: RidingEvaluationResult | null, scale = 1): JockeySkills {
   const base = raceClass === 'g1' ? 1.8 : raceClass === 'g2' || raceClass === 'g3' ? 1.4 : 1;
   const score = (k: string) => (ev ? ev.items.find((i) => i.key === k)?.score ?? 50 : 35);
-  const f = (s: number) => base * 0.6 * (0.4 + s / 100);
+  const f = (s: number) => scale * base * 0.6 * (0.4 + s / 100);
   const xp: JockeySkills = {
     restraint: f(score('composure')),
     pushing: f(score('technique')),

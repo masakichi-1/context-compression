@@ -9,6 +9,16 @@ import { isSuspended } from './RideOfferManager';
 import { lastDistanceOf } from './Suggestions';
 
 export const FIELD_SIZE = 14;
+/** Starters in a race: what the programme allows (capped), at least 8 where it can be had. */
+export const fieldSizeOf = (slot: RaceSlot): number => Math.max(8, Math.min(16, slot.maxRunners ?? FIELD_SIZE));
+/** The most rides the player takes in one day (the jockeys of the real JRA ride up to about ten). */
+export const MAX_RIDES_PER_DAY = 8;
+
+/** Shared across the races of a week as they are built: horses already entered and the player's rides each day. */
+export interface WeekBuild {
+  taken: Set<string>;
+  rides: Map<string, number>;
+}
 
 /**
  * Minimum reputation the connections accept for a jockey they have no
@@ -36,15 +46,18 @@ export function centerFit(state: CareerState, trainerId: string, venueId: string
   return CENTER_VENUES[other].includes(venueId) ? -4 : 0;
 }
 
+/** Chance the player is free for a given race of a full day (the other races of the day take the player too). */
+export const PLAYER_AVAILABILITY = 0.55;
+
 /** Chance an AI jockey is available for a given race (riding elsewhere otherwise). */
 export const AI_AVAILABILITY = 0.62;
 
 const horseClassFor = (rc: RaceClass): HorseClass => (rc === 'maiden' || rc === 'c1' || rc === 'c2' || rc === 'c3' ? rc : 'open');
 
 /** Picks the field for a race slot: eligible, rested horses of the right class (spec §12 出走). */
-export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGenerator): CareerHorse[] {
+export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGenerator, taken?: Set<string>): CareerHorse[] {
   const cls = horseClassFor(slot.raceClass);
-  const eligible = state.horses.filter((h) => !h.retired && h.horseClass === cls && h.fatigue <= MAX_FATIGUE_TO_RACE && !(h.plan?.restUntil !== undefined && h.plan.restUntil > state.week));
+  const eligible = state.horses.filter((h) => !h.retired && h.horseClass === cls && !taken?.has(h.data.id) && h.fatigue <= MAX_FATIGUE_TO_RACE && !(h.plan?.restUntil !== undefined && h.plan.restUntil > state.week));
   const scored = eligible.map((h) => {
     const r = horseRating(h, state.week);
     // Graded races take the best; others are a mix, depending on each stable's plans.
@@ -65,7 +78,7 @@ export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGener
     return { h, s: r + 0.002 * h.record.earnings + noise + homeBonus + near + plan };
   });
   scored.sort((a, b) => b.s - a.s);
-  return scored.slice(0, FIELD_SIZE).map((x) => x.h);
+  return scored.slice(0, fieldSizeOf(slot)).map((x) => x.h);
 }
 
 /** Whether a stable knows the player (older saves: everyone does). */
@@ -149,17 +162,18 @@ export function dayVenuesOf(slots: readonly { date?: string | undefined; venueId
   return out;
 }
 
-export function buildCareerRace(state: CareerState, slot: RaceSlot, index: number, dayVenues?: DayVenues): CareerRace | null {
+export function buildCareerRace(state: CareerState, slot: RaceSlot, index: number, dayVenues?: DayVenues, week?: WeekBuild): CareerRace | null {
   const playerRep = reputation(state.jockeys.find((j) => j.isPlayer)!, state.week);
   const id = `w${state.week}-r${index + 1}`;
   const rng = new RandomGenerator(`${state.seed}:${id}`);
-  const field = selectField(state, slot, rng);
+  const field = selectField(state, slot, rng, week?.taken);
   if (slot.historical) {
     // that year's real winner of this GI runs in it
     const real = ensureHistorical(state, slot.historical, rng.fork('historical'));
-    if (!field.includes(real)) field.splice(Math.min(field.length, FIELD_SIZE - 1), 1, real);
+    if (!field.includes(real)) field.splice(Math.min(field.length, fieldSizeOf(slot) - 1), 1, real);
   }
   if (field.length < 6) return null;
+  for (const h of field) week?.taken.add(h.data.id);
   // with a larger roster each jockey rides in fewer races: the number free for a race stays about what the 18-jockey roster gave
   const here = (j: CareerJockey): boolean => {
     const dv = slot.date && slot.venueId ? dayVenues?.get(slot.date) : undefined;
@@ -167,7 +181,8 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
   };
   const pool = state.jockeys.filter((j) => !isSuspended(state, j.id) && (j.isPlayer || here(j)));
   const availability = Math.min(AI_AVAILABILITY, (AI_AVAILABILITY * 18) / Math.max(1, pool.length - 1));
-  const available = new Set(pool.filter((j) => j.isPlayer || rng.chance(availability)).map((j) => j.id));
+  const playerDay = week && slot.date ? (week.rides.get(slot.date) ?? 0) : 0;
+  const available = new Set(pool.filter((j) => (j.isPlayer ? playerDay < MAX_RIDES_PER_DAY && (!week || rng.chance(PLAYER_AVAILABILITY)) : rng.chance(availability))).map((j) => j.id));
   const booked = new Map<string, string>(); // horseId -> jockeyId
   const order = [...field].sort((a, b) => horseRating(b, state.week) - horseRating(a, state.week));
   for (const [rank, h] of order.entries()) {
@@ -212,6 +227,7 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
     [gates[i], gates[k]] = [gates[k]!, gates[i]!];
   }
   const runners = gates.filter((h) => booked.has(h.data.id));
+  if (week && slot.date && [...booked.values()].includes(state.playerId)) week.rides.set(slot.date, (week.rides.get(slot.date) ?? 0) + 1);
   return {
     id,
     week: state.week,

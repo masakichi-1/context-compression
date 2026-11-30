@@ -14,6 +14,8 @@ export interface RaceSlot {
   /** Real programme (Phase 10-C): the JRA venue, the date and the class as printed that year. */
   venueId?: string;
   raceNo?: number;
+  /** Entries the race takes (from the programme). */
+  maxRunners?: number;
   date?: string;
   label?: string;
   /** The real winner of this GI that year: it runs in the race. */
