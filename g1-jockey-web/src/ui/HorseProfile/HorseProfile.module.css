@@ -1,0 +1,18 @@
+.wrap { display: grid; gap: 18px; }
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.name { font-size: clamp(1.5rem, 3.4vw, 2rem); font-weight: 800; letter-spacing: 0.02em; line-height: 1.15; }
+.meta { color: var(--text-2); font-size: 0.85rem; margin-top: 4px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.sec { display: grid; gap: 10px; }
+.secTitle { font-family: var(--font-num); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); }
+.metersGrid { display: grid; gap: 8px; }
+.axis { position: relative; height: 34px; }
+.axisTrack { position: absolute; left: 0; right: 0; top: 12px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); }
+.axisRange { position: absolute; top: 12px; height: 6px; border-radius: 3px; background: var(--gold); transform-origin: left; animation: grow 520ms var(--ease) both; }
+.axisBest { position: absolute; top: 6px; width: 2px; height: 18px; background: var(--text); }
+.axisTicks { position: absolute; left: 0; right: 0; top: 22px; display: flex; justify-content: space-between; font-family: var(--font-num); font-size: 0.7rem; color: var(--text-3); }
+.rec { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 12px; }
+.pedigree { display: grid; grid-template-columns: 4em 1fr; gap: 4px 12px; margin: 0; font-size: 0.9rem; }
+.pedigree dt { color: var(--text-3); }
+.pedigree dd { margin: 0; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }

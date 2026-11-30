@@ -1,0 +1,10 @@
+.bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 20px; padding: 0 20px; height: 56px; background: rgba(8, 12, 22, 0.92); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+.brand { font-family: var(--font-num); font-weight: 800; letter-spacing: 0.14em; font-size: 0.95rem; color: var(--text); background: none; border: 0; cursor: pointer; padding: 0; text-transform: uppercase; white-space: nowrap; }
+.brand b { color: var(--gold); font-weight: 800; margin-right: 6px; }
+.nav { display: flex; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.nav::-webkit-scrollbar { display: none; }
+.link { font: inherit; font-weight: 600; font-size: 0.85rem; color: var(--text-2); background: none; border: 0; padding: 8px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; position: relative; transition: color var(--t) var(--ease), background var(--t) var(--ease); }
+.link:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.link[aria-current='page'] { color: var(--gold-hi); }
+.link[aria-current='page']::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; background: var(--gold); border-radius: 1px; }
+@media (max-width: 640px) { .bar { padding: 0 12px; gap: 10px; } .brand { font-size: 0.8rem; letter-spacing: 0.1em; } .link { padding: 8px 10px; } }

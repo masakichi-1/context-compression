@@ -4,6 +4,7 @@ import { CENTER_LABEL } from '../../world/People';
 import type { WorldMode, YearLog } from '../../world/World';
 import type { WorldCommand, WorldRequest, WorldResponse, WorldView } from '../../world/worldWorker';
 import { useApp } from '../appStore';
+import { Button, Chip, Panel, ScreenHeader, Stat } from '../ds';
 import css from '../screens.module.css';
 
 const MODE_LABEL: Record<WorldMode, string> = { historical: '史実モード', if: 'IF モード' };
@@ -66,33 +67,32 @@ export function WorldScreen() {
 
   return (
     <main className={css.page}>
-      <div className={css.row} style={{ justifyContent: 'space-between' }}>
-        <h1 style={{ margin: 0 }}>競馬の世界 2000–2026</h1>
-        <button className={css.secondary} onClick={() => go('title')}>← タイトルへ</button>
-      </div>
-      <p className={css.lead}>
-        2026 年の番組をひな形に、全クラスの全競走を毎年走らせる。騎手・調教師・一般馬は架空、GⅠ 勝ち馬だけが史実馬。史実モードでは GⅠ を実際の勝ち馬が勝ち、IF モードでは何も決まっていない。
-      </p>
-      <section className={css.panel}>
+      <ScreenHeader
+        eyebrow="World"
+        title="競馬の世界 2000–2026"
+        sub="2026 年の番組をひな形に、全クラスの全競走を毎年走らせる。騎手・調教師・一般馬は架空、GⅠ 勝ち馬だけが史実馬。史実モードでは GⅠ を実際の勝ち馬が勝ち、IF モードでは何も決まっていない。"
+        actions={<Button variant="ghost" onClick={() => go('title')}>← タイトルへ</Button>}
+      />
+      <Panel eyebrow="Simulation" title="世界の設定" i={0}>
         <div className={css.row}>
           {(['historical', 'if'] as const).map((m) => (
-            <button key={m} className={m === mode ? css.primary : css.secondary} aria-pressed={m === mode} disabled={!!busy} onClick={() => setMode(m)} data-testid={`world-mode-${m}`}>
+            <Button key={m} variant={m === mode ? 'primary' : 'secondary'} aria-pressed={m === mode} disabled={!!busy} onClick={() => setMode(m)} data-testid={`world-mode-${m}`}>
               {MODE_LABEL[m]}
-            </button>
+            </Button>
           ))}
         </div>
         <div className={css.row} style={{ marginTop: 8 }}>
-          <button className={view ? css.secondary : css.primary} disabled={!!busy} onClick={() => send({ type: 'create', mode, seed: `w${Date.now().toString(36)}` })} data-testid="world-new">
+          <Button variant={view ? 'secondary' : 'primary'} disabled={!!busy} onClick={() => send({ type: 'create', mode, seed: `w${Date.now().toString(36)}` })} data-testid="world-new">
             {view ? '作り直す' : '新しい世界を作る'}
-          </button>
+          </Button>
           {view && view.year <= 2026 && (
             <>
-              <button className={css.primary} disabled={!!busy} onClick={() => send({ type: 'run', years: 1 })} data-testid="world-run-1">
+              <Button variant="primary" disabled={!!busy} onClick={() => send({ type: 'run', years: 1 })} data-testid="world-run-1">
                 {view.year}年を走らせる
-              </button>
-              <button className={css.secondary} disabled={!!busy} onClick={() => send({ type: 'run', years: 30, until: 2026 })} data-testid="world-run-all">
+              </Button>
+              <Button disabled={!!busy} onClick={() => send({ type: 'run', years: 30, until: 2026 })} data-testid="world-run-all">
                 2026年まで
-              </button>
+              </Button>
             </>
           )}
         </div>
@@ -100,42 +100,40 @@ export function WorldScreen() {
           {busy ?? (view ? `${MODE_LABEL[view.mode]} ・ 現役 ${view.horses.toLocaleString()} 頭 ・ ${view.logs.length ? `${view.logs.at(-1)!.year}年まで` : 'まだ走らせていません'}${saved ? ' ・ 保存済み' : ''}` : 'このモードの世界はまだありません。')}
         </p>
         {error && <p role="alert">{error}</p>}
-      </section>
+      </Panel>
 
       {view && view.logs.length > 0 && (
-        <section className={css.panel}>
+        <Panel eyebrow="Years" title="年を選ぶ" i={1}>
           <div className={css.row}>
             {view.logs.map((l) => (
-              <button key={l.year} className={l.year === year ? css.primary : css.secondary} style={{ padding: '4px 8px' }} onClick={() => setYear(l.year)}>
+              <Button key={l.year} size="sm" variant={l.year === year ? 'primary' : 'secondary'} onClick={() => setYear(l.year)}>
                 {l.year}
-              </button>
+              </Button>
             ))}
           </div>
-        </section>
+        </Panel>
       )}
 
       {log && (
         <>
-          <section className={css.panel} aria-label="年のまとめ">
-            <h2 style={{ marginTop: 0 }}>{log.year}年</h2>
-            <div className={css.row}>
-              <span>{log.races.toLocaleString()} 競走</span>
-              <span>平均 {(log.starts / log.races).toFixed(1)} 頭</span>
-              <span>除外のあった競走 {log.oversubscribed}</span>
-              <span>デビュー {log.debuts.toLocaleString()} 頭</span>
-              <span>引退 {log.retired.toLocaleString()} 頭</span>
-              {log.demoted > 0 && <span>降級 {log.demoted} 頭</span>}
+          <Panel eyebrow="Season" title={`${log.year}年`} aria-label="年のまとめ" i={2}>
+            <div className={css.formGrid}>
+              <Stat label="競走" value={log.races.toLocaleString()} size="lg" />
+              <Stat label="平均頭数" value={(log.starts / log.races).toFixed(1)} unit="頭" size="lg" />
+              <Stat label="除外のあった競走" value={log.oversubscribed} size="lg" />
+              <Stat label="デビュー" value={log.debuts.toLocaleString()} unit="頭" size="lg" />
+              <Stat label="引退" value={log.retired.toLocaleString()} unit="頭" size="lg" />
+              {log.demoted > 0 && <Stat label="降級" value={log.demoted} unit="頭" size="lg" />}
             </div>
-            <div className={css.row} style={{ marginTop: 6 }}>
+            <div className={css.row} style={{ marginTop: 14, gap: 8 }}>
               {CLASS_JA.map(([k, ja]) => (
-                <span key={k} className={css.note}>
+                <Chip key={k}>
                   {ja} {log.classes[k].toLocaleString()}
-                </span>
+                </Chip>
               ))}
             </div>
-          </section>
-          <section className={css.panel} aria-label="GⅠ">
-            <h2 style={{ marginTop: 0 }}>GⅠ</h2>
+          </Panel>
+          <Panel eyebrow="Grade 1" title="GⅠ" aria-label="GⅠ" i={3}>
             <div className={css.scroll}>
               <table className={css.table} data-testid="world-g1">
                 <thead>
@@ -163,9 +161,8 @@ export function WorldScreen() {
               </table>
             </div>
             <p className={css.note}>★ 史実馬（2000〜2026 年の実在の GⅠ 勝ち馬）。騎手・調教師はすべて架空。</p>
-          </section>
-          <section className={css.panel} aria-label="リーディング">
-            <h2 style={{ marginTop: 0 }}>リーディング</h2>
+          </Panel>
+          <Panel eyebrow="Leading" title="リーディング" aria-label="リーディング" i={4}>
             <div className={css.formGrid}>
               <table className={css.table}>
                 <thead><tr><th>騎手</th><th>勝</th><th>騎乗</th></tr></thead>
@@ -184,7 +181,7 @@ export function WorldScreen() {
                 </tbody>
               </table>
             </div>
-          </section>
+          </Panel>
         </>
       )}
     </main>

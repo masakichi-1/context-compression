@@ -6,7 +6,9 @@ import { topRivals } from '../../career/RivalManager';
 import { GOING_LABEL_JA } from '../../core/Types';
 import { useApp } from '../appStore';
 import { STYLE_JA } from '../RaceScreen/raceData';
+import { Button, Chip, Meter, Panel, ScreenHeader, Stat, Tabs } from '../ds';
 import css from '../screens.module.css';
+import local from './career.module.css';
 import { venueRace } from '../../data/jraStore';
 import { autosave } from './careerSession';
 import { SilksEditor, SilksPreview } from './SilksEditor';
@@ -20,12 +22,13 @@ export function CareerScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editSilks, setEditSilks] = useState(false);
+  const [tab, setTab] = useState<'offers' | 'stable' | 'record' | 'plan'>('offers');
   void careerRev; // re-render trigger
   if (!cm) {
     return (
       <main className={css.page}>
-        <p>キャリアが読み込まれていません。</p>
-        <button className={css.secondary} onClick={() => go('careerStart')}>キャリアモードへ</button>
+        <ScreenHeader eyebrow="Career" title="キャリア" sub="キャリアが読み込まれていません。" />
+        <div><Button variant="primary" onClick={() => go('careerStart')}>キャリアモードへ</Button></div>
       </main>
     );
   }
@@ -52,22 +55,115 @@ export function CareerScreen() {
     }
   };
 
+  const upcoming = s.races.length > 0 ? cm.ctx.calendar.upcomingGraded(s.week, 4) : [];
+  const achieved = s.achievements.map((a) => ACHIEVEMENTS.find((x) => x.id === a.id)?.label ?? a.id);
+
+  const offerCards = (
+    <div className={local.offers}>
+      {s.offers.length === 0 && <p className={css.note}>今週の依頼はありません。</p>}
+      {s.offers.map((o, oi) => {
+        const r = cm.race(o.raceId);
+        const h = cm.horse(o.horseId);
+        const d = horseDataAt(h, s.week);
+        const i = r.horseIds.indexOf(o.horseId);
+        const ranked = [...r.horseIds].sort((a, b) => horseRating(cm.horse(b), s.week) - horseRating(cm.horse(a), s.week));
+        const trainer = s.trainers.find((t) => t.id === h.trainerId)!;
+        const owner = s.owners.find((w) => w.id === h.ownerId)!;
+        return (
+          <div key={o.raceId} className={local.offer} style={{ ['--i' as string]: oi } as React.CSSProperties} data-testid="offer">
+            <div>
+              <div className={local.offerTitle}>
+                {r.name}（{raceLabel(r)}）
+              </div>
+              <div className={local.offerTags}>
+                <Chip tone="gold">{courseName(r.courseId)}{r.distance}m</Chip>
+                <Chip>{GOING_LABEL_JA[r.going]}</Chip>
+                <Chip>指示: {INSTRUCTION_LABEL[r.instructions[i]!]}</Chip>
+                {h.mainJockeyId === s.playerId && <Chip tone="ok">主戦</Chip>}
+              </div>
+              <div className={local.offerMeta}>
+                <strong>{d.name}</strong>（{STYLE_JA[d.aptitudes.runningStyle]}・{d.age}歳・{GROWTH_LABEL[h.growth]}） ・ 実力 {ranked.indexOf(o.horseId) + 1}/{r.horseIds.length}番手 ・ {h.record.starts}戦{h.record.wins}勝
+                <br />
+                {trainer.name}{trainer.id === s.homeTrainerId ? '（所属）' : ''} 信頼{Math.round(s.trust.trainers[trainer.id] ?? 0)} ・ {owner.name}（{OWNER_POLICY_LABEL[owner.policy]}）信頼{Math.round(s.trust.owners[owner.id] ?? 0)}
+              </div>
+            </div>
+            <div className={local.offerActions}>
+              {o.status === 'open' && (
+                <>
+                  <Button variant="primary" disabled={!!busy} onClick={() => act('accept', () => cm.respond(o.raceId, true))} data-testid="offer-accept">受ける</Button>
+                  <Button disabled={!!busy} onClick={() => act('decline', () => cm.respond(o.raceId, false))}>断る</Button>
+                </>
+              )}
+              {o.status === 'declined' && <Chip>断った</Chip>}
+              {o.status === 'accepted' && s.done.includes(o.raceId) && <Chip tone="ok">騎乗済み</Chip>}
+              {o.status === 'accepted' && !s.done.includes(o.raceId) && (
+                <>
+                  <Button
+                    variant="primary"
+                    disabled={!!busy}
+                    data-testid="ride-live"
+                    onClick={() =>
+                      void act('live', async () => {
+                        // a race on a JRA venue brings its stands, screen and surroundings
+                        const v = r.venueId ? await venueRace(cm.repository(), r.venueId, r.courseId) : null;
+                        requestRace({
+                          spec: cm.raceSpec(o.raceId),
+                          repo: v?.repo ?? cm.repository(),
+                          mode: 'career',
+                          raceId: o.raceId,
+                          instruction: INSTRUCTION_LABEL[r.instructions[i]!],
+                          title: `${r.name}（${r.label ?? RACE_CLASS_LABEL[r.raceClass]}） ${d.name}`,
+                          venue: v?.venue ?? null,
+                        });
+                        go('race');
+                      })
+                    }
+                  >
+                    騎乗する
+                  </Button>
+                  <Button disabled={!!busy} data-testid="ride-auto" onClick={() => act('auto', () => void cm.autoRide(o.raceId))}>
+                    {busy === 'auto' ? 'おまかせ騎乗中…' : 'おまかせ'}
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <main className={css.page}>
-      <div className={css.row} style={{ justifyContent: 'space-between' }}>
-        <h1 style={{ margin: 0 }} data-testid="career-week">
-          {s.startYear ? `${s.startYear + yearOf(s.week) - 1}年` : `第${yearOf(s.week)}年`} {weekOfYear(s.week)}週
-        </h1>
-        <span className={css.note} data-testid="save-status">{saveStatus ?? ''}</span>
-      </div>
-      <section className={css.panel} aria-label="騎手">
-        <div className={css.row} style={{ alignItems: 'center' }}>
-          <SilksPreview s={silksOf(p)} size={56} />
-          <strong>{p.name}</strong>
+      <ScreenHeader
+        eyebrow="Career"
+        title={`${s.startYear ? `${s.startYear + yearOf(s.week) - 1}年` : `第${yearOf(s.week)}年`} ${weekOfYear(s.week)}週`}
+        titleTestId="career-week"
+        sub={<span data-testid="save-status">{saveStatus ?? ''}</span>}
+        actions={
+          <Button
+            variant="primary"
+            size="lg"
+            disabled={!!busy || pending.length > 0}
+            data-testid="next-week"
+            onClick={() => act('next', () => cm.advanceWeek())}
+            title={pending.length > 0 ? '受けた騎乗を先に済ませてください' : ''}
+          >
+            {open.length > 0 ? '残りの依頼を断って次の週へ' : '次の週へ'}
+          </Button>
+        }
+      />
+      <Panel aria-label="騎手" i={0}>
+        <div className={local.who}>
+          <SilksPreview s={silksOf(p)} size={64} />
+          <div>
+            <div className={local.name}>{p.name}</div>
+            {allowance > 0 && <Chip tone="gold">減量 {allowance}kg</Chip>}
+          </div>
           {!editSilks && (
-            <button className={css.secondary} onClick={() => setEditSilks(true)} data-testid="silks-edit">
+            <Button size="sm" onClick={() => setEditSilks(true)} data-testid="silks-edit">
               勝負服を変更
-            </button>
+            </Button>
           )}
         </div>
         {editSilks && (
@@ -83,171 +179,144 @@ export function CareerScreen() {
             }
           />
         )}
-        {allowance > 0 && <span className={css.note}>（減量 {allowance}kg）</span>}
-        <div className={css.row}>
-          <span data-testid="career-record">{p.record.rides}戦 {p.record.wins}勝</span>
-          <span>重賞 {p.record.gradedWins}勝</span>
-          <span>GⅠ {p.record.g1Wins}勝</span>
-          <span>評判 {rep.toFixed(1)}</span>
-          <span>獲得賞金 {p.record.earnings}万円</span>
+        <div className={local.stats}>
+          <Stat label="通算" value={<span data-testid="career-record">{p.record.rides}戦 {p.record.wins}勝</span>} size="lg" />
+          <Stat label="重賞" value={p.record.gradedWins} unit="勝" size="lg" />
+          <Stat label="GI" value={p.record.g1Wins} unit="勝" size="lg" tone="gold" />
+          <Stat label="評判" value={rep.toFixed(1)} size="lg" />
+          <Stat label="獲得賞金" value={p.record.earnings} unit="万円" size="lg" />
         </div>
-        <div style={{ display: 'grid', gap: 4, marginTop: 8 }}>
+        <div className={local.skills}>
           {Object.entries(p.skills).map(([k, v]) => (
-            <div key={k} className={css.evalItem}>
-              <span>{SKILL_JA[k]}</span>
-              <strong>{v.toFixed(1)}</strong>
-              <div className={css.bar}>
-                <span style={{ width: `${v}%` }} />
-              </div>
-            </div>
+            <Meter key={k} label={SKILL_JA[k]!} value={v} digits={1} labelWidth="5em" />
           ))}
         </div>
-      </section>
+      </Panel>
 
-      <section className={css.panel} aria-label="騎乗依頼">
-        <h2 style={{ marginTop: 0 }}>今週の騎乗依頼</h2>
-        {s.offers.length === 0 && <p className={css.note}>今週の依頼はありません。</p>}
-        <div style={{ display: 'grid', gap: 8 }}>
-          {s.offers.map((o) => {
-            const r = cm.race(o.raceId);
-            const h = cm.horse(o.horseId);
-            const d = horseDataAt(h, s.week);
-            const i = r.horseIds.indexOf(o.horseId);
-            const ranked = [...r.horseIds].sort((a, b) => horseRating(cm.horse(b), s.week) - horseRating(cm.horse(a), s.week));
-            const trainer = s.trainers.find((t) => t.id === h.trainerId)!;
-            const owner = s.owners.find((w) => w.id === h.ownerId)!;
-            return (
-              <div key={o.raceId} className={css.horseCard} data-testid="offer">
-                <strong>
-                  {r.name}（{raceLabel(r)}） {courseName(r.courseId)}{r.distance}m {GOING_LABEL_JA[r.going]}
-                </strong>
-                <small>
-                  {d.name}（{STYLE_JA[d.aptitudes.runningStyle]}・{d.age}歳・{GROWTH_LABEL[h.growth]}） ・ 実力 {ranked.indexOf(o.horseId) + 1}/{r.horseIds.length}番手 ・ {h.record.starts}戦{h.record.wins}勝
-                  {h.mainJockeyId === s.playerId ? ' ・ 主戦' : ''}
-                </small>
-                <small>
-                  {trainer.name}{trainer.id === s.homeTrainerId ? '（所属）' : ''} 信頼{Math.round(s.trust.trainers[trainer.id] ?? 0)} ・ {owner.name}（{OWNER_POLICY_LABEL[owner.policy]}）信頼{Math.round(s.trust.owners[owner.id] ?? 0)} ・ 指示: {INSTRUCTION_LABEL[r.instructions[i]!]}
-                </small>
-                <div className={css.row} style={{ marginTop: 6 }}>
-                  {o.status === 'open' && (
-                    <>
-                      <button className={css.primary} disabled={!!busy} onClick={() => act('accept', () => cm.respond(o.raceId, true))} data-testid="offer-accept">受ける</button>
-                      <button className={css.secondary} disabled={!!busy} onClick={() => act('decline', () => cm.respond(o.raceId, false))}>断る</button>
-                    </>
-                  )}
-                  {o.status === 'declined' && <span className={css.note}>断った</span>}
-                  {o.status === 'accepted' && s.done.includes(o.raceId) && <span className={css.note}>騎乗済み</span>}
-                  {o.status === 'accepted' && !s.done.includes(o.raceId) && (
-                    <>
-                      <button
-                        className={css.primary}
-                        disabled={!!busy}
-                        data-testid="ride-live"
-                        onClick={() =>
-                          void act('live', async () => {
-                            // a race on a JRA venue brings its stands, screen and surroundings
-                            const v = r.venueId ? await venueRace(cm.repository(), r.venueId, r.courseId) : null;
-                            requestRace({
-                              spec: cm.raceSpec(o.raceId),
-                              repo: v?.repo ?? cm.repository(),
-                              mode: 'career',
-                              raceId: o.raceId,
-                              instruction: INSTRUCTION_LABEL[r.instructions[i]!],
-                              title: `${r.name}（${r.label ?? RACE_CLASS_LABEL[r.raceClass]}） ${d.name}`,
-                              venue: v?.venue ?? null,
-                            });
-                            go('race');
-                          })
-                        }
-                      >
-                        騎乗する
-                      </button>
-                      <button className={css.secondary} disabled={!!busy} data-testid="ride-auto" onClick={() => act('auto', () => void cm.autoRide(o.raceId))}>
-                        {busy === 'auto' ? 'おまかせ騎乗中…' : 'おまかせ'}
-                      </button>
-                    </>
-                  )}
+      <Panel i={1}>
+        <Tabs
+          label="キャリア"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { id: 'offers', label: `騎乗依頼${open.length ? `（${open.length}）` : ''}` },
+            { id: 'stable', label: '厩舎・信頼' },
+            { id: 'record', label: '戦績' },
+            { id: 'plan', label: '重賞・実績' },
+          ]}
+        >
+          {tab === 'offers' && (
+            <section aria-label="騎乗依頼">
+              {offerCards}
+              {pending.length > 0 && (
+                <div className={local.after}>
+                  <span className={css.note}>受けた騎乗があと{pending.length}鞍あります</span>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-        <div className={css.row} style={{ marginTop: 12 }}>
-          <button
-            className={css.primary}
-            disabled={!!busy || pending.length > 0}
-            data-testid="next-week"
-            onClick={() => act('next', () => cm.advanceWeek())}
-            title={pending.length > 0 ? '受けた騎乗を先に済ませてください' : ''}
-          >
-            {open.length > 0 ? '残りの依頼を断って次の週へ' : '次の週へ'}
-          </button>
-          {pending.length > 0 && <span className={css.note}>受けた騎乗があと{pending.length}鞍あります</span>}
-        </div>
-      </section>
+              )}
+            </section>
+          )}
+          {tab === 'stable' && (
+            <div className={local.cols}>
+              <section aria-label="信頼">
+                <h3 className={local.h3}>調教師の信頼</h3>
+                <ul className={local.list}>
+                  {[...s.trainers].sort((a, b) => (s.trust.trainers[b.id] ?? 0) - (s.trust.trainers[a.id] ?? 0)).slice(0, 5).map((t) => (
+                    <li key={t.id}>
+                      <span>{t.name}{t.id === s.homeTrainerId ? '（所属）' : ''}</span>
+                      <b>{Math.round(s.trust.trainers[t.id] ?? 0)}</b>
+                    </li>
+                  ))}
+                </ul>
+                <h3 className={local.h3} style={{ marginTop: 18 }}>馬主の信頼</h3>
+                <ul className={local.list}>
+                  {[...s.owners].sort((a, b) => (s.trust.owners[b.id] ?? 0) - (s.trust.owners[a.id] ?? 0)).slice(0, 5).map((o) => (
+                    <li key={o.id}>
+                      <span>{o.name}</span>
+                      <b>{Math.round(s.trust.owners[o.id] ?? 0)}</b>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              <section aria-label="主戦・ライバル">
+                <h3 className={local.h3}>主戦騎手を務める馬</h3>
+                <ul className={local.list}>
+                  {s.horses.filter((h) => h.mainJockeyId === s.playerId && !h.retired).map((h) => (
+                    <li key={h.data.id}>
+                      <span>{h.data.name}（{RACE_CLASS_LABEL[h.horseClass]}）</span>
+                      <b>{h.record.starts}戦{h.record.wins}勝</b>
+                    </li>
+                  ))}
+                  {!s.horses.some((h) => h.mainJockeyId === s.playerId) && <li><span className={css.note}>まだありません</span></li>}
+                </ul>
+                <h3 className={local.h3} style={{ marginTop: 18 }}>ライバル</h3>
+                <ul className={local.list}>
+                  {topRivals(s).map((r) => (
+                    <li key={r.id}>
+                      <span>{r.name}　通算{r.wins}勝</span>
+                      <b>対戦 {r.behind}勝{r.ahead}敗</b>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+          )}
+          {tab === 'record' && (
+            <section aria-label="騎乗履歴" className={css.scroll}>
+              {s.history.length === 0 && <p className={css.note}>まだ騎乗していません。</p>}
+              {s.history.length > 0 && (
+                <table className={css.table}>
+                  <thead>
+                    <tr>{['週', 'レース', '馬', '着順', '評価', '調教師', '馬主', '指示'].map((h) => <th key={h}>{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {s.history.slice(-8).reverse().map((h) => (
+                      <tr key={h.raceId}>
+                        <td>{yearOf(h.week)}年{weekOfYear(h.week)}週</td>
+                        <td>{h.raceName}</td>
+                        <td>{h.horseName}</td>
+                        <td>{h.place}/{h.fieldSize}</td>
+                        <td>{h.evaluation ?? '—'}{h.auto ? '（おまかせ）' : ''}</td>
+                        <td>{h.trainerTrustDelta > 0 ? '+' : ''}{h.trainerTrustDelta}</td>
+                        <td>{h.ownerTrustDelta > 0 ? '+' : ''}{h.ownerTrustDelta}</td>
+                        <td>{h.instructionFollowed === null ? '—' : h.instructionFollowed ? '○' : '×'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          )}
+          {tab === 'plan' && (
+            <div className={local.cols}>
+              <section aria-label="予定">
+                <h3 className={local.h3}>今後の重賞</h3>
+                <ul className={local.list}>
+                  {upcoming.map((g) => (
+                    <li key={g.week}>
+                      <span>{g.name}</span>
+                      <b>{weekOfYear(g.week)}週 ・ {RACE_CLASS_LABEL[g.raceClass]}</b>
+                    </li>
+                  ))}
+                  {upcoming.length === 0 && <li><span className={css.note}>予定はありません</span></li>}
+                </ul>
+              </section>
+            </div>
+          )}
+        </Tabs>
+      </Panel>
 
-      <div className={css.formGrid}>
-        <section className={css.panel} aria-label="信頼">
-          <h3 style={{ marginTop: 0 }}>調教師・馬主の信頼</h3>
-          {[...s.trainers].sort((a, b) => (s.trust.trainers[b.id] ?? 0) - (s.trust.trainers[a.id] ?? 0)).slice(0, 4).map((t) => (
-            <div key={t.id} className={css.note}>{t.name}{t.id === s.homeTrainerId ? '（所属）' : ''}: {Math.round(s.trust.trainers[t.id] ?? 0)}</div>
+      <Panel eyebrow="Achievements" title="実績" i={2}>
+        <div className={local.chips} style={{ marginTop: 0 }} data-testid="achievements">
+          {achieved.length === 0 && <span className={css.note}>まだありません</span>}
+          {achieved.map((a) => (
+            <Chip key={a} tone="gold">{a}</Chip>
           ))}
-          {[...s.owners].sort((a, b) => (s.trust.owners[b.id] ?? 0) - (s.trust.owners[a.id] ?? 0)).slice(0, 4).map((o) => (
-            <div key={o.id} className={css.note}>{o.name}: {Math.round(s.trust.owners[o.id] ?? 0)}</div>
-          ))}
-        </section>
-        <section className={css.panel} aria-label="主戦・ライバル">
-          <h3 style={{ marginTop: 0 }}>主戦騎手を務める馬</h3>
-          {s.horses.filter((h) => h.mainJockeyId === s.playerId && !h.retired).map((h) => (
-            <div key={h.data.id} className={css.note}>{h.data.name}（{RACE_CLASS_LABEL[h.horseClass]}） {h.record.starts}戦{h.record.wins}勝</div>
-          ))}
-          {!s.horses.some((h) => h.mainJockeyId === s.playerId) && <div className={css.note}>まだありません</div>}
-          <h3>ライバル</h3>
-          {topRivals(s).map((r) => (
-            <div key={r.id} className={css.note}>{r.name}: 通算{r.wins}勝 ・ 対戦 {r.behind}勝{r.ahead}敗</div>
-          ))}
-        </section>
-        <section className={css.panel} aria-label="予定・実績">
-          <h3 style={{ marginTop: 0 }}>今後の重賞</h3>
-          {s.races.length > 0 &&
-            (() => {
-              return cm.ctx.calendar.upcomingGraded(s.week, 4).map((g) => (
-                <div key={g.week} className={css.note}>{weekOfYear(g.week)}週: {g.name}（{RACE_CLASS_LABEL[g.raceClass]}）</div>
-              ));
-            })()}
-          <h3>実績</h3>
-          <div className={css.note} data-testid="achievements">
-            {s.achievements.map((a) => ACHIEVEMENTS.find((x) => x.id === a.id)?.label ?? a.id).join('、') || 'まだありません'}
-          </div>
-        </section>
-      </div>
-
-      <section className={`${css.panel} ${css.scroll}`} aria-label="騎乗履歴">
-        <h3 style={{ marginTop: 0 }}>最近の騎乗</h3>
-        <table className={css.table}>
-          <thead>
-            <tr>{['週', 'レース', '馬', '着順', '評価', '調教師', '馬主', '指示'].map((h) => <th key={h}>{h}</th>)}</tr>
-          </thead>
-          <tbody>
-            {s.history.slice(-8).reverse().map((h) => (
-              <tr key={h.raceId}>
-                <td>{yearOf(h.week)}年{weekOfYear(h.week)}週</td>
-                <td>{h.raceName}</td>
-                <td>{h.horseName}</td>
-                <td>{h.place}/{h.fieldSize}</td>
-                <td>{h.evaluation ?? '—'}{h.auto ? '（おまかせ）' : ''}</td>
-                <td>{h.trainerTrustDelta > 0 ? '+' : ''}{h.trainerTrustDelta}</td>
-                <td>{h.ownerTrustDelta > 0 ? '+' : ''}{h.ownerTrustDelta}</td>
-                <td>{h.instructionFollowed === null ? '—' : h.instructionFollowed ? '○' : '×'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+        </div>
+      </Panel>
       {error && <p role="alert">{error}</p>}
-      <div className={css.row}>
-        <button className={css.secondary} onClick={() => act('save', () => undefined)} data-testid="career-save">保存</button>
-        <button className={css.secondary} onClick={() => go('title')}>タイトルへ</button>
+      <div className={local.foot}>
+        <Button onClick={() => act('save', () => undefined)} data-testid="career-save">保存</Button>
+        <Button variant="ghost" onClick={() => go('title')}>タイトルへ</Button>
       </div>
     </main>
   );

@@ -1,0 +1,35 @@
+/* G1 JOCKEY WEB design tokens (docs/UI_DESIGN.md). One dark theme: navy grounds, champagne gold, hairlines. */
+:root {
+  --bg-0: #070b14;
+  --bg-1: #0b1220;
+  --bg-2: #111a2c;
+  --bg-3: #182338;
+  --ink-2: #14161b;
+  --gold: #c9a96a;
+  --gold-hi: #e2c88d;
+  --gold-lo: #8f7642;
+  --text: #ecebe6;
+  --text-2: #a3a9b5;
+  --text-3: #6f7684;
+  --ok: #3fae7a;
+  --warn: #e39a3b;
+  --bad: #d9534f;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.16);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t: 160ms;
+  --font-num: Bahnschrift, 'DIN Alternate', 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-jp: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* the old names the screens use */
+  --bg: var(--bg-1);
+  --fg: var(--text);
+  --muted: var(--text-2);
+  --panel: var(--bg-2);
+  --border: var(--line);
+  --accent: var(--gold);
+  --warn-bg: rgba(227, 154, 59, 0.14);
+  --warn-fg: #f0c27d;
+  color-scheme: dark;
+}

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { DataRepository } from '../../data/DataRepository';
 import { useApp } from '../appStore';
+import { Button, Panel, ScreenHeader, Stat } from '../ds';
 import css from '../screens.module.css';
+import local from './career.module.css';
 import { CAREER_SLOT, continueCareer, saveManager, startCareer } from './careerSession';
 import type { SaveListing } from '../../save/SaveManager';
 
@@ -35,66 +37,81 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
 
   return (
     <main className={css.page}>
-      <h1>キャリアモード</h1>
-      <p className={css.lead}>新人騎手として、条件戦から重賞・GⅠを目指す。所属厩舎の馬から乗り始め、結果と騎乗内容で信頼を得よう。</p>
-      {existing && (
-        <section className={css.panel}>
-          <p>
-            続きから: {existing.playerName} ・ 第{Math.floor(existing.week / 52) + 1}年 {(existing.week % 52) + 1}週 ・ {existing.rides}戦{existing.wins}勝
-          </p>
-          <button
-            className={css.primary}
-            disabled={busy}
-            data-testid="career-continue"
-            onClick={() =>
-              run(async () => {
-                const r = await continueCareer(repo);
-                if (!r) throw new Error('セーブデータが見つかりません');
-                setCareer(r.cm);
-                touchCareer(r.note);
-                go('career');
-              })
-            }
-          >
-            続きから
-          </button>
-        </section>
-      )}
-      <section className={css.panel}>
-        <label className={css.field}>
-          騎手名
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={12} data-testid="career-name" style={{ font: 'inherit', padding: 8 }} />
-        </label>
-        <label className={css.field}>
-          開始年（JRA の実在 10 競馬場・2026 年の番組をその年に当てはめて開催）
-          <select value={startYear} onChange={(e) => setStartYear(Number(e.target.value))} data-testid="career-year" style={{ font: 'inherit', padding: 8 }}>
-            {Array.from({ length: 27 }, (_, i) => 2026 - i).map((y) => (
-              <option key={y} value={y}>
-                {y}年
-              </option>
-            ))}
-            <option value={0}>サンプルコース（旧カレンダー）</option>
-          </select>
-        </label>
-        <p className={css.note}>GⅠ ではその年の実際の勝ち馬（史実馬）が出走します。史実馬は強さ・毛色などだけを引き継ぎ、厩舎・馬主は架空です。</p>
-        <p className={css.note}>{existing ? '新しく始めると、今のキャリアのセーブは上書きされます。' : ''}</p>
-        <button
-          className={css.primary}
-          disabled={busy || !name.trim()}
-          data-testid="career-new"
-          onClick={() =>
-            run(async () => {
-              setCareer(await startCareer(repo, name.trim(), startYear || undefined));
-              touchCareer('新しいキャリアを保存しました');
-              go('career');
-            })
-          }
-        >
-          新しく始める
-        </button>
-      </section>
+      <ScreenHeader
+        eyebrow="Career"
+        title="キャリアモード"
+        sub="新人騎手として、条件戦から重賞・GⅠを目指す。所属厩舎の馬から乗り始め、結果と騎乗内容で信頼を得よう。"
+        actions={<Button variant="ghost" onClick={() => go('title')}>タイトルへ</Button>}
+      />
+      <div className={local.cols}>
+        {existing && (
+          <Panel eyebrow="Continue" title="続きから" i={0}>
+            <div className={local.stats}>
+              <Stat label="騎手" value={existing.playerName} size="lg" />
+              <Stat label="時期" value={`第${Math.floor(existing.week / 52) + 1}年 ${(existing.week % 52) + 1}週`} size="lg" />
+              <Stat label="通算" value={`${existing.rides}戦${existing.wins}勝`} size="lg" tone="gold" />
+            </div>
+            <div style={{ marginTop: 20 }}>
+              <Button
+                variant="primary"
+                size="lg"
+                disabled={busy}
+                data-testid="career-continue"
+                onClick={() =>
+                  run(async () => {
+                    const r = await continueCareer(repo);
+                    if (!r) throw new Error('セーブデータが見つかりません');
+                    setCareer(r.cm);
+                    touchCareer(r.note);
+                    go('career');
+                  })
+                }
+              >
+                続きから
+              </Button>
+            </div>
+          </Panel>
+        )}
+        <Panel eyebrow="New career" title="新しく始める" i={1}>
+          <div className={css.formGrid}>
+            <label className={css.field}>
+              騎手名
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={12} data-testid="career-name" />
+            </label>
+            <label className={css.field}>
+              開始年（JRA の実在 10 競馬場・2026 年の番組をその年に当てはめて開催）
+              <select value={startYear} onChange={(e) => setStartYear(Number(e.target.value))} data-testid="career-year">
+                {Array.from({ length: 27 }, (_, i) => 2026 - i).map((y) => (
+                  <option key={y} value={y}>
+                    {y}年
+                  </option>
+                ))}
+                <option value={0}>サンプルコース（旧カレンダー）</option>
+              </select>
+            </label>
+          </div>
+          <p className={css.note}>GⅠ ではその年の実際の勝ち馬（史実馬）が出走します。史実馬は強さ・毛色などだけを引き継ぎ、厩舎・馬主は架空です。</p>
+          {existing && <p className={css.note}>新しく始めると、今のキャリアのセーブは上書きされます。</p>}
+          <div style={{ marginTop: 16 }}>
+            <Button
+              variant={existing ? 'secondary' : 'primary'}
+              size="lg"
+              disabled={busy || !name.trim()}
+              data-testid="career-new"
+              onClick={() =>
+                run(async () => {
+                  setCareer(await startCareer(repo, name.trim(), startYear || undefined));
+                  touchCareer('新しいキャリアを保存しました');
+                  go('career');
+                })
+              }
+            >
+              新しく始める
+            </Button>
+          </div>
+        </Panel>
+      </div>
       {error && <p role="alert">{error}</p>}
-      <button className={css.secondary} onClick={() => go('title')}>タイトルへ</button>
     </main>
   );
 }

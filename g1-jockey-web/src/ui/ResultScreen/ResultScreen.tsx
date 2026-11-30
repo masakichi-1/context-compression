@@ -6,18 +6,59 @@ import type { RideOutcome } from '../../career/CareerManager';
 import { ACHIEVEMENTS } from '../../career/AchievementManager';
 import { useApp } from '../appStore';
 import { STYLE_JA } from '../RaceScreen/raceData';
+import { Button, Chip, Meter, Panel, ScreenHeader, Stat } from '../ds';
 import css from '../screens.module.css';
+import local from './result.module.css';
 
 const fmt = (t: number) => (Number.isFinite(t) ? `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}` : '—');
 
-/** Results and riding evaluation (spec §14). */
+/** The way the race went: every horse's place at 1/4, 1/2, 3/4 and the line; the player's in gold. */
+function RaceFlow({ runners, n }: { runners: { index: number; place: number; placeAt: number[]; external: boolean }[]; n: number }) {
+  const W = 360;
+  const H = 190;
+  const padL = 26;
+  const padR = 34;
+  const padT = 16;
+  const padB = 24;
+  const xs = [0.25, 0.5, 0.75, 1].map((f) => padL + f * (W - padL - padR - 0) * 0.97);
+  const y = (place: number) => padT + ((place - 1) / Math.max(1, n - 1)) * (H - padT - padB);
+  const pts = (r: { place: number; placeAt: number[] }) => [...r.placeAt, r.place].map((p, k) => [xs[k]!, y(p)] as const);
+  const line = (r: { place: number; placeAt: number[] }) => pts(r).map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' ');
+  const me = runners.find((r) => r.external);
+  return (
+    <svg className={local.flow} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="レース展開（通過順位）">
+      {xs.map((x, k) => (
+        <g key={k}>
+          <line className={local.flowGrid} x1={x} x2={x} y1={padT - 6} y2={H - padB + 4} />
+          <text className={local.flowText} x={x} y={H - 6} textAnchor="middle">{['1/4', '1/2', '3/4', 'GOAL'][k]}</text>
+        </g>
+      ))}
+      {runners.filter((r) => !r.external).map((r) => (
+        <polyline key={r.index} className={local.flowOther} points={line(r)} />
+      ))}
+      {me && (
+        <>
+          <polyline className={local.flowMe} points={line(me)} />
+          {pts(me).map(([px, py], k) => (
+            <g key={k}>
+              <circle className={local.flowDot} cx={px} cy={py} r={5} />
+              <text className={local.flowNum} x={px} y={py - 10} textAnchor="middle">{[...me.placeAt, me.place][k]}</text>
+            </g>
+          ))}
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Results and riding evaluation (spec §14): the place as a title card, the figures, the flow of the race, the ride, the table. */
 export function ResultScreen({ repo }: { repo: DataRepository }) {
   const { lastRace, go, raceRequest } = useApp();
   if (!lastRace) {
     return (
       <main className={css.page}>
-        <p>まだレース結果がありません。</p>
-        <button className={css.secondary} onClick={() => go('title')}>タイトルへ</button>
+        <ScreenHeader eyebrow="Result" title="レース結果" sub="まだレース結果がありません。" />
+        <div><Button variant="secondary" onClick={() => go('title')}>タイトルへ</Button></div>
       </main>
     );
   }
@@ -25,46 +66,67 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
   const me = result.runners.find((r) => r.external);
   const course = (lastRace.repo ?? repo).course(replay.spec.courseId);
   const isCareer = raceRequest?.mode === 'career';
+  const n = result.runners.length;
   return (
     <main className={css.page}>
-      <h1>レース結果</h1>
-      {lastRace.title && <p className={css.lead}>{lastRace.title}</p>}
+      <ScreenHeader
+        eyebrow="Result"
+        title="レース結果"
+        sub={
+          <>
+            {lastRace.title && <span>{lastRace.title} ・ </span>}
+            {course.name} {replay.spec.distance}m ・ 勝ちタイム {fmt(result.runners[0]!.time)} ・ 前半1000m {Number.isFinite(result.first1000) ? result.first1000.toFixed(1) : '—'}秒
+          </>
+        }
+      />
       {lastRace.career && <CareerOutcome o={lastRace.career} />}
-      <p className={css.lead}>
-        {course.name} {replay.spec.distance}m ・ 勝ちタイム {fmt(result.runners[0]!.time)} ・ 前半1000m {Number.isFinite(result.first1000) ? result.first1000.toFixed(1) : '—'}秒
-      </p>
-      {me && evaluation && (
-        <section className={`${css.panel}`} aria-label="騎乗評価" data-testid="evaluation">
-          <div className={css.row} style={{ alignItems: 'flex-end' }}>
+      {me && (
+        <Panel i={0} aria-label="あなたの結果">
+          <div className={local.hero}>
             <div>
-              <div className={css.note}>騎乗評価</div>
-              <div className={css.grade} data-testid="eval-grade">{evaluation.grade}</div>
-            </div>
-            <div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 700 }} data-testid="my-place">
-                {me.place}着 / {result.runners.length}頭
+              <div className={local.placeWrap}>
+                <Stat label="Finish" count={me.place} size="xl" tone={me.place === 1 ? 'gold' : 'neutral'} unit="着" />
               </div>
-              <div className={css.note}>総合 {evaluation.overall} 点（着順は評価に含めません）</div>
+              <div className={local.sub} data-testid="my-place">
+                {me.place}着 / {n}頭
+              </div>
+            </div>
+            <div className={local.tiles}>
+              <Stat label="タイム" value={fmt(me.time)} size="lg" />
+              <Stat label="着差" value={me.margin || '—'} size="lg" />
+              <Stat label="上がり3F" value={Number.isFinite(me.last600) ? me.last600.toFixed(1) : '—'} size="lg" />
+              <Stat label="距離ロス" value={me.extraDistance.toFixed(0)} unit="m" size="lg" tone={me.extraDistance > 25 ? 'warn' : 'neutral'} />
             </div>
           </div>
-          <div style={{ display: 'grid', gap: 6, marginTop: 12 }}>
-            {evaluation.items.map((it) => (
-              <div key={it.key} className={css.evalItem}>
-                <span>{EVALUATION_LABEL[it.key]}</span>
-                <strong>{it.score}</strong>
-                <div>
-                  <div className={css.bar}>
-                    <span style={{ width: `${it.score}%` }} />
-                  </div>
-                  <div className={css.note}>{it.comment}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        </Panel>
       )}
       {(isPhotoFinish(result.runners) || new URLSearchParams(location.search).get('photo') === 'always') && <PhotoFinishPanel runners={result.runners} photoUrl={lastRace.photoUrl} />}
-      <section className={`${css.panel} ${css.scroll}`} aria-label="着順">
+      <div className={local.cols}>
+        {me && (
+          <Panel eyebrow="Race flow" title="レース展開" i={1}>
+            <RaceFlow runners={result.runners} n={n} />
+            <p className={local.evalNote}>金の線があなたの馬。1/4・1/2・3/4地点とゴールの順位です。</p>
+          </Panel>
+        )}
+        {me && evaluation && (
+          <Panel eyebrow="Ride" title="騎乗評価" i={2} aria-label="騎乗評価" data-testid="evaluation">
+            <div className={local.gradeRow}>
+              <div className={css.grade} data-testid="eval-grade">{evaluation.grade}</div>
+              <Stat label="総合" count={evaluation.overall} unit="点" size="lg" />
+            </div>
+            <div className={local.evalList}>
+              {evaluation.items.map((it) => (
+                <div key={it.key}>
+                  <Meter label={EVALUATION_LABEL[it.key]} value={it.score} tone={it.score < 40 ? 'warn' : 'neutral'} labelWidth="7em" />
+                  <p className={local.evalNote}>{it.comment}</p>
+                </div>
+              ))}
+            </div>
+            <p className={local.evalNote} style={{ marginTop: 12 }}>着順は評価に含めません。</p>
+          </Panel>
+        )}
+      </div>
+      <Panel eyebrow="Order of finish" title="着順" i={3} aria-label="着順">
         <table className={css.table} data-testid="result-table">
           <thead>
             <tr>
@@ -74,8 +136,8 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
             </tr>
           </thead>
           <tbody>
-            {result.runners.map((x) => (
-              <tr key={x.index} className={x.external ? css.me : undefined}>
+            {result.runners.map((x, i) => (
+              <tr key={x.index} className={`${local.row} ${x.external ? css.me : ''}`} style={{ ['--i' as string]: i } as React.CSSProperties}>
                 <td>{x.place}</td>
                 <td>{x.gate}</td>
                 <td>{x.horseName}{x.external ? '（あなた）' : ''}</td>
@@ -89,16 +151,16 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
             ))}
           </tbody>
         </table>
-      </section>
-      <div className={css.row}>
-        <button className={css.primary} onClick={() => go('replay')} data-testid="to-replay">リプレイを見る</button>
+      </Panel>
+      <div className={local.actions}>
+        <Button variant={isCareer ? 'secondary' : 'primary'} size="lg" onClick={() => go('replay')} data-testid="to-replay">リプレイを見る</Button>
         {isCareer ? (
-          <button className={css.primary} onClick={() => go('career')} data-testid="to-career">キャリアに戻る</button>
+          <Button variant="primary" size="lg" onClick={() => go('career')} data-testid="to-career">キャリアに戻る</Button>
         ) : (
           <>
-            <button className={css.secondary} onClick={() => go('race')}>もう一度走る</button>
-            <button className={css.secondary} onClick={() => go('setup')}>条件を変える</button>
-            <button className={css.secondary} onClick={() => go('title')} data-testid="to-title">タイトルへ</button>
+            <Button variant="secondary" size="lg" onClick={() => go('race')}>もう一度走る</Button>
+            <Button variant="secondary" size="lg" onClick={() => go('setup')}>条件を変える</Button>
+            <Button variant="ghost" size="lg" onClick={() => go('title')} data-testid="to-title">タイトルへ</Button>
           </>
         )}
       </div>
@@ -112,18 +174,18 @@ function CareerOutcome({ o }: { o: RideOutcome }) {
   const sign = (v: number) => (v > 0 ? `+${v}` : `${v}`);
   const grown = Object.keys(o.skillsAfter).filter((k) => o.skillsAfter[k as never] - o.skillsBefore[k as never] >= 0.01);
   return (
-    <section className={css.panel} aria-label="キャリアへの影響" data-testid="career-outcome">
-      <div className={css.row}>
-        <span>調教師の信頼 <strong>{sign(o.trainerTrustDelta)}</strong></span>
-        <span>馬主の信頼 <strong>{sign(o.ownerTrustDelta)}</strong></span>
-        {o.instructionFollowed !== null && <span>指示: {o.instructionFollowed ? '守った' : '守れなかった'}</span>}
-        {o.becameMainJockey && <strong>この馬の主戦騎手に指名された！</strong>}
-        {o.lostMainJockey && <strong>主戦騎手を外された</strong>}
+    <Panel eyebrow="Career" title="キャリアへの影響" i={0} aria-label="キャリアへの影響" data-testid="career-outcome">
+      <div className={local.outcome}>
+        <Stat label="調教師の信頼" value={sign(o.trainerTrustDelta)} size="lg" tone={o.trainerTrustDelta > 0 ? 'ok' : o.trainerTrustDelta < 0 ? 'bad' : 'neutral'} />
+        <Stat label="馬主の信頼" value={sign(o.ownerTrustDelta)} size="lg" tone={o.ownerTrustDelta > 0 ? 'ok' : o.ownerTrustDelta < 0 ? 'bad' : 'neutral'} />
+        {o.instructionFollowed !== null && <Chip tone={o.instructionFollowed ? 'ok' : 'warn'}>指示: {o.instructionFollowed ? '守った' : '守れなかった'}</Chip>}
+        {o.becameMainJockey && <Chip tone="gold">この馬の主戦騎手に指名された！</Chip>}
+        {o.lostMainJockey && <Chip tone="bad">主戦騎手を外された</Chip>}
       </div>
       <p className={css.note}>
         技術の成長: {grown.map((k) => `${SKILL_JA[k]} ${o.skillsBefore[k as never] as number}→${(o.skillsAfter[k as never] as number).toFixed(1)}`).join(' ・ ') || 'なし'}
       </p>
       {o.newAchievements.length > 0 && <p>実績解除: {o.newAchievements.map((id) => ACHIEVEMENTS.find((a) => a.id === id)?.label ?? id).join('、')}</p>}
-    </section>
+    </Panel>
   );
 }
