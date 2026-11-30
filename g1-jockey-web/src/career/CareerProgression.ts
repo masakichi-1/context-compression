@@ -63,18 +63,15 @@ export function yearEnd(state: CareerState, rng: RandomGenerator, crop = NEW_HOR
 }
 
 /**
- * Weekly top-up of the maiden pool of a full programme: new three-year-olds arrive as maiden winners move up, and the
- * pool grows with the weeks so that the world fills up gradually (to `cap` horses) instead of all at once.
+ * Keeps the number of registered horses (登録馬) of a full programme at `cap`: the horses that retired are replaced by new
+ * three-year-olds, at most `maxPerWeek` a week.
  */
-export function topUpMaidens(state: CareerState, rng: RandomGenerator, base: number, growthPerWeek: number, cap: number): void {
-  const alive = state.horses.filter((h) => !h.retired);
-  const have = alive.filter((h) => h.horseClass === 'maiden').length;
-  let target = base + Math.floor(state.week * growthPerWeek);
-  // at the cap only the horses that left are replaced
-  if (alive.length >= cap) target = Math.min(target, have);
-  if (have >= target) return;
+export function refillWorld(state: CareerState, rng: RandomGenerator, cap: number, maxPerWeek: number): void {
+  const alive = state.horses.filter((h) => !h.retired).length;
+  const n = Math.min(maxPerWeek, cap - alive);
+  if (n <= 0) return;
   const used = new Set(state.horses.map((h) => h.data.name));
-  for (let i = have; i < target && alive.length + (i - have) < cap + 40; i++) {
+  for (let i = 0; i < n; i++) {
     const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', 3, state.owners, state.trainers, used);
     h.ageWeeks0 -= state.week;
     state.horses.push(h);

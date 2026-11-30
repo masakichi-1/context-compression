@@ -112,14 +112,15 @@ export const TRAINER_PROFILES: { id: string; name: string; style: TrainerStyle; 
   center: CENTER_PATTERN[i] === 'M' ? 'miho' : 'ritto',
 }));
 
-/** Horses of a new career by class: enough for a full day's races (1R–12R) at the player's course, two days a week. */
-export const HORSE_PLAN: Record<HorseClass, number> = { maiden: 500, c1: 300, c2: 200, c3: 120, open: 130 };
+/**
+ * 登録馬: a career on the real programme starts with 5000 registered horses, as many as a stable world needs for whole days
+ * of races (about 24 races a week) with most of the horses resting, training or waiting. By class: more than half have not won.
+ */
+export const HORSE_PLAN: Record<HorseClass, number> = { maiden: 2000, c1: 1200, c2: 800, c3: 500, open: 500 };
 export const SAMPLE_HORSE_PLAN: Record<HorseClass, number> = { maiden: 54, c1: 40, c2: 28, c3: 18, open: 24 };
-/** The maiden pool is topped up to this many each week (the wins of its races take horses out of it). */
-export const MAIDEN_POOL = 500;
-/** The pool grows by this many a week until the world holds HORSE_CAP horses (about 5000 after four or five seasons). */
-export const MAIDEN_GROWTH = 12;
+/** The world keeps about this many horses: retired ones are replaced by new three-year-olds, a few each week. */
 export const HORSE_CAP = 5000;
+export const NEW_HORSES_PER_WEEK_MAX = 150;
 
 export function createCareer(o: NewCareerOptions): CareerState {
   const rng = new RandomGenerator(`career:${o.seed}`);
@@ -144,7 +145,7 @@ export function createCareer(o: NewCareerOptions): CareerState {
   for (const [cls, n] of plan) {
     for (let i = 0; i < n; i++) {
       const age = cls === 'maiden' ? 3 : rng.int(3, 6);
-      const boost = cls === 'open' && i < (o.startYear !== undefined ? 24 : 8) ? 5 : 0; // a few genuine G1 horses
+      const boost = cls === 'open' && i < (o.startYear !== undefined ? 60 : 8) ? 5 : 0; // a few genuine G1 horses
       horses.push(generateHorse(rng, serial++, cls, age, owners, trainers, used, boost));
     }
   }
