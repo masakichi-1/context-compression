@@ -80,29 +80,41 @@ describe('career on the real programme (Phase 10-C)', () => {
     expect(cm.state.week).toBe(1);
   }, 120_000);
 
-  it('same day, same course: nobody rides at two courses on one date, and the player is never booked at two', () => {
+  it('same day, same course: the whole day of races is run at one course, and nobody rides at two courses on one date', () => {
     const cm = career('oneday', 2010);
     let multiVenueDays = 0;
     for (let w = 0; w < 30; w++) {
-      const byDate = new Map<string, Set<string>>();
-      for (const r of cm.state.races) if (r.date) byDate.set(r.date, (byDate.get(r.date) ?? new Set()).add(r.venueId!));
-      const jockeyDay = new Map<string, string>(); // `${date}:${jockey}` -> venue
+      const grid = cm.ctx.calendar.weekProgram!(cm.state.week);
+      const venuesByDate = new Map<string, Set<string>>();
+      for (const g of grid) venuesByDate.set(g.date, (venuesByDate.get(g.date) ?? new Set()).add(g.venueId));
+      for (const v of venuesByDate.values()) if (v.size > 1) multiVenueDays++;
+      // the races run are those of the player's course of each date
+      const mine = cm.playerVenues();
+      for (const r of cm.state.races) expect(r.venueId, `week ${w} ${r.date}`).toBe(mine[r.date!]);
       const playerDay = new Map<string, Set<string>>();
-      for (const r of cm.state.races) {
-        if ((byDate.get(r.date!)?.size ?? 0) > 1) multiVenueDays++;
-        for (const j of r.jockeyIds) {
-          const k = `${r.date}:${j}`;
-          // an AI jockey placed elsewhere only when no jockey of that course was free (a fallback)
-          if (j === cm.state.playerId) playerDay.set(r.date!, (playerDay.get(r.date!) ?? new Set()).add(r.venueId!));
-          else if (!jockeyDay.has(k)) jockeyDay.set(k, r.venueId!);
-        }
-      }
+      for (const r of cm.state.races) if (r.jockeyIds.includes(cm.state.playerId)) playerDay.set(r.date!, (playerDay.get(r.date!) ?? new Set()).add(r.venueId!));
       for (const [d, v] of playerDay) expect(v.size, `week ${w} ${d}`).toBe(1);
       for (const o of cm.state.offers) cm.respond(o.raceId, true);
       for (const p of cm.pendingRides()) cm.quickPlayerRace(p.race.id);
       cm.advanceWeek();
     }
-    expect(multiVenueDays).toBeGreaterThan(0); // the check was really exercised (several courses on a day)
+    expect(multiVenueDays).toBeGreaterThan(0); // several courses on a day: the check was really exercised
+  });
+
+  it('a whole day of races: 12 races at the player\'s course on each day, fields of the programme\'s size, at most 8 rides a day, and the course can be chosen', () => {
+    const cm = career('fullday', 2011);
+    const days = new Set(cm.state.races.map((r) => r.date));
+    expect(cm.state.races.length).toBeGreaterThanOrEqual(10 * days.size);
+    for (const r of cm.state.races) expect(r.horseIds.length).toBeGreaterThanOrEqual(6);
+    for (const d of days) expect(cm.state.races.filter((r) => r.date === d && r.jockeyIds.includes(cm.state.playerId)).length).toBeLessThanOrEqual(8);
+    // choosing another course of a date makes that date's races run there
+    const grid = cm.ctx.calendar.weekProgram!(cm.state.week);
+    const date = grid[0]!.date;
+    const other = [...new Set(grid.filter((g) => g.date === date).map((g) => g.venueId))].find((v) => v !== cm.playerVenues()[date]);
+    if (other) {
+      cm.chooseVenue(date, other);
+      expect(cm.state.races.filter((r) => r.date === date).every((r) => r.venueId === other)).toBe(true);
+    }
   });
 
   it('the week grid lists every race of the meetings, and each offer sits on one of its cells (依頼あり)', () => {

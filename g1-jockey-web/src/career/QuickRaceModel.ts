@@ -23,7 +23,7 @@ export function quickRace(state: CareerState, race: CareerRace): QuickPlacing[] 
     const d = horseDataAt(h, state.week);
     const surf = d.aptitudes.surface[surface] / 100;
     const stay = (d.abilities.endurance - 55) * ((race.distance - 1800) / 1200) * 0.15;
-    const score = horseRating(h, state.week) + 0.15 * (avgSkill(j) - 55) + 0.5 * apprenticeAllowance(j) + 4 * (surf - 0.7) + stay + rng.gaussian(0, 3.2);
+    const score = horseRating(h, state.week) + 0.15 * (avgSkill(j) - 55) + 1.2 * apprenticeAllowance(j) + 4 * (surf - 0.7) + stay + rng.gaussian(0, 3.2);
     return { horseId: hid, jockeyId: j.id, score };
   });
   scored.sort((a, b) => b.score - a.score);

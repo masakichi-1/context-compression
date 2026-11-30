@@ -87,7 +87,7 @@ export const knows = (state: CareerState, trainerId: string): boolean => !state.
 /** How much a horse's connections want a given jockey (owner policy, trust, record). */
 export function jockeyDesirability(state: CareerState, h: CareerHorse, j: CareerJockey, rng: RandomGenerator, strength = 0.5): number {
   const owner = state.owners.find((o) => o.id === h.ownerId)!;
-  const rep = reputation(j, state.week);
+  const rep = reputationOf(state, j);
   let trust: number;
   if (j.isPlayer) {
     trust =
@@ -124,10 +124,26 @@ export interface DayInfo {
 }
 export type DayVenues = Map<string, DayInfo>;
 
+/** Reputations of the whole roster for the running week, worked out once (the booking of a day's races asks many times). */
+const repCache = new WeakMap<CareerState, { week: number; map: Map<string, number>; cutoff: number }>();
+export function clearRepCache(state: CareerState): void {
+  repCache.delete(state);
+}
+function repsOf(state: CareerState) {
+  let c = repCache.get(state);
+  if (!c || c.week !== state.week) {
+    const map = new Map(state.jockeys.map((j) => [j.id, reputation(j, state.week)] as const));
+    const sorted = [...map.values()].sort((a, b) => b - a);
+    c = { week: state.week, map, cutoff: sorted[Math.floor(sorted.length / 3)] ?? 0 };
+    repCache.set(state, c);
+  }
+  return c;
+}
+export const reputationOf = (state: CareerState, j: CareerJockey): number => repsOf(state).map.get(j.id) ?? reputation(j, state.week);
+
 /** Whether a jockey is among the better third of the roster (by name and skill): they travel to the big races. */
 function isTopJockey(state: CareerState, j: CareerJockey): boolean {
-  const reps = state.jockeys.map((x) => reputation(x, state.week)).sort((a, b) => b - a);
-  return reputation(j, state.week) >= (reps[Math.floor(reps.length / 3)] ?? 0);
+  return reputationOf(state, j) >= repsOf(state).cutoff;
 }
 
 export function venueOnDate(state: CareerState, j: CareerJockey, date: string, day: DayInfo): string {

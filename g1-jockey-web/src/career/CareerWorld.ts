@@ -117,6 +117,9 @@ export const HORSE_PLAN: Record<HorseClass, number> = { maiden: 500, c1: 300, c2
 export const SAMPLE_HORSE_PLAN: Record<HorseClass, number> = { maiden: 54, c1: 40, c2: 28, c3: 18, open: 24 };
 /** The maiden pool is topped up to this many each week (the wins of its races take horses out of it). */
 export const MAIDEN_POOL = 500;
+/** The pool grows by this many a week until the world holds HORSE_CAP horses (about 5000 after four or five seasons). */
+export const MAIDEN_GROWTH = 12;
+export const HORSE_CAP = 5000;
 
 export function createCareer(o: NewCareerOptions): CareerState {
   const rng = new RandomGenerator(`career:${o.seed}`);

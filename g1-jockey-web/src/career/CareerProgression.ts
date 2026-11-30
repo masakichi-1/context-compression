@@ -61,14 +61,27 @@ export function yearEnd(state: CareerState, rng: RandomGenerator, crop = NEW_HOR
   }
 }
 
-/** Weekly top-up of the maiden pool of a full programme: new three-year-olds arrive as maiden winners move up. */
-export function topUpMaidens(state: CareerState, rng: RandomGenerator, target: number): void {
-  const have = state.horses.filter((h) => !h.retired && h.horseClass === 'maiden').length;
+/**
+ * Weekly top-up of the maiden pool of a full programme: new three-year-olds arrive as maiden winners move up, and the
+ * pool grows with the weeks so that the world fills up gradually (to `cap` horses) instead of all at once.
+ */
+export function topUpMaidens(state: CareerState, rng: RandomGenerator, base: number, growthPerWeek: number, cap: number): void {
+  const alive = state.horses.filter((h) => !h.retired);
+  const have = alive.filter((h) => h.horseClass === 'maiden').length;
+  let target = base + Math.floor(state.week * growthPerWeek);
+  // at the cap only the horses that left are replaced
+  if (alive.length >= cap) target = Math.min(target, have);
   if (have >= target) return;
   const used = new Set(state.horses.map((h) => h.data.name));
-  for (let i = have; i < target; i++) {
+  for (let i = have; i < target && alive.length + (i - have) < cap + 40; i++) {
     const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', 3, state.owners, state.trainers, used);
     h.ageWeeks0 -= state.week;
     state.horses.push(h);
   }
+}
+
+/** Takes retired horses nobody refers to out of the save (one that the player rode, or is 主戦 of, stays for the record). */
+export function pruneRetired(state: CareerState): void {
+  const ridden = new Set(state.history.map((h) => h.horseId));
+  state.horses = state.horses.filter((h) => !h.retired || ridden.has(h.data.id) || h.mainJockeyId === state.playerId);
 }

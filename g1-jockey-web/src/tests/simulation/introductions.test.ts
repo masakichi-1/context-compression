@@ -66,12 +66,12 @@ describe('所属厩舎でデビュー、知り合う調教師 (Phase 10-G)', () 
   });
 });
 
-describe('NPC騎手の名前と師匠25人', () => {
-  it('there are 25 stables, each with a unique name and a personality, covering all three', () => {
-    expect(TRAINER_PROFILES).toHaveLength(25);
-    expect(new Set(TRAINER_PROFILES.map((t) => t.name)).size).toBe(25);
+describe('NPC騎手の名前と師匠100人', () => {
+  it('there are 100 stables, each with a unique name and a personality, covering all three', () => {
+    expect(TRAINER_PROFILES).toHaveLength(100);
+    expect(new Set(TRAINER_PROFILES.map((t) => t.name)).size).toBe(100);
     expect(new Set(TRAINER_PROFILES.map((t) => t.style))).toEqual(new Set(['mentor', 'winner', 'closed']));
-    expect(newCareer('n').state.trainers).toHaveLength(25);
+    expect(newCareer('n').state.trainers).toHaveLength(100);
   });
   it('the AI jockeys have full, distinct names with no placeholder text', () => {
     const names = AI_JOCKEYS.map((j) => j.name);
@@ -84,14 +84,14 @@ describe('NPC騎手の名前と師匠25人', () => {
 describe('美浦・栗東とお手馬', () => {
   it('stables and jockeys are split between 美浦 and 栗東, each personality has both, and the player is based with the master', () => {
     const count = (c: string) => TRAINER_PROFILES.filter((t) => t.center === c).length;
-    expect(count('miho')).toBeGreaterThanOrEqual(11);
-    expect(count('ritto')).toBeGreaterThanOrEqual(11);
+    expect(count('miho')).toBeGreaterThanOrEqual(40);
+    expect(count('ritto')).toBeGreaterThanOrEqual(40);
     for (const style of ['mentor', 'winner', 'closed']) expect(new Set(TRAINER_PROFILES.filter((t) => t.style === style).map((t) => t.center)).size).toBe(2);
     const cm = CareerManager.newCareer({ seed: 'c', homeTrainerId: 'tr-2', player: { name: 'x', skills: ROOKIE.skills }, aiJockeys: AI_JOCKEYS }, careerCtx('c'));
     expect(cm.player.center).toBe(TRAINER_PROFILES[1]!.center);
     const ai = cm.state.jockeys.filter((j) => !j.isPlayer);
-    expect(ai.filter((j) => j.center === 'miho').length).toBe(36);
-    expect(ai.filter((j) => j.center === 'ritto').length).toBe(36);
+    expect(ai.filter((j) => j.center === 'miho').length).toBe(80);
+    expect(ai.filter((j) => j.center === 'ritto').length).toBe(80);
   });
 
   it('a stable fits the courses near its own centre and not the far ones', () => {

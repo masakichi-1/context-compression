@@ -13,12 +13,12 @@ import { applyPlan, evaluateSuggestion, settlePlan, weeksSinceAsked, type Sugges
 import { closeSeason, recordSeason } from './Leading';
 import { GRADED_WIN_TRUST, RANKS, checkGoals, rankIndex, trophies, type Trophy } from './Goals';
 import type { RaceCalendar } from './ProgramCalendar';
-import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, reputation, topUpMaidens, yearEnd } from './CareerProgression';
+import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, pruneRetired, reputation, topUpMaidens, yearEnd } from './CareerProgression';
 import { WEEKS_PER_YEAR, isGraded, type SuggestionKind, type CareerRace, type CareerState, type Instruction, PRIZE } from './CareerTypes';
-import { MAIDEN_POOL, createCareer, type NewCareerOptions } from './CareerWorld';
+import { HORSE_CAP, MAIDEN_GROWTH, MAIDEN_POOL, createCareer, type NewCareerOptions } from './CareerWorld';
 import { considerMainJockey, ownerTrustDelta } from './OwnerRelations';
 import { quickRace, type QuickPlacing } from './QuickRaceModel';
-import { buildCareerRace, dayVenuesOf, type DayVenues, ensureDebutRide, rebookWithoutPlayer, venueOnDate, type WeekBuild } from './RaceEntryManager';
+import { buildCareerRace, clearRepCache, dayVenuesOf, type DayVenues, ensureDebutRide, rebookWithoutPlayer, venueOnDate, type WeekBuild } from './RaceEntryManager';
 import { runAbstractVenues } from './AbstractDay';
 import { offersFor } from './RideOfferManager';
 import { updateRivalry } from './RivalManager';
@@ -379,6 +379,7 @@ export class CareerManager {
       auto: player.auto,
       distance: race.distance,
     });
+    clearRepCache(s);
     const rankAfter = rankIndex(this.player.record);
     s.rank = Math.max(rankBefore, rankAfter);
     return {
@@ -422,7 +423,8 @@ export class CareerManager {
     if (this.state.week % WEEKS_PER_YEAR === 0) closeSeason(this.state);
     const full = this.ctx.calendar.slotsAt !== undefined;
     if (this.state.week % WEEKS_PER_YEAR === 0) yearEnd(this.state, new RandomGenerator(`${this.state.seed}:year:${this.state.week}`), full ? 0 : undefined);
-    if (full) topUpMaidens(this.state, new RandomGenerator(`${this.state.seed}:top:${this.state.week}`), MAIDEN_POOL);
+    if (full && this.state.week % WEEKS_PER_YEAR === 0) pruneRetired(this.state);
+    if (full) topUpMaidens(this.state, new RandomGenerator(`${this.state.seed}:top:${this.state.week}`), MAIDEN_POOL, MAIDEN_GROWTH, HORSE_CAP);
     checkAchievements(this.state);
     introduceTrainers(this.state);
     this.prepareWeek();

@@ -1,10 +1,10 @@
 import { RandomGenerator } from '../core/RandomGenerator';
-import { avgSkill, reputation } from './CareerProgression';
+import { avgSkill } from './CareerProgression';
 import { PRIZE, isGraded, type CareerState } from './CareerTypes';
 import { recordSeason } from './Leading';
 import type { GridRace } from './ProgramCalendar';
 import { isSuspended } from './RideOfferManager';
-import { venueOnDate, type DayInfo } from './RaceEntryManager';
+import { reputationOf, venueOnDate, type DayInfo } from './RaceEntryManager';
 
 const SHARE = [1, 0.4, 0.25, 0.15, 0.1];
 
@@ -30,7 +30,7 @@ export function runAbstractVenues(state: CareerState, program: GridRace[], playe
         const field = here.filter(() => rng.chance(0.7)).slice(0, 16);
         if (field.length < 4) continue;
         const scored = field
-          .map((j) => ({ j, s: (avgSkill(j) - 55) / 8 + reputation(j, state.week) / 60 + rng.gaussian(0, 1.5) }))
+          .map((j) => ({ j, s: (avgSkill(j) - 55) / 8 + reputationOf(state, j) / 60 + rng.gaussian(0, 1.5) }))
           .sort((a, b) => b.s - a.s);
         scored.forEach(({ j }, i) => {
           const prize = Math.round(PRIZE[race.raceClass] * (SHARE[i] ?? 0));
