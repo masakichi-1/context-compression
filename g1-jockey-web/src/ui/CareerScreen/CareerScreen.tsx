@@ -28,7 +28,10 @@ export function CareerScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editSilks, setEditSilks] = useState(false);
-  const [tab, setTab] = useState<'offers' | 'leading' | 'mounts' | 'goals' | 'trophy' | 'stable' | 'record' | 'plan'>('offers');
+  const [tab, setTab] = useState<'offers' | 'mounts' | 'goals' | 'more'>('offers');
+  // 「その他」の中身: the less-used views sit behind one tab so the screen opens on this week's offers
+  const [more, setMore] = useState<'leading' | 'trophy' | 'stable' | 'record' | 'plan'>('leading');
+  const view = tab === 'more' ? more : tab;
   void careerRev; // re-render trigger
   if (!cm) {
     return (
@@ -216,18 +219,30 @@ export function CareerScreen() {
           value={tab}
           onChange={setTab}
           tabs={[
-            { id: 'offers', label: `騎乗依頼${open.length ? `（${open.length}）` : ''}` },
-            { id: 'leading', label: 'リーディング' },
+            { id: 'offers', label: `今週の依頼${open.length ? `（${open.length}）` : ''}` },
             { id: 'mounts', label: `お手馬（${mounts.length}）` },
             { id: 'goals', label: '目標・ランク' },
-            { id: 'trophy', label: 'トロフィー' },
-            { id: 'stable', label: '厩舎・信頼' },
-            { id: 'record', label: '戦績' },
-            { id: 'plan', label: '重賞・実績' },
+            { id: 'more', label: 'その他' },
           ]}
         >
-          {tab === 'offers' && (
+          {tab === 'more' && (
+            <div className={local.moreNav} role="group" aria-label="その他の表示">
+              {([['leading', 'リーディング'], ['trophy', 'トロフィー'], ['stable', '厩舎・信頼'], ['record', '戦績'], ['plan', '重賞・実績']] as const).map(([id, label]) => (
+                <button key={id} type="button" className={`${local.moreBtn} ${more === id ? local.moreOn : ''}`} aria-pressed={more === id} onClick={() => setMore(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {view === 'offers' && (
             <section aria-label="騎乗依頼">
+              {s.history.length === 0 && (
+                <ol className={local.firstSteps} data-testid="first-steps">
+                  <li>下の依頼を<b>「受ける」</b></li>
+                  <li><b>「騎乗する」</b>でレースへ</li>
+                  <li>終わったら<b>「次の週へ」</b>（ページ上のボタン）</li>
+                </ol>
+              )}
               {offerCards}
               {pending.length > 0 && (
                 <div className={local.after}>
@@ -236,8 +251,8 @@ export function CareerScreen() {
               )}
             </section>
           )}
-          {tab === 'leading' && <LeadingTab s={s} />}
-          {tab === 'mounts' && (
+          {view === 'leading' && <LeadingTab s={s} />}
+          {view === 'mounts' && (
             <section aria-label="お手馬" data-testid="mounts">
               {mounts.length === 0 ? (
                 <p className={css.note}>まだお手馬はいません。同じ馬に2回以上乗るか、馬主に主戦として指名されると、ここに並びます。</p>
@@ -266,11 +281,11 @@ export function CareerScreen() {
               )}
             </section>
           )}
-          {tab === 'goals' && (
+          {view === 'goals' && (
             <GoalsTab s={s} onPin={(ids) => act('goals', () => void (s.pinnedGoals = ids))} />
           )}
-          {tab === 'trophy' && <TrophyShelf s={s} />}
-          {tab === 'stable' && (
+          {view === 'trophy' && <TrophyShelf s={s} />}
+          {view === 'stable' && (
             <div className={local.cols}>
               <section aria-label="信頼">
                 <h3 className={local.h3}>知り合った調教師　{s.knownTrainers ? `${s.knownTrainers.length} / ${s.trainers.length}` : `${s.trainers.length} / ${s.trainers.length}`}</h3>
@@ -318,7 +333,7 @@ export function CareerScreen() {
               </section>
             </div>
           )}
-          {tab === 'record' && (
+          {view === 'record' && (
             <section aria-label="騎乗履歴" className={css.scroll}>
               {s.history.length === 0 && <p className={css.note}>まだ騎乗していません。</p>}
               {s.history.length > 0 && (
@@ -344,7 +359,7 @@ export function CareerScreen() {
               )}
             </section>
           )}
-          {tab === 'plan' && (
+          {view === 'plan' && (
             <div className={local.cols}>
               <section aria-label="予定">
                 <h3 className={local.h3}>今後の重賞</h3>

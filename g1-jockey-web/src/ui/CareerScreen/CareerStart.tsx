@@ -9,12 +9,16 @@ import { CENTER_LABEL, TRAINER_STYLE } from '../../career/CareerTypes';
 import { CAREER_SLOT, continueCareer, saveManager, startCareer } from './careerSession';
 import type { SaveListing } from '../../save/SaveManager';
 
+/** The stables offered first: three 育てる人 (美浦 and 栗東). */
+const RECOMMENDED_MASTERS = ['tr-1', 'tr-4', 'tr-6'];
+
 export function CareerStart({ repo }: { repo: DataRepository }) {
   const { go, setCareer, touchCareer } = useApp();
   const [name, setName] = useState('新人騎手');
   // the first season on the real programme (2000–2026); 0 = the sample courses
   const [startYear, setStartYear] = useState(2026);
   const [master, setMaster] = useState('tr-1');
+  const [allMasters, setAllMasters] = useState(false);
   const [existing, setExisting] = useState<SaveListing | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -95,20 +99,36 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
           </div>
           <fieldset className={local.masters} data-testid="career-master">
             <legend>師匠（所属厩舎）を選ぶ　デビューはここの馬から。あとから変えられません。</legend>
-            {(Object.keys(TRAINER_STYLE) as (keyof typeof TRAINER_STYLE)[]).map((style) => (
-              <div key={style} className={local.masterGroup}>
-                <h3 className={local.h3}>{TRAINER_STYLE[style].label}　<span className={css.note}>{TRAINER_STYLE[style].blurb}</span></h3>
-                <div className={local.masterRow}>
-                  {TRAINER_PROFILES.filter((t) => t.style === style).map((t) => (
-                    <label key={t.id} className={`${local.master} ${master === t.id ? local.picked : ''}`}>
-                      <input type="radio" name="master" value={t.id} checked={master === t.id} onChange={() => setMaster(t.id)} />
-                      <b>{t.name}</b>
-                      <em className={local.centerTag}>{CENTER_LABEL[t.center]}</em>
-                    </label>
-                  ))}
+            <div className={local.masterRow}>
+              {(allMasters ? [] : TRAINER_PROFILES.filter((t) => RECOMMENDED_MASTERS.includes(t.id))).map((t) => (
+                <label key={t.id} className={`${local.master} ${local.masterWide} ${master === t.id ? local.picked : ''}`}>
+                  <input type="radio" name="master" value={t.id} checked={master === t.id} onChange={() => setMaster(t.id)} />
+                  <span>
+                    <b>{t.name}</b> <em className={local.centerTag}>{CENTER_LABEL[t.center]}</em> <em>{TRAINER_STYLE[t.style].label}</em>
+                    <small>{TRAINER_STYLE[t.style].blurb}</small>
+                  </span>
+                </label>
+              ))}
+            </div>
+            {!allMasters && <p className={css.note}>はじめての人には「育てる人」がおすすめです。</p>}
+            <Button type="button" size="sm" variant="ghost" onClick={() => setAllMasters((v) => !v)} data-testid="career-master-all">
+              {allMasters ? 'おすすめだけにする' : `25人すべてから選ぶ（現在: ${TRAINER_PROFILES.find((t) => t.id === master)?.name ?? ''}）`}
+            </Button>
+            {allMasters &&
+              (Object.keys(TRAINER_STYLE) as (keyof typeof TRAINER_STYLE)[]).map((style) => (
+                <div key={style} className={local.masterGroup}>
+                  <h3 className={local.h3}>{TRAINER_STYLE[style].label}　<span className={css.note}>{TRAINER_STYLE[style].blurb}</span></h3>
+                  <div className={local.masterRow}>
+                    {TRAINER_PROFILES.filter((t) => t.style === style).map((t) => (
+                      <label key={t.id} className={`${local.master} ${master === t.id ? local.picked : ''}`}>
+                        <input type="radio" name="master" value={t.id} checked={master === t.id} onChange={() => setMaster(t.id)} />
+                        <b>{t.name}</b>
+                        <em className={local.centerTag}>{CENTER_LABEL[t.center]}</em>
+                      </label>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </fieldset>
           <p className={css.note}>GⅠ ではその年の実際の勝ち馬（史実馬）が出走します。史実馬は強さ・毛色などだけを引き継ぎ、厩舎・馬主は架空です。</p>
           {existing && <p className={css.note}>新しく始めると、今のキャリアのセーブは上書きされます。</p>}
