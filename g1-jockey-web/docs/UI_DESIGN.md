@@ -27,20 +27,20 @@ Three ideas, in this order of weight:
 
 ## 3. Colour
 
+The first build followed the brief's palette (navy and champagne gold). The brief's palette was then dropped by the
+owner, and the colours were chosen from the subject itself: the turf, the white lines, the furlong pole, the dirt.
+
 | Role | Token | Value |
 |---|---|---|
-| Ground (main) | `--bg-1` | `#0b1220` dark navy |
-| Ground (deepest) | `--bg-0` | `#070b14` |
-| Sub ground | `--bg-2` / `--bg-3` | `#111a2c` / `#182338` (panels, raised) |
-| Charcoal | `--ink-2` | `#14161b` (inset wells, table heads) |
-| Accent | `--gold` | `#c9a96a` champagne gold (`--gold-hi` `#e2c88d` for text on dark, `--gold-lo` `#8f7642`) |
-| Text | `--text` / `--text-2` / `--text-3` | `#ecebe6` / `#a3a9b5` / `#6f7684` |
-| Good / success | `--ok` | `#3fae7a` |
-| Caution | `--warn` | `#e39a3b` |
-| Danger | `--bad` | `#d9534f` |
-| Selected | gold (`--gold`) | one meaning only: this is chosen |
+| Ground | `--turf-1` / `--turf-0` | `#0e2a1b` / `#07170f`: the turf at night, with faint mowing stripes on the page |
+| Panels, raised | `--turf-2` / `--turf-3` | `#143623` / `#1d4631` |
+| Text | `--text` | `#f2f0e8` chalk white (the rails and lines) |
+| Secondary, tertiary text | `--text-2` / `--text-3` | `#b6c5b9` / `#7f9786` |
+| Action, mark | `--pole` (`--pole-hi` for text) | `#d93d2a` / `#ff7b66`: the red of the furlong pole; the main button, the active tab, the brand |
+| Values, selection | `--sand` (`--sand-hi`) | `#d8c08a` / `#e8d3a0`: the dirt track; ratings, the selected row, your own row |
+| Good / caution / danger | `--ok` / `--warn` / `--bad` | `#55d48e` / `#f0a63c` / `#ff6b5a` |
 
-Gate colours (枠番) follow the JRA: white, black, red, blue, yellow, green, orange, pink.
+Gate colours (枠番) follow the JRA: white, black, red, blue, yellow, green, orange, pink; they run under the top bar of every screen.
 
 ## 4. Type
 

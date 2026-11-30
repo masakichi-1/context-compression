@@ -4,13 +4,13 @@
 .page > * { min-width: 0; }
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .title { margin: 0; font-family: var(--font-num); font-size: clamp(2.6rem, 9vw, 4.6rem); font-weight: 800; letter-spacing: 0.06em; line-height: 1; }
-.title .g1 { color: var(--gold); padding-right: 0.14em; }
+.title .g1 { color: var(--pole-hi); padding-right: 0.14em; }
 .lead { color: var(--text-2); margin: 0; font-size: 1rem; }
 .h2 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.02em; }
 
 .primary, .secondary { font: inherit; font-weight: 700; letter-spacing: 0.02em; height: 44px; padding: 0 20px; border-radius: var(--radius-sm); cursor: pointer; text-align: center; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background var(--t) var(--ease), border-color var(--t) var(--ease), transform var(--t) var(--ease), opacity var(--t) var(--ease); }
-.primary { background: var(--gold); color: #17120a; }
-.primary:hover:not(:disabled) { background: var(--gold-hi); }
+.primary { background: var(--pole); color: #fff; }
+.primary:hover:not(:disabled) { background: #ee4b36; }
 .secondary { background: transparent; color: var(--text); border-color: var(--line-2); }
 .secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.3); }
 .primary:active:not(:disabled), .secondary:active:not(:disabled) { transform: scale(0.98); }
@@ -33,11 +33,11 @@
 .table td:first-child, .table th:first-child { padding-left: 14px; }
 .table tbody tr { transition: background var(--t) var(--ease); }
 .table tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
-.me td { font-weight: 800; background: rgba(201, 169, 106, 0.12) !important; color: var(--gold-hi); }
-.grade { font-family: var(--font-num); font-size: 3.6rem; font-weight: 800; line-height: 1; color: var(--gold-hi); }
+.me td { font-weight: 800; background: rgba(216, 192, 138, 0.12) !important; color: var(--sand-hi); }
+.grade { font-family: var(--font-num); font-size: 3.6rem; font-weight: 800; line-height: 1; color: var(--sand-hi); }
 .evalItem { display: grid; grid-template-columns: 7em 3em 1fr; gap: 10px; align-items: center; font-size: 0.85rem; }
 .bar { height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden; }
-.bar > span { display: block; height: 100%; background: var(--gold); }
+.bar > span { display: block; height: 100%; background: var(--sand); }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* Phase 9-8: course information with a plan of the venue */

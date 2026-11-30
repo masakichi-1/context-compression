@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Haptics } from './haptics';
+import { loadControls } from '../../controller/ControlSettings';
 import type { RideOutcome } from '../../career/CareerManager';
 import { isPhotoFinish } from '../../racing/PhotoFinish';
 import { restlessness } from '../HUD/feelDial';
@@ -128,6 +130,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     }, 1000 / baseSpeed);
 
     const splits: number[] = [];
+    const haptics = new Haptics(loadControls().vibration);
     let lastHud = 0;
     let announced = false;
     let finishing = false;
@@ -136,6 +139,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
         const r = race.runners[me]!;
         const s = r.state;
         audio.frame({ phase: r.ctrl.rhythm.phase, speed: s.speed, remaining: race.setup.distance - s.courseProgress, finished: r.finished, dirt: spec.courseId.includes('dirt') });
+        haptics.frame({ contacts: r.contactEvents, whipStrikes: r.ctrl.whip.strikes, finished: r.finished, started: !race.holdAtGate });
         while (s.courseProgress >= (splits.length + 1) * 200 && (splits.length + 1) * 200 <= race.setup.distance) splits.push(race.elapsed);
         if (r.finished && !announced) {
           announced = true;
@@ -241,6 +245,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     audio.start();
     engine.start();
     return () => {
+      haptics.stop();
       audio.dispose();
       window.clearInterval(timer);
       engine.stop();

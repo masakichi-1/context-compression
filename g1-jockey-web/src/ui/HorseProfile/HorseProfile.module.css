@@ -8,7 +8,7 @@
 .metersGrid { display: grid; gap: 8px; }
 .axis { position: relative; height: 34px; }
 .axisTrack { position: absolute; left: 0; right: 0; top: 12px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); }
-.axisRange { position: absolute; top: 12px; height: 6px; border-radius: 3px; background: var(--gold); }
+.axisRange { position: absolute; top: 12px; height: 6px; border-radius: 3px; background: var(--sand); }
 .axisBest { position: absolute; top: 6px; width: 2px; height: 18px; background: var(--text); }
 .axisTicks { position: absolute; left: 0; right: 0; top: 22px; display: flex; justify-content: space-between; font-family: var(--font-num); font-size: 0.7rem; color: var(--text-3); }
 .rec { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 12px; }

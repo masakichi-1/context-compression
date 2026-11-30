@@ -6,9 +6,11 @@ export interface ControlSettings {
   tiltInvert: boolean;
   /** Start every race with the tilt control on (landscape phones). */
   tiltAuto: boolean;
+  /** Buzz the phone on contact, whip, start and goal (Android browsers). */
+  vibration: boolean;
 }
 
-export const DEFAULT_CONTROLS: ControlSettings = { tiltAngle: 14, tiltInvert: false, tiltAuto: false };
+export const DEFAULT_CONTROLS: ControlSettings = { tiltAngle: 14, tiltInvert: false, tiltAuto: false, vibration: true };
 export const TILT_ANGLES: { value: number; label: string }[] = [
   { value: 8, label: '敏感（8°）' },
   { value: 14, label: '標準（14°）' },
@@ -23,7 +25,7 @@ export function loadControls(): ControlSettings {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<ControlSettings> | null;
     if (!raw || typeof raw !== 'object') return { ...DEFAULT_CONTROLS };
-    return { tiltAngle: clampAngle(raw.tiltAngle), tiltInvert: raw.tiltInvert === true, tiltAuto: raw.tiltAuto === true };
+    return { tiltAngle: clampAngle(raw.tiltAngle), tiltInvert: raw.tiltInvert === true, tiltAuto: raw.tiltAuto === true, vibration: raw.vibration !== false };
   } catch {
     return { ...DEFAULT_CONTROLS };
   }

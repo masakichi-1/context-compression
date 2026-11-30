@@ -1,21 +1,24 @@
-/* G1 JOCKEY WEB design tokens (docs/UI_DESIGN.md). One dark theme: navy grounds, champagne gold, hairlines. */
+/* G1 JOCKEY WEB design tokens (docs/UI_DESIGN.md): turf and white lines.
+   Ground: the green of the turf at night. Marks: chalk white (the rails and lines). Red: the furlong pole. Sand: the dirt track. */
 :root {
-  --bg-0: #070b14;
-  --bg-1: #0b1220;
-  --bg-2: #111a2c;
-  --bg-3: #182338;
-  --ink-2: #14161b;
-  --gold: #c9a96a;
-  --gold-hi: #e2c88d;
-  --gold-lo: #8f7642;
-  --text: #ecebe6;
-  --text-2: #a3a9b5;
-  --text-3: #6f7684;
-  --ok: #3fae7a;
-  --warn: #e39a3b;
-  --bad: #d9534f;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-2: rgba(255, 255, 255, 0.16);
+  --turf-0: #07170f;
+  --turf-1: #0e2a1b;
+  --turf-2: #143623;
+  --turf-3: #1d4631;
+  --ink-2: #0a2015;
+  --sand: #d8c08a;
+  --sand-hi: #e8d3a0;
+  --sand-lo: #9a8556;
+  --pole: #d93d2a;
+  --pole-hi: #ff7b66;
+  --text: #f2f0e8;
+  --text-2: #b6c5b9;
+  --text-3: #7f9786;
+  --ok: #55d48e;
+  --warn: #f0a63c;
+  --bad: #ff6b5a;
+  --line: rgba(242, 240, 232, 0.12);
+  --line-2: rgba(242, 240, 232, 0.24);
   --radius: 6px;
   --radius-sm: 6px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -25,13 +28,17 @@
   --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'MS PMincho', 'Songti SC', serif;
   --font-jp: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* the old names the screens use */
-  --bg: var(--bg-1);
+  --bg-0: var(--turf-0);
+  --bg-1: var(--turf-1);
+  --bg-2: var(--turf-2);
+  --bg-3: var(--turf-3);
+  --bg: var(--turf-1);
   --fg: var(--text);
   --muted: var(--text-2);
-  --panel: var(--bg-2);
+  --panel: var(--turf-2);
   --border: var(--line);
-  --accent: var(--gold);
-  --warn-bg: rgba(227, 154, 59, 0.14);
-  --warn-fg: #f0c27d;
+  --accent: var(--pole);
+  --warn-bg: rgba(240, 166, 60, 0.14);
+  --warn-fg: #f6c987;
   color-scheme: dark;
 }

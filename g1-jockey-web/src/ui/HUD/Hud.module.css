@@ -5,13 +5,13 @@
 .bottomRight { grid-column: 2; grid-row: 3; justify-self: end; align-self: end; }
 .hint { grid-column: 1 / span 2; grid-row: 2; align-self: end; justify-self: center; }
 /* flat navy readouts at the edges of the picture (docs/UI_DESIGN.md) */
-.chip { background: rgba(8, 12, 22, 0.78); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--text, #ecebe6); border-radius: 6px; padding: 3px 10px; font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.big { font-family: Bahnschrift, 'DIN Alternate', 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif; font-size: 1.15rem; font-weight: 800; color: #e2c88d; border-left: 3px solid #c9a96a; letter-spacing: 0.02em; }
+.chip { background: rgba(5, 17, 10, 0.78); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--text, #f2f0e8); border-radius: 6px; padding: 3px 10px; font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.big { font-family: Bahnschrift, 'DIN Alternate', 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif; font-size: 1.15rem; font-weight: 800; color: #e8d3a0; border-left: 3px solid #d8c08a; letter-spacing: 0.02em; }
 .feel { --size: 118px; --feel: #3fbf9a; position: relative; width: var(--size); height: var(--size); display: grid; place-items: center; }
 .feel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ringTrack { fill: rgba(8, 12, 22, 0.5); stroke: rgba(8, 12, 22, 0.62); stroke-width: 9; }
+.ringTrack { fill: rgba(5, 17, 10, 0.5); stroke: rgba(5, 17, 10, 0.62); stroke-width: 9; }
 .ringArc { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 9; stroke-linecap: butt; transition: stroke-dasharray 0.25s linear; }
-.ringArc[data-on='true'] { stroke: #e2c88d; }
+.ringArc[data-on='true'] { stroke: #e8d3a0; }
 .feel { transform: scale(var(--scale, 1)); transition: transform 0.45s ease-out; }
 .body { position: absolute; inset: 0; }
 .body svg { position: absolute; inset: 0; width: 100%; height: 100%; }

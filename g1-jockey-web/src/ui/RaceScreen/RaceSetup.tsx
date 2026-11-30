@@ -337,7 +337,7 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
       </div>
       {busy && <p role="status" className={local.status}>{busy}</p>}
       {error && <p role="alert">{error}</p>}
-      <Panel title="スマホの傾き操作" i={4}>
+      <Panel title="スマホの操作" i={4}>
         <div className={css.formGrid}>
           <label className={css.field}>
             感度（横画面で、右へ傾けると右へ／左へ傾けると左へ）
@@ -354,6 +354,13 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
             <select value={controls.tiltInvert ? 'inv' : 'std'} onChange={(e) => updateControls({ tiltInvert: e.target.value === 'inv' })} data-testid="setup-tilt-invert">
               <option value="std">標準（右へ傾けると右へ）</option>
               <option value="inv">逆（右へ傾けると左へ）</option>
+            </select>
+          </label>
+          <label className={css.field}>
+            振動（接触・ムチ・スタート・ゴール。Android のブラウザのみ）
+            <select value={controls.vibration ? 'on' : 'off'} onChange={(e) => updateControls({ vibration: e.target.value === 'on' })} data-testid="setup-vibration">
+              <option value="on">オン</option>
+              <option value="off">オフ</option>
             </select>
           </label>
           <label className={css.field}>
