@@ -1,4 +1,5 @@
 import type { FeedbackMode } from '../ui/feedback';
+import type { CommentaryMode } from '../ui/RaceScreen/Commentary';
 
 /** Player settings for the riding controls (Phase 10-E), kept on the device. */
 export interface ControlSettings {
@@ -10,9 +11,11 @@ export interface ControlSettings {
   tiltAuto: boolean;
   /** 触覚フィードバック: screen effect and sound (see ui/feedback.ts). */
   feedback: FeedbackMode;
+  /** 実況: captions, captions and a spoken voice, or none. */
+  commentary: CommentaryMode;
 }
 
-export const DEFAULT_CONTROLS: ControlSettings = { tiltAngle: 14, tiltInvert: false, tiltAuto: false, feedback: 'on' };
+export const DEFAULT_CONTROLS: ControlSettings = { tiltAngle: 14, tiltInvert: false, tiltAuto: false, feedback: 'on', commentary: 'text' };
 export const TILT_ANGLES: { value: number; label: string }[] = [
   { value: 8, label: '敏感（8°）' },
   { value: 14, label: '標準（14°）' },
@@ -33,7 +36,7 @@ export function loadControls(): ControlSettings {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<ControlSettings> | null;
     if (!raw || typeof raw !== 'object') return { ...DEFAULT_CONTROLS };
-    return { tiltAngle: clampAngle(raw.tiltAngle), tiltInvert: raw.tiltInvert === true, tiltAuto: raw.tiltAuto === true, feedback: modeOf(raw) };
+    return { tiltAngle: clampAngle(raw.tiltAngle), tiltInvert: raw.tiltInvert === true, tiltAuto: raw.tiltAuto === true, feedback: modeOf(raw), commentary: raw.commentary === 'voice' || raw.commentary === 'off' ? raw.commentary : 'text' };
   } catch {
     return { ...DEFAULT_CONTROLS };
   }

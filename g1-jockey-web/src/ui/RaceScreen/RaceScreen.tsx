@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FeedbackFx } from '../FeedbackFx';
 import { feedback } from '../feedback';
+import { Commentator, speak, type CommentarySnapshot } from './Commentary';
 import { Haptics } from './haptics';
 import { loadControls } from '../../controller/ControlSettings';
 import type { RideOutcome } from '../../career/CareerManager';
@@ -40,6 +41,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
   const engineRef = useRef<GameEngine | null>(null);
   const rendererRef = useRef<Renderer3D | null>(null);
   const [hud, setHud] = useState<HudData | null>(null);
+  const [caption, setCaption] = useState<{ text: string; id: number } | null>(null);
   const [banner, setBanner] = useState<string | null>(String(COUNTDOWN));
   const [camera, setCamera] = useState<CameraModeId>('rider');
   const [paused, setPaused] = useState(false);
@@ -134,6 +136,12 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     const splits: number[] = [];
     feedback.mode = loadControls().feedback;
     const haptics = new Haptics();
+    const commentary = loadControls().commentary;
+    const commentator = new Commentator();
+    const names = spec.entries.map((e, i) => ({ no: i + 1, name: raceRepo.horse(e.horseId).name }));
+    let captionId = 0;
+    let captionTimer = 0;
+    let lastCommentary = 0;
     let lastHud = 0;
     let announced = false;
     let finishing = false;
@@ -189,6 +197,23 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
           return;
         }
         const now = performance.now();
+        if (commentary !== 'off' && now - lastCommentary >= 120) {
+          lastCommentary = now;
+          const snapshot: CommentarySnapshot = {
+            elapsed: race.elapsed,
+            started: !race.holdAtGate,
+            distance: race.setup.distance,
+            runners: race.runners.map((x, i) => ({ no: names[i]!.no, name: names[i]!.name, progress: x.state.courseProgress, finished: x.finished })),
+            me,
+          };
+          const line = commentator.update(snapshot);
+          if (line) {
+            setCaption({ text: line.text, id: ++captionId });
+            window.clearTimeout(captionTimer);
+            captionTimer = window.setTimeout(() => setCaption(null), 4500);
+            if (commentary === 'voice') speak(line.text, line.urgent);
+          }
+        }
         if (now - lastHud < 90) return;
         lastHud = now;
         if (miniRef.current) drawTrack(miniRef.current, outline, race.states, { highlight: me });
@@ -250,6 +275,12 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     return () => {
       audio.dispose();
       window.clearInterval(timer);
+      window.clearTimeout(captionTimer);
+      try {
+        window.speechSynthesis?.cancel();
+      } catch {
+        /* no speech */
+      }
       engine.stop();
       renderer.dispose();
       ro?.disconnect();
@@ -303,6 +334,11 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
         <FeedbackFx />
         {hud && <Hud d={hud} cfg={cfg} miniRef={miniRef} />}
         {banner && <Banner text={banner} />}
+        {caption && (
+          <p key={caption.id} className={css.caption} role="status" aria-live="polite" data-testid="commentary">
+            {caption.text}
+          </p>
+        )}
         {raceRequest?.instruction && hud && hud.time < 8 && <Banner text={`調教師の指示: ${raceRequest.instruction}`} />}
         {paused && <Banner text="一時停止中" />}
         {photoShow && (

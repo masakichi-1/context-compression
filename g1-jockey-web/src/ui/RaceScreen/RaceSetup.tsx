@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FEEDBACK_MODES, type FeedbackMode } from '../feedback';
+import { COMMENTARY_MODES, type CommentaryMode } from './Commentary';
 import { TILT_ANGLES, loadControls, saveControls, type ControlSettings } from '../../controller/ControlSettings';
 import { Button, Chip, GateNumber, Icon, Panel, ScreenHeader, frameOf } from '../ds';
 import { HorseProfile } from '../HorseProfile/HorseProfile';
@@ -323,6 +324,15 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
             <select value={settings.difficulty} onChange={(e) => setSettings({ difficulty: e.target.value as Difficulty })} data-testid="setup-difficulty">
               {(Object.keys(DIFFICULTY_LABEL) as Difficulty[]).map((d) => (
                 <option key={d} value={d}>{DIFFICULTY_LABEL[d]}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="実況" hint="レース中に、先頭や直線の様子を一言ずつ伝えます。「声」は端末の読み上げ機能を使います。">
+            <select value={controls.commentary} onChange={(e) => updateControls({ commentary: e.target.value as CommentaryMode })} data-testid="setup-commentary">
+              {COMMENTARY_MODES.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
               ))}
             </select>
           </Field>
