@@ -8,6 +8,7 @@ import type { CourseData } from '../racing/RaceCourse';
 import type { RaceResult, RunnerResult } from '../racing/RaceResult';
 import { RaceRecorder, buildRace, type RaceSpec } from '../simulation/RaceReplay';
 import { checkAchievements } from './AchievementManager';
+import { GRADED_WIN_TRUST, RANKS, checkGoals, rankIndex, trophies, type Trophy } from './Goals';
 import type { RaceCalendar } from './ProgramCalendar';
 import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, reputation, yearEnd } from './CareerProgression';
 import { WEEKS_PER_YEAR, isGraded, type CareerRace, type CareerState, type Instruction, PRIZE } from './CareerTypes';
@@ -41,6 +42,12 @@ export interface RideOutcome {
   becameMainJockey: boolean;
   lostMainJockey: boolean;
   newAchievements: string[];
+  /** 重賞勝利: the trophy won, and the trust it brought. */
+  trophy: Trophy | null;
+  gradedBonus: number;
+  /** Rank before and after, when it went up. */
+  rankUp: { from: string; to: string } | null;
+  goalsDone: string[];
   skillsBefore: CareerState['jockeys'][number]['skills'];
   skillsAfter: CareerState['jockeys'][number]['skills'];
 }
@@ -189,6 +196,7 @@ export class CareerManager {
   private applyResult(race: CareerRace, placings: QuickPlacing[], player: { runner: RunnerResult | null; evaluation: RidingEvaluationResult | null; auto: boolean } | null): RideOutcome | null {
     const s = this.state;
     const n = placings.length;
+    const rankBefore = s.rank ?? rankIndex(this.player.record);
     for (const p of placings) {
       const h = this.horse(p.horseId);
       const j = s.jockeys.find((x) => x.id === p.jockeyId)!;
@@ -229,6 +237,12 @@ export class CareerManager {
     const dO = ownerTrustDelta(mine.place, expected, n, race.raceClass, evalScore);
     s.trust.trainers[trainer.id] = clamp((s.trust.trainers[trainer.id] ?? 30) + dT);
     s.trust.owners[owner.id] = clamp((s.trust.owners[owner.id] ?? 30) + dO);
+    const wonGraded = mine.place === 1 && (race.raceClass === 'g1' || race.raceClass === 'g2' || race.raceClass === 'g3');
+    const gradedBonus = wonGraded ? GRADED_WIN_TRUST[race.raceClass as 'g1' | 'g2' | 'g3'] : 0;
+    if (gradedBonus) {
+      s.trust.trainers[trainer.id] = clamp(s.trust.trainers[trainer.id]! + gradedBonus);
+      s.trust.owners[owner.id] = clamp(s.trust.owners[owner.id]! + gradedBonus);
+    }
 
     const before = { ...this.player.skills };
     this.player.skills = gainExperience(this.player.skills, race.raceClass, player.evaluation);
@@ -256,7 +270,10 @@ export class CareerManager {
       ownerTrustDelta: dO,
       instructionFollowed: followed,
       auto: player.auto,
+      distance: race.distance,
     });
+    const rankAfter = rankIndex(this.player.record);
+    s.rank = Math.max(rankBefore, rankAfter);
     return {
       place: mine.place,
       fieldSize: n,
@@ -266,6 +283,10 @@ export class CareerManager {
       becameMainJockey: decision === 'appoint',
       lostMainJockey: decision === 'dismiss',
       newAchievements: checkAchievements(s),
+      trophy: wonGraded ? (trophies(s)[0] ?? null) : null,
+      gradedBonus,
+      rankUp: rankAfter > rankBefore ? { from: RANKS[rankBefore]!.label, to: RANKS[rankAfter]!.label } : null,
+      goalsDone: checkGoals(s),
       skillsBefore: before,
       skillsAfter: { ...this.player.skills },
     };

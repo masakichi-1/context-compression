@@ -41,3 +41,7 @@ h1, h2, h3 { text-wrap: balance; }
 select, input { background-color: var(--turf-2); color: var(--text); }
 select option { background-color: var(--turf-2); color: var(--text); }
 :focus-within > :focus-visible { outline-offset: 2px; }
+
+/* the trophy appearing on a graded win */
+@keyframes trShine { 0% { transform: scale(0.7) rotate(-6deg); opacity: 0; filter: brightness(2); } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { svg[style*='trShine'] { animation: none !important; } }

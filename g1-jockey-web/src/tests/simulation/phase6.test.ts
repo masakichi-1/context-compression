@@ -14,6 +14,7 @@ import { gainExperience } from '../../jockey/JockeyExperience';
 import type { RunnerResult } from '../../racing/RaceResult';
 import { RidingPlans, runSolo } from '../../simulation/SoloRun';
 import { BALANCED, ROOKIE, TOTO } from '../helpers/fixtures';
+import { rankIndex, trophies } from '../../career/Goals';
 import { careerCtx, newCareer } from '../helpers/career';
 
 describe('career world', () => {
@@ -185,6 +186,12 @@ describe('Phase 6 acceptance: from rookie to graded races and G1', () => {
     expect(firstGraded).toBeGreaterThan(26); // not in the first half season
     expect(p.skills.restraint).toBeGreaterThan(startSkills.restraint + 20);
     expect(cm.state.week).toBe(3 * WEEKS_PER_YEAR);
+    // Phase 10-G: the graded wins are on the shelf, the rank was kept, goals were reached once each
+    expect(trophies(cm.state).length).toBe(p.record.gradedWins);
+    expect(cm.state.rank).toBe(rankIndex(p.record));
+    const ids = (cm.state.goalsDone ?? []).map((d) => d.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain('first-graded');
     // horses aged: new crops arrived, old horses retired
     expect(cm.state.horses.some((h) => h.retired)).toBe(true);
     expect(cm.state.horses.length).toBeGreaterThan(200);

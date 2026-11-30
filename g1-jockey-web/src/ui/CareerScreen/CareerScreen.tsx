@@ -7,6 +7,8 @@ import { GOING_LABEL_JA } from '../../core/Types';
 import { useApp } from '../appStore';
 import { STYLE_JA } from '../RaceScreen/raceData';
 import { Button, Chip, Meter, Panel, ScreenHeader, Stat, Tabs } from '../ds';
+import { GoalsTab, TrophyShelf } from './GoalsTab';
+import { RANKS, rankIndex } from '../../career/Goals';
 import css from '../screens.module.css';
 import local from './career.module.css';
 import { venueRace } from '../../data/jraStore';
@@ -22,7 +24,7 @@ export function CareerScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editSilks, setEditSilks] = useState(false);
-  const [tab, setTab] = useState<'offers' | 'stable' | 'record' | 'plan'>('offers');
+  const [tab, setTab] = useState<'offers' | 'goals' | 'trophy' | 'stable' | 'record' | 'plan'>('offers');
   void careerRev; // re-render trigger
   if (!cm) {
     return (
@@ -180,6 +182,7 @@ export function CareerScreen() {
           />
         )}
         <div className={local.stats}>
+          <Stat label="ランク" value={RANKS[rankIndex(p.record)]!.label} size="lg" tone="gold" />
           <Stat label="通算" value={<span data-testid="career-record">{p.record.rides}戦 {p.record.wins}勝</span>} size="lg" />
           <Stat label="重賞" value={p.record.gradedWins} unit="勝" size="lg" />
           <Stat label="GI" value={p.record.g1Wins} unit="勝" size="lg" tone="gold" />
@@ -200,6 +203,8 @@ export function CareerScreen() {
           onChange={setTab}
           tabs={[
             { id: 'offers', label: `騎乗依頼${open.length ? `（${open.length}）` : ''}` },
+            { id: 'goals', label: '目標・ランク' },
+            { id: 'trophy', label: 'トロフィー' },
             { id: 'stable', label: '厩舎・信頼' },
             { id: 'record', label: '戦績' },
             { id: 'plan', label: '重賞・実績' },
@@ -215,6 +220,10 @@ export function CareerScreen() {
               )}
             </section>
           )}
+          {tab === 'goals' && (
+            <GoalsTab s={s} onPin={(ids) => act('goals', () => void (s.pinnedGoals = ids))} />
+          )}
+          {tab === 'trophy' && <TrophyShelf s={s} />}
           {tab === 'stable' && (
             <div className={local.cols}>
               <section aria-label="信頼">

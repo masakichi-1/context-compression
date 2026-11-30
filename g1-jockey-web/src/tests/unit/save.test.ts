@@ -16,10 +16,14 @@ describe('SaveManager (IndexedDB)', () => {
     for (const o of cm.state.offers) cm.respond(o.raceId, true);
     for (const p of cm.pendingRides()) cm.quickPlayerRace(p.race.id);
     cm.advanceWeek();
+    cm.state.pinnedGoals = ['triple-crown'];
+    cm.state.goalsDone = [{ id: 'first-graded', week: 1 }];
     await sm.save('slot1', cm.state);
     const loaded = await sm.load('slot1');
     expect(loaded!.fromBackup).toBe(false);
     expect(loaded!.career).toEqual(JSON.parse(JSON.stringify(cm.state)));
+    expect(loaded!.career.pinnedGoals).toEqual(['triple-crown']);
+    expect(loaded!.career.history[0]!.distance).toBeGreaterThan(0);
     const list = await sm.list();
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ slot: 'slot1', week: 1, playerName: 'テスト騎手' });

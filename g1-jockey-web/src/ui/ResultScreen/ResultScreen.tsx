@@ -6,7 +6,9 @@ import type { RideOutcome } from '../../career/CareerManager';
 import { ACHIEVEMENTS } from '../../career/AchievementManager';
 import { useApp } from '../appStore';
 import { STYLE_JA } from '../RaceScreen/raceData';
-import { Button, Chip, Icon, Meter, Panel, ScreenHeader, Stat } from '../ds';
+import { Button, Chip, Icon, Meter, Panel, ScreenHeader, Stat, Trophy } from '../ds';
+import { goalById } from '../../career/Goals';
+import { RACE_CLASS_LABEL } from '../../career/CareerTypes';
 import css from '../screens.module.css';
 import local from './result.module.css';
 
@@ -175,6 +177,24 @@ function CareerOutcome({ o }: { o: RideOutcome }) {
   const grown = Object.keys(o.skillsAfter).filter((k) => o.skillsAfter[k as never] - o.skillsBefore[k as never] >= 0.01);
   return (
     <Panel title="キャリアへの影響" i={0} aria-label="キャリアへの影響" data-testid="career-outcome">
+      {(o.trophy || o.rankUp || o.goalsDone.length > 0) && (
+        <div className={local.celebrate} data-testid="celebration">
+          {o.trophy && (
+            <div className={local.cup}>
+              <Trophy kind={o.trophy.raceClass} size={104} shine />
+              <div>
+                <b className={local.cupName}>{o.trophy.raceName}</b>
+                <span>{RACE_CLASS_LABEL[o.trophy.raceClass]} 優勝　トロフィーを手に入れました</span>
+                <span>ごほうび: 調教師・馬主の信頼 +{o.gradedBonus}</span>
+              </div>
+            </div>
+          )}
+          {o.rankUp && <Chip tone="gold">ランクアップ！ {o.rankUp.from} → {o.rankUp.to}</Chip>}
+          {o.goalsDone.map((id) => (
+            <Chip key={id} tone="ok">目標達成: {goalById(id)?.label ?? id}</Chip>
+          ))}
+        </div>
+      )}
       <div className={local.outcome}>
         <Stat label="調教師の信頼" value={sign(o.trainerTrustDelta)} size="lg" tone={o.trainerTrustDelta > 0 ? 'ok' : o.trainerTrustDelta < 0 ? 'bad' : 'neutral'} />
         <Stat label="馬主の信頼" value={sign(o.ownerTrustDelta)} size="lg" tone={o.ownerTrustDelta > 0 ? 'ok' : o.ownerTrustDelta < 0 ? 'bad' : 'neutral'} />

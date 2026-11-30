@@ -65,12 +65,16 @@ export const careerStateSchema = z.object({
       week: z.number().int(), raceId: z.string(), raceName: z.string(), raceClass, horseId: z.string(), horseName: z.string(),
       place: z.number().int().min(1), fieldSize: z.number().int().min(1), evaluation: z.number().nullable(),
       trainerTrustDelta: z.number(), ownerTrustDelta: z.number(), instructionFollowed: z.boolean().nullable(), auto: z.boolean(),
+      distance: z.number().positive().optional(),
     }),
   ),
   achievements: z.array(z.object({ id: z.string(), week: z.number().int() })),
   rivalry: z.record(z.string(), z.object({ score: z.number(), ahead: z.number().int(), behind: z.number().int() })),
   nextHorseSerial: z.number().int().min(1),
   startYear: z.number().int().min(2000).max(2026).optional(),
+  pinnedGoals: z.array(z.string()).optional(),
+  goalsDone: z.array(z.object({ id: z.string(), week: z.number().int() })).optional(),
+  rank: z.number().int().min(0).optional(),
 }) satisfies z.ZodType<CareerState>;
 
 /** One save slot as stored. */

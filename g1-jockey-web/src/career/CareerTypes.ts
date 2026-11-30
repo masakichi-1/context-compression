@@ -135,6 +135,8 @@ export interface RideHistoryEntry {
   ownerTrustDelta: number;
   instructionFollowed: boolean | null;
   auto: boolean;
+  /** Metres; absent in older saves. */
+  distance?: number;
 }
 
 export interface CareerState {
@@ -163,6 +165,12 @@ export interface CareerState {
   nextHorseSerial: number;
   /** Season of week 0 when the career runs on the real programme (Phase 10-C); absent: sample calendar. */
   startYear?: number;
+  /** 目標: the goals the player pinned (see Goals.ts); absent = the suggested ones. */
+  pinnedGoals?: string[];
+  /** Goals reached, with the week. */
+  goalsDone?: { id: string; week: number }[];
+  /** Index of the player's current rank (Goals.ts RANKS), kept to notice a rank-up. */
+  rank?: number;
 }
 
 export const WEEKS_PER_YEAR = 52;

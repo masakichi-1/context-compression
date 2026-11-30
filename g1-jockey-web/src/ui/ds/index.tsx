@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSPropert
 import { create } from 'zustand';
 import css from './ds.module.css';
 export { Icon, type IconName } from './Icon';
+export { Trophy, type TrophyKind } from './Trophy';
 
 export type Tone = 'neutral' | 'gold' | 'ok' | 'warn' | 'bad';
 const toneClass: Record<Tone, string> = { neutral: '', gold: css.toneGold!, ok: css.toneOk!, warn: css.toneWarn!, bad: css.toneBad! };
