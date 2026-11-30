@@ -95,10 +95,30 @@ export function jockeyDesirability(state: CareerState, h: CareerHorse, j: Career
  * 同じ日は同じ競馬場: a jockey rides at one course a day. Each AI jockey is placed at one of the day's courses
  * (the courses of their own centre, 美浦 or 栗東, three times as likely), the same way every time it is asked.
  */
-export function venueOnDate(state: CareerState, j: CareerJockey, date: string, venues: readonly string[]): string {
+export interface DayInfo {
+  /** The courses racing that date. */
+  venues: string[];
+  /** Those with a graded race (重賞・GI) that day. */
+  graded: string[];
+}
+export type DayVenues = Map<string, DayInfo>;
+
+/** Whether a jockey is among the better third of the roster (by name and skill): they travel to the big races. */
+function isTopJockey(state: CareerState, j: CareerJockey): boolean {
+  const reps = state.jockeys.map((x) => reputation(x, state.week)).sort((a, b) => b - a);
+  return reputation(j, state.week) >= (reps[Math.floor(reps.length / 3)] ?? 0);
+}
+
+export function venueOnDate(state: CareerState, j: CareerJockey, date: string, day: DayInfo): string {
+  const venues = day.venues;
   if (venues.length <= 1) return venues[0] ?? '';
   const rng = new RandomGenerator(`${state.seed}:day:${j.id}:${date}`);
-  const weights = venues.map((v) => (j.center && CENTER_VENUES[j.center].includes(v) ? 3 : 1));
+  const top = day.graded.length > 0 && isTopJockey(state, j);
+  const weights = venues.map((v) => {
+    // a graded race draws jockeys of both centres, the good ones above all (栗東の騎手が関東の重賞に乗りに来る)
+    if (day.graded.includes(v)) return top ? 12 : 4;
+    return j.center && CENTER_VENUES[j.center].includes(v) ? 3 : 1;
+  });
   let x = rng.next() * weights.reduce((a, b) => a + b, 0);
   for (let i = 0; i < venues.length; i++) {
     x -= weights[i]!;
@@ -107,19 +127,21 @@ export function venueOnDate(state: CareerState, j: CareerJockey, date: string, v
   return venues[venues.length - 1]!;
 }
 
-/** The courses of each date among a week's slots. */
-export function dayVenuesOf(slots: readonly { date?: string | undefined; venueId?: string | undefined }[]): Map<string, string[]> {
-  const out = new Map<string, string[]>();
+/** The courses of each date among a week's races (and which of them have a graded race). */
+export function dayVenuesOf(slots: readonly { date?: string | undefined; venueId?: string | undefined; raceClass?: RaceClass | undefined }[]): DayVenues {
+  const out: DayVenues = new Map();
   for (const s of slots) {
     if (!s.date || !s.venueId) continue;
-    const l = out.get(s.date) ?? [];
-    if (!l.includes(s.venueId)) l.push(s.venueId);
-    out.set(s.date, l.sort());
+    const d = out.get(s.date) ?? { venues: [], graded: [] };
+    if (!d.venues.includes(s.venueId)) d.venues.push(s.venueId);
+    if ((s.raceClass === 'g1' || s.raceClass === 'g2' || s.raceClass === 'g3') && !d.graded.includes(s.venueId)) d.graded.push(s.venueId);
+    d.venues.sort();
+    out.set(s.date, d);
   }
   return out;
 }
 
-export function buildCareerRace(state: CareerState, slot: RaceSlot, index: number, dayVenues?: Map<string, string[]>): CareerRace | null {
+export function buildCareerRace(state: CareerState, slot: RaceSlot, index: number, dayVenues?: DayVenues): CareerRace | null {
   const playerRep = reputation(state.jockeys.find((j) => j.isPlayer)!, state.week);
   const id = `w${state.week}-r${index + 1}`;
   const rng = new RandomGenerator(`${state.seed}:${id}`);
@@ -132,8 +154,8 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
   if (field.length < 6) return null;
   // with a larger roster each jockey rides in fewer races: the number free for a race stays about what the 18-jockey roster gave
   const here = (j: CareerJockey): boolean => {
-    const vs = slot.date && slot.venueId ? dayVenues?.get(slot.date) : undefined;
-    return !vs || vs.length <= 1 || venueOnDate(state, j, slot.date!, vs) === slot.venueId;
+    const dv = slot.date && slot.venueId ? dayVenues?.get(slot.date) : undefined;
+    return !dv || dv.venues.length <= 1 || venueOnDate(state, j, slot.date!, dv) === slot.venueId;
   };
   const pool = state.jockeys.filter((j) => !isSuspended(state, j.id) && (j.isPlayer || here(j)));
   const availability = Math.min(AI_AVAILABILITY, (AI_AVAILABILITY * 18) / Math.max(1, pool.length - 1));
@@ -201,14 +223,14 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
 }
 
 /** If the player turns a ride down, the connections book the best available AI jockey instead. */
-export function rebookWithoutPlayer(state: CareerState, race: CareerRace, horseId: string, dayVenues?: Map<string, string[]>): void {
+export function rebookWithoutPlayer(state: CareerState, race: CareerRace, horseId: string, dayVenues?: DayVenues): void {
   const i = race.horseIds.indexOf(horseId);
   if (i < 0 || race.jockeyIds[i] !== state.playerId) return;
   const rng = new RandomGenerator(`${race.seed}:rebook`);
   const busy = new Set(race.jockeyIds);
   const h = state.horses.find((x) => x.data.id === horseId)!;
-  const vs = race.date && race.venueId ? dayVenues?.get(race.date) : undefined;
-  const cands = state.jockeys.filter((j) => !j.isPlayer && !busy.has(j.id) && !isSuspended(state, j.id) && (!vs || vs.length <= 1 || venueOnDate(state, j, race.date!, vs) === race.venueId));
+  const dv = race.date && race.venueId ? dayVenues?.get(race.date) : undefined;
+  const cands = state.jockeys.filter((j) => !j.isPlayer && !busy.has(j.id) && !isSuspended(state, j.id) && (!dv || dv.venues.length <= 1 || venueOnDate(state, j, race.date!, dv) === race.venueId));
   cands.sort((a, b) => jockeyDesirability(state, h, b, rng) - jockeyDesirability(state, h, a, rng));
   race.jockeyIds[i] = cands[0]?.id ?? state.jockeys.find((j) => !j.isPlayer && !busy.has(j.id) && !isSuspended(state, j.id))?.id ?? race.jockeyIds[i]!;
 }

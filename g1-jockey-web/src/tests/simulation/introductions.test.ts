@@ -6,10 +6,11 @@ import { HOME_BOOKING } from '../../career/RaceEntryManager';
 import { trainerTrustDelta } from '../../career/TrainerRelations';
 import { TRAINER_PROFILES } from '../../career/CareerWorld';
 import { careerCtx } from '../helpers/career';
-import { centerFit } from '../../career/RaceEntryManager';
+import { centerFit, venueOnDate } from '../../career/RaceEntryManager';
 import { bestLeadingRank, standings } from '../../career/Leading';
 import { GOALS } from '../../career/Goals';
 import { regularMounts } from '../../career/Mounts';
+import { reputation } from '../../career/CareerProgression';
 import { AI_JOCKEYS, ROOKIE } from '../helpers/fixtures';
 import { WEEKS_PER_YEAR } from '../../career/CareerTypes';
 
@@ -183,5 +184,27 @@ describe('騎乗停止 (Phase 10-G)', () => {
     }
     expect(seen.slice(0, 3)).toEqual([0, 0, 0]);
     expect(seen.slice(3).some((n) => n > 0)).toBe(true);
+  });
+});
+
+describe('重賞の日は栗東の騎手も関東で乗る (Phase 10-G)', () => {
+  it('on an ordinary day jockeys favour their own centre; where a graded race is run both centres come, the better jockeys above all', () => {
+    const s = newCareer('travel').state;
+    const ai = s.jockeys.filter((j) => !j.isPlayer);
+    const ritto = ai.filter((j) => j.center === 'ritto');
+    const count = (day: { venues: string[]; graded: string[] }, date: string) => ritto.filter((j) => venueOnDate(s, j, date, day) === 'tokyo').length;
+    let plain = 0;
+    let big = 0;
+    for (let k = 0; k < 20; k++) {
+      plain += count({ venues: ['hanshin', 'tokyo'], graded: [] }, `d${k}`);
+      big += count({ venues: ['hanshin', 'tokyo'], graded: ['tokyo'] }, `d${k}`);
+    }
+    expect(plain / (20 * ritto.length)).toBeLessThan(0.4); // 栗東 jockeys mostly stay west on an ordinary day
+    expect(big / (20 * ritto.length)).toBeGreaterThan(0.55); // a Tokyo graded race draws them east
+    // and it is the better jockeys that travel
+    const reps = (js: typeof ritto) => js.reduce((a, j) => a + reputation(j, s.week), 0) / Math.max(1, js.length);
+    const travelled = ritto.filter((j) => venueOnDate(s, j, 'dx', { venues: ['hanshin', 'tokyo'], graded: ['tokyo'] }) === 'tokyo');
+    const stayed = ritto.filter((j) => !travelled.includes(j));
+    expect(reps(travelled)).toBeGreaterThanOrEqual(reps(stayed));
   });
 });

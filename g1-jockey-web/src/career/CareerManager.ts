@@ -17,7 +17,7 @@ import { WEEKS_PER_YEAR, isGraded, type CareerRace, type CareerState, type Instr
 import { createCareer, type NewCareerOptions } from './CareerWorld';
 import { considerMainJockey, ownerTrustDelta } from './OwnerRelations';
 import { quickRace, type QuickPlacing } from './QuickRaceModel';
-import { buildCareerRace, dayVenuesOf, ensureDebutRide, rebookWithoutPlayer } from './RaceEntryManager';
+import { buildCareerRace, dayVenuesOf, type DayVenues, ensureDebutRide, rebookWithoutPlayer } from './RaceEntryManager';
 import { offersFor } from './RideOfferManager';
 import { updateRivalry } from './RivalManager';
 import { followedInstruction, trainerTrustDelta } from './TrainerRelations';
@@ -84,8 +84,8 @@ export class CareerManager {
   }
 
   /** The courses of each date this week (worked out from the races, so it also holds for a week loaded from a save). */
-  private get dayVenues(): Map<string, string[]> {
-    return dayVenuesOf(this.state.races.map((r) => ({ date: r.date, venueId: r.venueId })));
+  private get dayVenues(): DayVenues {
+    return dayVenuesOf(this.state.races.map((r) => ({ date: r.date, venueId: r.venueId, raceClass: r.raceClass })));
   }
 
   /** 同じ日は同じ競馬場: if the player is booked at two courses on one date, only the course of the better race keeps the player. */
