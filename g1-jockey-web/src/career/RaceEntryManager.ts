@@ -218,6 +218,7 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
     seed: `${state.seed}:${id}`,
     ...(slot.venueId ? { venueId: slot.venueId } : {}),
     ...(slot.date ? { date: slot.date } : {}),
+    ...(slot.raceNo ? { raceNo: slot.raceNo } : {}),
     ...(slot.label ? { label: slot.label } : {}),
   };
 }

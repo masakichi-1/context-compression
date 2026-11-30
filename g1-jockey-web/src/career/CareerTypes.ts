@@ -114,6 +114,8 @@ export const INSTRUCTION_LABEL: Record<Instruction, string> = {
 
 export interface CareerRace {
   id: string;
+  /** Race number of the day (1R–12R), when the race comes from the real programme. */
+  raceNo?: number;
   week: number;
   name: string;
   raceClass: RaceClass;

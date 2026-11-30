@@ -9,6 +9,7 @@ import { STYLE_JA } from '../RaceScreen/raceData';
 import { Button, Chip, Meter, Panel, ScreenHeader, Stat, Tabs } from '../ds';
 import { GoalsTab, TrophyShelf } from './GoalsTab';
 import { LeadingTab } from './LeadingTab';
+import { WeekGrid, cellKey, raceNoOf } from './WeekGrid';
 import { playerStanding } from '../../career/Leading';
 import { RANKS, rankIndex } from '../../career/Goals';
 import { regularMounts } from '../../career/Mounts';
@@ -32,6 +33,8 @@ export function CareerScreen() {
   // 「その他」の中身: the less-used views sit behind one tab so the screen opens on this week's offers
   const [more, setMore] = useState<'leading' | 'trophy' | 'stable' | 'record' | 'plan'>('leading');
   const view = tab === 'more' ? more : tab;
+  // the cell of the week grid shown in detail (reset when the week changes)
+  const [picked, setPicked] = useState<{ week: number; key: string } | null>(null);
   void careerRev; // re-render trigger
   if (!cm) {
     return (
@@ -69,10 +72,23 @@ export function CareerScreen() {
   const home = s.trainers.find((t) => t.id === s.homeTrainerId);
   const achieved = s.achievements.map((a) => ACHIEVEMENTS.find((x) => x.id === a.id)?.label ?? a.id);
 
+  // 週の依頼表: the whole week's meetings; 依頼あり where the player has an offer
+  const program = cm.ctx.calendar.weekProgram?.(s.week) ?? null;
+  const keyOf = (r: (typeof s.races)[number]): string | null => {
+    const n = raceNoOf(r);
+    return r.date && r.venueId && n ? cellKey(r.date, r.venueId, n) : null;
+  };
+  const offeredKeys = new Set(s.offers.filter((o) => o.status !== 'declined').map((o) => keyOf(cm.race(o.raceId))).filter((k): k is string => k !== null));
+  const firstOffered = s.offers.map((o) => keyOf(cm.race(o.raceId))).find((k): k is string => k !== null) ?? null;
+  const selKey = picked && picked.week === s.week ? picked.key : firstOffered;
+  const gridOn = program !== null && program.length > 0;
+  const shownOffers = gridOn ? s.offers.filter((o) => keyOf(cm.race(o.raceId)) === selKey) : s.offers;
+
   const offerCards = (
     <div className={local.offers}>
       {s.offers.length === 0 && <p className={css.note}>今週の依頼はありません。</p>}
-      {s.offers.map((o, oi) => {
+      {s.offers.length > 0 && gridOn && shownOffers.length === 0 && <p className={css.note}>このレースの依頼はありません。金色のレースを選ぶと、依頼の内容が出ます。</p>}
+      {shownOffers.map((o, oi) => {
         const r = cm.race(o.raceId);
         const h = cm.horse(o.horseId);
         const d = horseDataAt(h, s.week);
@@ -243,11 +259,12 @@ export function CareerScreen() {
             <section aria-label="騎乗依頼">
               {s.history.length === 0 && (
                 <ol className={local.firstSteps} data-testid="first-steps">
-                  <li>下の依頼を<b>「受ける」</b></li>
+                  <li>金色のレース（依頼あり）を選んで<b>「受ける」</b></li>
                   <li><b>「騎乗する」</b>でレースへ</li>
                   <li>終わったら<b>「次の週へ」</b>（ページ上のボタン）</li>
                 </ol>
               )}
+              {gridOn && <WeekGrid program={program!} offered={offeredKeys} selected={selKey} onSelect={(key) => setPicked({ week: s.week, key })} />}
               {offerCards}
               {pending.length > 0 && (
                 <div className={local.after}>

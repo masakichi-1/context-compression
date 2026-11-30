@@ -17,7 +17,21 @@ export interface RaceCalendar {
   going(week: number): Going;
   racesForWeek(week: number): RaceSlot[];
   upcomingGraded(week: number, count?: number): { week: number; name: string; raceClass: RaceClass }[];
+  /** Every race of the week's meetings (all venues, all days, 1R–12R) for the schedule grid; absent for the sample calendar. */
+  weekProgram?(week: number): GridRace[];
 }
+
+/** One race of the week's programme as the schedule grid shows it. */
+export interface GridRace {
+  date: string;
+  venueId: string;
+  raceNo: number;
+  /** Two or three characters: 新馬, 未勝利, 1勝, 2勝, 3勝, OP, GⅠ… */
+  short: string;
+}
+
+const SHORT_CLASS: Record<string, string> = { newcomer: '新馬', maiden: '未勝利', win1: '1勝', win2: '2勝', win3: '3勝', open: 'OP' };
+const SHORT_GRADE: Record<string, string> = { G1: 'GⅠ', G2: 'GⅡ', G3: 'GⅢ', L: 'L' };
 
 export const VENUE_JA: Record<string, string> = {
   sapporo: '札幌', hakodate: '函館', fukushima: '福島', niigata: '新潟', tokyo: '東京', nakayama: '中山', chukyo: '中京', kyoto: '京都', hanshin: '阪神', kokura: '小倉',
@@ -96,6 +110,7 @@ export class ProgramCalendar implements RaceCalendar {
       distance: r.distance,
       going,
       venueId: r.venue,
+      raceNo: r.raceNo,
       date: r.date,
       label: `${VENUE_JA[r.venue] ?? r.venue}${r.raceNo}R ${r.ageLabel}${r.fillies ? '牝馬' : ''} ${r.classLabel}`,
       ...(real && this.realHorses.has(real) ? { historical: this.realHorses.get(real)! } : {}),
@@ -115,6 +130,10 @@ export class ProgramCalendar implements RaceCalendar {
       .filter((r) => r.class === 'open')
       .sort((a, b) => (GRADE_ORDER[b.grade ?? ''] ?? (b.special ? 1 : 0)) - (GRADE_ORDER[a.grade ?? ''] ?? (a.special ? 1 : 0)) || b.prize[0]! - a.prize[0]!)[0];
     return [maiden, conditions, feature ?? null].filter((r): r is ProgramRace => r !== null).map((r) => this.slot(r, going));
+  }
+
+  weekProgram(week: number): GridRace[] {
+    return this.weekend(week).map((r) => ({ date: r.date, venueId: r.venue, raceNo: r.raceNo, short: (r.grade && SHORT_GRADE[r.grade]) || SHORT_CLASS[r.class] || 'OP' }));
   }
 
   upcomingGraded(week: number, count = 4): { week: number; name: string; raceClass: RaceClass }[] {

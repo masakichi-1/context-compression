@@ -75,3 +75,20 @@
 .masterWide small { display: block; margin-top: 4px; font-size: 0.85rem; line-height: 1.5; color: var(--text-2); }
 .masterWide em { font-style: normal; font-size: 0.85rem; color: var(--sand-hi); margin-left: 6px; }
 .suspended { margin: 0; padding: 12px 16px; border-radius: 8px; border: 1px solid rgba(255, 107, 90, 0.6); background: rgba(255, 107, 90, 0.12); font-size: 1.02rem; }
+
+/* 週の依頼表 */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; margin-bottom: 18px; }
+.gridDay { background: var(--turf-1); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 12px; min-width: 0; }
+.gridHead { margin: 0 0 8px; font-size: 1rem; font-weight: 800; }
+.gridCols { display: grid; gap: 4px; align-items: stretch; }
+.gridVenue { text-align: center; font-weight: 800; padding: 6px 0; background: rgba(0, 0, 0, 0.3); border-radius: 4px; }
+.gridNo { align-self: center; text-align: center; font-family: var(--font-num); font-size: 0.85rem; color: var(--text-3); }
+.gridEmpty { min-height: 36px; }
+.cell { font: inherit; font-size: 0.92rem; min-height: 36px; border: 1px solid var(--line); border-radius: 4px; background: rgba(0, 0, 0, 0.32); color: var(--text-3); cursor: pointer; padding: 0 2px; transition: background 160ms ease, border-color 160ms ease; }
+.cell:hover { border-color: var(--text-2); }
+.cellOn { background: rgba(216, 192, 138, 0.9); border-color: var(--sand-hi); color: #2a1f08; font-weight: 800; }
+.cellOn:hover { background: var(--sand-hi); }
+.cellSel { outline: 2px solid var(--pole-hi); outline-offset: 1px; }
+.gridLegend { grid-column: 1 / -1; display: flex; gap: 10px; margin: 0; }
+.legendCell { cursor: default; padding: 0 14px; min-height: 28px; display: inline-flex; align-items: center; }
+@media (max-width: 520px) { .cell { min-height: 40px; } }

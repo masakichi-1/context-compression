@@ -104,4 +104,26 @@ describe('career on the real programme (Phase 10-C)', () => {
     }
     expect(multiVenueDays).toBeGreaterThan(0); // the check was really exercised (several courses on a day)
   });
+
+  it('the week grid lists every race of the meetings, and each offer sits on one of its cells (依頼あり)', () => {
+    const cm = career('grid', 2012);
+    const cal = cm.ctx.calendar;
+    let withOffer = 0;
+    for (let w = 0; w < 12; w++) {
+      const grid = cal.weekProgram!(cm.state.week);
+      expect(grid.length).toBeGreaterThan(24); // several courses over two days, up to 12 races each
+      expect(Math.max(...grid.map((g) => g.raceNo))).toBe(12);
+      const cells = new Set(grid.map((g) => `${g.date}|${g.venueId}|${g.raceNo}`));
+      expect(cells.size).toBe(grid.length);
+      for (const r of cm.state.races) {
+        expect(r.raceNo).toBeGreaterThanOrEqual(1);
+        expect(cells.has(`${r.date}|${r.venueId}|${r.raceNo}`), r.label).toBe(true);
+      }
+      withOffer += cm.state.offers.length > 0 ? 1 : 0;
+      for (const o of cm.state.offers) cm.respond(o.raceId, true);
+      for (const p of cm.pendingRides()) cm.quickPlayerRace(p.race.id);
+      cm.advanceWeek();
+    }
+    expect(withOffer).toBeGreaterThan(0);
+  });
 });
