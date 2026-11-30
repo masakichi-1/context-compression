@@ -5,7 +5,7 @@ import { Button, Panel, ScreenHeader, Stat } from '../ds';
 import css from '../screens.module.css';
 import local from './career.module.css';
 import { TRAINER_PROFILES } from '../../career/CareerWorld';
-import { TRAINER_STYLE } from '../../career/CareerTypes';
+import { CENTER_LABEL, TRAINER_STYLE } from '../../career/CareerTypes';
 import { CAREER_SLOT, continueCareer, saveManager, startCareer } from './careerSession';
 import type { SaveListing } from '../../save/SaveManager';
 
@@ -103,6 +103,7 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
                     <label key={t.id} className={`${local.master} ${master === t.id ? local.picked : ''}`}>
                       <input type="radio" name="master" value={t.id} checked={master === t.id} onChange={() => setMaster(t.id)} />
                       <b>{t.name}</b>
+                      <em className={local.centerTag}>{CENTER_LABEL[t.center]}</em>
                     </label>
                   ))}
                 </div>

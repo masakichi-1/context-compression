@@ -9,6 +9,8 @@ import { STYLE_JA } from '../RaceScreen/raceData';
 import { Button, Chip, Meter, Panel, ScreenHeader, Stat, Tabs } from '../ds';
 import { GoalsTab, TrophyShelf } from './GoalsTab';
 import { RANKS, rankIndex } from '../../career/Goals';
+import { regularMounts } from '../../career/Mounts';
+import { CENTER_LABEL } from '../../career/CareerTypes';
 import css from '../screens.module.css';
 import local from './career.module.css';
 import { venueRace } from '../../data/jraStore';
@@ -24,7 +26,7 @@ export function CareerScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editSilks, setEditSilks] = useState(false);
-  const [tab, setTab] = useState<'offers' | 'goals' | 'trophy' | 'stable' | 'record' | 'plan'>('offers');
+  const [tab, setTab] = useState<'offers' | 'mounts' | 'goals' | 'trophy' | 'stable' | 'record' | 'plan'>('offers');
   void careerRev; // re-render trigger
   if (!cm) {
     return (
@@ -58,6 +60,8 @@ export function CareerScreen() {
   };
 
   const upcoming = s.races.length > 0 ? cm.ctx.calendar.upcomingGraded(s.week, 4) : [];
+  const mounts = regularMounts(s);
+  const home = s.trainers.find((t) => t.id === s.homeTrainerId);
   const achieved = s.achievements.map((a) => ACHIEVEMENTS.find((x) => x.id === a.id)?.label ?? a.id);
 
   const offerCards = (
@@ -82,11 +86,12 @@ export function CareerScreen() {
                 <Chip>{GOING_LABEL_JA[r.going]}</Chip>
                 <Chip>指示: {INSTRUCTION_LABEL[r.instructions[i]!]}</Chip>
                 {h.mainJockeyId === s.playerId && <Chip tone="ok">主戦</Chip>}
+                {h.mainJockeyId !== s.playerId && h.playerRides >= 2 && <Chip tone="gold">お手馬</Chip>}
               </div>
               <div className={local.offerMeta}>
                 <strong>{d.name}</strong>（{STYLE_JA[d.aptitudes.runningStyle]}・{d.age}歳・{GROWTH_LABEL[h.growth]}） ・ 実力 {ranked.indexOf(o.horseId) + 1}/{r.horseIds.length}番手 ・ {h.record.starts}戦{h.record.wins}勝
                 <br />
-                {trainer.name}{trainer.style ? `（${TRAINER_STYLE[trainer.style].label}）` : ''}{trainer.id === s.homeTrainerId ? '・師匠' : ''} 信頼{Math.round(s.trust.trainers[trainer.id] ?? 0)} ・ {owner.name}（{OWNER_POLICY_LABEL[owner.policy]}）信頼{Math.round(s.trust.owners[owner.id] ?? 0)}
+                {trainer.name}{trainer.style ? `（${TRAINER_STYLE[trainer.style].label}）` : ''}{trainer.center ? `・${CENTER_LABEL[trainer.center]}` : ''}{trainer.id === s.homeTrainerId ? '・師匠' : ''} 信頼{Math.round(s.trust.trainers[trainer.id] ?? 0)} ・ {owner.name}（{OWNER_POLICY_LABEL[owner.policy]}）信頼{Math.round(s.trust.owners[owner.id] ?? 0)}
               </div>
             </div>
             <div className={local.offerActions}>
@@ -161,6 +166,7 @@ export function CareerScreen() {
           <div>
             <div className={local.name}>{p.name}</div>
             {allowance > 0 && <Chip tone="gold">減量 {allowance}kg</Chip>}
+            {home && <Chip>{home.center ? `${CENTER_LABEL[home.center]}・` : ''}{home.name}所属</Chip>}
           </div>
           {!editSilks && (
             <Button size="sm" onClick={() => setEditSilks(true)} data-testid="silks-edit">
@@ -208,6 +214,7 @@ export function CareerScreen() {
           onChange={setTab}
           tabs={[
             { id: 'offers', label: `騎乗依頼${open.length ? `（${open.length}）` : ''}` },
+            { id: 'mounts', label: `お手馬（${mounts.length}）` },
             { id: 'goals', label: '目標・ランク' },
             { id: 'trophy', label: 'トロフィー' },
             { id: 'stable', label: '厩舎・信頼' },
@@ -225,6 +232,35 @@ export function CareerScreen() {
               )}
             </section>
           )}
+          {tab === 'mounts' && (
+            <section aria-label="お手馬" data-testid="mounts">
+              {mounts.length === 0 ? (
+                <p className={css.note}>まだお手馬はいません。同じ馬に2回以上乗るか、馬主に主戦として指名されると、ここに並びます。</p>
+              ) : (
+                <ul className={local.mounts}>
+                  {mounts.map((m) => (
+                    <li key={m.horseId} className={m.retired ? local.retired : ''}>
+                      <div className={local.mountHead}>
+                        <b>{m.name}</b>
+                        {m.main && <Chip tone="ok">主戦</Chip>}
+                        {m.retired && <Chip>引退</Chip>}
+                        <Chip>{RACE_CLASS_LABEL[m.horseClass] ?? m.horseClass}</Chip>
+                      </div>
+                      <div className={local.mountRec}>
+                        <span><b>{m.rides}</b>戦 <b>{m.wins}</b>勝</span>
+                        <span>3着内 {m.places}</span>
+                        <span>最高 {m.best ? `${m.best}着` : '—'}</span>
+                      </div>
+                      <div className={css.note}>
+                        {m.trainerName}{m.style ? `（${TRAINER_STYLE[m.style].label}）` : ''}{m.center ? ` ・ ${CENTER_LABEL[m.center]}` : ''}
+                        {m.next ? <> ・ 今週: <b>{m.next}</b></> : ''}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
           {tab === 'goals' && (
             <GoalsTab s={s} onPin={(ids) => act('goals', () => void (s.pinnedGoals = ids))} />
           )}
@@ -236,7 +272,7 @@ export function CareerScreen() {
                 <ul className={local.list}>
                   {[...s.trainers].filter((t) => !s.knownTrainers || s.knownTrainers.includes(t.id)).sort((a, b) => (s.trust.trainers[b.id] ?? 0) - (s.trust.trainers[a.id] ?? 0)).slice(0, 5).map((t) => (
                     <li key={t.id}>
-                      <span>{t.name}{t.style ? `（${TRAINER_STYLE[t.style].label}）` : ''}{t.id === s.homeTrainerId ? '・師匠' : ''}</span>
+                      <span>{t.name}{t.style ? `（${TRAINER_STYLE[t.style].label}）` : ''}{t.center ? `・${CENTER_LABEL[t.center]}` : ''}{t.id === s.homeTrainerId ? '・師匠' : ''}</span>
                       <b>{Math.round(s.trust.trainers[t.id] ?? 0)}</b>
                     </li>
                   ))}

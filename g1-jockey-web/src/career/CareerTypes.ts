@@ -51,6 +51,12 @@ export interface CareerHorse {
 export type OwnerPolicy = 'loyal' | 'results' | 'bigName';
 export const OWNER_POLICY_LABEL: Record<OwnerPolicy, string> = { loyal: '信頼重視', results: '結果重視', bigName: '有名騎手志向' };
 
+/** 栗東・美浦: where a stable and a jockey are based (関東 / 関西). */
+export type TrainingCenter = 'miho' | 'ritto';
+export const CENTER_LABEL: Record<TrainingCenter, string> = { miho: '美浦', ritto: '栗東' };
+/** The race courses nearest each centre; stables send their horses there first. */
+export const CENTER_VENUES: Record<TrainingCenter, string[]> = { miho: ['tokyo', 'nakayama', 'fukushima', 'niigata'], ritto: ['kyoto', 'hanshin', 'chukyo', 'kokura'] };
+
 /** 調教師の個性: how a stable treats a young jockey. Absent (older saves) = 'winner'-like neutral. */
 export type TrainerStyle = 'mentor' | 'winner' | 'closed';
 export const TRAINER_STYLE: Record<TrainerStyle, { label: string; blurb: string }> = {
@@ -63,6 +69,7 @@ export interface Trainer {
   id: string;
   name: string;
   style?: TrainerStyle;
+  center?: TrainingCenter;
   /** How strictly instructions are expected to be followed (0..1). */
   strictness: number;
 }
@@ -90,6 +97,8 @@ export interface CareerJockey {
   style?: JockeyStyle;
   /** 勝負服; optional so saves from before Phase 8-3 load unchanged. */
   silks?: JockeySilks;
+  /** 所属: 美浦 or 栗東 (absent in older saves). */
+  center?: TrainingCenter;
   record: JockeyRecord;
   /** Wins in the last 52 weeks (for reputation). */
   recentWins: number[];

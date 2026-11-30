@@ -340,5 +340,1031 @@
       "patience": 27,
       "riskTolerance": 15
     }
+  },
+  {
+    "id": "sample-ai-19",
+    "name": "五十嵐 雄大",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 59,
+      "pushing": 68,
+      "whip": 54,
+      "balance": 61,
+      "rhythm": 57,
+      "perception": 52
+    },
+    "style": {
+      "aggression": 21,
+      "railPreference": 67,
+      "patience": 59,
+      "riskTolerance": 56
+    }
+  },
+  {
+    "id": "sample-ai-20",
+    "name": "秦 勘太",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 68,
+      "pushing": 76,
+      "whip": 60,
+      "balance": 71,
+      "rhythm": 60,
+      "perception": 73
+    },
+    "style": {
+      "aggression": 40,
+      "railPreference": 37,
+      "patience": 59,
+      "riskTolerance": 64
+    }
+  },
+  {
+    "id": "sample-ai-21",
+    "name": "辻 弘樹",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 82,
+      "pushing": 74,
+      "whip": 76,
+      "balance": 71,
+      "rhythm": 68,
+      "perception": 76
+    },
+    "style": {
+      "aggression": 13,
+      "railPreference": 30,
+      "patience": 50,
+      "riskTolerance": 52
+    }
+  },
+  {
+    "id": "sample-ai-22",
+    "name": "若林 健吾",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 79,
+      "pushing": 65,
+      "whip": 71,
+      "balance": 70,
+      "rhythm": 62,
+      "perception": 62
+    },
+    "style": {
+      "aggression": 47,
+      "railPreference": 28,
+      "patience": 36,
+      "riskTolerance": 52
+    }
+  },
+  {
+    "id": "sample-ai-23",
+    "name": "小野 啓太",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 56,
+      "pushing": 67,
+      "whip": 68,
+      "balance": 68,
+      "rhythm": 71,
+      "perception": 61
+    },
+    "style": {
+      "aggression": 35,
+      "railPreference": 51,
+      "patience": 52,
+      "riskTolerance": 71
+    }
+  },
+  {
+    "id": "sample-ai-24",
+    "name": "神田 岬",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 63,
+      "pushing": 61,
+      "whip": 57,
+      "balance": 45,
+      "rhythm": 44,
+      "perception": 38
+    },
+    "style": {
+      "aggression": 95,
+      "railPreference": 34,
+      "patience": 48,
+      "riskTolerance": 37
+    }
+  },
+  {
+    "id": "sample-ai-25",
+    "name": "矢野 信一",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 54,
+      "pushing": 84,
+      "whip": 68,
+      "balance": 75,
+      "rhythm": 77,
+      "perception": 90
+    },
+    "style": {
+      "aggression": 82,
+      "railPreference": 35,
+      "patience": 61,
+      "riskTolerance": 8
+    }
+  },
+  {
+    "id": "sample-ai-26",
+    "name": "望月 楓",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 64,
+      "pushing": 65,
+      "whip": 64,
+      "balance": 78,
+      "rhythm": 76,
+      "perception": 46
+    },
+    "style": {
+      "aggression": 57,
+      "railPreference": 48,
+      "patience": 67,
+      "riskTolerance": 69
+    }
+  },
+  {
+    "id": "sample-ai-27",
+    "name": "横田 拓海",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 72,
+      "pushing": 74,
+      "whip": 67,
+      "balance": 80,
+      "rhythm": 78,
+      "perception": 68
+    },
+    "style": {
+      "aggression": 55,
+      "railPreference": 56,
+      "patience": 51,
+      "riskTolerance": 47
+    }
+  },
+  {
+    "id": "sample-ai-28",
+    "name": "金子 慶",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 77,
+      "pushing": 83,
+      "whip": 79,
+      "balance": 77,
+      "rhythm": 74,
+      "perception": 82
+    },
+    "style": {
+      "aggression": 53,
+      "railPreference": 47,
+      "patience": 73,
+      "riskTolerance": 31
+    }
+  },
+  {
+    "id": "sample-ai-29",
+    "name": "酒井 颯",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 90,
+      "pushing": 80,
+      "whip": 90,
+      "balance": 90,
+      "rhythm": 80,
+      "perception": 86
+    },
+    "style": {
+      "aggression": 65,
+      "railPreference": 48,
+      "patience": 67,
+      "riskTolerance": 43
+    }
+  },
+  {
+    "id": "sample-ai-30",
+    "name": "太田 要",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 66,
+      "pushing": 63,
+      "whip": 66,
+      "balance": 67,
+      "rhythm": 59,
+      "perception": 55
+    },
+    "style": {
+      "aggression": 67,
+      "railPreference": 37,
+      "patience": 55,
+      "riskTolerance": 65
+    }
+  },
+  {
+    "id": "sample-ai-31",
+    "name": "篠原 陸",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 86,
+      "pushing": 68,
+      "whip": 71,
+      "balance": 76,
+      "rhythm": 76,
+      "perception": 56
+    },
+    "style": {
+      "aggression": 40,
+      "railPreference": 41,
+      "patience": 40,
+      "riskTolerance": 62
+    }
+  },
+  {
+    "id": "sample-ai-32",
+    "name": "成田 湊",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 85,
+      "pushing": 87,
+      "whip": 86,
+      "balance": 70,
+      "rhythm": 81,
+      "perception": 56
+    },
+    "style": {
+      "aggression": 50,
+      "railPreference": 23,
+      "patience": 37,
+      "riskTolerance": 28
+    }
+  },
+  {
+    "id": "sample-ai-33",
+    "name": "大塚 志郎",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 63,
+      "pushing": 82,
+      "whip": 71,
+      "balance": 81,
+      "rhythm": 85,
+      "perception": 63
+    },
+    "style": {
+      "aggression": 43,
+      "railPreference": 45,
+      "patience": 62,
+      "riskTolerance": 33
+    }
+  },
+  {
+    "id": "sample-ai-34",
+    "name": "岩崎 怜",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 88,
+      "pushing": 69,
+      "whip": 80,
+      "balance": 65,
+      "rhythm": 63,
+      "perception": 71
+    },
+    "style": {
+      "aggression": 32,
+      "railPreference": 32,
+      "patience": 53,
+      "riskTolerance": 47
+    }
+  },
+  {
+    "id": "sample-ai-35",
+    "name": "川口 隼",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 63,
+      "pushing": 70,
+      "whip": 81,
+      "balance": 83,
+      "rhythm": 82,
+      "perception": 78
+    },
+    "style": {
+      "aggression": 80,
+      "railPreference": 41,
+      "patience": 31,
+      "riskTolerance": 25
+    }
+  },
+  {
+    "id": "sample-ai-36",
+    "name": "服部 潤",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 54,
+      "pushing": 57,
+      "whip": 52,
+      "balance": 54,
+      "rhythm": 49,
+      "perception": 56
+    },
+    "style": {
+      "aggression": 26,
+      "railPreference": 56,
+      "patience": 67,
+      "riskTolerance": 17
+    }
+  },
+  {
+    "id": "sample-ai-37",
+    "name": "千葉 透",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 59,
+      "pushing": 66,
+      "whip": 71,
+      "balance": 82,
+      "rhythm": 66,
+      "perception": 47
+    },
+    "style": {
+      "aggression": 65,
+      "railPreference": 31,
+      "patience": 65,
+      "riskTolerance": 36
+    }
+  },
+  {
+    "id": "sample-ai-38",
+    "name": "永井 源",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 73,
+      "pushing": 73,
+      "whip": 65,
+      "balance": 73,
+      "rhythm": 74,
+      "perception": 89
+    },
+    "style": {
+      "aggression": 70,
+      "railPreference": 37,
+      "patience": 19,
+      "riskTolerance": 73
+    }
+  },
+  {
+    "id": "sample-ai-39",
+    "name": "深沢 創",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 70,
+      "pushing": 65,
+      "whip": 63,
+      "balance": 66,
+      "rhythm": 76,
+      "perception": 77
+    },
+    "style": {
+      "aggression": 39,
+      "railPreference": 38,
+      "patience": 52,
+      "riskTolerance": 74
+    }
+  },
+  {
+    "id": "sample-ai-40",
+    "name": "平野 涼太",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 38,
+      "pushing": 50,
+      "whip": 43,
+      "balance": 53,
+      "rhythm": 46,
+      "perception": 43
+    },
+    "style": {
+      "aggression": 11,
+      "railPreference": 27,
+      "patience": 30,
+      "riskTolerance": 36
+    }
+  },
+  {
+    "id": "sample-ai-41",
+    "name": "柳田 哲平",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 67,
+      "pushing": 60,
+      "whip": 73,
+      "balance": 70,
+      "rhythm": 63,
+      "perception": 56
+    },
+    "style": {
+      "aggression": 64,
+      "railPreference": 39,
+      "patience": 49,
+      "riskTolerance": 24
+    }
+  },
+  {
+    "id": "sample-ai-42",
+    "name": "関口 恒",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 66,
+      "pushing": 76,
+      "whip": 77,
+      "balance": 74,
+      "rhythm": 63,
+      "perception": 65
+    },
+    "style": {
+      "aggression": 50,
+      "railPreference": 34,
+      "patience": 85,
+      "riskTolerance": 79
+    }
+  },
+  {
+    "id": "sample-ai-43",
+    "name": "新田 駿",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 70,
+      "pushing": 81,
+      "whip": 67,
+      "balance": 72,
+      "rhythm": 82,
+      "perception": 60
+    },
+    "style": {
+      "aggression": 80,
+      "railPreference": 49,
+      "patience": 41,
+      "riskTolerance": 48
+    }
+  },
+  {
+    "id": "sample-ai-44",
+    "name": "池田 晃",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 69,
+      "pushing": 67,
+      "whip": 58,
+      "balance": 58,
+      "rhythm": 70,
+      "perception": 59
+    },
+    "style": {
+      "aggression": 46,
+      "railPreference": 62,
+      "patience": 48,
+      "riskTolerance": 45
+    }
+  },
+  {
+    "id": "sample-ai-45",
+    "name": "田村 徹",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 68,
+      "pushing": 74,
+      "whip": 69,
+      "balance": 70,
+      "rhythm": 63,
+      "perception": 54
+    },
+    "style": {
+      "aggression": 56,
+      "railPreference": 54,
+      "patience": 57,
+      "riskTolerance": 33
+    }
+  },
+  {
+    "id": "sample-ai-46",
+    "name": "長谷川 祥",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 49,
+      "pushing": 65,
+      "whip": 62,
+      "balance": 55,
+      "rhythm": 61,
+      "perception": 47
+    },
+    "style": {
+      "aggression": 33,
+      "railPreference": 75,
+      "patience": 49,
+      "riskTolerance": 43
+    }
+  },
+  {
+    "id": "sample-ai-47",
+    "name": "安藤 雅人",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 66,
+      "pushing": 84,
+      "whip": 62,
+      "balance": 80,
+      "rhythm": 73,
+      "perception": 65
+    },
+    "style": {
+      "aggression": 75,
+      "railPreference": 47,
+      "patience": 73,
+      "riskTolerance": 38
+    }
+  },
+  {
+    "id": "sample-ai-48",
+    "name": "三宅 一輝",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 78,
+      "pushing": 69,
+      "whip": 71,
+      "balance": 63,
+      "rhythm": 63,
+      "perception": 73
+    },
+    "style": {
+      "aggression": 38,
+      "railPreference": 70,
+      "patience": 85,
+      "riskTolerance": 28
+    }
+  },
+  {
+    "id": "sample-ai-49",
+    "name": "荒木 航",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 51,
+      "pushing": 68,
+      "whip": 64,
+      "balance": 70,
+      "rhythm": 60,
+      "perception": 59
+    },
+    "style": {
+      "aggression": 31,
+      "railPreference": 10,
+      "patience": 38,
+      "riskTolerance": 26
+    }
+  },
+  {
+    "id": "sample-ai-50",
+    "name": "熊谷 由伸",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 78,
+      "pushing": 53,
+      "whip": 61,
+      "balance": 50,
+      "rhythm": 56,
+      "perception": 47
+    },
+    "style": {
+      "aggression": 80,
+      "railPreference": 58,
+      "patience": 61,
+      "riskTolerance": 31
+    }
+  },
+  {
+    "id": "sample-ai-51",
+    "name": "須藤 真琴",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 70,
+      "pushing": 62,
+      "whip": 49,
+      "balance": 66,
+      "rhythm": 66,
+      "perception": 62
+    },
+    "style": {
+      "aggression": 56,
+      "railPreference": 45,
+      "patience": 39,
+      "riskTolerance": 62
+    }
+  },
+  {
+    "id": "sample-ai-52",
+    "name": "土屋 礼",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 41,
+      "pushing": 65,
+      "whip": 65,
+      "balance": 74,
+      "rhythm": 53,
+      "perception": 68
+    },
+    "style": {
+      "aggression": 45,
+      "railPreference": 52,
+      "patience": 56,
+      "riskTolerance": 56
+    }
+  },
+  {
+    "id": "sample-ai-53",
+    "name": "菊地 響",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 72,
+      "pushing": 71,
+      "whip": 72,
+      "balance": 72,
+      "rhythm": 59,
+      "perception": 75
+    },
+    "style": {
+      "aggression": 24,
+      "railPreference": 41,
+      "patience": 27,
+      "riskTolerance": 67
+    }
+  },
+  {
+    "id": "sample-ai-54",
+    "name": "清水 祐介",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 79,
+      "pushing": 67,
+      "whip": 72,
+      "balance": 71,
+      "rhythm": 56,
+      "perception": 59
+    },
+    "style": {
+      "aggression": 95,
+      "railPreference": 54,
+      "patience": 63,
+      "riskTolerance": 25
+    }
+  },
+  {
+    "id": "sample-ai-55",
+    "name": "伊藤 朔",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 73,
+      "pushing": 67,
+      "whip": 58,
+      "balance": 56,
+      "rhythm": 57,
+      "perception": 47
+    },
+    "style": {
+      "aggression": 41,
+      "railPreference": 63,
+      "patience": 42,
+      "riskTolerance": 5
+    }
+  },
+  {
+    "id": "sample-ai-56",
+    "name": "村上 宗一郎",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 75,
+      "pushing": 67,
+      "whip": 63,
+      "balance": 78,
+      "rhythm": 73,
+      "perception": 66
+    },
+    "style": {
+      "aggression": 85,
+      "railPreference": 37,
+      "patience": 12,
+      "riskTolerance": 33
+    }
+  },
+  {
+    "id": "sample-ai-57",
+    "name": "樋口 宙",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 61,
+      "pushing": 78,
+      "whip": 56,
+      "balance": 66,
+      "rhythm": 65,
+      "perception": 64
+    },
+    "style": {
+      "aggression": 66,
+      "railPreference": 55,
+      "patience": 65,
+      "riskTolerance": 49
+    }
+  },
+  {
+    "id": "sample-ai-58",
+    "name": "和田 純",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 65,
+      "pushing": 69,
+      "whip": 69,
+      "balance": 73,
+      "rhythm": 69,
+      "perception": 67
+    },
+    "style": {
+      "aggression": 59,
+      "railPreference": 20,
+      "patience": 21,
+      "riskTolerance": 40
+    }
+  },
+  {
+    "id": "sample-ai-59",
+    "name": "園田 諒",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 48,
+      "pushing": 59,
+      "whip": 53,
+      "balance": 62,
+      "rhythm": 50,
+      "perception": 42
+    },
+    "style": {
+      "aggression": 54,
+      "railPreference": 57,
+      "patience": 58,
+      "riskTolerance": 79
+    }
+  },
+  {
+    "id": "sample-ai-60",
+    "name": "黒田 譲",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 65,
+      "pushing": 68,
+      "whip": 55,
+      "balance": 64,
+      "rhythm": 75,
+      "perception": 55
+    },
+    "style": {
+      "aggression": 5,
+      "railPreference": 54,
+      "patience": 68,
+      "riskTolerance": 45
+    }
+  },
+  {
+    "id": "sample-ai-61",
+    "name": "後藤 秀",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 82,
+      "pushing": 76,
+      "whip": 76,
+      "balance": 72,
+      "rhythm": 77,
+      "perception": 70
+    },
+    "style": {
+      "aggression": 56,
+      "railPreference": 56,
+      "patience": 40,
+      "riskTolerance": 70
+    }
+  },
+  {
+    "id": "sample-ai-62",
+    "name": "竹内 政宗",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 62,
+      "pushing": 71,
+      "whip": 62,
+      "balance": 63,
+      "rhythm": 67,
+      "perception": 53
+    },
+    "style": {
+      "aggression": 48,
+      "railPreference": 63,
+      "patience": 51,
+      "riskTolerance": 69
+    }
+  },
+  {
+    "id": "sample-ai-63",
+    "name": "岡田 頼人",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 81,
+      "pushing": 72,
+      "whip": 73,
+      "balance": 71,
+      "rhythm": 68,
+      "perception": 66
+    },
+    "style": {
+      "aggression": 10,
+      "railPreference": 15,
+      "patience": 22,
+      "riskTolerance": 52
+    }
+  },
+  {
+    "id": "sample-ai-64",
+    "name": "堤 睦",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 59,
+      "pushing": 68,
+      "whip": 60,
+      "balance": 70,
+      "rhythm": 52,
+      "perception": 56
+    },
+    "style": {
+      "aggression": 70,
+      "railPreference": 44,
+      "patience": 39,
+      "riskTolerance": 71
+    }
+  },
+  {
+    "id": "sample-ai-65",
+    "name": "近江 巧",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 67,
+      "pushing": 72,
+      "whip": 80,
+      "balance": 88,
+      "rhythm": 82,
+      "perception": 73
+    },
+    "style": {
+      "aggression": 68,
+      "railPreference": 41,
+      "patience": 51,
+      "riskTolerance": 80
+    }
+  },
+  {
+    "id": "sample-ai-66",
+    "name": "堀内 太一",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 68,
+      "pushing": 66,
+      "whip": 66,
+      "balance": 74,
+      "rhythm": 66,
+      "perception": 61
+    },
+    "style": {
+      "aggression": 64,
+      "railPreference": 43,
+      "patience": 34,
+      "riskTolerance": 59
+    }
+  },
+  {
+    "id": "sample-ai-67",
+    "name": "今井 光輝",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 61,
+      "pushing": 67,
+      "whip": 54,
+      "balance": 67,
+      "rhythm": 64,
+      "perception": 48
+    },
+    "style": {
+      "aggression": 84,
+      "railPreference": 58,
+      "patience": 78,
+      "riskTolerance": 39
+    }
+  },
+  {
+    "id": "sample-ai-68",
+    "name": "榊原 直人",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 78,
+      "pushing": 71,
+      "whip": 71,
+      "balance": 69,
+      "rhythm": 69,
+      "perception": 82
+    },
+    "style": {
+      "aggression": 67,
+      "railPreference": 50,
+      "patience": 38,
+      "riskTolerance": 56
+    }
+  },
+  {
+    "id": "sample-ai-69",
+    "name": "五十嵐 貴久",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 60,
+      "pushing": 66,
+      "whip": 62,
+      "balance": 68,
+      "rhythm": 60,
+      "perception": 73
+    },
+    "style": {
+      "aggression": 28,
+      "railPreference": 57,
+      "patience": 34,
+      "riskTolerance": 37
+    }
+  },
+  {
+    "id": "sample-ai-70",
+    "name": "秦 毅",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 60,
+      "pushing": 61,
+      "whip": 72,
+      "balance": 67,
+      "rhythm": 70,
+      "perception": 58
+    },
+    "style": {
+      "aggression": 39,
+      "railPreference": 60,
+      "patience": 39,
+      "riskTolerance": 68
+    }
+  },
+  {
+    "id": "sample-ai-71",
+    "name": "辻 玲央",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 64,
+      "pushing": 71,
+      "whip": 61,
+      "balance": 62,
+      "rhythm": 64,
+      "perception": 68
+    },
+    "style": {
+      "aggression": 22,
+      "railPreference": 53,
+      "patience": 29,
+      "riskTolerance": 32
+    }
+  },
+  {
+    "id": "sample-ai-72",
+    "name": "若林 洸",
+    "dataStatus": "sample",
+    "skills": {
+      "restraint": 78,
+      "pushing": 67,
+      "whip": 76,
+      "balance": 68,
+      "rhythm": 67,
+      "perception": 51
+    },
+    "style": {
+      "aggression": 74,
+      "railPreference": 76,
+      "patience": 40,
+      "riskTolerance": 46
+    }
   }
 ]

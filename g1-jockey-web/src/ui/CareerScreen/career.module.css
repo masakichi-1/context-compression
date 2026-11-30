@@ -53,3 +53,11 @@
 .masterGroup { margin-bottom: 12px; }
 .masterRow { display: flex; flex-wrap: wrap; gap: 8px; }
 .masterRow .master { padding: 8px 12px; align-items: center; }
+.mounts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.mounts li { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--turf-1); }
+.mounts li.retired { opacity: 0.6; }
+.mountHead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mountHead b { font-family: var(--font-serif); font-size: 1.2rem; }
+.mountRec { display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--font-num); font-size: 1.05rem; color: var(--text-2); }
+.mountRec b { color: var(--sand-hi); font-size: 1.3rem; }
+.centerTag { font-style: normal; font-size: 0.78rem; color: var(--text-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 5px; margin-left: 4px; }

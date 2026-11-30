@@ -26,7 +26,7 @@ describe('career world', () => {
     expect([...classes].sort()).toEqual(['c1', 'c2', 'c3', 'maiden', 'open']);
     expect(a.state.horses.length).toBeGreaterThan(150);
     expect(a.player.record.rides).toBe(0);
-    expect(a.state.jockeys.filter((j) => !j.isPlayer)).toHaveLength(18);
+    expect(a.state.jockeys.filter((j) => !j.isPlayer)).toHaveLength(72);
     expect(new Set(a.state.horses.map((h) => h.data.name)).size).toBe(a.state.horses.length);
   });
 

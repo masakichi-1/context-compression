@@ -2,7 +2,7 @@ import { RandomGenerator } from '../core/RandomGenerator';
 import { MAX_FATIGUE_TO_RACE } from '../horse/HorseCondition';
 import type { RaceSlot } from './CalendarManager';
 import { apprenticeAllowance, horseRating, reputation } from './CareerProgression';
-import type { CareerHorse, CareerJockey, CareerRace, CareerState, HorseClass, RaceClass, TrainerStyle } from './CareerTypes';
+import { CENTER_VENUES, type CareerHorse, type CareerJockey, type CareerRace, type CareerState, type HorseClass, type RaceClass, type TrainerStyle } from './CareerTypes';
 import { ensureHistorical } from './HistoricalCareer';
 import { instructionFor } from './TrainerRelations';
 
@@ -25,6 +25,15 @@ export const styleOf = (state: CareerState, trainerId: string): TrainerStyle => 
 /** Score bonus for the home stable's horses getting a place in a lower-grade field. */
 export const HOME_ENTRY_BONUS: Record<TrainerStyle, number> = { mentor: 14, winner: 10, closed: 8 };
 
+/** +4 for a stable's home courses, -4 away (a long trip), 0 where unknown. */
+export function centerFit(state: CareerState, trainerId: string, venueId: string): number {
+  const c = state.trainers.find((t) => t.id === trainerId)?.center;
+  if (!c) return 0;
+  if (CENTER_VENUES[c].includes(venueId)) return 4;
+  const other = c === 'miho' ? 'ritto' : 'miho';
+  return CENTER_VENUES[other].includes(venueId) ? -4 : 0;
+}
+
 /** Chance an AI jockey is available for a given race (riding elsewhere otherwise). */
 export const AI_AVAILABILITY = 0.62;
 
@@ -41,7 +50,10 @@ export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGener
     // the home stable (所属厩舎) sends its horses to the lower-grade races where its apprentice can ride them
     const lower = slot.raceClass === 'maiden' || slot.raceClass === 'c1' || slot.raceClass === 'c2';
     const homeBonus = lower && h.trainerId === state.homeTrainerId ? HOME_ENTRY_BONUS[styleOf(state, h.trainerId)] : 0;
-    return { h, s: r + 0.002 * h.record.earnings + noise + homeBonus };
+    // 美浦・栗東: a stable sends its horses first to the courses near its own centre (graded races draw from both)
+    const graded = slot.raceClass === 'g1' || slot.raceClass === 'g2' || slot.raceClass === 'g3';
+    const near = slot.venueId && !graded ? centerFit(state, h.trainerId, slot.venueId) : 0;
+    return { h, s: r + 0.002 * h.record.earnings + noise + homeBonus + near };
   });
   scored.sort((a, b) => b.s - a.s);
   return scored.slice(0, FIELD_SIZE).map((x) => x.h);
@@ -68,7 +80,9 @@ export function jockeyDesirability(state: CareerState, h: CareerHorse, j: Career
   // 上手い騎手にはいい馬が集まる: the stronger the horse (0 = weakest of the field, 1 = best), the more the connections weigh the jockey's name and skill
   const repW = (owner.policy === 'bigName' ? 1.5 : 1) * (0.6 + 0.8 * strength);
   const trustW = owner.policy === 'loyal' ? 1.5 : 1;
-  return repW * rep + trustW * trust + rng.gaussian(0, 6);
+  // a jockey of the horse's own centre (美浦 / 栗東) is the more natural booking
+  const tie = j.center && j.center === state.trainers.find((t) => t.id === h.trainerId)?.center ? 3 : 0;
+  return repW * rep + trustW * trust + tie + rng.gaussian(0, 6);
 }
 
 /**
@@ -87,7 +101,9 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
     if (!field.includes(real)) field.splice(Math.min(field.length, FIELD_SIZE - 1), 1, real);
   }
   if (field.length < 6) return null;
-  const available = new Set(state.jockeys.filter((j) => j.isPlayer || rng.chance(AI_AVAILABILITY)).map((j) => j.id));
+  // with a larger roster each jockey rides in fewer races: the number free for a race stays about what the 18-jockey roster gave
+  const availability = Math.min(AI_AVAILABILITY, (AI_AVAILABILITY * 18) / Math.max(1, state.jockeys.length - 1));
+  const available = new Set(state.jockeys.filter((j) => j.isPlayer || rng.chance(availability)).map((j) => j.id));
   const booked = new Map<string, string>(); // horseId -> jockeyId
   const order = [...field].sort((a, b) => horseRating(b, state.week) - horseRating(a, state.week));
   for (const [rank, h] of order.entries()) {

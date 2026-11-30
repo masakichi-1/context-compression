@@ -3,7 +3,7 @@ import { randomCharacters, shapeByCharacter } from '../horse/HorseCharacter';
 import type { HorseAbilities, RunningStyle } from '../horse/HorseAttributes';
 import type { HorseData } from '../horse/HorseEntity';
 import type { JockeyData } from '../jockey/JockeyEntity';
-import type { CareerHorse, CareerJockey, CareerState, GrowthType, HorseClass, Owner, OwnerPolicy, Trainer, TrainerStyle } from './CareerTypes';
+import type { CareerHorse, CareerJockey, CareerState, GrowthType, HorseClass, Owner, OwnerPolicy, Trainer, TrainerStyle, TrainingCenter } from './CareerTypes';
 
 export const CAREER_VERSION = 1;
 
@@ -92,7 +92,14 @@ export interface NewCareerOptions {
 /** The eight stables of a new career: names and personalities are fixed so the start screen can offer them as 師匠 (25 of them). */
 export const TRAINER_COUNT = 25;
 const STYLE_CYCLE = ['mentor', 'winner', 'closed', 'mentor', 'winner', 'mentor', 'closed', 'winner', 'mentor', 'winner', 'closed', 'mentor'] as const satisfies readonly TrainerStyle[];
-export const TRAINER_PROFILES: { id: string; name: string; style: TrainerStyle }[] = Array.from({ length: TRAINER_COUNT }, (_, i) => ({ id: `tr-${i + 1}`, name: `${SURNAMES[i]}厩舎`, style: STYLE_CYCLE[i % STYLE_CYCLE.length]! }));
+/** 美浦 (M) and 栗東 (R) of the 25 stables, mixed across the three personalities. */
+const CENTER_PATTERN = 'MRMRRMMRMRRMRMMRRMRMMRRMR';
+export const TRAINER_PROFILES: { id: string; name: string; style: TrainerStyle; center: TrainingCenter }[] = Array.from({ length: TRAINER_COUNT }, (_, i) => ({
+  id: `tr-${i + 1}`,
+  name: `${SURNAMES[i]}厩舎`,
+  style: STYLE_CYCLE[i % STYLE_CYCLE.length]!,
+  center: CENTER_PATTERN[i] === 'M' ? 'miho' : 'ritto',
+}));
 
 export function createCareer(o: NewCareerOptions): CareerState {
   const rng = new RandomGenerator(`career:${o.seed}`);
@@ -125,17 +132,19 @@ export function createCareer(o: NewCareerOptions): CareerState {
       id: 'player',
       name: o.player.name,
       isPlayer: true,
+      center: home.center ?? 'miho',
       skills: { ...o.player.skills },
       record: { rides: 0, wins: 0, places: 0, gradedWins: 0, g1Wins: 0, earnings: 0 },
       recentWins: [],
     },
-    ...o.aiJockeys.map((j) => {
+    ...o.aiJockeys.map((j, ji) => {
       const sk = Object.values(j.skills).reduce((a, b) => a + b, 0) / 6;
       const wins = Math.round(Math.max(0, (sk - 40) * 2.2 + rng.gaussian(0, 8)));
       return {
         id: j.id,
         name: j.name,
         isPlayer: false,
+        center: (ji % 2 === 0 ? 'miho' : 'ritto') as TrainingCenter,
         skills: { ...j.skills },
         ...(j.style ? { style: { ...j.style } } : {}),
         ...(j.silks ? { silks: { ...j.silks } } : {}),

@@ -6,6 +6,8 @@ import { HOME_BOOKING } from '../../career/RaceEntryManager';
 import { trainerTrustDelta } from '../../career/TrainerRelations';
 import { TRAINER_PROFILES } from '../../career/CareerWorld';
 import { careerCtx } from '../helpers/career';
+import { centerFit } from '../../career/RaceEntryManager';
+import { regularMounts } from '../../career/Mounts';
 import { AI_JOCKEYS, ROOKIE } from '../helpers/fixtures';
 import { WEEKS_PER_YEAR } from '../../career/CareerTypes';
 
@@ -73,5 +75,46 @@ describe('NPC騎手の名前と師匠25人', () => {
     expect(new Set(names).size).toBe(names.length);
     for (const n of names) expect(n).toMatch(/^\S+ \S+$/);
     for (const n of names) expect(n).not.toMatch(/サンプル|AI/);
+  });
+});
+
+describe('美浦・栗東とお手馬', () => {
+  it('stables and jockeys are split between 美浦 and 栗東, each personality has both, and the player is based with the master', () => {
+    const count = (c: string) => TRAINER_PROFILES.filter((t) => t.center === c).length;
+    expect(count('miho')).toBeGreaterThanOrEqual(11);
+    expect(count('ritto')).toBeGreaterThanOrEqual(11);
+    for (const style of ['mentor', 'winner', 'closed']) expect(new Set(TRAINER_PROFILES.filter((t) => t.style === style).map((t) => t.center)).size).toBe(2);
+    const cm = CareerManager.newCareer({ seed: 'c', homeTrainerId: 'tr-2', player: { name: 'x', skills: ROOKIE.skills }, aiJockeys: AI_JOCKEYS }, careerCtx('c'));
+    expect(cm.player.center).toBe(TRAINER_PROFILES[1]!.center);
+    const ai = cm.state.jockeys.filter((j) => !j.isPlayer);
+    expect(ai.filter((j) => j.center === 'miho').length).toBe(36);
+    expect(ai.filter((j) => j.center === 'ritto').length).toBe(36);
+  });
+
+  it('a stable fits the courses near its own centre and not the far ones', () => {
+    const s = newCareer('fit').state;
+    const miho = s.trainers.find((t) => t.center === 'miho')!;
+    expect(centerFit(s, miho.id, 'tokyo')).toBe(4);
+    expect(centerFit(s, miho.id, 'hanshin')).toBe(-4);
+    expect(centerFit(s, miho.id, 'sapporo')).toBe(0);
+  });
+
+  it('お手馬 are the 主戦 horses and those ridden twice or more, with the record together', () => {
+    const cm = newCareer('mounts');
+    const s = cm.state;
+    expect(regularMounts(s)).toEqual([]);
+    const h = s.horses.find((x) => !x.retired)!;
+    const ride = (place: number, week: number) => s.history.push({ week, raceId: `r${week}`, raceName: 'テスト', raceClass: 'c1', horseId: h.data.id, horseName: h.data.name, place, fieldSize: 14, evaluation: null, trainerTrustDelta: 0, ownerTrustDelta: 0, instructionFollowed: null, auto: false });
+    ride(3, 1);
+    expect(regularMounts(s)).toEqual([]); // once is not enough
+    ride(1, 2);
+    const m = regularMounts(s);
+    expect(m).toHaveLength(1);
+    expect(m[0]).toMatchObject({ horseId: h.data.id, rides: 2, wins: 1, places: 2, best: 1, main: false });
+    h.mainJockeyId = s.playerId;
+    expect(regularMounts(s)[0]!.main).toBe(true);
+    const other = s.horses.find((x) => x !== h && !x.retired)!;
+    other.mainJockeyId = s.playerId;
+    expect(regularMounts(s).map((x) => x.horseId)).toContain(other.data.id);
   });
 });

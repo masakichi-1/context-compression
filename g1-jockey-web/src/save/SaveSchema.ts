@@ -26,6 +26,7 @@ export const careerStateSchema = z.object({
       skills,
       style: z.object({ aggression: ability, railPreference: ability, patience: ability, riskTolerance: ability }).optional(),
       silks: silksSchema.optional(),
+      center: z.enum(['miho', 'ritto']).optional(),
       record: jockeyRecord,
       recentWins: z.array(z.number().int()),
     }),
@@ -47,7 +48,7 @@ export const careerStateSchema = z.object({
       retired: z.boolean(),
     }),
   ),
-  trainers: z.array(z.object({ id: z.string(), name: z.string(), strictness: z.number().min(0).max(1), style: z.enum(['mentor', 'winner', 'closed']).optional() })),
+  trainers: z.array(z.object({ id: z.string(), name: z.string(), strictness: z.number().min(0).max(1), style: z.enum(['mentor', 'winner', 'closed']).optional(), center: z.enum(['miho', 'ritto']).optional() })),
   owners: z.array(z.object({ id: z.string(), name: z.string(), policy: z.enum(['loyal', 'results', 'bigName']) })),
   trust: z.object({ trainers: z.record(z.string(), z.number().min(0).max(100)), owners: z.record(z.string(), z.number().min(0).max(100)) }),
   races: z.array(
