@@ -47,9 +47,9 @@ export const promote = (c: HorseClass): HorseClass => NEXT[c];
 /** New three-year-olds each year (the maiden pool is fed by the wins of its races). */
 export const NEW_HORSES_PER_YEAR = 40;
 
-export function yearEnd(state: CareerState, rng: RandomGenerator, crop = NEW_HORSES_PER_YEAR): void {
+export function yearEnd(state: CareerState, rng: RandomGenerator, crop = NEW_HORSES_PER_YEAR, retiresWeekly = false): void {
   for (const h of state.horses) {
-    if (h.retired) continue;
+    if (h.retired || retiresWeekly) continue;
     const age = horseAgeYears(h, state.week);
     if (age >= 7.2 || (age >= 5 && h.horseClass === 'maiden') || (age >= 6.2 && h.record.wins === 0)) h.retired = true;
   }
@@ -72,10 +72,43 @@ export function refillWorld(state: CareerState, rng: RandomGenerator, cap: numbe
   if (n <= 0) return;
   const used = new Set(state.horses.map((h) => h.data.name));
   for (let i = 0; i < n; i++) {
-    const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', 3, state.owners, state.trainers, used);
+    const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', 3, state.owners, state.trainers, used, 0, 8);
     h.ageWeeks0 -= state.week;
     state.horses.push(h);
   }
+}
+
+/** A maiden that has not won by this age may no longer run (the 未勝利戦 end in September of the three-year-old year): it retires. */
+export const MAIDEN_LIMIT_AGE = 3.75;
+const CLASS_BASE: Record<HorseClass, number> = { maiden: 50, c1: 55, c2: 59, c3: 63, open: 67 };
+
+/** Weekly chance that a horse retires, apart from the rules of age and the maiden limit: injury, age, a poor record. */
+export function retirementHazard(h: CareerHorse, week: number): number {
+  const age = horseAgeYears(h, week);
+  let p = 0.0007; // an injury or illness: about 3.5% a year
+  if (age >= 5) p += 0.002 * (age - 4); // slows down: more and more likely from five
+  const starts = h.record.starts;
+  if (starts >= 12 && h.record.wins / starts < 0.05) p += 0.008; // many starts and next to no wins
+  if (age >= 4 && horseRating(h, week) < CLASS_BASE[h.horseClass] - 8) p += 0.004; // well below the class it runs in
+  return p;
+}
+
+/**
+ * 引退 over the year, not all at the year end: each week a maiden past the limit age retires (未勝利で期限切れ), any horse
+ * of eight or more retires, and the rest by chance (see retirementHazard). Returns how many retired.
+ */
+export function weeklyRetirements(state: CareerState, rng: RandomGenerator): number {
+  let n = 0;
+  for (const h of state.horses) {
+    if (h.retired) continue;
+    const age = horseAgeYears(h, state.week);
+    const must = age >= 8 || (h.horseClass === 'maiden' && age >= MAIDEN_LIMIT_AGE);
+    if (must || rng.chance(retirementHazard(h, state.week))) {
+      h.retired = true;
+      n++;
+    }
+  }
+  return n;
 }
 
 /** Takes retired horses nobody refers to out of the save (one that the player rode, or is 主戦 of, stays for the record). */

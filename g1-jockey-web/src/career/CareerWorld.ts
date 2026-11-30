@@ -36,7 +36,7 @@ function horseName(rng: RandomGenerator, used: Set<string>, crest?: string): str
 const CLASS_LEVEL: Record<HorseClass, number> = { maiden: 50, c1: 55, c2: 59, c3: 63, open: 67 };
 
 /** Generates one horse for a class; `level` shifts its overall ability. */
-export function generateHorse(rng: RandomGenerator, serial: number, horseClass: HorseClass, ageYears: number, owners: Owner[], trainers: Trainer[], used: Set<string>, levelBoost = 0): CareerHorse {
+export function generateHorse(rng: RandomGenerator, serial: number, horseClass: HorseClass, ageYears: number, owners: Owner[], trainers: Trainer[], used: Set<string>, levelBoost = 0, ageSpreadWeeks = 40): CareerHorse {
   const style: RunningStyle = rng.pick(['front', 'stalker', 'stalker', 'midpack', 'midpack', 'closer'] as const);
   const trainer = rng.pick(trainers);
   const owner = rng.pick(owners);
@@ -74,7 +74,7 @@ export function generateHorse(rng: RandomGenerator, serial: number, horseClass: 
     data,
     peak,
     growth,
-    ageWeeks0: Math.round(ageYears * 52 + rng.int(0, 40)),
+    ageWeeks0: Math.round(ageYears * 52 + rng.int(0, ageSpreadWeeks)),
     ownerId: owner.id,
     trainerId: trainer.id,
     horseClass,
@@ -146,7 +146,9 @@ export function createCareer(o: NewCareerOptions): CareerState {
     for (let i = 0; i < n; i++) {
       const age = cls === 'maiden' ? 3 : rng.int(3, 6);
       const boost = cls === 'open' && i < (o.startYear !== undefined ? 60 : 8) ? 5 : 0; // a few genuine G1 horses
-      horses.push(generateHorse(rng, serial++, cls, age, owners, trainers, used, boost));
+      // on the real programme the horses are of every age (a maiden is at most nine months into its three-year-old year: the 未勝利戦 end then)
+      const spread = o.startYear === undefined ? 40 : cls === 'maiden' ? 30 : 51;
+      horses.push(generateHorse(rng, serial++, cls, age, owners, trainers, used, boost, spread));
     }
   }
   // 師匠 (home stable): make sure it has young horses to debut on, whatever the draw gave it

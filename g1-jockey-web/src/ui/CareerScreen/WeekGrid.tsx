@@ -17,7 +17,25 @@ const dayLabel = (date: string): string => {
  * (1R–12R) — with the class of the race in the cell. A cell is 依頼あり (gold) where the player has an offer, 依頼なし
  * (dark) elsewhere. Pressing a cell selects it, for the details below.
  */
-export function WeekGrid({ program, offered, selected, onSelect }: { program: GridRace[]; offered: Set<string>; selected: string | null; onSelect: (key: string) => void }) {
+export function WeekGrid({
+  program,
+  offered,
+  selected,
+  onSelect,
+  here,
+  canChoose,
+  onChoose,
+}: {
+  program: GridRace[];
+  offered: Set<string>;
+  selected: string | null;
+  onSelect: (key: string) => void;
+  /** The course the player is at on each date. */
+  here: Record<string, string>;
+  /** Whether the course may still be changed (before the first ride of the week). */
+  canChoose: boolean;
+  onChoose: (date: string, venueId: string) => void;
+}) {
   const days = [...new Set(program.map((r) => r.date))].sort();
   return (
     <div className={local.grid} data-testid="week-grid">
@@ -30,9 +48,24 @@ export function WeekGrid({ program, offered, selected, onSelect }: { program: Gr
             <h3 className={local.gridHead}>{dayLabel(date)}</h3>
             <div className={local.gridCols} style={{ gridTemplateColumns: `1.6em repeat(${venues.length}, minmax(0, 1fr))` }}>
               <span />
-              {venues.map((v) => (
-                <span key={v} className={local.gridVenue}>{VENUE_JA[v] ?? v}</span>
-              ))}
+              {venues.map((v) => {
+                const mine = here[date] === v;
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    className={`${local.gridVenue} ${local.gridVenueBtn} ${mine ? local.gridHere : ''}`}
+                    disabled={mine || !canChoose}
+                    aria-pressed={mine}
+                    title={mine ? 'この日のあなたの競馬場' : canChoose ? `${VENUE_JA[v] ?? v}で乗る（今週の依頼は作り直されます）` : '今週は騎乗を始めたので変えられません'}
+                    onClick={() => onChoose(date, v)}
+                    data-testid={mine ? 'venue-here' : 'venue-choose'}
+                  >
+                    {VENUE_JA[v] ?? v}
+                    {mine && <small>いる競馬場</small>}
+                  </button>
+                );
+              })}
               {Array.from({ length: rows }, (_, i) => i + 1).flatMap((no) => [
                 <span key={`n${no}`} className={local.gridNo}>{no}R</span>,
                 ...venues.map((v) => {
@@ -59,6 +92,7 @@ export function WeekGrid({ program, offered, selected, onSelect }: { program: Gr
           </section>
         );
       })}
+      <p className={local.gridNote}>各日、乗れるのは1つの競馬場だけです。競馬場の名前を押すと、その日にいる競馬場を変えられます（今週の最初の騎乗の前まで。依頼は作り直されます）。</p>
       <p className={local.gridLegend}>
         <span className={`${local.cell} ${local.cellOn} ${local.legendCell}`}>依頼あり</span>
         <span className={`${local.cell} ${local.legendCell}`}>依頼なし</span>

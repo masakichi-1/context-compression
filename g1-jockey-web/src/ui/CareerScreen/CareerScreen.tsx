@@ -280,7 +280,7 @@ export function CareerScreen() {
                   <li>終わったら<b>「次の週へ」</b>（ページ上のボタン）</li>
                 </ol>
               )}
-              {gridOn && <WeekGrid program={program!} offered={offeredKeys} selected={selKey} onSelect={(key) => setPicked({ week: s.week, key })} />}
+              {gridOn && <WeekGrid program={program!} offered={offeredKeys} selected={selKey} onSelect={(key) => setPicked({ week: s.week, key })} here={cm.playerVenues()} canChoose={s.done.length === 0 && !busy} onChoose={(date, v) => act('venue', () => { cm.chooseVenue(date, v); setPicked(null); })} />}
               {offerCards}
               {pending.length > 0 && (
                 <div className={local.after}>

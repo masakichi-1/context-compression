@@ -107,3 +107,10 @@
 .reasons li { display: flex; justify-content: space-between; gap: 10px; }
 .reasons .pro b { color: var(--ok); }
 .reasons .con b { color: var(--bad); }
+
+.gridVenueBtn { font: inherit; border: 1px solid var(--line); cursor: pointer; color: var(--text-2); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 40px; }
+.gridVenueBtn:disabled { cursor: default; }
+.gridVenueBtn:not(:disabled):hover { border-color: var(--sand); color: var(--text); }
+.gridVenueBtn small { font-size: 0.7rem; font-weight: 600; color: var(--sand-hi); }
+.gridHere { background: rgba(216, 192, 138, 0.18); border-color: var(--sand); color: var(--text); }
+.gridNote { grid-column: 1 / -1; margin: 0; font-size: 0.85rem; color: var(--text-3); }

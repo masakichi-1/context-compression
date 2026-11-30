@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { CareerManager } from '../../career/CareerManager';
 import { ProgramCalendar } from '../../career/ProgramCalendar';
 import { WEEKS_PER_YEAR } from '../../career/CareerTypes';
+import { refillWorld, weeklyRetirements } from '../../career/CareerProgression';
+import { RandomGenerator } from '../../core/RandomGenerator';
 import { careerStateSchema } from '../../save/SaveSchema';
 import { historySchema } from '../../world/Historical';
 import { programSchema } from '../../world/Program';
@@ -137,5 +139,30 @@ describe('career on the real programme (Phase 10-C)', () => {
       cm.advanceWeek();
     }
     expect(withOffer).toBeGreaterThan(0);
+  });
+
+  it('horses retire over the year and not all at its end: maidens at the 未勝利 limit, the old, the injured, the hopeless', () => {
+    const cm = career('retire', 2012);
+    const s = cm.state;
+    const rng = new RandomGenerator('retire-test');
+    const horseAge = (h: (typeof s.horses)[number]) => (h.ageWeeks0 + s.week) / WEEKS_PER_YEAR;
+    expect(s.horses.filter((h) => !h.retired).length).toBe(5000);
+    expect(Math.max(...s.horses.filter((h) => h.horseClass === 'maiden').map(horseAge))).toBeLessThan(3.75);
+    const perWeek: number[] = [];
+    for (let w = 0; w < 52; w++) {
+      s.week++;
+      perWeek.push(weeklyRetirements(s, rng));
+      refillWorld(s, rng, 5000, 400);
+      // nothing alive is a maiden past the limit or eight years old
+      for (const h of s.horses) if (!h.retired) {
+        expect(horseAge(h)).toBeLessThan(8);
+        if (h.horseClass === 'maiden') expect(horseAge(h)).toBeLessThan(3.75);
+      }
+    }
+    const total = perWeek.reduce((a, b) => a + b, 0);
+    expect(total).toBeGreaterThan(500); // a year of a world of thousands
+    expect(Math.max(...perWeek)).toBeLessThan(total * 0.12); // no week takes more than a tenth of the year's
+    expect(perWeek.filter((n) => n > 0).length).toBeGreaterThan(40); // retirements in nearly every week
+    expect(s.horses.filter((h) => !h.retired).length).toBe(5000); // replaced as they go
   });
 });
