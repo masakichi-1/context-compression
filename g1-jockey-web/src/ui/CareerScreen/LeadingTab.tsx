@@ -5,6 +5,7 @@ import css from '../screens.module.css';
 import local from './career.module.css';
 
 const TOP = 15;
+const STAFF_LABEL = { 'jockey-retire': '騎手の引退', 'trainer-retire': '調教師の引退', 'jockey-debut': '新しい騎手', 'trainer-debut': '新しい調教師' } as const;
 
 /** リーディング: the running season's ranking of every jockey by wins, and the seasons gone by. */
 export function LeadingTab({ s }: { s: CareerState }) {
@@ -13,6 +14,7 @@ export function LeadingTab({ s }: { s: CareerState }) {
   const shown = rows.slice(0, TOP);
   const label = (season: number) => (s.startYear ? `${s.startYear + season}年` : `${season + 1}年目`);
   const history = [...(s.leadingHistory ?? [])].reverse();
+  const recent = [...(s.staffLog ?? [])].filter((e) => e.week > s.week - 52).reverse().slice(0, 30);
   return (
     <div data-testid="leading-tab">
       <div className={local.rankLine}>
@@ -61,6 +63,19 @@ export function LeadingTab({ s }: { s: CareerState }) {
           </tbody>
         </table>
       </div>
+      <h3 className={local.h3} style={{ marginTop: 22 }}>この1年の引退とデビュー</h3>
+      {recent.length === 0 ? (
+        <p className={css.note}>引退した騎手・調教師と、新しく入った騎手・調教師が、ここに並びます。</p>
+      ) : (
+        <ul className={local.list} data-testid="staff-log">
+          {recent.map((e, i) => (
+            <li key={`${e.week}-${e.name}-${i}`}>
+              <span>{STAFF_LABEL[e.kind]}　<b>{e.name}</b></span>
+              <b>{e.age}歳</b>
+            </li>
+          ))}
+        </ul>
+      )}
       <h3 className={local.h3} style={{ marginTop: 22 }}>過去のリーディングジョッキー</h3>
       {history.length === 0 ? (
         <p className={css.note}>最初の1年が終わると、ここに並びます。</p>

@@ -378,17 +378,17 @@ export function CareerScreen() {
           {view === 'stable' && (
             <div className={local.cols}>
               <section aria-label="信頼">
-                <h3 className={local.h3}>知り合った調教師　{s.knownTrainers ? `${s.knownTrainers.length} / ${s.trainers.length}` : `${s.trainers.length} / ${s.trainers.length}`}</h3>
+                <h3 className={local.h3}>知り合った調教師　{s.knownTrainers ? `${s.knownTrainers.filter((id) => !s.trainers.find((t) => t.id === id)?.retired).length} / ${s.trainers.filter((t) => !t.retired).length}` : `${s.trainers.filter((t) => !t.retired).length} / ${s.trainers.filter((t) => !t.retired).length}`}</h3>
                 <ul className={local.list}>
-                  {[...s.trainers].filter((t) => !s.knownTrainers || s.knownTrainers.includes(t.id)).sort((a, b) => (s.trust.trainers[b.id] ?? 0) - (s.trust.trainers[a.id] ?? 0)).slice(0, 5).map((t) => (
+                  {[...s.trainers].filter((t) => !t.retired && (!s.knownTrainers || s.knownTrainers.includes(t.id))).sort((a, b) => (s.trust.trainers[b.id] ?? 0) - (s.trust.trainers[a.id] ?? 0)).slice(0, 5).map((t) => (
                     <li key={t.id}>
                       <span>{t.name}{t.style ? `（${TRAINER_STYLE[t.style].label}）` : ''}{t.center ? `・${CENTER_LABEL[t.center]}` : ''}{t.id === s.homeTrainerId ? '・師匠' : ''}</span>
                       <b>{Math.round(s.trust.trainers[t.id] ?? 0)}</b>
                     </li>
                   ))}
                 </ul>
-                {s.knownTrainers && s.knownTrainers.length < s.trainers.length && (
-                  <p className={css.note}>まだ知らない調教師が{s.trainers.length - s.knownTrainers.length}人います。勝って名前を上げると、向こうから依頼が来るようになります。</p>
+                {s.knownTrainers && s.knownTrainers.filter((id) => !s.trainers.find((t) => t.id === id)?.retired).length < s.trainers.filter((t) => !t.retired).length && (
+                  <p className={css.note}>まだ知らない調教師が{s.trainers.filter((t) => !t.retired).length - s.knownTrainers.filter((id) => !s.trainers.find((t) => t.id === id)?.retired).length}人います。勝って名前を上げると、向こうから依頼が来るようになります。</p>
                 )}
                 <h3 className={local.h3} style={{ marginTop: 18 }}>馬主の信頼</h3>
                 <ul className={local.list}>

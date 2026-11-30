@@ -35,7 +35,7 @@ export function recordSeason(s: CareerState, jockeyId: string, place: number, ea
 /** The ranking of the running season: everyone, best first. */
 export function standings(s: CareerState): LeadingRow[] {
   const stats = s.leading && s.leading.season === seasonOf(s.week) ? s.leading.stats : {};
-  const rows = s.jockeys.map((j) => ({ jockeyId: j.id, name: j.name, isPlayer: j.isPlayer, ...(stats[j.id] ?? { rides: 0, wins: 0, graded: 0, earnings: 0 }) }));
+  const rows = s.jockeys.filter((j) => !j.retired).map((j) => ({ jockeyId: j.id, name: j.name, isPlayer: j.isPlayer, ...(stats[j.id] ?? { rides: 0, wins: 0, graded: 0, earnings: 0 }) }));
   rows.sort((a, b) => b.wins - a.wins || b.earnings - a.earnings || a.rides - b.rides || a.jockeyId.localeCompare(b.jockeyId));
   return rows.map((r, i) => ({ ...r, rank: i + 1 }));
 }
@@ -54,7 +54,7 @@ export function closeSeason(s: CareerState): void {
 }
 
 function standingsOf(s: CareerState, stats: Record<string, SeasonStat>): LeadingRow[] {
-  const rows = s.jockeys.map((j) => ({ jockeyId: j.id, name: j.name, isPlayer: j.isPlayer, ...(stats[j.id] ?? { rides: 0, wins: 0, graded: 0, earnings: 0 }) }));
+  const rows = s.jockeys.filter((j) => !j.retired).map((j) => ({ jockeyId: j.id, name: j.name, isPlayer: j.isPlayer, ...(stats[j.id] ?? { rides: 0, wins: 0, graded: 0, earnings: 0 }) }));
   rows.sort((a, b) => b.wins - a.wins || b.earnings - a.earnings || a.rides - b.rides || a.jockeyId.localeCompare(b.jockeyId));
   return rows.map((r, i) => ({ ...r, rank: i + 1 }));
 }

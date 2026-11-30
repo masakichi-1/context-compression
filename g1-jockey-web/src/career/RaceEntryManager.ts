@@ -134,7 +134,7 @@ function repsOf(state: CareerState) {
   let c = repCache.get(state);
   if (!c || c.week !== state.week) {
     const map = new Map(state.jockeys.map((j) => [j.id, reputation(j, state.week)] as const));
-    const sorted = [...map.values()].sort((a, b) => b - a);
+    const sorted = state.jockeys.filter((j) => !j.retired).map((j) => map.get(j.id)!).sort((a, b) => b - a);
     c = { week: state.week, map, cutoff: sorted[Math.floor(sorted.length / 3)] ?? 0 };
     repCache.set(state, c);
   }

@@ -9,6 +9,7 @@ import type { RaceResult, RunnerResult } from '../racing/RaceResult';
 import { RaceRecorder, buildRace, type RaceSpec } from '../simulation/RaceReplay';
 import { checkAchievements } from './AchievementManager';
 import { introduceTrainers } from './Introductions';
+import { staffTurnover, weeklyStaffRetirements } from './Retirements';
 import { applyPlan, evaluateSuggestion, settlePlan, weeksSinceAsked, type SuggestionResult } from './Suggestions';
 import { closeSeason, recordSeason } from './Leading';
 import { GRADED_WIN_TRUST, RANKS, checkGoals, rankIndex, trophies, type Trophy } from './Goals';
@@ -424,6 +425,10 @@ export class CareerManager {
     const full = this.ctx.calendar.slotsAt !== undefined;
     if (this.state.week % WEEKS_PER_YEAR === 0) yearEnd(this.state, new RandomGenerator(`${this.state.seed}:year:${this.state.week}`), full ? 0 : undefined, full);
     if (full) weeklyRetirements(this.state, new RandomGenerator(`${this.state.seed}:retire:${this.state.week}`));
+    if (full) {
+      weeklyStaffRetirements(this.state, new RandomGenerator(`${this.state.seed}:staff:${this.state.week}`));
+      staffTurnover(this.state, new RandomGenerator(`${this.state.seed}:newstaff:${this.state.week}`));
+    }
     if (full && this.state.week % WEEKS_PER_YEAR === 0) pruneRetired(this.state);
     if (full) debutHorses(this.state, new RandomGenerator(`${this.state.seed}:debut:${this.state.week}`));
     checkAchievements(this.state);

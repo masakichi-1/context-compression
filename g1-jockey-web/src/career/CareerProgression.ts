@@ -55,7 +55,7 @@ export function yearEnd(state: CareerState, rng: RandomGenerator, crop = NEW_HOR
   }
   const used = new Set(state.horses.map((h) => h.data.name));
   for (let i = 0; i < crop; i++) {
-    const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', 3, state.owners, state.trainers, used);
+    const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', 3, state.owners, state.trainers.filter((t) => !t.retired), used);
     // ageWeeks0 is measured at career week 0
     h.ageWeeks0 -= state.week;
     state.horses.push(h);
@@ -81,7 +81,7 @@ export function debutHorses(state: CareerState, rng: RandomGenerator, perYear = 
   for (let i = 0; i < n; i++) {
     // a two-year-old of the summer or autumn, or a three-year-old of the winter
     const ageWeeks = woy >= 22 ? 104 + (woy - 22) + rng.int(0, 4) : 156 + woy + rng.int(0, 4);
-    const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', Math.floor(ageWeeks / 52), state.owners, state.trainers, used, 0, 0);
+    const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', Math.floor(ageWeeks / 52), state.owners, state.trainers.filter((t) => !t.retired), used, 0, 0);
     h.ageWeeks0 = ageWeeks - state.week;
     state.horses.push(h);
   }

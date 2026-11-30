@@ -92,6 +92,11 @@ export interface Trainer {
   name: string;
   style?: TrainerStyle;
   center?: TrainingCenter;
+  /** Age at career week 0 (absent in older saves). */
+  age0?: number;
+  /** 引退: no longer trains (its horses moved to other stables). */
+  retired?: boolean;
+  retiredWeek?: number;
   /** How strictly instructions are expected to be followed (0..1). */
   strictness: number;
 }
@@ -123,6 +128,11 @@ export interface CareerJockey {
   silks?: JockeySilks;
   /** 所属: 美浦 or 栗東 (absent in older saves). */
   center?: TrainingCenter;
+  /** Age at career week 0 (absent in older saves). */
+  age0?: number;
+  /** 引退: no longer rides. */
+  retired?: boolean;
+  retiredWeek?: number;
   record: JockeyRecord;
   /** Wins in the last 52 weeks (for reputation). */
   recentWins: number[];
@@ -226,6 +236,9 @@ export interface CareerState {
   suggestions?: SuggestionRecord[];
   /** Where the player chose to ride on each date of the running week (date → venue); the default is worked out. */
   venueChoice?: Record<string, string>;
+  /** Retirements and debuts of jockeys and trainers (latest last, at most 80). */
+  staffLog?: { week: number; kind: 'jockey-retire' | 'trainer-retire' | 'jockey-debut' | 'trainer-debut'; name: string; age: number }[];
+  nextStaffSerial?: number;
   /** Index of the player's current rank (Goals.ts RANKS), kept to notice a rank-up. */
   rank?: number;
 }

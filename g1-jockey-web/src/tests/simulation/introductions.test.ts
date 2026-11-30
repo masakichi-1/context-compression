@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RandomGenerator } from '../../core/RandomGenerator';
 import { newCareer } from '../helpers/career';
 import { introduceTrainers, introductionChance } from '../../career/Introductions';
 import { CareerManager } from '../../career/CareerManager';
@@ -11,6 +12,8 @@ import { bestLeadingRank, standings } from '../../career/Leading';
 import { GOALS } from '../../career/Goals';
 import { regularMounts } from '../../career/Mounts';
 import { reputation } from '../../career/CareerProgression';
+import { jockeyAge, staffTurnover, trainerAge, weeklyStaffRetirements } from '../../career/Retirements';
+import { isSuspended } from '../../career/RideOfferManager';
 import { AI_JOCKEYS, ROOKIE } from '../helpers/fixtures';
 import { WEEKS_PER_YEAR } from '../../career/CareerTypes';
 
@@ -232,5 +235,60 @@ describe('冠名 (Phase 10-G)', () => {
     expect(mine).toBeGreaterThan(10);
     expect(wearing / mine).toBeGreaterThan(0.7);
     expect(new Set(s.horses.map((h) => h.data.name)).size).toBe(s.horses.length);
+  });
+});
+
+describe('騎手60歳・調教師70歳の引退と、新しい騎手・調教師 (Phase 10-G)', () => {
+  it('nobody is older than the retiring age, many jockeys retire much earlier, and the retired do not ride', () => {
+    const cm = newCareer('staff');
+    const s = cm.state;
+    const rng = new RandomGenerator('staff-test');
+    const ageAtRetire: number[] = [];
+    for (let w = 0; w < 52 * 12; w++) {
+      s.week++;
+      weeklyStaffRetirements(s, rng);
+      staffTurnover(s, rng);
+      for (const j of s.jockeys) if (!j.retired && !j.isPlayer) expect(jockeyAge(j, s.week), j.name).toBeLessThan(60 + 1 / 52);
+      for (const t of s.trainers) if (!t.retired) expect(trainerAge(t, s.week), t.name).toBeLessThan(70 + 1 / 52);
+    }
+    for (const j of s.jockeys) if (j.retired) ageAtRetire.push(jockeyAge(j, j.retiredWeek!));
+    expect(ageAtRetire.length).toBeGreaterThan(40);
+    // most go before sixty: the forced age is the exception
+    expect(ageAtRetire.filter((a) => a < 59).length / ageAtRetire.length).toBeGreaterThan(0.7);
+    for (const t of s.trainers) if (t.retired) expect(trainerAge(t, t.retiredWeek!)).toBeLessThanOrEqual(70.1);
+    // a retired jockey is never available, and not in the standings
+    const gone = s.jockeys.find((j) => j.retired)!;
+    expect(isSuspended(s, gone.id)).toBe(true);
+    expect(standings(s).some((r) => r.jockeyId === gone.id)).toBe(false);
+  });
+
+  it('new jockeys (18 to 20) and trainers come every March, as many as left, so the numbers hold; a retired trainer\'s horses move to other stables', () => {
+    const cm = newCareer('turnover');
+    const s = cm.state;
+    const rng = new RandomGenerator('turnover-test');
+    const activeJ = () => s.jockeys.filter((j) => !j.retired).length;
+    const activeT = () => s.trainers.filter((t) => !t.retired).length;
+    const j0 = activeJ();
+    const t0 = activeT();
+    for (let w = 0; w < 52 * 8; w++) {
+      s.week++;
+      weeklyStaffRetirements(s, rng);
+      staffTurnover(s, rng);
+    }
+    const debutsJ = (s.staffLog ?? []).filter((e) => e.kind === 'jockey-debut');
+    const debutsT = (s.staffLog ?? []).filter((e) => e.kind === 'trainer-debut');
+    expect(debutsJ.length).toBeGreaterThan(0);
+    expect(debutsT.length).toBeGreaterThan(0);
+    for (const e of debutsJ) expect(e.age).toBeGreaterThanOrEqual(18);
+    for (const e of debutsJ) expect(e.age).toBeLessThanOrEqual(20);
+    expect(activeJ()).toBeGreaterThan(j0 * 0.6);
+    expect(activeT()).toBeGreaterThan(t0 * 0.5);
+    const retiredIds = new Set(s.trainers.filter((t) => t.retired).map((t) => t.id));
+    expect(retiredIds.size).toBeGreaterThan(0);
+    expect(s.horses.filter((h) => retiredIds.has(h.trainerId)).length).toBe(0);
+    expect(s.trainers.find((t) => t.id === s.homeTrainerId)!.retired).not.toBe(true);
+    // the names stay unique
+    expect(new Set(s.jockeys.map((j) => j.name)).size).toBe(s.jockeys.length);
+    expect(new Set(s.trainers.map((t) => t.name)).size).toBe(s.trainers.length);
   });
 });

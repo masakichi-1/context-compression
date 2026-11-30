@@ -20,6 +20,7 @@ export function updateRivalry(state: CareerState, placings: { jockeyId: string; 
 
 export function topRivals(state: CareerState, n = 3): { id: string; name: string; score: number; ahead: number; behind: number; wins: number }[] {
   return Object.entries(state.rivalry)
+    .filter(([id]) => state.jockeys.find((x) => x.id === id)?.retired !== true)
     .map(([id, r]) => {
       const j = state.jockeys.find((x) => x.id === id)!;
       return { id, name: j.name, score: r.score, ahead: r.ahead, behind: r.behind, wins: j.record.wins };

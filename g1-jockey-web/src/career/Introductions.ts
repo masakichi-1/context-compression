@@ -26,9 +26,9 @@ export function introduceTrainers(state: CareerState): string[] {
   if (!state.knownTrainers) return [];
   const rng = new RandomGenerator(`${state.seed}:intro:${state.week}`);
   // the chance is per stable and tuned for eight; with more stables each one is proportionally less likely
-  const p = introductionChance(state) * (8 / Math.max(8, state.trainers.length));
+  const p = introductionChance(state) * (8 / Math.max(8, state.trainers.filter((t) => !t.retired).length));
   const fresh: string[] = [];
-  const unknown = state.trainers.filter((t) => !state.knownTrainers!.includes(t.id));
+  const unknown = state.trainers.filter((t) => !t.retired && !state.knownTrainers!.includes(t.id));
   // at most one new stable a week
   for (const t of unknown) {
     if (rng.chance(p)) {

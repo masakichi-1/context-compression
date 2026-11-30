@@ -12,10 +12,11 @@ export function historicalCareerHorse(state: CareerState, h: HistoryHorse, rng: 
   // the horse is added when it first runs: its age is that of the season it runs in, and ageWeeks0 is counted back to career week 0
   const raceYear = startYear + Math.floor(state.week / WEEKS_PER_YEAR);
   const age = Math.max(2, raceYear - h.birthYear);
-  const trainer = state.trainers[Math.floor(rng.next() * state.trainers.length)]!;
+  const active = state.trainers.filter((t) => !t.retired);
+  const trainer = active[Math.floor(rng.next() * active.length)]!;
   const w = historicalHorse(h, { id: trainer.id, center: historicalCenter(h.name) });
   const data = toHorseData(w, `${startYear}-01-01`, true);
-  const ai = state.jockeys.filter((j) => !j.isPlayer).sort((a, b) => b.record.wins - a.record.wins);
+  const ai = state.jockeys.filter((j) => !j.isPlayer && !j.retired).sort((a, b) => b.record.wins - a.record.wins);
   return {
     data: { ...data, age },
     peak: { ...data.abilities },

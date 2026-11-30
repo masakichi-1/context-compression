@@ -133,7 +133,8 @@ export const TOP_OWNERS = 7;
 
 export function createCareer(o: NewCareerOptions): CareerState {
   const rng = new RandomGenerator(`career:${o.seed}`);
-  const trainers: Trainer[] = TRAINER_PROFILES.map((t) => ({ ...t, strictness: Math.round(rng.range(0.3, 0.9) * 100) / 100 }));
+  // trainers are 36 to 69 years old (they retire at 70 at the latest)
+  const trainers: Trainer[] = TRAINER_PROFILES.map((t) => ({ ...t, strictness: Math.round(rng.range(0.3, 0.9) * 100) / 100, age0: Math.round(Math.max(36, Math.min(69, rng.gaussian(54, 8))) * 10) / 10 }));
   const home = trainers.find((t) => t.id === o.homeTrainerId) ?? trainers[0]!;
   const owners: Owner[] = OWNER_NAMES.map((s, i) => ({
     id: `ow-${i + 1}`,
@@ -168,6 +169,7 @@ export function createCareer(o: NewCareerOptions): CareerState {
       id: 'player',
       name: o.player.name,
       isPlayer: true,
+      age0: 19,
       center: home.center ?? 'miho',
       skills: { ...o.player.skills },
       record: { rides: 0, wins: 0, places: 0, gradedWins: 0, g1Wins: 0, earnings: 0 },
@@ -180,6 +182,8 @@ export function createCareer(o: NewCareerOptions): CareerState {
         id: j.id,
         name: j.name,
         isPlayer: false,
+        // jockeys are 19 to 59 years old, most of them in their thirties and forties (they retire at 60 at the latest, and often much sooner)
+        age0: Math.round(Math.max(19, Math.min(59, rng.gaussian(36, 9))) * 10) / 10,
         center: (ji % 2 === 0 ? 'miho' : 'ritto') as TrainingCenter,
         skills: { ...j.skills },
         ...(j.style ? { style: { ...j.style } } : {}),
