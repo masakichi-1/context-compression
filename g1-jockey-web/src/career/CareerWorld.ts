@@ -120,7 +120,7 @@ export const HORSE_PLAN: Record<HorseClass, number> = { maiden: 2000, c1: 1200, 
 export const SAMPLE_HORSE_PLAN: Record<HorseClass, number> = { maiden: 54, c1: 40, c2: 28, c3: 18, open: 24 };
 /** The world keeps about this many horses: retired ones are replaced by new three-year-olds, a few each week. */
 export const HORSE_CAP = 5000;
-export const NEW_HORSES_PER_WEEK_MAX = 150;
+export const NEW_HORSES_PER_WEEK_MAX = 400;
 
 export function createCareer(o: NewCareerOptions): CareerState {
   const rng = new RandomGenerator(`career:${o.seed}`);
