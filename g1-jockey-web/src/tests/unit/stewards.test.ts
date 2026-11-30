@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_LOSS_METERS, stewardsInquiry } from '../../racing/Stewards';
+import { DISQUALIFY_LOSS, MIN_LOSS_METERS, stewardsInquiry, suspensionWeeks } from '../../racing/Stewards';
 
 // finishing order 0,1,2,3,4 with these margins behind the horse in front (m)
 const order = [
@@ -42,5 +42,22 @@ describe('審議と降着 (Phase 10-G)', () => {
     ]);
     expect(r.demotions.filter((d) => d.offender === 0)).toHaveLength(1);
     expect([...r.order].sort()).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it('disqualifies a serious offender (placed last, whatever the margin) with a riding suspension; a lesser one is only moved down', () => {
+    // horse 0 won by 9 m (so the margin alone would not move it) but cut across horse 3 and cost it a lot
+    const wide = [
+      { index: 0, gapBehindPrev: 0 },
+      { index: 1, gapBehindPrev: 9 },
+      { index: 2, gapBehindPrev: 2 },
+      { index: 3, gapBehindPrev: 2 },
+    ];
+    const r = stewardsInquiry(wide, [{ offender: 0, victim: 3, lostMeters: DISQUALIFY_LOSS + 1 }]);
+    expect(r.order).toEqual([1, 2, 3, 0]);
+    expect(r.demotions[0]).toMatchObject({ penalty: 'disqualified', offender: 0, from: 1, to: 4, suspensionWeeks: 2 });
+    const lesser = stewardsInquiry(wide, [{ offender: 0, victim: 3, lostMeters: DISQUALIFY_LOSS - 2 }]);
+    expect(lesser.demotions).toHaveLength(0); // 13 m behind: it would not have changed the order
+    expect(suspensionWeeks(DISQUALIFY_LOSS)).toBe(2);
+    expect(suspensionWeeks(12)).toBe(4);
   });
 });

@@ -208,6 +208,11 @@ export function CareerScreen() {
         </div>
       </Panel>
 
+      {(s.suspensions?.[s.playerId] ?? 0) > s.week && (
+        <p className={local.suspended} role="status" data-testid="suspended">
+          騎乗停止中です（あと{s.suspensions![s.playerId]! - s.week - (s.done.length > 0 ? 1 : 0)}週）。その間は依頼が来ません。「次の週へ」で進めます。
+        </p>
+      )}
       {(s.introductions ?? []).filter((d) => d.week === s.week).map((d) => (
         <p key={d.trainerId} className={local.intro} role="status" data-testid="intro-banner">
           <b>{s.trainers.find((t) => t.id === d.trainerId)?.name}</b> があなたに注目しています。今週から依頼が来るようになりました。

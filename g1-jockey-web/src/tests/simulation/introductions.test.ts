@@ -160,3 +160,28 @@ describe('リーディング (Phase 10-G)', () => {
     expect(GOALS.find((g) => g.id === 'leading-1')!.progress(s).cur).toBe(1);
   });
 });
+
+describe('騎乗停止 (Phase 10-G)', () => {
+  it('a suspended jockey is not booked until the suspension ends, the player included, and then rides again', () => {
+    const cm = newCareer('susp');
+    const me = cm.state.playerId;
+    // the first week's offers exist; suspend the player for the next three weeks
+    cm.state.suspensions = { [me]: cm.state.week + 1 + 3 };
+    const ai = cm.state.jockeys.find((j) => !j.isPlayer)!;
+    cm.state.suspensions[ai.id] = cm.state.week + 1 + 3;
+    const seen: number[] = [];
+    for (let w = 0; w < 6; w++) {
+      for (const o of cm.state.offers) cm.respond(o.raceId, true);
+      for (const p of cm.pendingRides()) cm.quickPlayerRace(p.race.id);
+      cm.advanceWeek();
+      seen.push(cm.state.offers.length);
+      const booked = cm.state.races.flatMap((r) => r.jockeyIds);
+      if (cm.state.week <= 3) {
+        expect(booked).not.toContain(me);
+        expect(booked).not.toContain(ai.id);
+      }
+    }
+    expect(seen.slice(0, 3)).toEqual([0, 0, 0]);
+    expect(seen.slice(3).some((n) => n > 0)).toBe(true);
+  });
+});

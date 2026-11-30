@@ -32,6 +32,8 @@ export interface RunnerResult {
   /** Distance-to-go when the jockey started the main drive; null for external riders. */
   kickAt: number | null;
   external: boolean;
+  /** 失格: excluded after the stewards' inquiry (placed last). */
+  disqualified?: boolean;
 }
 
 export interface RaceResult {
@@ -46,5 +48,5 @@ export interface RaceResult {
   /** 審議: every interference the stewards looked at (whether or not it changed the order). */
   inquired: { offender: number; victim: number; offenderName: string; victimName: string; lostMeters: number }[];
   /** 降着 made after the stewards' inquiry (empty when there was none). */
-  stewards: { offender: number; victim: number; offenderName: string; victimName: string; from: number; to: number; lostMeters: number; gapMeters: number }[];
+  stewards: { penalty: 'demotion' | 'disqualified'; suspensionWeeks: number; offender: number; victim: number; offenderName: string; victimName: string; from: number; to: number; lostMeters: number; gapMeters: number }[];
 }

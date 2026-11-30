@@ -113,8 +113,10 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
                   <span>
                     {q.offender + 1}番{q.offenderName}が{q.victim + 1}番{q.victimName}の進路を妨害したか、審議（約{q.lostMeters.toFixed(1)}m）
                   </span>
-                  {d ? <Chip tone="bad">{q.offender + 1}番が{d.from}着から{d.to}着に降着</Chip> : <Chip tone="ok">着順は変わらず</Chip>}
-                  {mine && me.index === q.offender && d && <Chip tone="warn">あなたの馬が降着</Chip>}
+                  {d && d.penalty === 'disqualified' && <Chip tone="bad">{q.offender + 1}番は失格（{d.from}着→最下位）　騎乗停止 {d.suspensionWeeks}週間</Chip>}
+                  {d && d.penalty === 'demotion' && <Chip tone="bad">{q.offender + 1}番が{d.from}着から{d.to}着に降着</Chip>}
+                  {!d && <Chip tone="ok">着順は変わらず</Chip>}
+                  {mine && me.index === q.offender && d && <Chip tone="warn">あなたの馬が{d.penalty === 'disqualified' ? '失格' : '降着'}</Chip>}
                   {mine && me.index === q.victim && d && <Chip tone="ok">あなたの馬は繰り上がり</Chip>}
                 </li>
               );
@@ -221,6 +223,7 @@ function CareerOutcome({ o }: { o: RideOutcome }) {
         {o.instructionFollowed !== null && <Chip tone={o.instructionFollowed ? 'ok' : 'warn'}>指示: {o.instructionFollowed ? '守った' : '守れなかった'}</Chip>}
         {o.becameMainJockey && <Chip tone="gold">この馬の主戦騎手に指名された！</Chip>}
         {o.lostMainJockey && <Chip tone="bad">主戦騎手を外された</Chip>}
+        {o.disqualified && <Chip tone="bad">失格 ・ 騎乗停止 {o.suspensionWeeks}週間（その間は依頼が来ません）</Chip>}
       </div>
       <p className={css.note}>
         技術の成長: {grown.map((k) => `${SKILL_JA[k]} ${o.skillsBefore[k as never] as number}→${(o.skillsAfter[k as never] as number).toFixed(1)}`).join(' ・ ') || 'なし'}

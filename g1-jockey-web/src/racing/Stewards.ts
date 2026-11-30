@@ -10,7 +10,17 @@ export interface Incident {
   lostMeters: number;
 }
 
+/** Ground lost (m) at which an interference is so serious that the offender is disqualified (失格), whatever the margin. */
+export const DISQUALIFY_LOSS = 6;
+/** Riding suspension (騎乗停止, in weeks) for a disqualification: 2, or 4 for a very serious one. */
+export function suspensionWeeks(lostMeters: number): number {
+  return lostMeters >= 10 ? 4 : 2;
+}
+
 export interface Demotion {
+  /** 降着 (moved down behind the horse hampered) or 失格 (placed last and excluded), with the suspension that goes with 失格. */
+  penalty: 'demotion' | 'disqualified';
+  suspensionWeeks: number;
   offender: number;
   victim: number;
   /** Places before and after (1-based). */
@@ -55,6 +65,15 @@ export function stewardsInquiry(order: { index: number; gapBehindPrev: number }[
     const sv = startPos.get(p.victim);
     if (so === undefined || sv === undefined || so >= sv) continue; // the victim finished ahead anyway
     const gap = gapFrom(so, sv);
+    if (p.lostMeters >= DISQUALIFY_LOSS) {
+      // 失格: the offender is taken out of the order and placed last
+      const from = cur.indexOf(p.offender);
+      cur.splice(from, 1);
+      cur.push(p.offender);
+      done.add(p.offender);
+      demotions.push({ penalty: 'disqualified', suspensionWeeks: suspensionWeeks(p.lostMeters), offender: p.offender, victim: p.victim, from: from + 1, to: cur.length, lostMeters: p.lostMeters, gapMeters: gap });
+      continue;
+    }
     if (gap > p.lostMeters) continue; // it would not have changed the order
     const from = cur.indexOf(p.offender);
     const vi = cur.indexOf(p.victim);
@@ -62,7 +81,7 @@ export function stewardsInquiry(order: { index: number; gapBehindPrev: number }[
     cur.splice(from, 1);
     cur.splice(cur.indexOf(p.victim) + 1, 0, p.offender);
     done.add(p.offender);
-    demotions.push({ offender: p.offender, victim: p.victim, from: from + 1, to: cur.indexOf(p.offender) + 1, lostMeters: p.lostMeters, gapMeters: gap });
+    demotions.push({ penalty: 'demotion', suspensionWeeks: 0, offender: p.offender, victim: p.victim, from: from + 1, to: cur.indexOf(p.offender) + 1, lostMeters: p.lostMeters, gapMeters: gap });
   }
   return { order: cur, demotions, inquired: list };
 }

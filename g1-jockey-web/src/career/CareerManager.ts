@@ -50,6 +50,9 @@ export interface RideOutcome {
   /** Rank before and after, when it went up. */
   rankUp: { from: string; to: string } | null;
   goalsDone: string[];
+  /** 失格 in this ride (the player's horse excluded) and the 騎乗停止 that followed, in weeks. */
+  disqualified: boolean;
+  suspensionWeeks: number;
   skillsBefore: CareerState['jockeys'][number]['skills'];
   skillsAfter: CareerState['jockeys'][number]['skills'];
 }
@@ -199,6 +202,13 @@ export class CareerManager {
     const placings: QuickPlacing[] = result.runners.map((x) => ({ horseId: race.horseIds[x.index]!, jockeyId: race.jockeyIds[x.index]!, place: x.place, time: x.time }));
     const pi = race.jockeyIds.indexOf(this.state.playerId);
     const runner = result.runners.find((x) => x.index === pi) ?? null;
+    // 失格 and 騎乗停止: the jockey of a horse disqualified after the stewards' inquiry cannot ride for a while
+    for (const d of result.stewards) {
+      if (d.penalty !== 'disqualified') continue;
+      const jid = race.jockeyIds[d.offender];
+      if (!jid) continue;
+      (this.state.suspensions ??= {})[jid] = Math.max(this.state.suspensions[jid] ?? 0, this.state.week + 1 + d.suspensionWeeks);
+    }
     return this.applyResult(race, placings, { runner, evaluation, auto })!;
   }
 
@@ -315,6 +325,8 @@ export class CareerManager {
       gradedBonus,
       rankUp: rankAfter > rankBefore ? { from: RANKS[rankBefore]!.label, to: RANKS[rankAfter]!.label } : null,
       goalsDone: checkGoals(s),
+      disqualified: player.runner?.disqualified === true,
+      suspensionWeeks: s.suspensions?.[s.playerId] !== undefined && s.suspensions[s.playerId]! > s.week ? s.suspensions[s.playerId]! - s.week - 1 : 0,
       skillsBefore: before,
       skillsAfter: { ...this.player.skills },
     };

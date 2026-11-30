@@ -197,7 +197,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
             // 審議: the stewards look at an interference, then confirm the order or move a horse down (降着)
             setBanner('審議');
             window.setTimeout(() => {
-              setBanner(result.stewards.length > 0 ? '降着あり' : '着順確定');
+              setBanner(result.stewards.some((d) => d.penalty === 'disqualified') ? '失格あり' : result.stewards.length > 0 ? '降着あり' : '着順確定');
               window.setTimeout(toResult, 1600);
             }, 3000);
           } else toResult();

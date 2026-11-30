@@ -5,6 +5,7 @@ import { apprenticeAllowance, horseRating, reputation } from './CareerProgressio
 import { CENTER_VENUES, type CareerHorse, type CareerJockey, type CareerRace, type CareerState, type HorseClass, type RaceClass, type TrainerStyle } from './CareerTypes';
 import { ensureHistorical } from './HistoricalCareer';
 import { instructionFor } from './TrainerRelations';
+import { isSuspended } from './RideOfferManager';
 
 export const FIELD_SIZE = 14;
 
@@ -134,7 +135,7 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
     const vs = slot.date && slot.venueId ? dayVenues?.get(slot.date) : undefined;
     return !vs || vs.length <= 1 || venueOnDate(state, j, slot.date!, vs) === slot.venueId;
   };
-  const pool = state.jockeys.filter((j) => j.isPlayer || here(j));
+  const pool = state.jockeys.filter((j) => !isSuspended(state, j.id) && (j.isPlayer || here(j)));
   const availability = Math.min(AI_AVAILABILITY, (AI_AVAILABILITY * 18) / Math.max(1, pool.length - 1));
   const available = new Set(pool.filter((j) => j.isPlayer || rng.chance(availability)).map((j) => j.id));
   const booked = new Map<string, string>(); // horseId -> jockeyId
@@ -159,7 +160,7 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
     if (cands.length === 0) {
       // nobody free: a jockey from outside the roster is not modelled; use any AI not in this race
       const busy = new Set(booked.values());
-      const any = state.jockeys.find((j) => !j.isPlayer && !busy.has(j.id));
+      const any = state.jockeys.find((j) => !j.isPlayer && !busy.has(j.id) && !isSuspended(state, j.id));
       if (any) booked.set(h.data.id, any.id);
       continue;
     }
@@ -207,9 +208,9 @@ export function rebookWithoutPlayer(state: CareerState, race: CareerRace, horseI
   const busy = new Set(race.jockeyIds);
   const h = state.horses.find((x) => x.data.id === horseId)!;
   const vs = race.date && race.venueId ? dayVenues?.get(race.date) : undefined;
-  const cands = state.jockeys.filter((j) => !j.isPlayer && !busy.has(j.id) && (!vs || vs.length <= 1 || venueOnDate(state, j, race.date!, vs) === race.venueId));
+  const cands = state.jockeys.filter((j) => !j.isPlayer && !busy.has(j.id) && !isSuspended(state, j.id) && (!vs || vs.length <= 1 || venueOnDate(state, j, race.date!, vs) === race.venueId));
   cands.sort((a, b) => jockeyDesirability(state, h, b, rng) - jockeyDesirability(state, h, a, rng));
-  race.jockeyIds[i] = cands[0]?.id ?? state.jockeys.find((j) => !j.isPlayer && !busy.has(j.id))?.id ?? race.jockeyIds[i]!;
+  race.jockeyIds[i] = cands[0]?.id ?? state.jockeys.find((j) => !j.isPlayer && !busy.has(j.id) && !isSuspended(state, j.id))?.id ?? race.jockeyIds[i]!;
 }
 
 /**

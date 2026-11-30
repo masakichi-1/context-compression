@@ -194,6 +194,8 @@ export interface CareerState {
   /** リーディング: wins and earnings of each jockey in the running season, and the finished seasons (see Leading.ts). */
   leading?: { season: number; stats: Record<string, { rides: number; wins: number; graded: number; earnings: number }> };
   leadingHistory?: { season: number; jockeyId: string; name: string; wins: number; playerRank: number; playerWins: number }[];
+  /** 騎乗停止: jockey id → the first week they may ride again. */
+  suspensions?: Record<string, number>;
   /** Index of the player's current rank (Goals.ts RANKS), kept to notice a rank-up. */
   rank?: number;
 }
