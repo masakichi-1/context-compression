@@ -86,6 +86,84 @@ function VenuePlan({ courses, selected, distance }: { courses: BuiltCourse[]; se
   );
 }
 
+
+/** One setting: its name, the control, and a line saying what it does. */
+function Field({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) {
+  return (
+    <label className={css.field}>
+      <span className={local.fieldName}>{label}</span>
+      {children}
+      <span className={local.hint}>{hint}</span>
+    </label>
+  );
+}
+
+const DIFFICULTY_HINT: Record<Difficulty, string> = {
+  beginner: 'スタミナを%で表示し、騎乗のヒントも出ます。はじめての人向け。',
+  standard: 'スタミナを%で表示し、騎乗のヒントも出ます。',
+  expert: 'スタミナは5段階の目安だけ。ヒントも出ません。手応えの円で読みます。',
+};
+
+function seenHowto(): boolean {
+  try {
+    return localStorage.getItem('g1jw.seenHowto') === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** 遊び方: the three stances, the whip, steering and the 手応え dial, in a few lines. Open the first time. */
+function HowTo() {
+  const [open, setOpen] = useState(() => !seenHowto());
+  return (
+    <details
+      className={local.howto}
+      open={open}
+      onToggle={(e) => {
+        const o = (e.currentTarget as HTMLDetailsElement).open;
+        setOpen(o);
+        if (!o) {
+          try {
+            localStorage.setItem('g1jw.seenHowto', '1');
+          } catch {
+            /* no storage: it opens again next time */
+          }
+        }
+      }}
+      data-testid="setup-howto"
+    >
+      <summary>遊び方（レース中の操作）</summary>
+      <div className={local.howtoGrid}>
+        <div>
+          <h3>姿勢の3つ</h3>
+          <ul>
+            <li><b>追う</b> 脚を使って加速します。スタミナを使います。</li>
+            <li><b>馬なり</b> 馬の走るままに任せます。基本はこれ。</li>
+            <li><b>抑える</b> 手綱を引いて脚をためます。折り合いを取るときに。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>ムチと進路</h3>
+          <ul>
+            <li><b>ムチ</b> 押すと一発。最後の伸びに。使いすぎると馬が嫌がります。（スペースキー）</li>
+            <li><b>← 左 / 右 →</b> 押している間だけ寄ります。離すと AI が進路を取ります。（矢印キー）</li>
+            <li>スマホは横画面で傾けても左右に動けます。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>手応えの円と数字</h3>
+          <ul>
+            <li><b>外側の円弧</b> 余力。減るほどスタミナが残っていません。</li>
+            <li><b>内側の円</b> 馬の反応。大きいほどよく伸びます。</li>
+            <li><b>円の揺れ</b> 馬が行きたがっています。「抑える」で静まります。</li>
+            <li>勝つには、直線まで余力を残して、最後に使うことです。</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+  );
+}
+
 export function RaceSetup({ repo }: { repo: DataRepository }) {
   const { settings, setSettings, go, requestRace } = useApp();
   const [controls, setControls] = useState<ControlSettings>(loadControls);
@@ -176,10 +254,10 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
         sub="コースと条件を決めて、騎乗する馬を出馬表から選びます。"
         actions={<Button variant="ghost" onClick={() => go('title')}>戻る</Button>}
       />
-      <Panel title="条件" aria-label="条件" i={0}>
+      <HowTo />
+      <Panel title="1　どこを走る？" aria-label="条件" i={0}>
         <div className={css.formGrid}>
-          <label className={css.field}>
-            競馬場
+          <Field label="競馬場" hint="JRA の10場から。サンプルは練習用の簡単なコース。">
             <select
               value={settings.venueId ?? ''}
               onChange={(e) => {
@@ -193,9 +271,8 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
               ))}
               <option value="">サンプルコース</option>
             </select>
-          </label>
-          <label className={css.field}>
-            コース
+          </Field>
+          <Field label="コース" hint="芝かダートか、内回りか外回りか。">
             <select value={settings.courseId} onChange={(e) => {
               const c = courseList.find((x) => x.id === e.target.value);
               const starts = c?.starts?.map((s) => s.distance) ?? [];
@@ -205,55 +282,57 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
-          </label>
-          <label className={css.field}>
-            距離
+          </Field>
+          <Field label="距離" hint="短いほど先行有利。長いほどスタミナの配分が大事。">
             <select value={settings.distance} onChange={(e) => setSettings({ distance: Number(e.target.value) })} data-testid="setup-distance">
               {distances.map((d) => (
                 <option key={d} value={d}>{d}m</option>
               ))}
             </select>
-          </label>
-          <label className={css.field}>
-            馬場
+          </Field>
+        </div>
+      </Panel>
+      <Panel tone="quiet" title="2　当日の状態" i={0}>
+        <div className={css.formGrid}>
+          <Field label="馬場" hint="重くなるほど時計がかかり、スタミナを使います。">
             <select value={settings.going} onChange={(e) => setSettings({ going: e.target.value as Going })}>
               {GOINGS.map((g) => (
                 <option key={g} value={g}>{GOING_LABEL_JA[g]}</option>
               ))}
             </select>
-          </label>
-          <label className={css.field}>
-            天候
+          </Field>
+          <Field label="天候" hint="雨は馬場を重くし、見通しも悪くなります。">
             <select value={settings.weather} onChange={(e) => setSettings({ weather: e.target.value as Weather | 'auto' })} data-testid="setup-weather">
               {WEATHERS.map((w) => (
                 <option key={w} value={w}>{w === 'auto' ? '馬場に合わせる' : WEATHER_LABEL_JA[w]}</option>
               ))}
             </select>
-          </label>
-          <label className={css.field}>
-            騎手
+          </Field>
+        </div>
+      </Panel>
+      <Panel tone="quiet" title="3　あなたの設定" i={0}>
+        <div className={css.formGrid}>
+          <Field label="騎手" hint="あなたが乗る騎手。馬には下の出馬表で乗り替わります。">
             <select value={settings.jockeyId} onChange={(e) => setSettings({ jockeyId: e.target.value })}>
               {jockeys.map((j) => (
                 <option key={j.id} value={j.id}>{j.name}</option>
               ))}
             </select>
-          </label>
-          <label className={css.field}>
-            難易度
+          </Field>
+          <Field label="難易度" hint={DIFFICULTY_HINT[settings.difficulty]}>
             <select value={settings.difficulty} onChange={(e) => setSettings({ difficulty: e.target.value as Difficulty })} data-testid="setup-difficulty">
               {(Object.keys(DIFFICULTY_LABEL) as Difficulty[]).map((d) => (
                 <option key={d} value={d}>{DIFFICULTY_LABEL[d]}</option>
               ))}
             </select>
-          </label>
-          <label className={css.field}>
-            画質
+          </Field>
+          <Field label="画質" hint="動きが重いときは「低」にします。">
             <select value={settings.quality} onChange={(e) => setSettings({ quality: e.target.value as GraphicsQuality })} data-testid="setup-quality">
               <option value="low">低</option>
               <option value="medium">中</option>
               <option value="high">高</option>
             </select>
-          </label>
+          </Field>
         </div>
       </Panel>
       {settings.venueId && course && facts && venueCourses && (
@@ -338,10 +417,12 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
       </div>
       {busy && <p role="status" className={local.status}>{busy}</p>}
       {error && <p role="alert">{error}</p>}
-      <Panel tone="quiet" title="スマホの操作" i={4}>
+      <Panel tone="quiet" title="スマホの操作（あとから変えられます）" i={4}>
+        <details className={local.adv}>
+        <summary>傾き操作と効果音の設定を開く</summary>
         <div className={css.formGrid}>
           <label className={css.field}>
-            感度（横画面で、右へ傾けると右へ／左へ傾けると左へ）
+            感度（小さいほど少し傾けるだけで動きます）
             <select value={controls.tiltAngle} onChange={(e) => updateControls({ tiltAngle: Number(e.target.value) })} data-testid="setup-tilt-angle">
               {TILT_ANGLES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -375,8 +456,12 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
             </select>
           </label>
         </div>
+        </details>
       </Panel>
       <div className={local.actions}>
+        <p className={local.summary} data-testid="setup-summary">
+          <b>{picked?.name ?? '—'}</b> に乗って、{venues.find((v) => v.id === settings.venueId)?.name ?? 'サンプル'} {settings.distance}m を走ります。
+        </p>
         <Button variant="primary" size="lg" onClick={() => void start()} disabled={Boolean(busy) || (Boolean(settings.venueId) && !course)} data-testid="setup-start">
           <Icon name="horseshoe" size={22} />
           出走する

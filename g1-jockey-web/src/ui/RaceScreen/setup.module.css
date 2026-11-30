@@ -15,7 +15,19 @@
 .pop { color: var(--text-2); font-family: var(--font-num); font-size: 1.15rem; }
 .tags { display: flex; gap: 4px; flex-wrap: nowrap; }
 .scroll { overflow-x: auto; margin: 0 -6px; padding: 0 6px; }
-.actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; position: sticky; bottom: 0; z-index: 4; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); margin: 0 -14px; background: linear-gradient(180deg, rgba(7, 23, 15, 0), var(--turf-0) 28%); }
+.summary { margin: 0; flex: 1 1 220px; color: var(--text-2); font-size: 1rem; }
+.summary b { color: var(--sand-hi); font-family: var(--font-serif); font-size: 1.15rem; }
+.fieldName { font-weight: 700; color: var(--text); }
+.hint { display: block; margin-top: 6px; font-size: 0.85rem; line-height: 1.5; color: var(--text-3); font-weight: 400; text-wrap: pretty; }
+.howto { background: var(--turf-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 20px; }
+.howto summary { cursor: pointer; font-weight: 800; font-size: 1.1rem; }
+.howto h3 { margin: 14px 0 6px; font-size: 1rem; color: var(--sand-hi); }
+.howto ul { margin: 0; padding-left: 1.1em; line-height: 1.7; font-size: 0.95rem; color: var(--text-2); }
+.howto b { color: var(--text); }
+.howtoGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 8px 24px; }
+.adv summary { cursor: pointer; color: var(--text-2); }
+.adv[open] summary { margin-bottom: 14px; }
 .status { color: var(--text-2); }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (max-width: 700px) {
