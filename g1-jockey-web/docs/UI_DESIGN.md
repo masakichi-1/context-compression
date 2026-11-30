@@ -115,3 +115,6 @@ Not done, or only partly:
 - The menu's 開催情報 is today's date and a fixed list of notes, not a real race meeting; its picture is drawn in CSS, not a photograph.
 - The replay screen only takes the new colours of the race bar; the developer tools are unchanged.
 - Not measured: the frame rate of the race screen before and after (the HUD is CSS and nothing was added per frame).
+
+Before / after screenshots (the "before" is the previous green-and-gold build): `docs/ui/compare-{pc,sp}-{1-menu,2-setup,4-result,6-career}.jpg`.
+Checked with the whole test suite: 721 passed, 1 skipped (the same as before this phase, apart from nothing removed).
