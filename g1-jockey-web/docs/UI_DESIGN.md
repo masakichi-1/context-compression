@@ -118,3 +118,19 @@ Not done, or only partly:
 
 Screens, before and after, on PC and phone: [`docs/ui/README.md`](ui/README.md) (the "before" is the previous green-and-gold build).
 Checked with the whole test suite: 721 passed, 1 skipped (the same as before this phase, apart from nothing removed).
+
+## 12. Second pass: review against the `frontend-design` skill (anthropics/skills)
+
+The first build was checked against the skill's list of defaults. What it found, and what changed:
+
+| Found | Change |
+|---|---|
+| A tracked all-caps English label above every heading ("TODAY", "NEWS", "RESULT"…): the commonest tell | Removed everywhere; panels now have a plain Japanese title over a rule (the rule groups the content) |
+| One radius, one shadow and the same fade-and-rise on every card, panel, row and offer | Panels are flat, 6 px, no shadow; the entrance animations on pages, panels, rows and offers are gone. Motion now answers an action (tab underline, selection, button press) or marks the one moment of the result screen (the place counting up, the race-flow line being drawn) |
+| "Big number with a small label" for the date | A plain dated line in the heading face |
+| Nothing that belonged to racing | The eight frame colours (枠番) run under the top bar of every screen, and the menu hero is a row of eight stalls in those colours; names and headlines are set in a heavy Mincho like a racing paper (競馬新聞) over gothic data |
+| Labels built as "WORD — fragment", meta lines of middle dots | English section labels replaced by Japanese ones; the dots kept only where they join short facts |
+
+Checked, not decided by the skill: the palette stays navy, champagne gold and off-white because the brief fixed it.
+Not verified: the Mincho face is a system font (Hiragino Mincho on Apple devices, Yu Mincho on Windows); this sandbox has none, so
+the headlines were rendered in the fallback face here and not seen in Mincho.

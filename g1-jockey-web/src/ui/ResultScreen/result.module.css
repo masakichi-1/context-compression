@@ -16,7 +16,6 @@
 .flowText { fill: var(--text-2); font-family: var(--font-num); font-size: 11px; }
 .flowNum { fill: var(--gold-hi); font-family: var(--font-num); font-weight: 800; font-size: 13px; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-.row { animation: rise 260ms var(--ease) both; animation-delay: calc(var(--i, 0) * 30ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .outcome { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-end; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }

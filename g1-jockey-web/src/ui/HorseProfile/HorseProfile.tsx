@@ -35,7 +35,7 @@ export function HorseProfile({ horse, extra }: { horse: HorseData; extra?: Horse
             {SEX_JA[horse.sex] ?? ''}{horse.age}歳 ・ {STYLE_JA[horse.aptitudes.runningStyle]}
           </div>
         </div>
-        <Stat label="能力" count={horseRating(horse)} size="xl" tone="gold" />
+        <Stat label="能力" count={horseRating(horse)} size="lg" tone="gold" />
       </div>
       <div className={css.tags}>
         {ids.map((id) => (
@@ -47,7 +47,7 @@ export function HorseProfile({ horse, extra }: { horse: HorseData; extra?: Horse
       <p className={css.meta} style={{ margin: 0 }}>{ids.map((id) => CHARACTERS[id].note).join('。')}</p>
 
       <div className={css.sec}>
-        <span className={css.secTitle}>Abilities</span>
+        <span className={css.secTitle}>能力</span>
         <div className={css.metersGrid}>
           <Meter label="スピード" value={a.speed} labelWidth="6em" />
           <Meter label="加速" value={a.acceleration} labelWidth="6em" />
@@ -59,7 +59,7 @@ export function HorseProfile({ horse, extra }: { horse: HorseData; extra?: Horse
       </div>
 
       <div className={css.sec}>
-        <span className={css.secTitle}>Distance</span>
+        <span className={css.secTitle}>距離適性</span>
         <div className={css.axis} aria-label={`距離適性 ${dmin}〜${dmax}m`}>
           <span className={css.axisTrack} />
           <span className={css.axisRange} style={{ left: pos(dmin), width: `calc(${pos(dmax)} - ${pos(dmin)})` }} />
@@ -73,14 +73,14 @@ export function HorseProfile({ horse, extra }: { horse: HorseData; extra?: Horse
       </div>
 
       <div className={css.sec}>
-        <span className={css.secTitle}>Style</span>
+        <span className={css.secTitle}>脚質・気性</span>
         <Steps steps={STYLES.map((s) => STYLE_JA[s]!)} on={STYLES.indexOf(horse.aptitudes.runningStyle)} />
         <Meter label={`気性 ${temperLabel(a.temperament)}`} value={a.temperament} tone={a.temperament > 65 ? 'warn' : 'neutral'} labelWidth="7em" />
       </div>
 
       {extra?.record && (
         <div className={css.sec}>
-          <span className={css.secTitle}>Record</span>
+          <span className={css.secTitle}>戦績</span>
           <div className={css.rec}>
             <Stat label="出走" value={extra.record.starts} unit="戦" />
             <Stat label="1着" value={extra.record.wins} unit="勝" tone="gold" />
@@ -91,7 +91,7 @@ export function HorseProfile({ horse, extra }: { horse: HorseData; extra?: Horse
       )}
       {extra && (extra.sire || extra.dam) && (
         <div className={css.sec}>
-          <span className={css.secTitle}>Pedigree</span>
+          <span className={css.secTitle}>血統</span>
           <dl className={css.pedigree}>
             <dt>父</dt>
             <dd>{extra.sire ?? '—'}</dd>

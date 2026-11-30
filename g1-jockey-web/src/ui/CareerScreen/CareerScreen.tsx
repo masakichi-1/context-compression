@@ -27,7 +27,7 @@ export function CareerScreen() {
   if (!cm) {
     return (
       <main className={css.page}>
-        <ScreenHeader eyebrow="Career" title="キャリア" sub="キャリアが読み込まれていません。" />
+        <ScreenHeader title="キャリア" sub="キャリアが読み込まれていません。" />
         <div><Button variant="primary" onClick={() => go('careerStart')}>キャリアモードへ</Button></div>
       </main>
     );
@@ -136,7 +136,7 @@ export function CareerScreen() {
   return (
     <main className={css.page}>
       <ScreenHeader
-        eyebrow="Career"
+       
         title={`${s.startYear ? `${s.startYear + yearOf(s.week) - 1}年` : `第${yearOf(s.week)}年`} ${weekOfYear(s.week)}週`}
         titleTestId="career-week"
         sub={<span data-testid="save-status">{saveStatus ?? ''}</span>}
@@ -305,7 +305,7 @@ export function CareerScreen() {
         </Tabs>
       </Panel>
 
-      <Panel eyebrow="Achievements" title="実績" i={2}>
+      <Panel title="実績" i={2}>
         <div className={local.chips} style={{ marginTop: 0 }} data-testid="achievements">
           {achieved.length === 0 && <span className={css.note}>まだありません</span>}
           {achieved.map((a) => (

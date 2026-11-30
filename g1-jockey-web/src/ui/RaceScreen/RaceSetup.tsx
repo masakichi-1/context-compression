@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TILT_ANGLES, loadControls, saveControls, type ControlSettings } from '../../controller/ControlSettings';
-import { CHARACTERS, charactersOf } from '../../horse/HorseCharacter';
 import { Button, Chip, GateNumber, Panel, ScreenHeader, frameOf } from '../ds';
 import { HorseProfile } from '../HorseProfile/HorseProfile';
 import local from './setup.module.css';
@@ -171,12 +170,12 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
   return (
     <main className={css.page}>
       <ScreenHeader
-        eyebrow="Race card"
+       
         title="レース設定"
         sub="コースと条件を決めて、騎乗する馬を出馬表から選びます。"
         actions={<Button variant="ghost" onClick={() => go('title')}>戻る</Button>}
       />
-      <Panel eyebrow="Conditions" title="条件" aria-label="条件" i={0}>
+      <Panel title="条件" aria-label="条件" i={0}>
         <div className={css.formGrid}>
           <label className={css.field}>
             競馬場
@@ -257,7 +256,7 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
         </div>
       </Panel>
       {settings.venueId && course && facts && venueCourses && (
-        <Panel eyebrow="Course" title="コース情報" aria-label="コース情報" data-testid="course-info" i={1}>
+        <Panel title="コース情報" aria-label="コース情報" data-testid="course-info" i={1}>
           <div className={css.courseInfo}>
             <VenuePlan courses={venueCourses} selected={course} distance={settings.distance} />
             <dl>
@@ -285,7 +284,7 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
         </Panel>
       )}
       <div className={local.cols}>
-        <Panel eyebrow="Field" title="出馬表" aria-label="騎乗馬" i={2} actions={<Chip>{horses.length}頭立て</Chip>}>
+        <Panel title="出馬表" aria-label="騎乗馬" i={2} actions={<Chip>{horses.length}頭立て</Chip>}>
           <div className={local.scroll}>
             <table className={local.field}>
               <thead>
@@ -297,7 +296,6 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
                   <th>脚質</th>
                   <th>能力</th>
                   <th title="能力順（レーティングの高い順）">人気</th>
-                  <th className={local.hideSm}>個性</th>
                 </tr>
               </thead>
               <tbody>
@@ -325,14 +323,6 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
                     <td>{STYLE_JA[h.aptitudes.runningStyle]}</td>
                     <td className={local.num}>{horseRating(h)}</td>
                     <td className={local.pop}>{popOf(i)}</td>
-                    <td className={local.hideSm}>
-                      <span className={local.tags}>
-                        {charactersOf(h).slice(0, 1).map((id) => (
-                          <Chip key={id}>{CHARACTERS[id].name}</Chip>
-                        ))}
-                        {charactersOf(h).length > 1 && <Chip>+{charactersOf(h).length - 1}</Chip>}
-                      </span>
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -340,14 +330,14 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
           </div>
         </Panel>
         {picked && (
-          <Panel eyebrow="Profile" title="騎乗馬" i={3} className={local.sticky}>
+          <Panel title="騎乗馬" i={3} className={local.sticky}>
             <HorseProfile horse={picked} />
           </Panel>
         )}
       </div>
       {busy && <p role="status" className={local.status}>{busy}</p>}
       {error && <p role="alert">{error}</p>}
-      <Panel eyebrow="Controls" title="スマホの傾き操作" i={4}>
+      <Panel title="スマホの傾き操作" i={4}>
         <div className={css.formGrid}>
           <label className={css.field}>
             感度（横画面で、右へ傾けると右へ／左へ傾けると左へ）

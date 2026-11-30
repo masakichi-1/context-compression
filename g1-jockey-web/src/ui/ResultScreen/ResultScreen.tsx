@@ -57,7 +57,7 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
   if (!lastRace) {
     return (
       <main className={css.page}>
-        <ScreenHeader eyebrow="Result" title="レース結果" sub="まだレース結果がありません。" />
+        <ScreenHeader title="レース結果" sub="まだレース結果がありません。" />
         <div><Button variant="secondary" onClick={() => go('title')}>タイトルへ</Button></div>
       </main>
     );
@@ -70,7 +70,7 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
   return (
     <main className={css.page}>
       <ScreenHeader
-        eyebrow="Result"
+       
         title="レース結果"
         sub={
           <>
@@ -85,7 +85,7 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
           <div className={local.hero}>
             <div>
               <div className={local.placeWrap}>
-                <Stat label="Finish" count={me.place} size="xl" tone={me.place === 1 ? 'gold' : 'neutral'} unit="着" />
+                <Stat label="着順" count={me.place} size="xl" tone={me.place === 1 ? 'gold' : 'neutral'} unit="着" />
               </div>
               <div className={local.sub} data-testid="my-place">
                 {me.place}着 / {n}頭
@@ -103,13 +103,13 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
       {(isPhotoFinish(result.runners) || new URLSearchParams(location.search).get('photo') === 'always') && <PhotoFinishPanel runners={result.runners} photoUrl={lastRace.photoUrl} />}
       <div className={local.cols}>
         {me && (
-          <Panel eyebrow="Race flow" title="レース展開" i={1}>
+          <Panel title="レース展開" i={1}>
             <RaceFlow runners={result.runners} n={n} />
             <p className={local.evalNote}>金の線があなたの馬。1/4・1/2・3/4地点とゴールの順位です。</p>
           </Panel>
         )}
         {me && evaluation && (
-          <Panel eyebrow="Ride" title="騎乗評価" i={2} aria-label="騎乗評価" data-testid="evaluation">
+          <Panel title="騎乗評価" i={2} aria-label="騎乗評価" data-testid="evaluation">
             <div className={local.gradeRow}>
               <div className={css.grade} data-testid="eval-grade">{evaluation.grade}</div>
               <Stat label="総合" count={evaluation.overall} unit="点" size="lg" />
@@ -126,7 +126,7 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
           </Panel>
         )}
       </div>
-      <Panel eyebrow="Order of finish" title="着順" i={3} aria-label="着順">
+      <Panel title="着順" i={3} aria-label="着順">
         <table className={css.table} data-testid="result-table">
           <thead>
             <tr>
@@ -174,7 +174,7 @@ function CareerOutcome({ o }: { o: RideOutcome }) {
   const sign = (v: number) => (v > 0 ? `+${v}` : `${v}`);
   const grown = Object.keys(o.skillsAfter).filter((k) => o.skillsAfter[k as never] - o.skillsBefore[k as never] >= 0.01);
   return (
-    <Panel eyebrow="Career" title="キャリアへの影響" i={0} aria-label="キャリアへの影響" data-testid="career-outcome">
+    <Panel title="キャリアへの影響" i={0} aria-label="キャリアへの影響" data-testid="career-outcome">
       <div className={local.outcome}>
         <Stat label="調教師の信頼" value={sign(o.trainerTrustDelta)} size="lg" tone={o.trainerTrustDelta > 0 ? 'ok' : o.trainerTrustDelta < 0 ? 'bad' : 'neutral'} />
         <Stat label="馬主の信頼" value={sign(o.ownerTrustDelta)} size="lg" tone={o.ownerTrustDelta > 0 ? 'ok' : o.ownerTrustDelta < 0 ? 'bad' : 'neutral'} />

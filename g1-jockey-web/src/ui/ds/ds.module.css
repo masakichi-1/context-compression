@@ -12,10 +12,10 @@
 .lg { height: 52px; padding: 0 26px; font-size: 1.05rem; }
 .block { display: flex; width: 100%; }
 
-.panel { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px rgba(0, 0, 0, 0.28); animation: rise 260ms var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
-.panelHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.panel { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.panelHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line-2); }
 .eyebrow { display: block; font-family: var(--font-num); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
-.panelTitle { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.02em; }
+.panelTitle { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 900; letter-spacing: 0.04em; }
 .flat { box-shadow: none; background: transparent; }
 .well { background: var(--ink-2); }
 
@@ -25,10 +25,10 @@
 .tab:hover { color: var(--text); }
 .tab[aria-selected='true'] { color: var(--gold-hi); }
 .tab[aria-selected='true']::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--gold); animation: slide 220ms var(--ease) both; transform-origin: left; }
-.tabBody { padding-top: 16px; animation: rise 260ms var(--ease) both; }
+.tabBody { padding-top: 16px; }
 
 .stat { display: grid; gap: 2px; min-width: 0; }
-.statLabel { font-family: var(--font-num); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); }
+.statLabel { font-size: 0.75rem; font-weight: 600; color: var(--text-3); }
 .statValue { font-family: var(--font-num); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; letter-spacing: 0.01em; font-size: 1.6rem; white-space: nowrap; }
 .statValue small { font-size: 0.5em; font-weight: 600; color: var(--text-2); margin-left: 4px; letter-spacing: 0.04em; }
 .statLg .statValue { font-size: 2.6rem; }
@@ -41,7 +41,7 @@
 .meter { display: grid; grid-template-columns: var(--label-w, 7em) 1fr 2.6em; gap: 10px; align-items: center; font-size: 0.85rem; }
 .meterLabel { color: var(--text-2); }
 .meterTrack { height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; }
-.meterFill { display: block; height: 100%; border-radius: 3px; background: var(--gold); transform-origin: left; animation: grow 520ms var(--ease) both; }
+.meterFill { display: block; height: 100%; border-radius: 2px; background: var(--gold); }
 .meterNum { font-family: var(--font-num); font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
 .meter.ok .meterFill { background: var(--ok); }
 .meter.warn .meterFill { background: var(--warn); }
@@ -73,7 +73,7 @@
 .toast[data-tone='bad'] { border-left-color: var(--bad); }
 
 .screenHead { min-width: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 8px 0 4px; }
-.screenTitle { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 800; letter-spacing: 0.02em; line-height: 1.15; }
+.screenTitle { font-family: var(--font-serif); font-size: clamp(1.7rem, 4.2vw, 2.4rem); font-weight: 900; letter-spacing: 0.04em; line-height: 1.2; }
 .screenHead > div:first-child { flex: 1 1 min(360px, 100%); min-width: 0; }
 .screenSub { margin: 6px 0 0; color: var(--text-2); max-width: 64ch; }
 

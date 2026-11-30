@@ -9,6 +9,8 @@ const NEWS: { date: string; text: string }[] = [
   { date: '11.28', text: '左右の移動ボタンとムチを追加。スマホは傾きでも左右に動かせます。' },
 ];
 
+const GATES: [string, string][] = [['#f4f4f0', '#111'], ['#141414', '#f4f4f0'], ['#d33b33', '#fff'], ['#2b66c9', '#fff'], ['#f2c92b', '#111'], ['#2f9b57', '#fff'], ['#ee8a2a', '#111'], ['#ec7fb0', '#111']];
+
 const WEEKDAY = ['日', '月', '火', '水', '木', '金', '土'];
 
 export function TitleScreen() {
@@ -19,11 +21,16 @@ export function TitleScreen() {
   return (
     <main className={page.page}>
       <section className={css.hero} aria-label="G1 JOCKEY WEB">
-        <div className={css.stand} aria-hidden="true" />
+        <div className={css.gates} aria-hidden="true">
+          {GATES.map(([bg, fg], i) => (
+            <span key={i} className={css.gate} style={{ background: bg, color: fg, height: `${64 + ((i * 37) % 5) * 7}px` }}>
+              {i + 1}
+            </span>
+          ))}
+        </div>
         <div className={css.turf} aria-hidden="true" />
         <div className={css.vignette} aria-hidden="true" />
         <div>
-          <span className={css.eyebrow}>JRA Racing Simulation</span>
           <h1 className={page.title}>
             <span className={page.g1}>G1</span> JOCKEY WEB
           </h1>
@@ -41,18 +48,15 @@ export function TitleScreen() {
       </section>
 
       <div className={css.grid}>
-        <Panel eyebrow="Today" title="今日の開催" i={1}>
-          <div className={css.today}>
-            <div className={css.date}>
-              {String(now.getMonth() + 1).padStart(2, '0')}.{String(now.getDate()).padStart(2, '0')}
-              <small>{now.getFullYear()} ・ {WEEKDAY[now.getDay()]}曜日</small>
-            </div>
-            <p className={page.note} style={{ margin: 0 }}>
-              コースと馬を選んですぐ騎乗できます。キャリアでは条件戦から重賞・GIを目指します。
-            </p>
-          </div>
+        <Panel title="今日" i={1}>
+          <p className={css.dateLine}>
+            {now.getFullYear()}年{now.getMonth() + 1}月{now.getDate()}日（{WEEKDAY[now.getDay()]}）
+          </p>
+          <p className={page.note} style={{ margin: '8px 0 0' }}>
+            コースと馬を選んですぐ騎乗できます。キャリアでは条件戦から重賞・GⅠを目指します。
+          </p>
         </Panel>
-        <Panel eyebrow="News" title="お知らせ" i={2}>
+        <Panel title="お知らせ" i={2}>
           <ul className={css.news}>
             {NEWS.map((n) => (
               <li key={n.text}>
@@ -65,7 +69,7 @@ export function TitleScreen() {
       </div>
 
       {last && mine && (
-        <Panel eyebrow="Last race" title="前回のレース" i={3} actions={<Button variant="secondary" size="sm" onClick={() => go('result')}>前回のレース結果</Button>}>
+        <Panel title="前回のレース" i={3} actions={<Button variant="secondary" size="sm" onClick={() => go('result')}>前回のレース結果</Button>}>
           <div className={css.last}>
             <Stat label="着順" value={mine.place} unit="着" size="lg" tone="gold" />
             <Stat label="タイム" value={`${Math.floor(mine.time / 60)}:${(mine.time % 60).toFixed(1).padStart(4, '0')}`} size="lg" />

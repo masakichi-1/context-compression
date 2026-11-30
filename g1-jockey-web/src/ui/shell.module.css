@@ -8,3 +8,6 @@
 .link[aria-current='page'] { color: var(--gold-hi); }
 .link[aria-current='page']::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; background: var(--gold); border-radius: 1px; }
 @media (max-width: 640px) { .bar { padding: 0 12px; gap: 10px; } .brand { font-size: 0.8rem; letter-spacing: 0.1em; } .link { padding: 8px 10px; } }
+
+/* the eight frame colours (枠番) of the JRA: the mark of the game */
+.bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: linear-gradient(90deg, #f4f4f0 0 12.5%, #141414 12.5% 25%, #d33b33 25% 37.5%, #2b66c9 37.5% 50%, #f2c92b 50% 62.5%, #2f9b57 62.5% 75%, #ee8a2a 75% 87.5%, #ec7fb0 87.5% 100%); }

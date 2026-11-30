@@ -16,11 +16,13 @@
   --bad: #d9534f;
   --line: rgba(255, 255, 255, 0.08);
   --line-2: rgba(255, 255, 255, 0.16);
-  --radius: 12px;
-  --radius-sm: 8px;
+  --radius: 6px;
+  --radius-sm: 6px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --t: 160ms;
   --font-num: Bahnschrift, 'DIN Alternate', 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  /* 競馬新聞 (the racing paper): names and headlines in a heavy Mincho, figures in a condensed numeral face, data in gothic */
+  --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'MS PMincho', 'Songti SC', serif;
   --font-jp: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* the old names the screens use */
   --bg: var(--bg-1);

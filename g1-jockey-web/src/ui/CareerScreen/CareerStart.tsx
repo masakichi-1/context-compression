@@ -38,14 +38,14 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
   return (
     <main className={css.page}>
       <ScreenHeader
-        eyebrow="Career"
+       
         title="キャリアモード"
         sub="新人騎手として、条件戦から重賞・GⅠを目指す。所属厩舎の馬から乗り始め、結果と騎乗内容で信頼を得よう。"
         actions={<Button variant="ghost" onClick={() => go('title')}>タイトルへ</Button>}
       />
       <div className={local.cols}>
         {existing && (
-          <Panel eyebrow="Continue" title="続きから" i={0}>
+          <Panel title="続きから" i={0}>
             <div className={local.stats}>
               <Stat label="騎手" value={existing.playerName} size="lg" />
               <Stat label="時期" value={`第${Math.floor(existing.week / 52) + 1}年 ${(existing.week % 52) + 1}週`} size="lg" />
@@ -72,7 +72,7 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
             </div>
           </Panel>
         )}
-        <Panel eyebrow="New career" title="新しく始める" i={1}>
+        <Panel title="新しく始める" i={1}>
           <div className={css.formGrid}>
             <label className={css.field}>
               騎手名

@@ -68,12 +68,12 @@ export function WorldScreen() {
   return (
     <main className={css.page}>
       <ScreenHeader
-        eyebrow="World"
+       
         title="競馬の世界 2000–2026"
         sub="2026 年の番組をひな形に、全クラスの全競走を毎年走らせる。騎手・調教師・一般馬は架空、GⅠ 勝ち馬だけが史実馬。史実モードでは GⅠ を実際の勝ち馬が勝ち、IF モードでは何も決まっていない。"
         actions={<Button variant="ghost" onClick={() => go('title')}>← タイトルへ</Button>}
       />
-      <Panel eyebrow="Simulation" title="世界の設定" i={0}>
+      <Panel title="世界の設定" i={0}>
         <div className={css.row}>
           {(['historical', 'if'] as const).map((m) => (
             <Button key={m} variant={m === mode ? 'primary' : 'secondary'} aria-pressed={m === mode} disabled={!!busy} onClick={() => setMode(m)} data-testid={`world-mode-${m}`}>
@@ -103,7 +103,7 @@ export function WorldScreen() {
       </Panel>
 
       {view && view.logs.length > 0 && (
-        <Panel eyebrow="Years" title="年を選ぶ" i={1}>
+        <Panel title="年を選ぶ" i={1}>
           <div className={css.row}>
             {view.logs.map((l) => (
               <Button key={l.year} size="sm" variant={l.year === year ? 'primary' : 'secondary'} onClick={() => setYear(l.year)}>
@@ -116,7 +116,7 @@ export function WorldScreen() {
 
       {log && (
         <>
-          <Panel eyebrow="Season" title={`${log.year}年`} aria-label="年のまとめ" i={2}>
+          <Panel title={`${log.year}年`} aria-label="年のまとめ" i={2}>
             <div className={css.formGrid}>
               <Stat label="競走" value={log.races.toLocaleString()} size="lg" />
               <Stat label="平均頭数" value={(log.starts / log.races).toFixed(1)} unit="頭" size="lg" />
@@ -133,7 +133,7 @@ export function WorldScreen() {
               ))}
             </div>
           </Panel>
-          <Panel eyebrow="Grade 1" title="GⅠ" aria-label="GⅠ" i={3}>
+          <Panel title="GⅠ" aria-label="GⅠ" i={3}>
             <div className={css.scroll}>
               <table className={css.table} data-testid="world-g1">
                 <thead>
@@ -162,7 +162,7 @@ export function WorldScreen() {
             </div>
             <p className={css.note}>★ 史実馬（2000〜2026 年の実在の GⅠ 勝ち馬）。騎手・調教師はすべて架空。</p>
           </Panel>
-          <Panel eyebrow="Leading" title="リーディング" aria-label="リーディング" i={4}>
+          <Panel title="リーディング" aria-label="リーディング" i={4}>
             <div className={css.formGrid}>
               <table className={css.table}>
                 <thead><tr><th>騎手</th><th>勝</th><th>騎乗</th></tr></thead>

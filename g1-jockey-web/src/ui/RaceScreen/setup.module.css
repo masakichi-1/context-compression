@@ -5,12 +5,12 @@
 .field { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .field th { text-align: left; font-family: var(--font-num); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; color: var(--text-3); padding: 0 10px 8px; white-space: nowrap; }
 .field td { padding: 9px 10px; border-top: 1px solid var(--line); white-space: nowrap; }
-.row { cursor: pointer; transition: background var(--t) var(--ease); animation: rise 260ms var(--ease) both; animation-delay: calc(var(--i, 0) * 22ms); }
+.row { cursor: pointer; transition: background var(--t) var(--ease); }
 .row:hover { background: rgba(255, 255, 255, 0.04); }
 .row:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 .row[aria-pressed='true'] { background: rgba(201, 169, 106, 0.12); }
 .row[aria-pressed='true'] td:first-child { box-shadow: 3px 0 0 var(--gold) inset; }
-.horse { font-weight: 700; }
+.horse { font-family: var(--font-serif); font-weight: 900; font-size: 1rem; letter-spacing: 0.02em; }
 .num { font-family: var(--font-num); font-weight: 800; }
 .pop { color: var(--text-2); }
 .tags { display: flex; gap: 4px; flex-wrap: nowrap; }

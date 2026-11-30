@@ -9,7 +9,7 @@ export function PhotoFinishPanel({ runners, photoUrl }: { runners: readonly Runn
   const first = frame.entries[0];
   const second = frame.entries[1];
   return (
-    <Panel eyebrow="Photo finish" title="写真判定" aria-label="写真判定" data-testid="photo-finish" i={1}>
+    <Panel title="写真判定" aria-label="写真判定" data-testid="photo-finish" i={1}>
       {photoUrl && <img src={photoUrl} alt="判定写真（ゴールの瞬間）" style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }} />}
       {first && second && (
         <p className={css.note}>

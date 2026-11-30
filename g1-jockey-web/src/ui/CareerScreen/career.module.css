@@ -4,9 +4,9 @@
 .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 32px; margin-top: 20px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .offers { display: grid; gap: 12px; }
-.offer { display: grid; grid-template-columns: 1fr auto; gap: 14px 20px; align-items: center; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ink-2); animation: rise 260ms var(--ease) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.offer { display: grid; grid-template-columns: 1fr auto; gap: 14px 20px; align-items: center; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ink-2); }
 @media (max-width: 760px) { .offer { grid-template-columns: 1fr; } }
-.offerTitle { font-size: 1.05rem; font-weight: 800; line-height: 1.35; }
+.offerTitle { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 900; line-height: 1.4; }
 .offerMeta { color: var(--text-2); font-size: 0.85rem; margin-top: 6px; line-height: 1.6; }
 .offerTags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .offerActions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
@@ -16,6 +16,6 @@
 .list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 0.9rem; }
 .list li:first-child { border-top: 0; }
 .list b { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
-.h3 { font-family: var(--font-num); font-size: 0.7rem; letter-spacing: 0.14em; font-weight: 700; color: var(--text-3); text-transform: uppercase; margin: 0 0 8px; }
+.h3 { font-size: 0.85rem; font-weight: 700; color: var(--text-2); margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
 .foot { display: flex; gap: 12px; flex-wrap: wrap; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
