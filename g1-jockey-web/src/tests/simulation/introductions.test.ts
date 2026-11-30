@@ -312,3 +312,38 @@ describe('事故 in the career (Phase 10-G)', () => {
     expect(s.accidentLog!.at(-1)).toMatchObject({ horseName: h.data.name, fatal: true, injuryWeeks: 6 });
   });
 });
+
+describe('治るまでスキップ (Phase 10-G)', () => {
+  it('skips the weeks of an injury (or a suspension) in one go, then the player may ride again', () => {
+    const cm = newCareer('skip');
+    const s = cm.state;
+    // hurt in a fall: out for six weeks from the next week on
+    s.injured = { [s.playerId]: s.week + 1 + 6 };
+    // the week in hand has been ridden (nothing accepted is left to ride)
+    for (const o of s.offers) cm.respond(o.raceId, false);
+    expect(cm.weeksOut()).toBe(7);
+    const w0 = s.week;
+    const n = cm.skipUntilRecovered();
+    expect(n).toBe(7);
+    expect(s.week).toBe(w0 + 7);
+    expect(cm.weeksOut()).toBe(0);
+    expect(isSuspended(s, s.playerId)).toBe(false);
+    // a suspension counts the same, and the longer of the two decides
+    s.suspensions = { [s.playerId]: s.week + 3 };
+    s.injured = { [s.playerId]: s.week + 5 };
+    for (const o of s.offers) cm.respond(o.raceId, false);
+    expect(cm.weeksOut()).toBe(5);
+    expect(cm.skipUntilRecovered()).toBe(5);
+    expect(cm.weeksOut()).toBe(0);
+  });
+
+  it('does not skip while a ride that was accepted is still to be run', () => {
+    const cm = newCareer('skip2');
+    const s = cm.state;
+    const o = s.offers[0]!;
+    cm.respond(o.raceId, true);
+    s.injured = { [s.playerId]: s.week + 4 };
+    expect(cm.pendingRides().length).toBeGreaterThan(0);
+    expect(cm.skipUntilRecovered()).toBe(0);
+  });
+});

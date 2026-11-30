@@ -456,6 +456,26 @@ export class CareerManager {
     };
   }
 
+  /** Weeks the player cannot ride: hurt in a fall (負傷) or suspended (騎乗停止); 0 when free to ride. */
+  weeksOut(): number {
+    const s = this.state;
+    const until = Math.max(s.injured?.[s.playerId] ?? 0, s.suspensions?.[s.playerId] ?? 0);
+    return Math.max(0, until - s.week - (s.done.length > 0 ? 1 : 0));
+  }
+
+  /** 治るまでスキップ: the weeks go by (the others race, retire, debut) until the player may ride again. Returns the weeks skipped. */
+  skipUntilRecovered(onWeek?: (done: number, total: number) => void): number {
+    const total = this.weeksOut();
+    let n = 0;
+    // an accepted ride is run first: skipping is for a week with nothing to ride
+    while (this.weeksOut() > 0 && n < 120 && this.pendingRides().length === 0) {
+      this.advanceWeek();
+      n++;
+      onWeek?.(n, total);
+    }
+    return n;
+  }
+
   /** All races of the week are done (the player's rides must be run first). */
   get weekComplete(): boolean {
     return this.state.races.every((r) => this.state.done.includes(r.id));

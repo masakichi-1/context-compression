@@ -30,6 +30,7 @@ export function CareerScreen() {
   const { career: cm, careerRev, saveStatus, touchCareer, go, requestRace } = useApp();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [skipNote, setSkipNote] = useState<string | null>(null);
   const [editSilks, setEditSilks] = useState(false);
   const [tab, setTab] = useState<'offers' | 'mounts' | 'goals' | 'more'>('offers');
   // 「その他」の中身: the less-used views sit behind one tab so the screen opens on this week's offers
@@ -67,6 +68,29 @@ export function CareerScreen() {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
+      setBusy(null);
+    }
+  };
+
+  /** 治るまでスキップ: the weeks go by one at a time (the screen stays alive and says where it is), then the career is saved. */
+  const skipOut = async () => {
+    setBusy('skip');
+    setError(null);
+    try {
+      const total = cm.weeksOut();
+      let n = 0;
+      while (cm.weeksOut() > 0 && n < 120 && cm.pendingRides().length === 0) {
+        cm.advanceWeek();
+        n++;
+        setSkipNote(`療養中… ${Math.min(n, total)} / ${total}週`);
+        touchCareer();
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      await save();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSkipNote(null);
       setBusy(null);
     }
   };
@@ -242,14 +266,21 @@ export function CareerScreen() {
 
       {(s.suspensions?.[s.playerId] ?? 0) > s.week && (
         <p className={local.suspended} role="status" data-testid="suspended">
-          騎乗停止中です（あと{s.suspensions![s.playerId]! - s.week - (s.done.length > 0 ? 1 : 0)}週）。その間は依頼が来ません。「次の週へ」で進めます。
+          騎乗停止中です（あと{cm.weeksOut()}週）。その間は依頼が来ません。{' '}
+          <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => void skipOut()} data-testid="skip-suspension">
+            終わるまでスキップ
+          </Button>
         </p>
       )}
       {(s.injured?.[s.playerId] ?? 0) > s.week && (
         <p className={local.suspended} role="status" data-testid="injured">
-          落馬の負傷で療養中です（あと{s.injured![s.playerId]! - s.week - (s.done.length > 0 ? 1 : 0)}週）。その間は依頼が来ません。「次の週へ」で進めます。
+          落馬の負傷で療養中です（あと{cm.weeksOut()}週）。その間は依頼が来ません。{' '}
+          <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => void skipOut()} data-testid="skip-injury">
+            治るまでスキップ
+          </Button>
         </p>
       )}
+      {skipNote && <p className={local.intro} role="status" data-testid="skip-note">{skipNote}</p>}
       {(s.introductions ?? []).filter((d) => d.week === s.week).map((d) => (
         <p key={d.trainerId} className={local.intro} role="status" data-testid="intro-banner">
           <b>{s.trainers.find((t) => t.id === d.trainerId)?.name}</b> があなたに注目しています。今週から依頼が来るようになりました。
