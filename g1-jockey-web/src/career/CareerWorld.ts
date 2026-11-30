@@ -39,7 +39,17 @@ const CLASS_LEVEL: Record<HorseClass, number> = { maiden: 50, c1: 55, c2: 59, c3
 export function generateHorse(rng: RandomGenerator, serial: number, horseClass: HorseClass, ageYears: number, owners: Owner[], trainers: Trainer[], used: Set<string>, levelBoost = 0, ageSpreadWeeks = 40): CareerHorse {
   const style: RunningStyle = rng.pick(['front', 'stalker', 'stalker', 'midpack', 'midpack', 'closer'] as const);
   const trainer = rng.pick(trainers);
-  const owner = rng.pick(owners);
+  // the top owners (冠名) own several times as many horses as the others
+  const weights = owners.map((o) => (o.crest ? 5 : 1));
+  let pickW = rng.next() * weights.reduce((x, y) => x + y, 0);
+  let owner = owners[owners.length - 1]!;
+  for (let oi = 0; oi < owners.length; oi++) {
+    pickW -= weights[oi]!;
+    if (pickW < 0) {
+      owner = owners[oi]!;
+      break;
+    }
+  }
   // a top stable (成績上位) has the better horses
   const lvl = CLASS_LEVEL[horseClass] + levelBoost + (owner.policy === 'bigName' ? 2 : 0) + (trainer.style === 'winner' ? 3 : trainer.style === 'closed' ? 1 : 0) + rng.gaussian(0, 2.5);
   const a = (off = 0, sd = 5) => Math.round(Math.max(20, Math.min(98, lvl + off + rng.gaussian(0, sd))));
@@ -118,6 +128,9 @@ export const TRAINER_PROFILES: { id: string; name: string; style: TrainerStyle; 
  */
 export const HORSE_PLAN: Record<HorseClass, number> = { maiden: 2000, c1: 1200, c2: 800, c3: 500, open: 500 };
 export const SAMPLE_HORSE_PLAN: Record<HorseClass, number> = { maiden: 54, c1: 40, c2: 28, c3: 18, open: 24 };
+/** The leading owners: they carry a 冠名 and own most of the good and many of the horses. */
+export const TOP_OWNERS = 7;
+
 export function createCareer(o: NewCareerOptions): CareerState {
   const rng = new RandomGenerator(`career:${o.seed}`);
   const trainers: Trainer[] = TRAINER_PROFILES.map((t) => ({ ...t, strictness: Math.round(rng.range(0.3, 0.9) * 100) / 100 }));
@@ -125,13 +138,10 @@ export function createCareer(o: NewCareerOptions): CareerState {
   const owners: Owner[] = OWNER_NAMES.map((s, i) => ({
     id: `ow-${i + 1}`,
     name: `${s}${OWNER_SUFFIX[i % OWNER_SUFFIX.length]}`,
-    policy: rng.pick(['loyal', 'results', 'results', 'bigName'] as const satisfies readonly OwnerPolicy[]),
+    // the top seven owners (大手の馬主) are the name owners: 冠名 on their horses, a liking for famous jockeys; the others are not
+    policy: i < TOP_OWNERS ? ('bigName' as const) : rng.pick(['loyal', 'results', 'results'] as const satisfies readonly OwnerPolicy[]),
+    ...(i < TOP_OWNERS ? { crest: OWNER_NAMES[i]! } : {}),
   }));
-  // 有名馬主 (a name owner) carries a 冠名; make sure there are a few
-  for (const k of [2, 7, 13, 21, 34, 47]) if (owners.filter((x) => x.policy === 'bigName').length < 8 && owners[k]!.policy !== 'bigName') owners[k]!.policy = 'bigName';
-  owners.forEach((ow, i) => {
-    if (ow.policy === 'bigName') ow.crest = OWNER_NAMES[i];
-  });
   const used = new Set<string>();
   let serial = 1;
   const horses: CareerHorse[] = [];

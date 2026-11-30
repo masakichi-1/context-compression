@@ -213,7 +213,7 @@ describe('冠名 (Phase 10-G)', () => {
   it('name owners carry a crest, most of their horses wear it, no name is longer than 9 characters or repeated', () => {
     const s = newCareer('crest').state;
     const crested = s.owners.filter((o) => o.crest);
-    expect(crested.length).toBeGreaterThanOrEqual(3);
+    expect(crested.length).toBe(7); // the top seven owners
     for (const o of crested) expect(o.policy).toBe('bigName');
     for (const o of s.owners.filter((x) => !x.crest)) expect(o.policy).not.toBe('bigName');
     let mine = 0;
@@ -228,6 +228,7 @@ describe('冠名 (Phase 10-G)', () => {
         for (const c of crested) expect(h.data.name.startsWith(c.crest!)).toBe(false);
       }
     }
+    expect(mine / s.horses.length).toBeGreaterThan(0.3); // the top seven own a good share of all horses
     expect(mine).toBeGreaterThan(10);
     expect(wearing / mine).toBeGreaterThan(0.7);
     expect(new Set(s.horses.map((h) => h.data.name)).size).toBe(s.horses.length);
