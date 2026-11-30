@@ -1,3 +1,4 @@
+import { stewardsInquiry, type Incident } from './Stewards';
 import { raceDayMotivation } from '../horse/HorseCharacter';
 import { JockeyAI, type AIView } from '../ai/JockeyAI';
 import { evenPaceSpeed } from '../ai/TacticalPlanner';
@@ -90,6 +91,9 @@ interface Runner {
   contactEvents: number;
   inContact: boolean;
 }
+
+/** Ground lost (m) to the horse hampered, per contact tick, at 1 m/s of lateral closing speed. */
+export const FAULT_LOSS_PER_CONTACT = 0.5;
 
 /**
  * Runs a race of up to 18 horses (spec §7, §8). Each tick: pack relations →
@@ -292,7 +296,7 @@ export class RaceManager implements SimulationSystem {
     }
     this.elapsed += dt;
     this.tick++;
-    const touched = this.contact.resolve(this.states, this.active(), this.minLane, this.maxLane);
+    const touched = this.contact.resolve(this.states, this.active(), this.minLane, this.maxLane, (o, v, approach) => this.noteFault(o, v, approach));
     for (const r of this.runners) {
       if (touched[r.index] && !r.inContact) r.contactEvents++;
       r.inContact = touched[r.index]!;
@@ -333,9 +337,26 @@ export class RaceManager implements SimulationSystem {
     if (this.tick % 60 === 0) this.overtaking.sample(this.ranks);
   }
 
+  /** Interference seen this race, by offender and victim (see Stewards.ts). */
+  private readonly faults = new Map<string, Incident>();
+  private noteFault(offender: number, victim: number, approach: number): void {
+    const key = `${offender}>${victim}`;
+    const f = this.faults.get(key) ?? { offender, victim, lostMeters: 0 };
+    // ground lost: about a metre for a firm cut-in, in proportion to how hard the horse moved over
+    f.lostMeters += FAULT_LOSS_PER_CONTACT * Math.min(2, approach);
+    this.faults.set(key, f);
+  }
+
   result(): RaceResult {
     const ordered = this.judge.ordered();
-    const byIndex = new Map(ordered.map((o, i) => [o.index, { ...o, place: i + 1 }]));
+    // 審議: a horse that hampered another and finished ahead of it may be moved down behind it
+    const inquiry = stewardsInquiry(
+      ordered.map((o) => ({ index: o.index, gapBehindPrev: o.lengthsBehindPrev * 2.4 })),
+      [...this.faults.values()],
+    );
+    const reorder = inquiry.demotions.length > 0;
+    const finalOrder = reorder ? inquiry.order.map((idx) => ordered.find((o) => o.index === idx)!) : ordered;
+    const byIndex = new Map(finalOrder.map((o, i) => [o.index, { ...o, place: i + 1 }]));
     const dt = 1 / 60;
     const runners: RunnerResult[] = this.runners.map((r) => {
       const f = byIndex.get(r.index);
@@ -348,7 +369,7 @@ export class RaceManager implements SimulationSystem {
         jockeyId: r.entry.jockey.id,
         runningStyle: r.entry.horse.aptitudes.runningStyle,
         time: f?.time ?? NaN,
-        margin: f?.margin ?? '',
+        margin: inquiry.demotions.some((x) => x.offender === r.index) ? '降着' : f?.margin ?? '',
         marginLengths: f?.lengthsBehindPrev ?? 0,
         meanLane: r.laneSum / Math.max(1, r.ticks),
         placeAt: [...r.placeAt],
@@ -373,6 +394,8 @@ export class RaceManager implements SimulationSystem {
       leaderSplits: [...this.leaderSplits],
       first1000: at1000?.time ?? NaN,
       totalContacts: this.contact.contacts,
+      inquired: inquiry.inquired.map((i) => ({ offender: i.offender, victim: i.victim, offenderName: this.runners[i.offender]!.entry.horse.name, victimName: this.runners[i.victim]!.entry.horse.name, lostMeters: i.lostMeters })),
+      stewards: inquiry.demotions.map((d) => ({ ...d, offenderName: this.runners[d.offender]!.entry.horse.name, victimName: this.runners[d.victim]!.entry.horse.name })),
     };
   }
 

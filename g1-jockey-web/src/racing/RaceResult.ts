@@ -43,4 +43,8 @@ export interface RaceResult {
   /** First 1000 m time (pace indicator). */
   first1000: number;
   totalContacts: number;
+  /** 審議: every interference the stewards looked at (whether or not it changed the order). */
+  inquired: { offender: number; victim: number; offenderName: string; victimName: string; lostMeters: number }[];
+  /** 降着 made after the stewards' inquiry (empty when there was none). */
+  stewards: { offender: number; victim: number; offenderName: string; victimName: string; from: number; to: number; lostMeters: number; gapMeters: number }[];
 }

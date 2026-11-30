@@ -102,6 +102,26 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
           </div>
         </Panel>
       )}
+      {result.inquired.length > 0 && (
+        <Panel title="審議" i={0} aria-label="審議" data-testid="stewards">
+          <ul className={local.stewardList}>
+            {result.inquired.map((q) => {
+              const d = result.stewards.find((x) => x.offender === q.offender && x.victim === q.victim);
+              const mine = me && (me.index === q.offender || me.index === q.victim);
+              return (
+                <li key={`${q.offender}-${q.victim}`}>
+                  <span>
+                    {q.offender + 1}番{q.offenderName}が{q.victim + 1}番{q.victimName}の進路を妨害したか、審議（約{q.lostMeters.toFixed(1)}m）
+                  </span>
+                  {d ? <Chip tone="bad">{q.offender + 1}番が{d.from}着から{d.to}着に降着</Chip> : <Chip tone="ok">着順は変わらず</Chip>}
+                  {mine && me.index === q.offender && d && <Chip tone="warn">あなたの馬が降着</Chip>}
+                  {mine && me.index === q.victim && d && <Chip tone="ok">あなたの馬は繰り上がり</Chip>}
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
       {(isPhotoFinish(result.runners) || new URLSearchParams(location.search).get('photo') === 'always') && <PhotoFinishPanel runners={result.runners} photoUrl={lastRace.photoUrl} />}
       <div className={local.cols}>
         {me && (

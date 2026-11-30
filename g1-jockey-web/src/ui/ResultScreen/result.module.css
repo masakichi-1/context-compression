@@ -25,3 +25,5 @@
 .cup div { display: flex; flex-direction: column; gap: 3px; }
 .cup span { color: var(--text-2); font-size: 0.95rem; }
 .cupName { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 900; color: var(--sand-hi); }
+.stewardList { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.stewardList li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; line-height: 1.5; }

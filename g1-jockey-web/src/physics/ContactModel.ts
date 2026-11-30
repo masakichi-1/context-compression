@@ -12,6 +12,9 @@ import type { HorseRaceState } from '../core/Types';
  *    for horses alongside, backwards for nose-to-tail) with velocities
  *    clamped, never bounced. Each contact costs a little balance and speed.
  */
+/** Lateral closing speed (m/s) above which a contact counts as one horse moving onto the other. */
+export const FAULT_APPROACH = 0.5;
+
 export class ContactModel {
   contacts = 0;
 
@@ -29,7 +32,7 @@ export class ContactModel {
    * Separates overlapping pairs in place. Returns per-horse contact flags.
    * `minLane` / `maxLane` are the rail limits for the horse centre-line.
    */
-  resolve(states: HorseRaceState[], active: readonly boolean[], minLane: number, maxLane: number): boolean[] {
+  resolve(states: HorseRaceState[], active: readonly boolean[], minLane: number, maxLane: number, onFault?: (offender: number, victim: number, approach: number) => void): boolean[] {
     const c = this.cfg;
     const touched = states.map(() => false);
     const idx = [...states.keys()].filter((i) => active[i]);
@@ -53,6 +56,13 @@ export class ContactModel {
           // Separate along the axis of least relative penetration.
           if (penD / c.bodyWidth <= penS / c.bodyLength) {
             const sign = dd >= 0 ? 1 : -1;
+            if (onFault) {
+              // who moved over onto whom: the one closing the gap faster (m/s) is at fault if it was closing at a real rate
+              const approachA = sign * a.lateralVelocity;
+              const approachB = -sign * b.lateralVelocity;
+              const top = Math.max(approachA, approachB);
+              if (top > FAULT_APPROACH && !touched[i] && !touched[j]) (approachA >= approachB ? onFault(i, j, top) : onFault(j, i, top));
+            }
             let pushA = penD / 2;
             let pushB = penD / 2;
             const aOut = a.lane - sign * pushA;

@@ -193,6 +193,13 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
             setBanner('写真判定…');
             if (photoUrl) setPhotoShow(photoUrl);
             window.setTimeout(toResult, 3500);
+          } else if (result.inquired.length > 0) {
+            // 審議: the stewards look at an interference, then confirm the order or move a horse down (降着)
+            setBanner('審議');
+            window.setTimeout(() => {
+              setBanner(result.stewards.length > 0 ? '降着あり' : '着順確定');
+              window.setTimeout(toResult, 1600);
+            }, 3000);
           } else toResult();
           return;
         }
