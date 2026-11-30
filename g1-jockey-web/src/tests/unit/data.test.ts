@@ -44,7 +44,7 @@ describe('DataRepository', () => {
     expect(repo.course('sample-nishihama-dirt').direction).toBe('right');
     expect(() => repo.horse('nope')).toThrow(/unknown horse/);
     expect(repo.jockeys().map((j) => j.id).slice(0, 2)).toEqual(['sample-rookie', 'sample-veteran']);
-    expect(repo.jockeys().length).toBe(2 + 18);
+    expect(repo.jockeys().length).toBe(2 + 72);
     expect(repo.jockeys().every((j) => j.dataStatus === 'sample')).toBe(true);
   });
 
