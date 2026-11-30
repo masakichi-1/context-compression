@@ -34,3 +34,10 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .g1-flash { animation: g1flash 300ms ease-out; }
 @keyframes g1flash { 0% { filter: brightness(1.7); transform: scale(0.96); } 100% { filter: none; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .g1-flash { animation: none; } }
+
+/* Vercel Web Interface Guidelines: no double-tap zoom delay on controls, deliberate tap highlight, balanced headings, native selects in dark */
+a, button, [role='button'], [role='tab'], select, label, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { text-wrap: balance; }
+select, input { background-color: var(--turf-2); color: var(--text); }
+select option { background-color: var(--turf-2); color: var(--text); }
+:focus-within > :focus-visible { outline-offset: 2px; }
