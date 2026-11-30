@@ -15,12 +15,15 @@ export const FIELD_SIZE = 14;
  */
 export const MIN_REPUTATION: Record<RaceClass, number> = { maiden: -99, c1: -99, c2: 2, c3: 5, open: 8, g3: 14, g2: 19, g1: 26 };
 /** How readily a stable books a young jockey for its lower-grade rides (the master's 個性). */
-export const HOME_BOOKING: Record<TrainerStyle, number> = { mentor: 1, winner: 0.7, closed: 0.4 };
+export const HOME_BOOKING: Record<TrainerStyle, number> = { mentor: 1, winner: 0.7, closed: 0.55 };
 /** Extra reputation a stable asks of the player (not its 主戦) before a ride in a class. */
 export const STYLE_REP_BAR: Record<TrainerStyle, number> = { mentor: 0, winner: 4, closed: 6 };
 /** A stable's pull on the player's booking: a mentor looks out for the apprentice, a closed one does not. */
 export const STYLE_PULL: Record<TrainerStyle, number> = { mentor: 4, winner: 0, closed: -10 };
 export const styleOf = (state: CareerState, trainerId: string): TrainerStyle => state.trainers.find((t) => t.id === trainerId)?.style ?? 'winner';
+
+/** Score bonus for the home stable's horses getting a place in a lower-grade field. */
+export const HOME_ENTRY_BONUS: Record<TrainerStyle, number> = { mentor: 14, winner: 10, closed: 8 };
 
 /** Chance an AI jockey is available for a given race (riding elsewhere otherwise). */
 export const AI_AVAILABILITY = 0.62;
@@ -35,7 +38,10 @@ export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGener
     const r = horseRating(h, state.week);
     // Graded races take the best; others are a mix, depending on each stable's plans.
     const noise = slot.raceClass === 'g1' ? rng.gaussian(0, 2) : slot.raceClass === 'g2' || slot.raceClass === 'g3' ? rng.gaussian(0, 4) : rng.gaussian(0, 12);
-    return { h, s: r + 0.002 * h.record.earnings + noise };
+    // the home stable (所属厩舎) sends its horses to the lower-grade races where its apprentice can ride them
+    const lower = slot.raceClass === 'maiden' || slot.raceClass === 'c1' || slot.raceClass === 'c2';
+    const homeBonus = lower && h.trainerId === state.homeTrainerId ? HOME_ENTRY_BONUS[styleOf(state, h.trainerId)] : 0;
+    return { h, s: r + 0.002 * h.record.earnings + noise + homeBonus };
   });
   scored.sort((a, b) => b.s - a.s);
   return scored.slice(0, FIELD_SIZE).map((x) => x.h);
@@ -45,7 +51,7 @@ export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGener
 export const knows = (state: CareerState, trainerId: string): boolean => !state.knownTrainers || state.knownTrainers.includes(trainerId);
 
 /** How much a horse's connections want a given jockey (owner policy, trust, record). */
-export function jockeyDesirability(state: CareerState, h: CareerHorse, j: CareerJockey, rng: RandomGenerator): number {
+export function jockeyDesirability(state: CareerState, h: CareerHorse, j: CareerJockey, rng: RandomGenerator, strength = 0.5): number {
   const owner = state.owners.find((o) => o.id === h.ownerId)!;
   const rep = reputation(j, state.week);
   let trust: number;
@@ -59,7 +65,8 @@ export function jockeyDesirability(state: CareerState, h: CareerHorse, j: Career
   } else {
     trust = 5;
   }
-  const repW = owner.policy === 'bigName' ? 1.5 : 1;
+  // 上手い騎手にはいい馬が集まる: the stronger the horse (0 = weakest of the field, 1 = best), the more the connections weigh the jockey's name and skill
+  const repW = (owner.policy === 'bigName' ? 1.5 : 1) * (0.6 + 0.8 * strength);
   const trustW = owner.policy === 'loyal' ? 1.5 : 1;
   return repW * rep + trustW * trust + rng.gaussian(0, 6);
 }
@@ -83,7 +90,8 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
   const available = new Set(state.jockeys.filter((j) => j.isPlayer || rng.chance(AI_AVAILABILITY)).map((j) => j.id));
   const booked = new Map<string, string>(); // horseId -> jockeyId
   const order = [...field].sort((a, b) => horseRating(b, state.week) - horseRating(a, state.week));
-  for (const h of order) {
+  for (const [rank, h] of order.entries()) {
+    const strength = order.length > 1 ? 1 - rank / (order.length - 1) : 0.5;
     if (h.mainJockeyId && available.has(h.mainJockeyId)) {
       booked.set(h.data.id, h.mainJockeyId);
       available.delete(h.mainJockeyId);
@@ -109,7 +117,7 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
     let best = cands[0]!;
     let bestScore = -Infinity;
     for (const j of cands) {
-      const sc = jockeyDesirability(state, h, j, rng);
+      const sc = jockeyDesirability(state, h, j, rng, strength);
       if (sc > bestScore) {
         best = j;
         bestScore = sc;

@@ -95,14 +95,18 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
           </div>
           <fieldset className={local.masters} data-testid="career-master">
             <legend>師匠（所属厩舎）を選ぶ　デビューはここの馬から。あとから変えられません。</legend>
-            {TRAINER_PROFILES.map((t) => (
-              <label key={t.id} className={`${local.master} ${master === t.id ? local.picked : ''}`}>
-                <input type="radio" name="master" value={t.id} checked={master === t.id} onChange={() => setMaster(t.id)} />
-                <span>
-                  <b>{t.name}</b> <em>{TRAINER_STYLE[t.style].label}</em>
-                  <small>{TRAINER_STYLE[t.style].blurb}</small>
-                </span>
-              </label>
+            {(Object.keys(TRAINER_STYLE) as (keyof typeof TRAINER_STYLE)[]).map((style) => (
+              <div key={style} className={local.masterGroup}>
+                <h3 className={local.h3}>{TRAINER_STYLE[style].label}　<span className={css.note}>{TRAINER_STYLE[style].blurb}</span></h3>
+                <div className={local.masterRow}>
+                  {TRAINER_PROFILES.filter((t) => t.style === style).map((t) => (
+                    <label key={t.id} className={`${local.master} ${master === t.id ? local.picked : ''}`}>
+                      <input type="radio" name="master" value={t.id} checked={master === t.id} onChange={() => setMaster(t.id)} />
+                      <b>{t.name}</b>
+                    </label>
+                  ))}
+                </div>
+              </div>
             ))}
           </fieldset>
           <p className={css.note}>GⅠ ではその年の実際の勝ち馬（史実馬）が出走します。史実馬は強さ・毛色などだけを引き継ぎ、厩舎・馬主は架空です。</p>

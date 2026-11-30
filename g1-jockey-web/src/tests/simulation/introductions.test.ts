@@ -60,3 +60,18 @@ describe('所属厩舎でデビュー、知り合う調教師 (Phase 10-G)', () 
     expect(introduceTrainers(cm.state)).toEqual([]);
   });
 });
+
+describe('NPC騎手の名前と師匠25人', () => {
+  it('there are 25 stables, each with a unique name and a personality, covering all three', () => {
+    expect(TRAINER_PROFILES).toHaveLength(25);
+    expect(new Set(TRAINER_PROFILES.map((t) => t.name)).size).toBe(25);
+    expect(new Set(TRAINER_PROFILES.map((t) => t.style))).toEqual(new Set(['mentor', 'winner', 'closed']));
+    expect(newCareer('n').state.trainers).toHaveLength(25);
+  });
+  it('the AI jockeys have full, distinct names with no placeholder text', () => {
+    const names = AI_JOCKEYS.map((j) => j.name);
+    expect(new Set(names).size).toBe(names.length);
+    for (const n of names) expect(n).toMatch(/^\S+ \S+$/);
+    for (const n of names) expect(n).not.toMatch(/サンプル|AI/);
+  });
+});

@@ -15,14 +15,18 @@ export function introductionChance(state: CareerState): number {
   const homeTrust = (state.trust.trainers[state.homeTrainerId] ?? 30) - 30; // the master vouching for the apprentice
   const home = state.trainers.find((t) => t.id === state.homeTrainerId)?.style;
   const k = home === 'mentor' ? 1.4 : home === 'closed' ? 0.7 : 1; // a mentor spreads the apprentice's name
-  return Math.min(0.2, k * (0.002 + 0.003 * recent + 0.0008 * rep + 0.0002 * Math.max(0, homeTrust)));
+  // an apprentice who is hardly riding gets noticed sooner: another stable takes pity (so a closed master is not a dead end)
+  const ridden = state.history.filter((h) => h.week > state.week - WEEKS_PER_YEAR).length;
+  const pity = ridden < 40 ? 2.5 : 1;
+  return Math.min(0.2, pity * k * (0.002 + 0.003 * recent + 0.0008 * rep + 0.0002 * Math.max(0, homeTrust)));
 }
 
 /** Runs once a week; returns the stables that began sending offers. */
 export function introduceTrainers(state: CareerState): string[] {
   if (!state.knownTrainers) return [];
   const rng = new RandomGenerator(`${state.seed}:intro:${state.week}`);
-  const p = introductionChance(state);
+  // the chance is per stable and tuned for eight; with more stables each one is proportionally less likely
+  const p = introductionChance(state) * (8 / Math.max(8, state.trainers.length));
   const fresh: string[] = [];
   const unknown = state.trainers.filter((t) => !state.knownTrainers!.includes(t.id));
   // at most one new stable a week

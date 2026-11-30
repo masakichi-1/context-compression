@@ -1,7 +1,7 @@
 [
   {
     "id": "sample-ai-01",
-    "name": "青木（サンプルAI騎手）",
+    "name": "青木 駿平",
     "dataStatus": "sample",
     "skills": {
       "restraint": 78,
@@ -20,7 +20,7 @@
   },
   {
     "id": "sample-ai-02",
-    "name": "石川（サンプルAI騎手）",
+    "name": "石川 烈",
     "dataStatus": "sample",
     "skills": {
       "restraint": 73,
@@ -39,7 +39,7 @@
   },
   {
     "id": "sample-ai-03",
-    "name": "上田（サンプルAI騎手）",
+    "name": "上田 陽向",
     "dataStatus": "sample",
     "skills": {
       "restraint": 82,
@@ -58,7 +58,7 @@
   },
   {
     "id": "sample-ai-04",
-    "name": "大野（サンプルAI騎手）",
+    "name": "大野 剛志",
     "dataStatus": "sample",
     "skills": {
       "restraint": 61,
@@ -77,7 +77,7 @@
   },
   {
     "id": "sample-ai-05",
-    "name": "加藤（サンプルAI騎手）",
+    "name": "加藤 龍之介",
     "dataStatus": "sample",
     "skills": {
       "restraint": 54,
@@ -96,7 +96,7 @@
   },
   {
     "id": "sample-ai-06",
-    "name": "木村（サンプルAI騎手）",
+    "name": "木村 澪",
     "dataStatus": "sample",
     "skills": {
       "restraint": 77,
@@ -115,7 +115,7 @@
   },
   {
     "id": "sample-ai-07",
-    "name": "小林（サンプルAI騎手）",
+    "name": "小林 悠真",
     "dataStatus": "sample",
     "skills": {
       "restraint": 51,
@@ -134,7 +134,7 @@
   },
   {
     "id": "sample-ai-08",
-    "name": "斎藤（サンプルAI騎手）",
+    "name": "斎藤 迅",
     "dataStatus": "sample",
     "skills": {
       "restraint": 60,
@@ -153,7 +153,7 @@
   },
   {
     "id": "sample-ai-09",
-    "name": "佐野（サンプルAI騎手）",
+    "name": "佐野 凌",
     "dataStatus": "sample",
     "skills": {
       "restraint": 62,
@@ -172,7 +172,7 @@
   },
   {
     "id": "sample-ai-10",
-    "name": "高橋（サンプルAI騎手）",
+    "name": "高橋 岳",
     "dataStatus": "sample",
     "skills": {
       "restraint": 68,
@@ -191,7 +191,7 @@
   },
   {
     "id": "sample-ai-11",
-    "name": "田中（サンプルAI騎手）",
+    "name": "田中 俊輔",
     "dataStatus": "sample",
     "skills": {
       "restraint": 63,
@@ -210,7 +210,7 @@
   },
   {
     "id": "sample-ai-12",
-    "name": "中村（サンプルAI騎手）",
+    "name": "中村 蓮",
     "dataStatus": "sample",
     "skills": {
       "restraint": 60,
@@ -229,7 +229,7 @@
   },
   {
     "id": "sample-ai-13",
-    "name": "西田（サンプルAI騎手）",
+    "name": "西田 恭平",
     "dataStatus": "sample",
     "skills": {
       "restraint": 47,
@@ -248,7 +248,7 @@
   },
   {
     "id": "sample-ai-14",
-    "name": "野口（サンプルAI騎手）",
+    "name": "野口 嵐",
     "dataStatus": "sample",
     "skills": {
       "restraint": 81,
@@ -267,7 +267,7 @@
   },
   {
     "id": "sample-ai-15",
-    "name": "原田（サンプルAI騎手）",
+    "name": "原田 景虎",
     "dataStatus": "sample",
     "skills": {
       "restraint": 79,
@@ -286,7 +286,7 @@
   },
   {
     "id": "sample-ai-16",
-    "name": "藤井（サンプルAI騎手）",
+    "name": "藤井 颯太",
     "dataStatus": "sample",
     "skills": {
       "restraint": 58,
@@ -305,7 +305,7 @@
   },
   {
     "id": "sample-ai-17",
-    "name": "松本（サンプルAI騎手）",
+    "name": "松本 志朗",
     "dataStatus": "sample",
     "skills": {
       "restraint": 79,
@@ -324,7 +324,7 @@
   },
   {
     "id": "sample-ai-18",
-    "name": "山口（サンプルAI騎手）",
+    "name": "山口 大和",
     "dataStatus": "sample",
     "skills": {
       "restraint": 63,

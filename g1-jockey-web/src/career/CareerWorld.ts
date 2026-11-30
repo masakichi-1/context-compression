@@ -9,7 +9,7 @@ export const CAREER_VERSION = 1;
 
 const SYL = ['ア', 'カ', 'サ', 'タ', 'ナ', 'ハ', 'マ', 'ヤ', 'ラ', 'ワ', 'キ', 'シ', 'チ', 'ニ', 'ヒ', 'ミ', 'リ', 'ク', 'ス', 'ツ', 'ヌ', 'フ', 'ム', 'ユ', 'ル', 'ケ', 'セ', 'テ', 'ネ', 'ヘ', 'メ', 'レ', 'コ', 'ソ', 'ト', 'ノ', 'ホ', 'モ', 'ヨ', 'ロ'];
 const TAIL = ['ー', 'ン', 'ッ', ''];
-const SURNAMES = ['青山', '石田', '内田', '遠藤', '小川', '片山', '北村', '久保', '近藤', '坂本', '島田', '杉山', '高木', '谷口', '中島', '野村', '橋本', '福田', '前田', '松井', '宮本', '森田', '山本', '吉川'];
+const SURNAMES = ['青山', '石田', '内田', '遠藤', '小川', '片山', '北村', '久保', '近藤', '坂本', '島田', '杉山', '高木', '谷口', '中島', '野村', '橋本', '福田', '前田', '松井', '宮本', '森田', '山本', '吉川', '渡辺'];
 const OWNER_NAMES = ['サンライズ', 'ノーザン', 'グリーン', 'ブルースカイ', 'ミラクル', 'スターダスト', 'ホワイトベル', 'ゴールド', 'シルバー', 'フォレスト', 'オーシャン', 'レインボー'];
 
 function horseName(rng: RandomGenerator, used: Set<string>): string {
@@ -89,8 +89,10 @@ export interface NewCareerOptions {
 }
 
 /** Creates the world of a new career (spec §12-1 新人騎手スタート). Deterministic per seed. */
-/** The eight stables of a new career: names and personalities are fixed so the start screen can offer them as 師匠. */
-export const TRAINER_PROFILES: { id: string; name: string; style: TrainerStyle }[] = (['mentor', 'winner', 'closed', 'mentor', 'winner', 'mentor', 'closed', 'winner'] as const).map((style, i) => ({ id: `tr-${i + 1}`, name: `${SURNAMES[i]}厩舎`, style }));
+/** The eight stables of a new career: names and personalities are fixed so the start screen can offer them as 師匠 (25 of them). */
+export const TRAINER_COUNT = 25;
+const STYLE_CYCLE = ['mentor', 'winner', 'closed', 'mentor', 'winner', 'mentor', 'closed', 'winner', 'mentor', 'winner', 'closed', 'mentor'] as const satisfies readonly TrainerStyle[];
+export const TRAINER_PROFILES: { id: string; name: string; style: TrainerStyle }[] = Array.from({ length: TRAINER_COUNT }, (_, i) => ({ id: `tr-${i + 1}`, name: `${SURNAMES[i]}厩舎`, style: STYLE_CYCLE[i % STYLE_CYCLE.length]! }));
 
 export function createCareer(o: NewCareerOptions): CareerState {
   const rng = new RandomGenerator(`career:${o.seed}`);
@@ -112,6 +114,12 @@ export function createCareer(o: NewCareerOptions): CareerState {
       horses.push(generateHorse(rng, serial++, cls, age, owners, trainers, used, boost));
     }
   }
+  // 師匠 (home stable): make sure it has young horses to debut on, whatever the draw gave it
+  for (const cls of ['maiden', 'c1'] as const) {
+    const have = horses.filter((h) => h.trainerId === home.id && h.horseClass === cls).length;
+    const lend = horses.filter((h) => h.trainerId !== home.id && h.horseClass === cls);
+    for (let k = have; k < 3 && lend.length > 0; k++) lend.splice(rng.int(0, lend.length - 1), 1)[0]!.trainerId = home.id;
+  }
   const jockeys: CareerJockey[] = [
     {
       id: 'player',
@@ -126,7 +134,7 @@ export function createCareer(o: NewCareerOptions): CareerState {
       const wins = Math.round(Math.max(0, (sk - 40) * 2.2 + rng.gaussian(0, 8)));
       return {
         id: j.id,
-        name: j.name.replace('（サンプルAI騎手）', ''),
+        name: j.name,
         isPlayer: false,
         skills: { ...j.skills },
         ...(j.style ? { style: { ...j.style } } : {}),
