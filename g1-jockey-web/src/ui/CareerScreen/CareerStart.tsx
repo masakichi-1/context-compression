@@ -45,7 +45,7 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
       />
       <div className={local.cols}>
         {existing && (
-          <Panel title="続きから" i={0}>
+          <Panel tone="feature" title="続きから" i={0}>
             <div className={local.stats}>
               <Stat label="騎手" value={existing.playerName} size="lg" />
               <Stat label="時期" value={`第${Math.floor(existing.week / 52) + 1}年 ${(existing.week % 52) + 1}週`} size="lg" />

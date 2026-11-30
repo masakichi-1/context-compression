@@ -3,16 +3,16 @@
 .sticky { position: sticky; top: 16px; }
 @media (max-width: 980px) { .sticky { position: static; } }
 .field { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.field th { text-align: left; font-family: var(--font-num); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; color: var(--text-3); padding: 0 10px 8px; white-space: nowrap; }
-.field td { padding: 9px 10px; border-top: 1px solid var(--line); white-space: nowrap; }
+.field th { text-align: left; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; color: var(--text-2); padding: 0 12px 10px; white-space: nowrap; }
+.field td { padding: 12px 12px; border-top: 1px solid var(--line); white-space: nowrap; font-size: 1.02rem; }
 .row { cursor: pointer; transition: background var(--t) var(--ease); }
 .row:hover { background: rgba(255, 255, 255, 0.04); }
 .row:focus-visible { outline: 2px solid var(--sand); outline-offset: -2px; }
 .row[aria-pressed='true'] { background: rgba(216, 192, 138, 0.12); }
 .row[aria-pressed='true'] td:first-child { box-shadow: 3px 0 0 var(--sand) inset; }
-.horse { font-family: var(--font-serif); font-weight: 900; font-size: 1rem; letter-spacing: 0.02em; }
-.num { font-family: var(--font-num); font-weight: 800; }
-.pop { color: var(--text-2); }
+.horse { font-family: var(--font-serif); font-weight: 900; font-size: 1.15rem; letter-spacing: 0.02em; }
+.num { font-family: var(--font-num); font-weight: 700; font-size: 1.3rem; }
+.pop { color: var(--text-2); font-family: var(--font-num); font-size: 1.15rem; }
 .tags { display: flex; gap: 4px; flex-wrap: nowrap; }
 .scroll { overflow-x: auto; margin: 0 -6px; padding: 0 6px; }
 .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }

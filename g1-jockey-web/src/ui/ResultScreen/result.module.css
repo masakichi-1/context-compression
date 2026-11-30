@@ -1,12 +1,12 @@
 .hero { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: end; }
 @media (max-width: 700px) { .hero { grid-template-columns: 1fr; gap: 16px; } }
 .placeWrap { display: flex; align-items: flex-end; gap: 14px; }
-.sub { color: var(--text-2); font-size: 0.9rem; }
+.sub { color: var(--text-2); font-size: 1rem; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 18px 24px; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
 .evalList { display: grid; gap: 14px; }
-.evalNote { color: var(--text-3); font-size: 0.78rem; margin: 2px 0 0 0; }
+.evalNote { color: var(--text-2); font-size: 0.92rem; margin: 3px 0 0 0; }
 .gradeRow { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 16px; }
 .flow { width: 100%; height: auto; display: block; }
 .flowGrid { stroke: rgba(255, 255, 255, 0.08); stroke-width: 1; }

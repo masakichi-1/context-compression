@@ -19,12 +19,15 @@
   --bad: #ff6b5a;
   --line: rgba(242, 240, 232, 0.12);
   --line-2: rgba(242, 240, 232, 0.24);
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 -1px 0 rgba(0, 0, 0, 0.3) inset, 0 2px 4px rgba(0, 0, 0, 0.3), 0 14px 30px rgba(0, 0, 0, 0.32);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 -1px 0 rgba(0, 0, 0, 0.35) inset, 0 4px 8px rgba(0, 0, 0, 0.35), 0 26px 50px rgba(0, 0, 0, 0.45);
   --radius: 6px;
   --radius-sm: 6px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --t: 160ms;
-  --font-num: Bahnschrift, 'DIN Alternate', 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-num: 'Barlow Condensed', Bahnschrift, 'DIN Alternate', 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
   /* 競馬新聞 (the racing paper): names and headlines in a heavy Mincho, figures in a condensed numeral face, data in gothic */
+  --font-display: 'Cormorant Garamond', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
   --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'MS PMincho', 'Songti SC', serif;
   --font-jp: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* the old names the screens use */

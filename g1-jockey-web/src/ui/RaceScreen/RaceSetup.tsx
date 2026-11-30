@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TILT_ANGLES, loadControls, saveControls, type ControlSettings } from '../../controller/ControlSettings';
-import { Button, Chip, GateNumber, Panel, ScreenHeader, frameOf } from '../ds';
+import { Button, Chip, GateNumber, Icon, Panel, ScreenHeader, frameOf } from '../ds';
 import { HorseProfile } from '../HorseProfile/HorseProfile';
 import local from './setup.module.css';
 import { DIFFICULTY_LABEL, type Difficulty } from '../../config/DifficultyConfig';
@@ -284,7 +284,7 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
         </Panel>
       )}
       <div className={local.cols}>
-        <Panel title="出馬表" aria-label="騎乗馬" i={2} actions={<Chip>{horses.length}頭立て</Chip>}>
+        <Panel tone="feature" title="出馬表" aria-label="騎乗馬" i={2} actions={<Chip>{horses.length}頭立て</Chip>}>
           <div className={local.scroll}>
             <table className={local.field}>
               <thead>
@@ -330,14 +330,14 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
           </div>
         </Panel>
         {picked && (
-          <Panel title="騎乗馬" i={3} className={local.sticky}>
+          <Panel tone="feature" title="騎乗馬" i={3} className={local.sticky}>
             <HorseProfile horse={picked} />
           </Panel>
         )}
       </div>
       {busy && <p role="status" className={local.status}>{busy}</p>}
       {error && <p role="alert">{error}</p>}
-      <Panel title="スマホの操作" i={4}>
+      <Panel tone="quiet" title="スマホの操作" i={4}>
         <div className={css.formGrid}>
           <label className={css.field}>
             感度（横画面で、右へ傾けると右へ／左へ傾けると左へ）
@@ -374,6 +374,7 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
       </Panel>
       <div className={local.actions}>
         <Button variant="primary" size="lg" onClick={() => void start()} disabled={Boolean(busy) || (Boolean(settings.venueId) && !course)} data-testid="setup-start">
+          <Icon name="horseshoe" size={22} />
           出走する
         </Button>
         <Button variant="secondary" size="lg" onClick={() => go('title')}>戻る</Button>

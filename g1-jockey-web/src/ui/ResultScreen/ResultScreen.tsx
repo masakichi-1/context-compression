@@ -6,7 +6,7 @@ import type { RideOutcome } from '../../career/CareerManager';
 import { ACHIEVEMENTS } from '../../career/AchievementManager';
 import { useApp } from '../appStore';
 import { STYLE_JA } from '../RaceScreen/raceData';
-import { Button, Chip, Meter, Panel, ScreenHeader, Stat } from '../ds';
+import { Button, Chip, Icon, Meter, Panel, ScreenHeader, Stat } from '../ds';
 import css from '../screens.module.css';
 import local from './result.module.css';
 
@@ -81,7 +81,7 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
       />
       {lastRace.career && <CareerOutcome o={lastRace.career} />}
       {me && (
-        <Panel i={0} aria-label="あなたの結果">
+        <Panel tone="feature" i={0} aria-label="あなたの結果">
           <div className={local.hero}>
             <div>
               <div className={local.placeWrap}>
@@ -153,7 +153,7 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
         </table>
       </Panel>
       <div className={local.actions}>
-        <Button variant={isCareer ? 'secondary' : 'primary'} size="lg" onClick={() => go('replay')} data-testid="to-replay">リプレイを見る</Button>
+        <Button variant={isCareer ? 'secondary' : 'primary'} size="lg" onClick={() => go('replay')} data-testid="to-replay"><Icon name="camera" size={20} />リプレイを見る</Button>
         {isCareer ? (
           <Button variant="primary" size="lg" onClick={() => go('career')} data-testid="to-career">キャリアに戻る</Button>
         ) : (

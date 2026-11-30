@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
 import { create } from 'zustand';
 import css from './ds.module.css';
+export { Icon, type IconName } from './Icon';
 
 export type Tone = 'neutral' | 'gold' | 'ok' | 'warn' | 'bad';
 const toneClass: Record<Tone, string> = { neutral: '', gold: css.toneGold!, ok: css.toneOk!, warn: css.toneWarn!, bad: css.toneBad! };
@@ -12,9 +13,9 @@ export function Button({ variant = 'secondary', size = 'md', block, className, .
 }
 
 /** Panel: a flat navy surface with an optional eyebrow, title and actions; `i` staggers its reveal. */
-export function Panel({ title, eyebrow, actions, i = 0, tone, className, children, ...rest }: { title?: ReactNode; eyebrow?: string; actions?: ReactNode; i?: number; tone?: 'well' | 'flat'; className?: string; children?: ReactNode } & Omit<React.HTMLAttributes<HTMLElement>, 'title'>) {
+export function Panel({ title, eyebrow, actions, i = 0, tone, className, children, ...rest }: { title?: ReactNode; eyebrow?: string; actions?: ReactNode; i?: number; tone?: 'well' | 'flat' | 'feature' | 'quiet'; className?: string; children?: ReactNode } & Omit<React.HTMLAttributes<HTMLElement>, 'title'>) {
   return (
-    <section {...rest} className={cx(css.panel, tone === 'well' && css.well, tone === 'flat' && css.flat, className)} style={{ ['--i' as string]: i } as CSSProperties}>
+    <section {...rest} className={cx(css.panel, tone === 'well' && css.well, tone === 'flat' && css.flat, tone === 'feature' && css.feature, tone === 'quiet' && css.quiet, className)} style={{ ['--i' as string]: i } as CSSProperties}>
       {(title || eyebrow || actions) && (
         <div className={css.panelHead}>
           <div>

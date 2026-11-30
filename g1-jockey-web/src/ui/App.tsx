@@ -10,7 +10,7 @@ import { CareerStart } from './CareerScreen/CareerStart';
 import { WorldScreen } from './WorldScreen/WorldScreen';
 import css from './screens.module.css';
 import shell from './shell.module.css';
-import { ToastHost } from './ds';
+import { Icon, ToastHost, type IconName } from './ds';
 
 // Three.js is only downloaded for the 3D screens.
 const RaceScreen = lazy(() => import('./RaceScreen/RaceScreen').then((m) => ({ default: m.RaceScreen })));
@@ -21,11 +21,11 @@ function TopBar() {
   const screen = useApp((s) => s.screen);
   const go = useApp((s) => s.go);
   const career = useApp((s) => s.career);
-  const items: { label: string; to: () => void; on: boolean }[] = [
-    { label: 'メニュー', to: () => go('title'), on: screen === 'title' },
-    { label: 'レース', to: () => go('setup'), on: screen === 'setup' || screen === 'result' },
-    { label: 'キャリア', to: () => go(career ? 'career' : 'careerStart'), on: screen === 'career' || screen === 'careerStart' },
-    { label: '競馬の世界', to: () => go('world'), on: screen === 'world' },
+  const items: { label: string; icon: IconName; to: () => void; on: boolean }[] = [
+    { label: 'メニュー', icon: 'flag', to: () => go('title'), on: screen === 'title' },
+    { label: 'レース', icon: 'horseshoe', to: () => go('setup'), on: screen === 'setup' || screen === 'result' },
+    { label: 'キャリア', icon: 'trophy', to: () => go(career ? 'career' : 'careerStart'), on: screen === 'career' || screen === 'careerStart' },
+    { label: '競馬の世界', icon: 'globe', to: () => go('world'), on: screen === 'world' },
   ];
   return (
     <header className={shell.bar}>
@@ -35,6 +35,7 @@ function TopBar() {
       <nav className={shell.nav} aria-label="画面">
         {items.map((it) => (
           <button key={it.label} className={shell.link} aria-current={it.on ? 'page' : undefined} onClick={it.to}>
+            <Icon name={it.icon} size={17} />
             {it.label}
           </button>
         ))}

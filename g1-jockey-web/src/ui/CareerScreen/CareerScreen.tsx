@@ -153,7 +153,7 @@ export function CareerScreen() {
           </Button>
         }
       />
-      <Panel aria-label="騎手" i={0}>
+      <Panel tone="feature" aria-label="騎手" i={0}>
         <div className={local.who}>
           <SilksPreview s={silksOf(p)} size={64} />
           <div>
@@ -305,7 +305,7 @@ export function CareerScreen() {
         </Tabs>
       </Panel>
 
-      <Panel title="実績" i={2}>
+      <Panel tone="quiet" title="実績" i={2}>
         <div className={local.chips} style={{ marginTop: 0 }} data-testid="achievements">
           {achieved.length === 0 && <span className={css.note}>まだありません</span>}
           {achieved.map((a) => (
