@@ -1,45 +1,22 @@
 /**
- * 触覚フィードバック (Phase 10-F): what the game does when a button is pressed or something is felt in the saddle.
- * A phone that can vibrate (Android browsers) buzzes. One that cannot (Safari on iPhone has no vibration API, and so
- * a laptop) gets a screen effect and a short sound instead, so the press is never silent and still.
+ * ボタンやレース中の出来事への反応: a screen effect and a short sound. (The phone's vibration motor is not used.)
  */
 export type Cue = 'tap' | 'whip' | 'contact' | 'start' | 'goal';
-export type FeedbackMode = 'auto' | 'vibrate' | 'screen' | 'off';
+export type FeedbackMode = 'on' | 'off';
 export interface Channels {
-  vibrate: boolean;
   screen: boolean;
   sound: boolean;
 }
 
 export const FEEDBACK_MODES: { value: FeedbackMode; label: string }[] = [
-  { value: 'auto', label: '自動（振動できる端末は振動、できない端末は画面と音）' },
-  { value: 'vibrate', label: '振動だけ' },
-  { value: 'screen', label: '画面と音だけ' },
+  { value: 'on', label: 'あり（画面と音）' },
   { value: 'off', label: 'なし' },
 ];
 
-/** Which of the three channels a mode uses on this device. */
-export function channelsFor(mode: FeedbackMode, canVibrate: boolean): Channels {
-  switch (mode) {
-    case 'off':
-      return { vibrate: false, screen: false, sound: false };
-    case 'vibrate':
-      return { vibrate: canVibrate, screen: false, sound: false };
-    case 'screen':
-      return { vibrate: false, screen: true, sound: true };
-    case 'auto':
-      return canVibrate ? { vibrate: true, screen: false, sound: false } : { vibrate: false, screen: true, sound: true };
-  }
+/** Which channels a mode uses. */
+export function channelsFor(mode: FeedbackMode): Channels {
+  return mode === 'off' ? { screen: false, sound: false } : { screen: true, sound: true };
 }
-
-/** Buzz patterns in milliseconds (buzz, pause, buzz…). */
-export const VIBRATION: Record<Cue, readonly number[]> = {
-  tap: [8],
-  whip: [18],
-  contact: [45],
-  start: [30, 50, 30],
-  goal: [90, 50, 200],
-};
 
 /** A short synthesised sound for each cue: [start Hz, end Hz, seconds, gain, noise?]. */
 export const SOUND: Record<Cue, { f0: number; f1: number; len: number; gain: number; noise?: boolean }> = {
@@ -53,27 +30,16 @@ export const SOUND: Record<Cue, { f0: number; f1: number; len: number; gain: num
 export const FEEDBACK_EVENT = 'g1-feedback';
 
 export class Feedback {
-  mode: FeedbackMode = 'auto';
+  mode: FeedbackMode = 'on';
   private last = -Infinity;
   private ctx: AudioContext | null = null;
 
-  static get canVibrate(): boolean {
-    return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
-  }
-
   /** Do the cue on the channels the mode allows (not more often than every 60 ms, a goal or a start always). */
   cue(c: Cue, nowMs = typeof performance !== 'undefined' ? performance.now() : 0): Channels {
-    const ch = channelsFor(this.mode, Feedback.canVibrate);
+    const ch = channelsFor(this.mode);
     const urgent = c === 'goal' || c === 'start';
-    if (!urgent && nowMs - this.last < 60) return { vibrate: false, screen: false, sound: false };
+    if (!urgent && nowMs - this.last < 60) return { screen: false, sound: false };
     this.last = nowMs;
-    if (ch.vibrate) {
-      try {
-        navigator.vibrate([...VIBRATION[c]]);
-      } catch {
-        /* refused (no user activation yet): nothing to do */
-      }
-    }
     if (ch.sound) this.play(c);
     if (ch.screen && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(FEEDBACK_EVENT, { detail: c }));
     return ch;
@@ -112,10 +78,6 @@ export class Feedback {
     } catch {
       /* no audio: the screen effect still shows */
     }
-  }
-
-  stop(): void {
-    if (Feedback.canVibrate) navigator.vibrate(0);
   }
 }
 

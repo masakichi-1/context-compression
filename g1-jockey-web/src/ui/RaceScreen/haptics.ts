@@ -2,8 +2,7 @@ import { feedback, type Cue } from '../feedback';
 
 /**
  * The things the rider would feel through the saddle (a horse touching, the whip, the gate opening, the goal), found
- * by comparing the player's horse from one frame to the next, and handed to `feedback` (which vibrates, or shows and
- * sounds them where the device cannot vibrate).
+ * by comparing the player's horse from one frame to the next, and handed to `feedback` (which shows and sounds them).
  */
 export interface HapticSnapshot {
   contacts: number;
@@ -34,7 +33,4 @@ export class Haptics {
     if (cue) feedback.cue(cue);
   }
 
-  stop(): void {
-    feedback.stop();
-  }
 }

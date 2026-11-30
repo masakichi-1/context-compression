@@ -8,11 +8,11 @@ export interface ControlSettings {
   tiltInvert: boolean;
   /** Start every race with the tilt control on (landscape phones). */
   tiltAuto: boolean;
-  /** 触覚フィードバック: vibrate where the phone can, show and sound where it cannot (see ui/feedback.ts). */
+  /** 触覚フィードバック: screen effect and sound (see ui/feedback.ts). */
   feedback: FeedbackMode;
 }
 
-export const DEFAULT_CONTROLS: ControlSettings = { tiltAngle: 14, tiltInvert: false, tiltAuto: false, feedback: 'auto' };
+export const DEFAULT_CONTROLS: ControlSettings = { tiltAngle: 14, tiltInvert: false, tiltAuto: false, feedback: 'on' };
 export const TILT_ANGLES: { value: number; label: string }[] = [
   { value: 8, label: '敏感（8°）' },
   { value: 14, label: '標準（14°）' },
@@ -22,11 +22,10 @@ const KEY = 'g1jw.controls';
 
 const clampAngle = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(30, Math.max(5, v)) : DEFAULT_CONTROLS.tiltAngle);
 
-const MODES: FeedbackMode[] = ['auto', 'vibrate', 'screen', 'off'];
-/** The saved mode; an older save with only the vibration switch: on = auto, off = none. */
+/** The saved mode; older saves (auto / vibrate / screen, or the vibration switch): off stays off, the rest are on. */
 function modeOf(raw: Partial<ControlSettings> & { vibration?: boolean }): FeedbackMode {
-  if (MODES.includes(raw.feedback as FeedbackMode)) return raw.feedback as FeedbackMode;
-  return raw.vibration === false ? 'off' : 'auto';
+  if (raw.feedback === 'off' || (raw.feedback === undefined && raw.vibration === false)) return 'off';
+  return 'on';
 }
 
 /** Reads the saved settings; anything missing or broken falls back to the default. Never throws. */

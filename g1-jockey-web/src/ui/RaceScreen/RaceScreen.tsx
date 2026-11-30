@@ -248,7 +248,6 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     audio.start();
     engine.start();
     return () => {
-      haptics.stop();
       audio.dispose();
       window.clearInterval(timer);
       engine.stop();

@@ -1,40 +1,18 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Feedback, VIBRATION, channelsFor } from '../../ui/feedback';
+import { describe, expect, it } from 'vitest';
+import { Feedback, channelsFor } from '../../ui/feedback';
 
-describe('触覚フィードバック: channels', () => {
-  it('auto vibrates where it can and shows + sounds where it cannot', () => {
-    expect(channelsFor('auto', true)).toEqual({ vibrate: true, screen: false, sound: false });
-    expect(channelsFor('auto', false)).toEqual({ vibrate: false, screen: true, sound: true });
+describe('画面と音のフィードバック', () => {
+  it('on = screen and sound, off = nothing; there is no vibration channel', () => {
+    expect(channelsFor('on')).toEqual({ screen: true, sound: true });
+    expect(channelsFor('off')).toEqual({ screen: false, sound: false });
   });
-  it('vibrate-only is silent on a device that cannot; screen-only ignores the motor; off is nothing', () => {
-    expect(channelsFor('vibrate', false)).toEqual({ vibrate: false, screen: false, sound: false });
-    expect(channelsFor('vibrate', true).vibrate).toBe(true);
-    expect(channelsFor('screen', true)).toEqual({ vibrate: false, screen: true, sound: true });
-    expect(channelsFor('off', true)).toEqual({ vibrate: false, screen: false, sound: false });
-  });
-});
-
-describe('Feedback.cue', () => {
-  afterEach(() => vi.unstubAllGlobals());
-  it('vibrates with the cue pattern and rate-limits taps but never a goal', () => {
-    const vibrate = vi.fn();
-    vi.stubGlobal('navigator', { vibrate });
+  it('rate-limits taps but never a goal, and never throws without audio', () => {
     const f = new Feedback();
-    f.cue('contact', 1000);
-    f.cue('tap', 1020); // too soon
-    f.cue('goal', 1030); // urgent
-    expect(vibrate).toHaveBeenCalledTimes(2);
-    expect(vibrate).toHaveBeenNthCalledWith(1, [...VIBRATION.contact]);
-    expect(vibrate).toHaveBeenLastCalledWith([...VIBRATION.goal]);
-  });
-  it('with no vibration API (iPhone) it reports the screen and sound channels and never throws', () => {
-    vi.stubGlobal('navigator', {});
-    const f = new Feedback();
-    let ch = { vibrate: true, screen: false, sound: false };
-    expect(() => (ch = f.cue('whip', 500))).not.toThrow();
-    expect(ch).toEqual({ vibrate: false, screen: true, sound: true });
+    expect(f.cue('contact', 1000)).toEqual({ screen: true, sound: true });
+    expect(f.cue('tap', 1020)).toEqual({ screen: false, sound: false });
+    expect(f.cue('goal', 1030)).toEqual({ screen: true, sound: true });
     f.mode = 'off';
-    expect(f.cue('contact', 900)).toEqual({ vibrate: false, screen: false, sound: false });
+    expect(f.cue('contact', 2000)).toEqual({ screen: false, sound: false });
   });
 });

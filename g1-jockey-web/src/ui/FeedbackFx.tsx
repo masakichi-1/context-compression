@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { FEEDBACK_EVENT, type Cue } from './feedback';
 import css from './feedbackFx.module.css';
 
-/** The screen answer to a cue where the device cannot vibrate: an edge flash over the picture (and a shake for a contact). */
+/** The screen answer to a cue : an edge flash over the picture (and a shake for a contact). */
 export function FeedbackFx() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {

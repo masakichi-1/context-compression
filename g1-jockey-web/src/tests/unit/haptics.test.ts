@@ -17,10 +17,10 @@ describe('サドルで感じること (Phase 10-F)', () => {
   describe('the device', () => {
     afterEach(() => {
       vi.unstubAllGlobals();
-      feedback.mode = 'auto';
+      feedback.mode = 'on';
     });
     it('frame() hands each event to feedback once', () => {
-      const spy = vi.spyOn(feedback, 'cue').mockReturnValue({ vibrate: false, screen: false, sound: false });
+      const spy = vi.spyOn(feedback, 'cue').mockReturnValue({ screen: false, sound: false });
       const h = new Haptics();
       h.frame(snap());
       h.frame(snap({ contacts: 1 }));

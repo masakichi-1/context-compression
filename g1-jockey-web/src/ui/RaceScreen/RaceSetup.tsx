@@ -358,7 +358,7 @@ export function RaceSetup({ repo }: { repo: DataRepository }) {
             </select>
           </label>
           <label className={css.field}>
-            触覚フィードバック（ボタン・接触・ムチ・スタート・ゴール）
+            ボタンと出来事の画面演出・効果音（接触・ムチ・スタート・ゴール）
             <select value={controls.feedback} onChange={(e) => updateControls({ feedback: e.target.value as FeedbackMode })} data-testid="setup-feedback">
               {FEEDBACK_MODES.map((m) => (
                 <option key={m.value} value={m.value}>
