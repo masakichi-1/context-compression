@@ -194,7 +194,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
         while (s.courseProgress >= (splits.length + 1) * 200 && (splits.length + 1) * 200 <= race.setup.distance) splits.push(race.elapsed);
         if (r.finished && !announced) {
           announced = true;
-          setBanner(`ゴール！ ${race.rankOf(me)}着`);
+          setBanner(race.hasFallen(me) ? '落馬！　競走中止' : `ゴール！ ${race.rankOf(me)}着`);
           engine.clock.timeScale = Math.max(4, baseSpeed); // let the rest of the field finish quickly
         }
         if (race.isFinished && !finishing) {
@@ -250,7 +250,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
             elapsed: race.elapsed,
             started: !race.holdAtGate,
             distance: race.setup.distance,
-            runners: race.runners.map((x, i) => ({ no: names[i]!.no, name: names[i]!.name, progress: x.state.courseProgress, finished: x.finished })),
+            runners: race.runners.map((x, i) => ({ no: names[i]!.no, name: names[i]!.name, progress: x.state.courseProgress, finished: x.finished && !race.hasFallen(i), fell: race.hasFallen(i) })),
             me,
           };
           const line = commentator.update(snapshot);

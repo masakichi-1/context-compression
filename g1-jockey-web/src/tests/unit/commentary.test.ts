@@ -62,4 +62,22 @@ describe('実況 (Phase 10-G)', () => {
     }
     expect(said).toContain('5番カザハナ');
   });
+
+  it('a fall is announced at once, once, and the fallen horse is not counted as running or as having finished', () => {
+    const c = new Commentator();
+    const lines: string[] = [];
+    for (let t = 0.5; t < 60; t += 0.5) {
+      const lead = t * 16;
+      const prog = [lead, lead - 10, lead - 20, lead - 30, lead - 40, lead - 50];
+      const runners = prog.map((p, i) => ({ no: i + 1, name: names[i]!, progress: i === 2 && t >= 20 ? 320 : p, finished: false, fell: i === 2 && t >= 20 }));
+      const r = c.update({ elapsed: t, started: true, distance: 2000, runners, me: 4 });
+      if (r) lines.push(`${t}:${r.text}`);
+    }
+    const falls = lines.filter((l) => l.includes('落馬'));
+    expect(falls).toHaveLength(1);
+    expect(falls[0]).toContain('3番シラユキが落馬');
+    expect(lines.some((l) => l.includes('ゴールイン'))).toBe(false);
+    // the field goes on without it: 先頭 is never the fallen horse
+    expect(lines.filter((l) => l.includes('先頭に立ちました')).every((l) => !l.includes('シラユキ'))).toBe(true);
+  });
 });

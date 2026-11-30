@@ -9,6 +9,7 @@ import type { RaceResult, RunnerResult } from '../racing/RaceResult';
 import { RaceRecorder, buildRace, type RaceSpec } from '../simulation/RaceReplay';
 import { checkAchievements } from './AchievementManager';
 import { introduceTrainers } from './Introductions';
+import { rollOutcome } from '../racing/Accidents';
 import { staffTurnover, weeklyStaffRetirements } from './Retirements';
 import { applyPlan, evaluateSuggestion, settlePlan, weeksSinceAsked, type SuggestionResult } from './Suggestions';
 import { closeSeason, recordSeason } from './Leading';
@@ -53,6 +54,10 @@ export interface RideOutcome {
   /** Rank before and after, when it went up. */
   rankUp: { from: string; to: string } | null;
   goalsDone: string[];
+  /** 落馬 in this ride: the player's horse came down, was lost (予後不良) and/or the player was hurt (weeks out). */
+  fell: boolean;
+  fatal: boolean;
+  injuryWeeks: number;
   /** 失格 in this ride (the player's horse excluded) and the 騎乗停止 that followed, in weeks. */
   disqualified: boolean;
   suspensionWeeks: number;
@@ -61,6 +66,8 @@ export interface RideOutcome {
 }
 
 const SHARE = [1, 0.4, 0.25, 0.15, 0.1];
+/** Chance that a race run with the fast model has a fall (about one in forty, as in the real racing). */
+const QUICK_FALL_CHANCE = 0.025;
 /** A full programme gives about three and a half times the rides of the old three races a week; each teaches less so a season's growth is the same. */
 const FULL_DAY_XP_SCALE = 0.3;
 
@@ -262,12 +269,50 @@ export class CareerManager {
     return evaluateRide(runner, samples, race.distance, pot, assisted);
   }
 
+  /** The accidents of the race being recorded (for the outcome of the player's ride). */
+  private lastAccidents: { index: number; fatal: boolean; injuryWeeks: number }[] = [];
+
+  /** 落馬・競走中止・予後不良・負傷: a lost horse is retired for good, a hurt jockey cannot ride for the weeks. */
+  private recordAccidents(race: CareerRace, acc: { index: number; fatal: boolean; injuryWeeks: number }[]): void {
+    const s = this.state;
+    this.lastAccidents = acc;
+    for (const a of acc) {
+      const hid = race.horseIds[a.index]!;
+      const jid = race.jockeyIds[a.index]!;
+      const h = this.horse(hid);
+      const j = s.jockeys.find((x) => x.id === jid)!;
+      if (a.fatal) {
+        h.retired = true;
+        h.fatal = true;
+        h.mainJockeyId = null;
+      }
+      if (a.injuryWeeks > 0) (s.injured ??= {})[jid] = Math.max(s.injured[jid] ?? 0, s.week + 1 + a.injuryWeeks);
+      s.accidentLog = [...(s.accidentLog ?? []), { week: s.week, raceName: race.name, horseName: h.data.name, jockeyName: j.name, fatal: a.fatal, injuryWeeks: a.injuryWeeks, mine: jid === s.playerId }].slice(-60);
+    }
+  }
+
+  /** A fall in a race run with the fast model (about one race in forty): one runner comes down and is placed last. */
+  private quickAccident(race: CareerRace, placings: QuickPlacing[]): QuickPlacing[] {
+    const rng = new RandomGenerator(`${race.seed}:accident`);
+    if (!rng.chance(QUICK_FALL_CHANCE) || placings.length < 4) {
+      this.recordAccidents(race, []);
+      return placings;
+    }
+    const k = rng.int(0, placings.length - 1);
+    const down = placings[k]!;
+    const out = rollOutcome(rng.fork('outcome'));
+    const rest = placings.filter((_, i) => i !== k).map((p, i) => ({ ...p, place: i + 1 }));
+    this.recordAccidents(race, [{ index: race.horseIds.indexOf(down.horseId), ...out }]);
+    return [...rest, { ...down, place: placings.length, time: NaN }];
+  }
+
   /** Records a race the player rode (live or auto) and updates the career. */
   applyPlayerRace(raceId: string, result: RaceResult, evaluation: RidingEvaluationResult | null, auto: boolean): RideOutcome {
     const race = this.race(raceId);
     const placings: QuickPlacing[] = result.runners.map((x) => ({ horseId: race.horseIds[x.index]!, jockeyId: race.jockeyIds[x.index]!, place: x.place, time: x.time }));
     const pi = race.jockeyIds.indexOf(this.state.playerId);
     const runner = result.runners.find((x) => x.index === pi) ?? null;
+    this.recordAccidents(race, result.accidents);
     // 失格 and 騎乗停止: the jockey of a horse disqualified after the stewards' inquiry cannot ride for a while
     for (const d of result.stewards) {
       if (d.penalty !== 'disqualified') continue;
@@ -281,7 +326,7 @@ export class CareerManager {
   /** Headless: resolve a player's ride with the fast model (career simulation, tests). */
   quickPlayerRace(raceId: string): RideOutcome {
     const race = this.race(raceId);
-    return this.applyResult(race, quickRace(this.state, race), { runner: null, evaluation: null, auto: true })!;
+    return this.applyResult(race, this.quickAccident(race, quickRace(this.state, race)), { runner: null, evaluation: null, auto: true })!;
   }
 
   /** Runs every race the player is not riding in with the fast model. */
@@ -292,7 +337,7 @@ export class CareerManager {
       // an offer left open counts as declined
       const open = this.state.offers.find((o) => o.raceId === r.id && o.status === 'open');
       if (open) this.respond(r.id, false);
-      this.applyResult(r, quickRace(this.state, r), null);
+      this.applyResult(r, this.quickAccident(r, quickRace(this.state, r)), null);
     }
     // the courses the player is not at: only the jockeys' results
     const program = this.ctx.calendar.weekProgram?.(this.state.week);
@@ -303,6 +348,11 @@ export class CareerManager {
     const s = this.state;
     const n = placings.length;
     const rankBefore = s.rank ?? rankIndex(this.player.record);
+    // 落馬: what came of it for the player's own horse and ride (set by recordAccidents)
+    const mineAcc = this.lastAccidents.find((a) => race.jockeyIds[a.index] === s.playerId);
+    const fellNow = mineAcc !== undefined;
+    const fatalNow = mineAcc?.fatal === true;
+    const injuredNow = mineAcc?.injuryWeeks ?? 0;
     for (const p of placings) {
       const h = this.horse(p.horseId);
       const j = s.jockeys.find((x) => x.id === p.jockeyId)!;
@@ -396,6 +446,9 @@ export class CareerManager {
       gradedBonus,
       rankUp: rankAfter > rankBefore ? { from: RANKS[rankBefore]!.label, to: RANKS[rankAfter]!.label } : null,
       goalsDone: checkGoals(s),
+      fell: player.runner?.fell === true || fellNow,
+      fatal: fatalNow,
+      injuryWeeks: injuredNow,
       disqualified: player.runner?.disqualified === true,
       suspensionWeeks: s.suspensions?.[s.playerId] !== undefined && s.suspensions[s.playerId]! > s.week ? s.suspensions[s.playerId]! - s.week - 1 : 0,
       skillsBefore: before,

@@ -36,11 +36,14 @@ describe('Phase 3: 18 horses race autonomously', () => {
         expect(2000 / x.time).toBeGreaterThan(14.5);
         expect(2000 / x.time).toBeLessThan(18);
       }
-      for (let i = 1; i < r.runners.length; i++) {
-        expect(r.runners[i]!.time).toBeGreaterThanOrEqual(r.runners[i - 1]!.time);
-        expect(r.runners[i]!.place).toBe(i + 1);
-        expect(r.runners[i]!.margin).not.toBe('');
-      }
+      // the places are 1..n in order; the times rise with the places, except for a horse the stewards moved down (降着・失格)
+      const moved = new Set(r.stewards.map((d) => d.offender));
+      const rest = r.runners.filter((x) => !moved.has(x.index));
+      for (let i = 1; i < rest.length; i++) expect(rest[i]!.time).toBeGreaterThanOrEqual(rest[i - 1]!.time);
+      r.runners.forEach((x, i) => {
+        expect(x.place).toBe(i + 1);
+        if (i > 0) expect(x.margin).not.toBe('');
+      });
     }
   });
 

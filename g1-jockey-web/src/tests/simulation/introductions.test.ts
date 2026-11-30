@@ -292,3 +292,23 @@ describe('騎手60歳・調教師70歳の引退と、新しい騎手・調教師
     expect(new Set(s.trainers.map((t) => t.name)).size).toBe(s.trainers.length);
   });
 });
+
+describe('事故 in the career (Phase 10-G)', () => {
+  it('a hurt jockey cannot be booked until he is well; a lost horse (予後不良) is retired for good and is not a 主戦 any more', () => {
+    const cm = newCareer('accident');
+    const s = cm.state;
+    const race = s.races[0]!;
+    const hid = race.horseIds[0]!;
+    const jid = race.jockeyIds[0]!;
+    const h = cm.horse(hid);
+    h.mainJockeyId = jid;
+    (cm as unknown as { recordAccidents: (r: typeof race, a: { index: number; fatal: boolean; injuryWeeks: number }[]) => void }).recordAccidents(race, [{ index: 0, fatal: true, injuryWeeks: 6 }]);
+    expect(h.retired).toBe(true);
+    expect(h.fatal).toBe(true);
+    expect(h.mainJockeyId).toBeNull();
+    expect(isSuspended(s, jid)).toBe(true);
+    expect(isSuspended(s, jid, s.week + 6)).toBe(true);
+    expect(isSuspended(s, jid, s.week + 7)).toBe(false);
+    expect(s.accidentLog!.at(-1)).toMatchObject({ horseName: h.data.name, fatal: true, injuryWeeks: 6 });
+  });
+});

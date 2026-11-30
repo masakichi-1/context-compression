@@ -1,4 +1,5 @@
 import { stewardsInquiry, type Incident } from './Stewards';
+import { FALL_APPROACH, FALL_CHANCE, FALL_MIN_SPEED, FALL_OFFENDER_SHARE, rollOutcome, type AccidentOutcome } from './Accidents';
 import { raceDayMotivation } from '../horse/HorseCharacter';
 import { JockeyAI, type AIView } from '../ai/JockeyAI';
 import { evenPaceSpeed } from '../ai/TacticalPlanner';
@@ -90,6 +91,8 @@ interface Runner {
   /** Contact events (a contact starting after a tick without one). */
   contactEvents: number;
   inContact: boolean;
+  /** 落馬 (競走中止): the horse came down in this race, at this tick (for the order among those who did). */
+  fellTick: number | null;
 }
 
 /** Ground lost (m) to the horse hampered, per contact tick, at 1 m/s of lateral closing speed. */
@@ -174,6 +177,7 @@ export class RaceManager implements SimulationSystem {
         behindAtHalf: NaN,
         contactEvents: 0,
         inContact: false,
+        fellTick: null,
       };
     });
     this.states = this.runners.map((r) => r.state);
@@ -344,9 +348,41 @@ export class RaceManager implements SimulationSystem {
     return seg.length > 0 && seg.every((s) => s.type === 'straight');
   }
 
+  /** Excessive contact that could bring a horse down this race (for calibration and tests). */
+  severeFaultTicks = 0;
+  private fallRng: RandomGenerator | null = null;
+  /** Outcomes of the falls, by horse index. */
+  readonly accidents = new Map<number, AccidentOutcome>();
+
+  /** Whether the horse of this index came down. */
+  hasFallen(index: number): boolean {
+    return this.runners[index]!.fellTick !== null;
+  }
+
+  private bringDown(r: Runner): void {
+    if (r.finished) return;
+    r.fellTick = this.tick;
+    r.finished = true;
+    r.state.raceState = 'finished';
+    r.state.speed = 0;
+    r.travelledAtFinish = NaN;
+    this.accidents.set(r.index, rollOutcome((this.fallRng ??= new RandomGenerator(`fall:${this.setup.seed}`)).fork(`outcome-${r.index}`)));
+  }
+
   /** Interference seen this race, by offender and victim (see Stewards.ts). */
   private readonly faults = new Map<string, Incident>();
   private noteFault(offender: number, victim: number, approach: number): void {
+    const v = this.runners[victim]!;
+    if (approach >= FALL_APPROACH && v.state.speed >= FALL_MIN_SPEED && !v.finished) {
+      this.severeFaultTicks++;
+      const rng = (this.fallRng ??= new RandomGenerator(`fall:${this.setup.seed}`));
+      const scale = Math.min(2.5, approach - FALL_APPROACH + 1);
+      if (rng.chance(FALL_CHANCE * scale)) {
+        this.bringDown(v);
+        const o = this.runners[offender]!;
+        if (!o.finished && rng.chance(FALL_OFFENDER_SHARE)) this.bringDown(o);
+      }
+    }
     const key = `${offender}>${victim}`;
     const f = this.faults.get(key) ?? { offender, victim, lostMeters: 0 };
     // ground lost: about a metre for a firm cut-in, in proportion to how hard the horse moved over
@@ -364,11 +400,14 @@ export class RaceManager implements SimulationSystem {
     const reorder = inquiry.demotions.length > 0;
     const finalOrder = reorder ? inquiry.order.map((idx) => ordered.find((o) => o.index === idx)!) : ordered;
     const byIndex = new Map(finalOrder.map((o, i) => [o.index, { ...o, place: i + 1 }]));
+    // 落馬・競走中止: the horses that came down are placed after those who finished, the first to fall last
+    const fallen = this.runners.filter((r) => r.fellTick !== null).sort((a, b) => b.fellTick! - a.fellTick!);
+    const fallenPlace = new Map(fallen.map((r, i) => [r.index, finalOrder.length + 1 + i]));
     const dt = 1 / 60;
     const runners: RunnerResult[] = this.runners.map((r) => {
       const f = byIndex.get(r.index);
       return {
-        place: f?.place ?? this.ranks[r.index]!,
+        place: f?.place ?? fallenPlace.get(r.index) ?? this.ranks[r.index]!,
         index: r.index,
         gate: r.index + 1,
         horseId: r.entry.horse.id,
@@ -376,7 +415,7 @@ export class RaceManager implements SimulationSystem {
         jockeyId: r.entry.jockey.id,
         runningStyle: r.entry.horse.aptitudes.runningStyle,
         time: f?.time ?? NaN,
-        margin: inquiry.demotions.some((x) => x.offender === r.index) ? (inquiry.demotions.find((x) => x.offender === r.index)!.penalty === 'disqualified' ? '失格' : '降着') : f?.margin ?? '',
+        margin: r.fellTick !== null ? '競走中止' : inquiry.demotions.some((x) => x.offender === r.index) ? (inquiry.demotions.find((x) => x.offender === r.index)!.penalty === 'disqualified' ? '失格' : '降着') : f?.margin ?? '',
         ...(inquiry.demotions.some((x) => x.offender === r.index && x.penalty === 'disqualified') ? { disqualified: true } : {}),
         marginLengths: f?.lengthsBehindPrev ?? 0,
         meanLane: r.laneSum / Math.max(1, r.ticks),
@@ -391,6 +430,7 @@ export class RaceManager implements SimulationSystem {
         behindAtHalf: r.behindAtHalf,
         kickAt: r.ai?.kickStartRemaining ?? null,
         external: !r.ai,
+        ...(r.fellTick !== null ? { fell: true } : {}),
       };
     });
     runners.sort((a, b) => a.place - b.place);
@@ -402,6 +442,7 @@ export class RaceManager implements SimulationSystem {
       leaderSplits: [...this.leaderSplits],
       first1000: at1000?.time ?? NaN,
       totalContacts: this.contact.contacts,
+      accidents: [...this.accidents.entries()].map(([index, o]) => ({ index, horseName: this.runners[index]!.entry.horse.name, jockeyId: this.runners[index]!.entry.jockey.id, horseId: this.runners[index]!.entry.horse.id, ...o })),
       inquired: inquiry.inquired.map((i) => ({ offender: i.offender, victim: i.victim, offenderName: this.runners[i.offender]!.entry.horse.name, victimName: this.runners[i.victim]!.entry.horse.name, lostMeters: i.lostMeters })),
       stewards: inquiry.demotions.map((d) => ({ ...d, offenderName: this.runners[d.offender]!.entry.horse.name, victimName: this.runners[d.victim]!.entry.horse.name })),
     };

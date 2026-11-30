@@ -4,7 +4,7 @@ import type { CareerRace, CareerState, Offer } from './CareerTypes';
 /** 騎乗停止 (riding suspension): the jockey cannot ride until the week the suspension ends. */
 export const suspendedUntil = (state: CareerState, jockeyId: string): number => state.suspensions?.[jockeyId] ?? 0;
 /** Cannot ride this week: suspended, or retired (引退). */
-export const isSuspended = (state: CareerState, jockeyId: string, week = state.week): boolean => suspendedUntil(state, jockeyId) > week || state.jockeys.find((j) => j.id === jockeyId)?.retired === true;
+export const isSuspended = (state: CareerState, jockeyId: string, week = state.week): boolean => suspendedUntil(state, jockeyId) > week || (state.injured?.[jockeyId] ?? 0) > week || state.jockeys.find((j) => j.id === jockeyId)?.retired === true;
 
 export function offersFor(state: CareerState, races: CareerRace[]): Offer[] {
   const out: Offer[] = [];

@@ -18,6 +18,8 @@ export interface CommentaryRunner {
   /** Metres run along the course. */
   progress: number;
   finished: boolean;
+  /** 落馬: came down and is out of the race. */
+  fell?: boolean;
 }
 export interface CommentarySnapshot {
   elapsed: number;
@@ -59,13 +61,14 @@ export class Commentator {
   update(s: CommentarySnapshot): Line | null {
     if (!s.started || s.runners.length === 0) return null;
     const t = s.elapsed;
-    const order = s.runners.map((r, i) => ({ r, i })).sort((a, b) => b.r.progress - a.r.progress);
+    const order = s.runners.map((r, i) => ({ r, i })).filter((x) => !x.r.fell).sort((a, b) => b.r.progress - a.r.progress);
+    if (order.length === 0) return null;
     const a = order[0]!;
     const b = order[1];
     const c = order[2];
     const remaining = Math.max(0, s.distance - a.r.progress);
     const label = (x: CommentaryRunner) => `${x.no}番${x.name}`;
-    const rank = order.findIndex((x) => x.i === s.me) + 1;
+    const rank = Math.max(1, order.findIndex((x) => x.i === s.me) + 1);
     const me = s.runners[s.me]!;
     const ready = t - this.last >= MIN_GAP;
     const say = (key: string, text: string, urgent = false): Line | null => {
@@ -76,11 +79,19 @@ export class Commentator {
       return { text, urgent };
     };
 
+    // 落馬: a horse that came down is announced at once
+    for (const [i, r] of s.runners.entries()) {
+      if (!r.fell || this.fired.has(`fell-${i}`)) continue;
+      this.fired.add(`fell-${i}`);
+      this.last = t;
+      return { text: i === s.me ? `あなたの${label(r)}が落馬！競走を中止しました。` : `${label(r)}が落馬！競走を中止しました。`, urgent: true };
+    }
     // the finish: the winner, then the player's own horse
     if (a.r.finished) {
       const won = say('win', `${label(a.r)}、ゴールイン！${b ? ` ${lengthsText(a.r.progress - b.r.progress > 0 ? Math.min(a.r.progress - b.r.progress, 40) : 0.1)}の差で${label(b.r)}` : ''}${c ? `、続いて${label(c.r)}` : ''}。`, true);
       if (won) return won;
     }
+    if (me.fell) return null; // no more to say to a rider who is down
     if (me.finished && !this.fired.has('me-finish')) {
       const l = say('me-finish', `あなたの${label(me)}は${rank}着でゴール。`, true);
       if (l) return l;

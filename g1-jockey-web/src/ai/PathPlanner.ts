@@ -27,7 +27,7 @@ export interface LaneScore {
 
 const HORIZON = 1.5;
 /** How much the ground lost by running wide counts against a lane (distance loss 距離ロス: the riders weigh it more than before). */
-export const GROUND_COST = 1.7;
+export const GROUND_COST = 1.3;
 /** The pull toward the outer rail of a straight course, as score for the whole width of the track. */
 export const OUTER_PULL = 1.8;
 /** Metres from the line at which a rider who wants to make ground starts to look for the open lane. */

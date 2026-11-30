@@ -49,6 +49,7 @@ export const careerStateSchema = z.object({
       mainJockeyId: z.string().nullable(),
       playerRides: z.number().int().min(0),
       retired: z.boolean(),
+      fatal: z.boolean().optional(),
       plan: z
         .object({
           week: z.number().int(),
@@ -88,6 +89,8 @@ export const careerStateSchema = z.object({
   pinnedGoals: z.array(z.string()).optional(),
   goalsDone: z.array(z.object({ id: z.string(), week: z.number().int() })).optional(),
   rank: z.number().int().min(0).optional(),
+  injured: z.record(z.string(), z.number().int()).optional(),
+  accidentLog: z.array(z.object({ week: z.number().int(), raceName: z.string(), horseName: z.string(), jockeyName: z.string(), fatal: z.boolean(), injuryWeeks: z.number().int(), mine: z.boolean() })).optional(),
   staffLog: z.array(z.object({ week: z.number().int(), kind: z.enum(['jockey-retire', 'trainer-retire', 'jockey-debut', 'trainer-debut']), name: z.string(), age: z.number() })).optional(),
   nextStaffSerial: z.number().int().optional(),
   venueChoice: z.record(z.string(), z.string()).optional(),

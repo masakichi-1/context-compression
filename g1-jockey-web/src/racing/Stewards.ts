@@ -11,7 +11,7 @@ export interface Incident {
 }
 
 /** Ground lost (m) at which an interference is so serious that the offender is disqualified (失格), whatever the margin. */
-export const DISQUALIFY_LOSS = 6;
+export const DISQUALIFY_LOSS = 8;
 /** Riding suspension (騎乗停止, in weeks) for a disqualification: 2, or 4 for a very serious one. */
 export function suspensionWeeks(lostMeters: number): number {
   return lostMeters >= 10 ? 4 : 2;
@@ -32,7 +32,7 @@ export interface Demotion {
 }
 
 /** Less than this much lost ground is a racing incident, not an interference. */
-export const MIN_LOSS_METERS = 1.5;
+export const MIN_LOSS_METERS = 3;
 
 /**
  * `order` is the finishing order (first first): each entry's horse index and its margin behind the horse in front

@@ -21,6 +21,8 @@ export interface Mount {
   /** The race it runs in this week with the player, if any. */
   next: string | null;
   retired: boolean;
+  /** 予後不良 */
+  fatal: boolean;
 }
 
 export const REGULAR_RIDES = 2;
@@ -57,6 +59,7 @@ export function regularMounts(s: CareerState): Mount[] {
       best: e ? e.best : null,
       next: offer ? s.races.find((r) => r.id === offer.raceId)?.name ?? null : null,
       retired: h.retired,
+      fatal: h.fatal === true,
     });
   }
   // 主戦 first, then the most ridden; retired last

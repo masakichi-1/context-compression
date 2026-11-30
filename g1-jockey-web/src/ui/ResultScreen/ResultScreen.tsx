@@ -102,6 +102,26 @@ export function ResultScreen({ repo }: { repo: DataRepository }) {
           </div>
         </Panel>
       )}
+      {result.accidents.length > 0 && (
+        <Panel title="事故" i={0} aria-label="事故" data-testid="accidents">
+          <ul className={local.stewardList}>
+            {result.accidents.map((a) => {
+              const jockey = (lastRace.repo ?? repo).jockeys().find((j) => j.id === a.jockeyId)?.name ?? '騎手';
+              const mine = me?.index === a.index;
+              return (
+                <li key={a.index}>
+                  <span>
+                    {a.index + 1}番{a.horseName}が落馬、競走中止（騎手: {jockey}）
+                  </span>
+                  {a.fatal ? <Chip tone="bad">予後不良</Chip> : <Chip tone="warn">馬は無事</Chip>}
+                  {a.injuryWeeks > 0 ? <Chip tone="bad">騎手は負傷（約{a.injuryWeeks}週間乗れません）</Chip> : <Chip tone="ok">騎手は軽傷で済みました</Chip>}
+                  {mine && <Chip tone="warn">あなたの馬</Chip>}
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
       {result.inquired.length > 0 && (
         <Panel title="審議" i={0} aria-label="審議" data-testid="stewards">
           <ul className={local.stewardList}>
@@ -223,6 +243,9 @@ function CareerOutcome({ o }: { o: RideOutcome }) {
         {o.instructionFollowed !== null && <Chip tone={o.instructionFollowed ? 'ok' : 'warn'}>指示: {o.instructionFollowed ? '守った' : '守れなかった'}</Chip>}
         {o.becameMainJockey && <Chip tone="gold">この馬の主戦騎手に指名された！</Chip>}
         {o.lostMainJockey && <Chip tone="bad">主戦騎手を外された</Chip>}
+        {o.fell && <Chip tone="bad">落馬 ・ 競走中止</Chip>}
+        {o.fatal && <Chip tone="bad">予後不良（この馬は亡くなりました）</Chip>}
+        {o.injuryWeeks > 0 && <Chip tone="bad">負傷 ・ {o.injuryWeeks}週間は乗れません</Chip>}
         {o.disqualified && <Chip tone="bad">失格 ・ 騎乗停止 {o.suspensionWeeks}週間（その間は依頼が来ません）</Chip>}
       </div>
       <p className={css.note}>

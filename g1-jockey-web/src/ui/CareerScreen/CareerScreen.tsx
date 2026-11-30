@@ -245,6 +245,11 @@ export function CareerScreen() {
           騎乗停止中です（あと{s.suspensions![s.playerId]! - s.week - (s.done.length > 0 ? 1 : 0)}週）。その間は依頼が来ません。「次の週へ」で進めます。
         </p>
       )}
+      {(s.injured?.[s.playerId] ?? 0) > s.week && (
+        <p className={local.suspended} role="status" data-testid="injured">
+          落馬の負傷で療養中です（あと{s.injured![s.playerId]! - s.week - (s.done.length > 0 ? 1 : 0)}週）。その間は依頼が来ません。「次の週へ」で進めます。
+        </p>
+      )}
       {(s.introductions ?? []).filter((d) => d.week === s.week).map((d) => (
         <p key={d.trainerId} className={local.intro} role="status" data-testid="intro-banner">
           <b>{s.trainers.find((t) => t.id === d.trainerId)?.name}</b> があなたに注目しています。今週から依頼が来るようになりました。
@@ -301,7 +306,7 @@ export function CareerScreen() {
                       <div className={local.mountHead}>
                         <b>{m.name}</b>
                         {m.main && <Chip tone="ok">主戦</Chip>}
-                        {m.retired && <Chip>引退</Chip>}
+                        {m.retired && (m.fatal ? <Chip tone="bad">予後不良</Chip> : <Chip>引退</Chip>)}
                         <Chip>{RACE_CLASS_LABEL[m.horseClass] ?? m.horseClass}</Chip>
                       </div>
                       <div className={local.mountRec}>

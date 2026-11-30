@@ -46,6 +46,8 @@ export interface CareerHorse {
   /** Consecutive rides by the player on this horse. */
   playerRides: number;
   retired: boolean;
+  /** 予後不良: the horse was lost in a race accident (it is also retired). */
+  fatal?: boolean;
   /** 進言: what the connections agreed to after the jockey's suggestion (see Suggestions.ts). */
   plan?: HorsePlan;
 }
@@ -239,6 +241,10 @@ export interface CareerState {
   /** Retirements and debuts of jockeys and trainers (latest last, at most 80). */
   staffLog?: { week: number; kind: 'jockey-retire' | 'trainer-retire' | 'jockey-debut' | 'trainer-debut'; name: string; age: number }[];
   nextStaffSerial?: number;
+  /** 負傷 (a fall): jockey id → the first week they may ride again. */
+  injured?: Record<string, number>;
+  /** Race accidents of the career (latest last, at most 60): 落馬・競走中止・予後不良・負傷. */
+  accidentLog?: { week: number; raceName: string; horseName: string; jockeyName: string; fatal: boolean; injuryWeeks: number; mine: boolean }[];
   /** Index of the player's current rank (Goals.ts RANKS), kept to notice a rank-up. */
   rank?: number;
 }

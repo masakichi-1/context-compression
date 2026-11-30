@@ -34,6 +34,8 @@ export interface RunnerResult {
   external: boolean;
   /** 失格: excluded after the stewards' inquiry (placed last). */
   disqualified?: boolean;
+  /** 落馬 (競走中止): came down in the race; no time, placed after those who finished. */
+  fell?: boolean;
 }
 
 export interface RaceResult {
@@ -45,6 +47,8 @@ export interface RaceResult {
   /** First 1000 m time (pace indicator). */
   first1000: number;
   totalContacts: number;
+  /** 落馬・競走中止 and what followed: 予後不良 (the horse was lost) and 負傷 (weeks the rider cannot ride). */
+  accidents: { index: number; horseName: string; horseId: string; jockeyId: string; fatal: boolean; injuryWeeks: number }[];
   /** 審議: every interference the stewards looked at (whether or not it changed the order). */
   inquired: { offender: number; victim: number; offenderName: string; victimName: string; lostMeters: number }[];
   /** 降着 made after the stewards' inquiry (empty when there was none). */
