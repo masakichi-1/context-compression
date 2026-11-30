@@ -1,4 +1,6 @@
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
+
+const WORLD_UP = new Vector3(0, 1, 0);
 import { poseFor, type CameraContext, type CameraModeId, type CameraPose } from '../camera/CameraModes';
 import { CameraTransition, followPose } from '../camera/CameraTransition';
 
@@ -28,6 +30,9 @@ export class CameraController {
   private shown: CameraPose | null = null;
   private readonly transition = new CameraTransition(0.8);
   private modeTime = 0;
+  /** 見回し: the head turned away from the front (yaw: to the left when positive; pitch: up), in radians. */
+  private lookYaw = 0;
+  private lookPitch = 0;
 
   constructor(aspect: number, mode: CameraModeId = 'rider') {
     this.camera = new PerspectiveCamera(55, aspect, 0.1, 3000);
@@ -50,6 +55,11 @@ export class CameraController {
     this.smooth = null;
   }
 
+  setLook(yaw: number, pitch: number): void {
+    this.lookYaw = yaw;
+    this.lookPitch = pitch;
+  }
+
   setAspect(aspect: number): void {
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
@@ -64,6 +74,11 @@ export class CameraController {
     const c = this.camera;
     c.position.set(pose.position.x, pose.position.y, pose.position.z);
     c.lookAt(pose.target.x, pose.target.y, pose.target.z);
+    if (this.lookYaw !== 0 || this.lookPitch !== 0) {
+      // turn the head about the world's vertical (the horizon stays level), then tilt it
+      c.rotateOnWorldAxis(WORLD_UP, this.lookYaw);
+      c.rotateX(this.lookPitch);
+    }
     if (Math.abs(c.fov - pose.fov) > 1e-3) {
       c.fov = pose.fov;
       c.updateProjectionMatrix();

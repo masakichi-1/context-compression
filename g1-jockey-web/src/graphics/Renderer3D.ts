@@ -159,6 +159,11 @@ export class RaceScene {
     this.cameras.setMode(m);
   }
 
+  /** 見回し: turn the view away from the front (radians; yaw positive = left). */
+  setLook(yaw: number, pitch: number): void {
+    this.cameras.setLook(yaw, pitch);
+  }
+
   /** Update every rig and the camera for this frame. */
   update(alpha: number, dt: number): void {
     this.gate.update(this.race.elapsed);
@@ -419,6 +424,10 @@ export class Renderer3D implements FrameRenderer {
     this.view.lighting.setEnvironment(this.envMap);
     this.view.setCameraMode(mode);
     this.resize();
+  }
+
+  setLook(yaw: number, pitch: number): void {
+    this.view.setLook(yaw, pitch);
   }
 
   resize(): void {

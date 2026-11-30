@@ -156,4 +156,4 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
   );
 }
 
-export const KEY_GUIDE = '↑/W 追う ・ ↓/S 抑える ・ 何も押さない 馬なり ・ Space ムチ ・ ←/A 左 ・ →/D 右 ・ 1 騎手の後ろ / 2 騎手の目線 ・ P 一時停止';
+export const KEY_GUIDE = '↑/W 追う ・ ↓/S 抑える ・ 何も押さない 馬なり ・ Space ムチ ・ ←/A 左 ・ →/D 右 ・ 1 騎手の後ろ / 2 騎手の目線 ・ 画面をスワイプ（ドラッグ）で左右・後ろを見る ・ P 一時停止';

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FeedbackFx } from '../FeedbackFx';
 import { feedback } from '../feedback';
 import { Commentator, speak, type CommentarySnapshot } from './Commentary';
+import { LookControl } from './LookControl';
 import { Haptics } from './haptics';
 import { loadControls } from '../../controller/ControlSettings';
 import type { RideOutcome } from '../../career/CareerManager';
@@ -41,6 +42,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
   const engineRef = useRef<GameEngine | null>(null);
   const rendererRef = useRef<Renderer3D | null>(null);
   const [hud, setHud] = useState<HudData | null>(null);
+  const [lookHint, setLookHint] = useState(false);
   const [caption, setCaption] = useState<{ text: string; id: number } | null>(null);
   const [banner, setBanner] = useState<string | null>(String(COUNTDOWN));
   const [camera, setCamera] = useState<CameraModeId>('rider');
@@ -142,11 +144,49 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
     let captionId = 0;
     let captionTimer = 0;
     let lastCommentary = 0;
+    // a one-time hint (kept for the visit) that the picture can be swiped
+    try {
+      if (sessionStorage.getItem('g1jw.lookHint') !== '1') {
+        sessionStorage.setItem('g1jw.lookHint', '1');
+        setLookHint(true);
+        window.setTimeout(() => setLookHint(false), 7000);
+      }
+    } catch {
+      /* no storage: no hint */
+    }
+    // 見回し: swipe the picture to look left, right and behind
+    const look = new LookControl();
+    let lastLookAt = performance.now();
+    const lookDown = (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      look.down(e.clientX, e.clientY);
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        /* a pointer that cannot be captured still works while it stays over the picture */
+      }
+    };
+    const lookMove = (e: PointerEvent) => {
+      const b = canvas.getBoundingClientRect();
+      look.move(e.clientX, e.clientY, b.width, b.height);
+    };
+    const lookUp = () => look.up();
+    canvas.addEventListener('pointerdown', lookDown);
+    canvas.addEventListener('pointermove', lookMove);
+    canvas.addEventListener('pointerup', lookUp);
+    canvas.addEventListener('pointercancel', lookUp);
+    canvas.addEventListener('lostpointercapture', lookUp);
     let lastHud = 0;
     let announced = false;
     let finishing = false;
     engine.addRenderer({
       render: () => {
+        {
+          const t = performance.now();
+          const lk = look.update(Math.min(0.1, (t - lastLookAt) / 1000));
+          lastLookAt = t;
+          renderer.setLook(lk.yaw, lk.pitch);
+        }
         const r = race.runners[me]!;
         const s = r.state;
         audio.frame({ phase: r.ctrl.rhythm.phase, speed: s.speed, remaining: race.setup.distance - s.courseProgress, finished: r.finished, dirt: spec.courseId.includes('dirt') });
@@ -283,6 +323,11 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
       audio.dispose();
       window.clearInterval(timer);
       window.clearTimeout(captionTimer);
+      canvas.removeEventListener('pointerdown', lookDown);
+      canvas.removeEventListener('pointermove', lookMove);
+      canvas.removeEventListener('pointerup', lookUp);
+      canvas.removeEventListener('pointercancel', lookUp);
+      canvas.removeEventListener('lostpointercapture', lookUp);
       try {
         window.speechSynthesis?.cancel();
       } catch {
@@ -341,6 +386,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
         <FeedbackFx />
         {hud && <Hud d={hud} cfg={cfg} miniRef={miniRef} />}
         {banner && <Banner text={banner} />}
+        {lookHint && <p className={css.lookHint} role="status" data-testid="look-hint">画面を左右にスワイプすると、横や後ろが見られます</p>}
         {caption && (
           <p key={caption.id} className={css.caption} role="status" aria-live="polite" data-testid="commentary">
             {caption.text}
