@@ -259,6 +259,7 @@ export class RaceManager implements SimulationSystem {
         maxLane: this.maxLane,
         bodyLength: this.cfg.bodyLength,
         bodyWidth: this.cfg.bodyWidth,
+        ...(this.straightCourse ? { outerBias: 1 } : {}),
         fb: r.ctrl.feedback(r.state),
       };
       planner.plan(view);
@@ -335,6 +336,12 @@ export class RaceManager implements SimulationSystem {
       if (r.state.isBlocked) r.blockedTicks++;
     }
     if (this.tick % 60 === 0) this.overtaking.sample(this.ranks);
+  }
+
+  /** 千直 and other straight courses: no bend at all, the field gathers along the outer rail. */
+  private get straightCourse(): boolean {
+    const seg = this.course.data.segments;
+    return seg.length > 0 && seg.every((s) => s.type === 'straight');
   }
 
   /** Interference seen this race, by offender and victim (see Stewards.ts). */

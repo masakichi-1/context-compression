@@ -28,6 +28,8 @@ export interface AIView {
   maxLane: number;
   bodyLength: number;
   bodyWidth: number;
+  /** 千直: the field heads for the outer rail (1) or not (0). */
+  outerBias?: number;
   fb: RiderFeedback;
 }
 
@@ -100,9 +102,11 @@ export class JockeyAI {
         maxLane: v.maxLane,
         curvatureAhead: v.curvatureAhead,
         wantProgress: t.wantProgress,
+        remaining: v.remaining,
         others,
         bodyLength: v.bodyLength,
         bodyWidth: v.bodyWidth,
+        ...(v.outerBias ? { outerBias: v.outerBias } : {}),
       },
       this.personality,
       this.decision?.targetLane ?? null,

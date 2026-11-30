@@ -12,6 +12,10 @@ export interface PathInput {
   others: readonly PerceivedHorse[];
   bodyLength: number;
   bodyWidth: number;
+  /** Metres left to run and the race distance: the riders play for the best result, which changes with how much is left. */
+  remaining?: number;
+  /** 千直 (a straight course): the field heads for the outer rail. 0 = no pull, 1 = the usual pull. */
+  outerBias?: number;
 }
 
 export interface LaneScore {
@@ -22,6 +26,12 @@ export interface LaneScore {
 }
 
 const HORIZON = 1.5;
+/** How much the ground lost by running wide counts against a lane (distance loss 距離ロス: the riders weigh it more than before). */
+export const GROUND_COST = 1.7;
+/** The pull toward the outer rail of a straight course, as score for the whole width of the track. */
+export const OUTER_PULL = 1.8;
+/** Metres from the line at which a rider who wants to make ground starts to look for the open lane. */
+export const FINAL_STRETCH = 450;
 
 /**
  * Path layer (spec §7-5). Generates candidate lanes and scores each using
@@ -34,6 +44,7 @@ export function planPath(i: PathInput, p: Personality, current: number | null): 
   const step = 1.2;
   for (const d of [0, -step, step, -2 * step, 2 * step]) cands.add(round1(clamp(i.lane + d, i.minLane, i.maxLane)));
   cands.add(round1(i.minLane));
+  if ((i.outerBias ?? 0) > 0) cands.add(round1(i.maxLane));
   if (current !== null) cands.add(round1(clamp(current, i.minLane, i.maxLane)));
 
   const scores: LaneScore[] = [];
@@ -55,11 +66,28 @@ export function planPath(i: PathInput, p: Personality, current: number | null): 
       }
     }
     clear = Math.max(-2, clear);
-    const progressWeight = i.wantProgress ? 1 : 0.1;
+    // 最善の結果を求める: in the closing stretch a rider who wants to make ground goes where the room is, however wide,
+    // and the ground lost no longer counts for much (there is no bend left to lose it on); earlier the line is kept
+    const finalDrive = i.remaining !== undefined && i.remaining < FINAL_STRETCH && i.wantProgress ? 1 : 0;
+    const progressWeight = i.wantProgress ? 1 + 0.9 * finalDrive : 0.1;
     const offRail = lane - i.minLane;
     // Ground lost by running wide: always a little (next bend), much more on a bend.
-    const ground = offRail * (0.035 + i.curvatureAhead * 40 * 0.35) * (0.6 + 0.8 * p.railPreference);
-    let score = progressWeight * Math.min(clear, 15) / 15 - 0.03 * Math.abs(shift) / step - ground;
+    // (a straight course has no bend to lose ground on)
+    const ground = (i.outerBias ?? 0) > 0 ? 0 : GROUND_COST * (1 - 0.8 * finalDrive) * offRail * (0.035 + i.curvatureAhead * 40 * 0.35) * (0.6 + 0.8 * p.railPreference);
+    // 千直: no bend, and the ground at the outer rail is the better: the field gathers along it, so the pull cancels the cost of the width
+    const width = Math.max(1, i.maxLane - i.minLane);
+    // the pull grows toward the outer rail but stays modest, and a horse is drawn to its neighbours (the field packs side by side)
+    const outer = (i.outerBias ?? 0) * OUTER_PULL * ((lane - i.minLane) / width);
+    let cohesion = 0;
+    if ((i.outerBias ?? 0) > 0) {
+      const near = i.others.filter((o) => Math.abs(o.ds) < i.bodyLength * 6);
+      if (near.length > 0) {
+        // the room beside the lane: a lane with a horse (or two) next to it is held, an empty one is not
+        const beside = near.filter((o) => Math.abs(o.dd - shift) > i.bodyWidth * 0.8 && Math.abs(o.dd - shift) < i.bodyWidth * 2.6).length;
+        cohesion = Math.min(2, beside) * 0.3;
+      }
+    }
+    let score = progressWeight * Math.min(clear, 15) / 15 - 0.03 * Math.abs(shift) / step - ground + outer + cohesion;
     // Not trying to make ground: sitting in behind a horse (slipstream, cover) is good.
     if (!i.wantProgress && clear > 0.3 && clear < 6) score += 0.2;
     if (current !== null && Math.abs(lane - current) < 0.3) score += 0.02; // hysteresis
