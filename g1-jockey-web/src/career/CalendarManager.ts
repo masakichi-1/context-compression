@@ -16,6 +16,8 @@ export interface RaceSlot {
   raceNo?: number;
   /** Entries the race takes (from the programme). */
   maxRunners?: number;
+  /** 新馬戦: only horses that have not raced yet. */
+  newcomer?: boolean;
   date?: string;
   label?: string;
   /** The real winner of this GI that year: it runs in the race. */

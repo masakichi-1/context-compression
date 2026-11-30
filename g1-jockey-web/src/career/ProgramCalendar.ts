@@ -117,6 +117,7 @@ export class ProgramCalendar implements RaceCalendar {
       venueId: r.venue,
       raceNo: r.raceNo,
       maxRunners: r.maxRunners,
+      ...(r.class === 'newcomer' ? { newcomer: true } : {}),
       date: r.date,
       label: `${VENUE_JA[r.venue] ?? r.venue}${r.raceNo}R ${r.ageLabel}${r.fillies ? '牝馬' : ''} ${r.classLabel}`,
       ...(real && this.realHorses.has(real) ? { historical: this.realHorses.get(real)! } : {}),

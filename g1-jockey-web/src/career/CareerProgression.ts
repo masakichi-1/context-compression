@@ -63,19 +63,29 @@ export function yearEnd(state: CareerState, rng: RandomGenerator, crop = NEW_HOR
 }
 
 /**
- * Keeps the number of registered horses (登録馬) of a full programme at `cap`: the horses that retired are replaced by new
- * three-year-olds, at most `maxPerWeek` a week.
+ * デビュー: the only way new horses come into the world of a full programme. Two-year-olds make their debut in 新馬戦 from
+ * June, and a few three-year-olds in the early months; a horse is added in the week it debuts, unraced. Nothing else
+ * replaces the horses that retire.
  */
-export function refillWorld(state: CareerState, rng: RandomGenerator, cap: number, maxPerWeek: number): void {
-  const alive = state.horses.filter((h) => !h.retired).length;
-  const n = Math.min(maxPerWeek, cap - alive);
-  if (n <= 0) return;
+export const DEBUTS_PER_YEAR = 1800;
+/** The weeks of the year (1-based) in which 新馬戦 debuts happen: from June (week 22) to the end of the year, and January to March. */
+const DEBUT_WEEKS = [...Array.from({ length: 31 }, (_, i) => 22 + i), ...Array.from({ length: 12 }, (_, i) => 1 + i)];
+
+export function debutHorses(state: CareerState, rng: RandomGenerator, perYear = DEBUTS_PER_YEAR): number {
+  const woy = (state.week % WEEKS_PER_YEAR) + 1;
+  if (!DEBUT_WEEKS.includes(woy)) return 0;
+  const avg = perYear / DEBUT_WEEKS.length;
+  const n = Math.max(0, Math.round(rng.gaussian(avg, Math.sqrt(avg))));
+  if (n === 0) return 0;
   const used = new Set(state.horses.map((h) => h.data.name));
   for (let i = 0; i < n; i++) {
-    const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', 3, state.owners, state.trainers, used, 0, 8);
-    h.ageWeeks0 -= state.week;
+    // a two-year-old of the summer or autumn, or a three-year-old of the winter
+    const ageWeeks = woy >= 22 ? 104 + (woy - 22) + rng.int(0, 4) : 156 + woy + rng.int(0, 4);
+    const h = generateHorse(rng, state.nextHorseSerial++, 'maiden', Math.floor(ageWeeks / 52), state.owners, state.trainers, used, 0, 0);
+    h.ageWeeks0 = ageWeeks - state.week;
     state.horses.push(h);
   }
+  return n;
 }
 
 /** A maiden that has not won by this age may no longer run (the 未勝利戦 end in September of the three-year-old year): it retires. */

@@ -13,9 +13,9 @@ import { applyPlan, evaluateSuggestion, settlePlan, weeksSinceAsked, type Sugges
 import { closeSeason, recordSeason } from './Leading';
 import { GRADED_WIN_TRUST, RANKS, checkGoals, rankIndex, trophies, type Trophy } from './Goals';
 import type { RaceCalendar } from './ProgramCalendar';
-import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, pruneRetired, refillWorld, reputation, weeklyRetirements, yearEnd } from './CareerProgression';
+import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, pruneRetired, debutHorses, reputation, weeklyRetirements, yearEnd } from './CareerProgression';
 import { WEEKS_PER_YEAR, isGraded, type SuggestionKind, type CareerRace, type CareerState, type Instruction, PRIZE } from './CareerTypes';
-import { HORSE_CAP, NEW_HORSES_PER_WEEK_MAX, createCareer, type NewCareerOptions } from './CareerWorld';
+import { createCareer, type NewCareerOptions } from './CareerWorld';
 import { considerMainJockey, ownerTrustDelta } from './OwnerRelations';
 import { quickRace, type QuickPlacing } from './QuickRaceModel';
 import { buildCareerRace, clearRepCache, dayVenuesOf, type DayVenues, ensureDebutRide, rebookWithoutPlayer, venueOnDate, type WeekBuild } from './RaceEntryManager';
@@ -425,7 +425,7 @@ export class CareerManager {
     if (this.state.week % WEEKS_PER_YEAR === 0) yearEnd(this.state, new RandomGenerator(`${this.state.seed}:year:${this.state.week}`), full ? 0 : undefined, full);
     if (full) weeklyRetirements(this.state, new RandomGenerator(`${this.state.seed}:retire:${this.state.week}`));
     if (full && this.state.week % WEEKS_PER_YEAR === 0) pruneRetired(this.state);
-    if (full) refillWorld(this.state, new RandomGenerator(`${this.state.seed}:top:${this.state.week}`), HORSE_CAP, NEW_HORSES_PER_WEEK_MAX);
+    if (full) debutHorses(this.state, new RandomGenerator(`${this.state.seed}:debut:${this.state.week}`));
     checkAchievements(this.state);
     introduceTrainers(this.state);
     this.prepareWeek();

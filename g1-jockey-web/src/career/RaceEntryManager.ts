@@ -57,7 +57,8 @@ const horseClassFor = (rc: RaceClass): HorseClass => (rc === 'maiden' || rc === 
 /** Picks the field for a race slot: eligible, rested horses of the right class (spec §12 出走). */
 export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGenerator, taken?: Set<string>): CareerHorse[] {
   const cls = horseClassFor(slot.raceClass);
-  const eligible = state.horses.filter((h) => !h.retired && h.horseClass === cls && !taken?.has(h.data.id) && h.fatigue <= MAX_FATIGUE_TO_RACE && !(h.plan?.restUntil !== undefined && h.plan.restUntil > state.week));
+  // 新馬戦: only horses that have never raced (and are not yet past the age of a maiden)
+  const eligible = state.horses.filter((h) => !h.retired && h.horseClass === cls && !taken?.has(h.data.id) && (!slot.newcomer || (h.record.starts === 0 && (h.ageWeeks0 + state.week) / 52 < 3.6)) && h.fatigue <= MAX_FATIGUE_TO_RACE && !(h.plan?.restUntil !== undefined && h.plan.restUntil > state.week));
   const scored = eligible.map((h) => {
     const r = horseRating(h, state.week);
     // Graded races take the best; others are a mix, depending on each stable's plans.

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { CareerManager } from '../../career/CareerManager';
 import { ProgramCalendar } from '../../career/ProgramCalendar';
 import { WEEKS_PER_YEAR } from '../../career/CareerTypes';
-import { refillWorld, weeklyRetirements } from '../../career/CareerProgression';
+import { DEBUTS_PER_YEAR, debutHorses, weeklyRetirements } from '../../career/CareerProgression';
+import { selectField } from '../../career/RaceEntryManager';
 import { RandomGenerator } from '../../core/RandomGenerator';
 import { careerStateSchema } from '../../save/SaveSchema';
 import { historySchema } from '../../world/Historical';
@@ -149,10 +150,17 @@ describe('career on the real programme (Phase 10-C)', () => {
     expect(s.horses.filter((h) => !h.retired).length).toBe(5000);
     expect(Math.max(...s.horses.filter((h) => h.horseClass === 'maiden').map(horseAge))).toBeLessThan(3.75);
     const perWeek: number[] = [];
+    let debuts = 0;
+    const debutWeeks: number[] = [];
+    const debutAges: number[] = [];
+    const before = s.horses.length;
     for (let w = 0; w < 52; w++) {
       s.week++;
       perWeek.push(weeklyRetirements(s, rng));
-      refillWorld(s, rng, 5000, 400);
+      const d = debutHorses(s, rng);
+      debuts += d;
+      if (d > 0) debutWeeks.push((s.week % WEEKS_PER_YEAR) + 1);
+      for (const h of s.horses.slice(s.horses.length - d)) debutAges.push(horseAge(h));
       // nothing alive is a maiden past the limit or eight years old
       for (const h of s.horses) if (!h.retired) {
         expect(horseAge(h)).toBeLessThan(8);
@@ -163,6 +171,32 @@ describe('career on the real programme (Phase 10-C)', () => {
     expect(total).toBeGreaterThan(500); // a year of a world of thousands
     expect(Math.max(...perWeek)).toBeLessThan(total * 0.12); // no week takes more than a tenth of the year's
     expect(perWeek.filter((n) => n > 0).length).toBeGreaterThan(40); // retirements in nearly every week
-    expect(s.horses.filter((h) => !h.retired).length).toBe(5000); // replaced as they go
+    // debut is the only way in: new horses come only in the debut weeks (June to March), unraced, two or three years old
+    expect(debuts).toBeGreaterThan(DEBUTS_PER_YEAR * 0.85);
+    expect(debuts).toBeLessThan(DEBUTS_PER_YEAR * 1.15);
+    expect(debutWeeks.every((w) => w >= 22 || w <= 12)).toBe(true);
+    const fresh = s.horses.slice(before);
+    expect(fresh.length).toBe(debuts);
+    for (const h of fresh) {
+      expect(h.record.starts).toBe(0);
+      expect(h.horseClass).toBe('maiden');
+    }
+    // at its debut a horse is two (summer to winter) or just three (the first months)
+    expect(Math.min(...debutAges)).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...debutAges)).toBeLessThan(3.4);
+    expect(s.horses.filter((h) => !h.retired).length).toBe(5000 - total + debuts);
+  });
+
+  it('新馬戦 takes only horses that have not raced', () => {
+    const cm = career('newcomer', 2012);
+    const s = cm.state;
+    // somebody has raced
+    for (const h of s.horses.filter((x) => x.horseClass === 'maiden').slice(0, 800)) h.record.starts = 2;
+    const slot = { name: '新馬', raceClass: 'maiden' as const, courseId: 'x', distance: 1600, going: 'firm' as const, newcomer: true };
+    const field = selectField(s, slot, new RandomGenerator('nc'));
+    expect(field.length).toBeGreaterThanOrEqual(8);
+    for (const h of field) expect(h.record.starts).toBe(0);
+    const plain = selectField(s, { ...slot, newcomer: false }, new RandomGenerator('nc'));
+    expect(plain.some((h) => h.record.starts > 0) || plain.length > 0).toBe(true);
   });
 });
