@@ -12,15 +12,22 @@ const TAIL = ['ー', 'ン', 'ッ', ''];
 const SURNAMES = ['青山', '石田', '内田', '遠藤', '小川', '片山', '北村', '久保', '近藤', '坂本', '島田', '杉山', '高木', '谷口', '中島', '野村', '橋本', '福田', '前田', '松井', '宮本', '森田', '山本', '吉川', '渡辺'];
 const OWNER_NAMES = ['サンライズ', 'ノーザン', 'グリーン', 'ブルースカイ', 'ミラクル', 'スターダスト', 'ホワイトベル', 'ゴールド', 'シルバー', 'フォレスト', 'オーシャン', 'レインボー'];
 
-function horseName(rng: RandomGenerator, used: Set<string>): string {
-  for (;;) {
-    const n = 3 + rng.int(0, 4);
+function horseName(rng: RandomGenerator, used: Set<string>, crest?: string): string {
+  // 冠名: most horses of an owner with a crest start with it; the rest of the name is shorter (a name is at most 9 characters)
+  const useCrest = crest !== undefined && rng.chance(0.85);
+  const room = useCrest ? 9 - crest!.length : 9;
+  for (let tries = 0; ; tries++) {
+    const n = useCrest ? 1 + rng.int(0, 2) : 3 + rng.int(0, 4);
     let s = '';
     for (let i = 0; i < n; i++) s += rng.pick(SYL) + (rng.chance(0.25) ? rng.pick(TAIL) : '');
-    if (s.length <= 9 && !used.has(s)) {
-      used.add(s);
-      return s;
+    if (s.length <= room && s.length >= (useCrest ? 2 : 1)) {
+      const full = (useCrest ? crest : '') + s;
+      if (!used.has(full)) {
+        used.add(full);
+        return full;
+      }
     }
+    if (tries > 500) return `${useCrest ? crest : ''}${s}${tries}`.slice(0, 9);
   }
 }
 
@@ -30,8 +37,9 @@ const CLASS_LEVEL: Record<HorseClass, number> = { maiden: 50, c1: 55, c2: 59, c3
 export function generateHorse(rng: RandomGenerator, serial: number, horseClass: HorseClass, ageYears: number, owners: Owner[], trainers: Trainer[], used: Set<string>, levelBoost = 0): CareerHorse {
   const style: RunningStyle = rng.pick(['front', 'stalker', 'stalker', 'midpack', 'midpack', 'closer'] as const);
   const trainer = rng.pick(trainers);
+  const owner = rng.pick(owners);
   // a top stable (成績上位) has the better horses
-  const lvl = CLASS_LEVEL[horseClass] + levelBoost + (trainer.style === 'winner' ? 3 : trainer.style === 'closed' ? 1 : 0) + rng.gaussian(0, 2.5);
+  const lvl = CLASS_LEVEL[horseClass] + levelBoost + (owner.policy === 'bigName' ? 2 : 0) + (trainer.style === 'winner' ? 3 : trainer.style === 'closed' ? 1 : 0) + rng.gaussian(0, 2.5);
   const a = (off = 0, sd = 5) => Math.round(Math.max(20, Math.min(98, lvl + off + rng.gaussian(0, sd))));
   const off = { front: [3, 4, -4], stalker: [1, 1, 0], midpack: [0, 0, 2], closer: [0, -2, 6] }[style];
   const peak: HorseAbilities = {
@@ -44,7 +52,7 @@ export function generateHorse(rng: RandomGenerator, serial: number, horseClass: 
   const shaped = shapeByCharacter(peak, { idling: rng.int(5, 75), whipResponse: rng.int(30, 85) }, characters);
   const data: HorseData = {
     id: `ch-${String(serial).padStart(4, '0')}`,
-    name: horseName(rng, used),
+    name: horseName(rng, used, owner.crest),
     sex: rng.pick(['colt', 'filly', 'gelding'] as const),
     age: ageYears,
     coat: rng.pick(['bay', 'bay', 'dark bay', 'chestnut', 'liver chestnut', 'grey', 'black', 'jet black']),
@@ -65,7 +73,7 @@ export function generateHorse(rng: RandomGenerator, serial: number, horseClass: 
     peak,
     growth,
     ageWeeks0: Math.round(ageYears * 52 + rng.int(0, 40)),
-    ownerId: rng.pick(owners).id,
+    ownerId: owner.id,
     trainerId: trainer.id,
     horseClass,
     record: { starts: 0, wins: 0, places: 0, earnings: 0 },
@@ -110,6 +118,11 @@ export function createCareer(o: NewCareerOptions): CareerState {
     name: `${s}ホースクラブ`,
     policy: rng.pick(['loyal', 'results', 'results', 'bigName'] as const satisfies readonly OwnerPolicy[]),
   }));
+  // 有名馬主 (a name owner) carries a 冠名; make sure there are a few
+  for (const k of [2, 7]) if (owners.filter((x) => x.policy === 'bigName').length < 3 && owners[k]!.policy !== 'bigName') owners[k]!.policy = 'bigName';
+  owners.forEach((ow, i) => {
+    if (ow.policy === 'bigName') ow.crest = OWNER_NAMES[i];
+  });
   const used = new Set<string>();
   let serial = 1;
   const horses: CareerHorse[] = [];

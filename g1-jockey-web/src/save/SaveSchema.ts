@@ -58,7 +58,7 @@ export const careerStateSchema = z.object({
     }),
   ),
   trainers: z.array(z.object({ id: z.string(), name: z.string(), strictness: z.number().min(0).max(1), style: z.enum(['mentor', 'winner', 'closed']).optional(), center: z.enum(['miho', 'ritto']).optional() })),
-  owners: z.array(z.object({ id: z.string(), name: z.string(), policy: z.enum(['loyal', 'results', 'bigName']) })),
+  owners: z.array(z.object({ id: z.string(), name: z.string(), policy: z.enum(['loyal', 'results', 'bigName']), crest: z.string().optional() })),
   trust: z.object({ trainers: z.record(z.string(), z.number().min(0).max(100)), owners: z.record(z.string(), z.number().min(0).max(100)) }),
   races: z.array(
     z.object({

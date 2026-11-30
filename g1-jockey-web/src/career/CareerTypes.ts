@@ -100,6 +100,8 @@ export interface Owner {
   id: string;
   name: string;
   policy: OwnerPolicy;
+  /** 冠名: the prefix a well-known owner puts on most of its horses' names (e.g. ミラクル → ミラクルアオバ). */
+  crest?: string;
 }
 
 export interface JockeyRecord {

@@ -128,7 +128,7 @@ export function CareerScreen() {
               <div className={local.offerMeta}>
                 <strong>{d.name}</strong>（{STYLE_JA[d.aptitudes.runningStyle]}・{d.age}歳・{GROWTH_LABEL[h.growth]}） ・ 実力 {ranked.indexOf(o.horseId) + 1}/{r.horseIds.length}番手 ・ {h.record.starts}戦{h.record.wins}勝
                 <br />
-                {trainer.name}{trainer.style ? `（${TRAINER_STYLE[trainer.style].label}）` : ''}{trainer.center ? `・${CENTER_LABEL[trainer.center]}` : ''}{trainer.id === s.homeTrainerId ? '・師匠' : ''} 信頼{Math.round(s.trust.trainers[trainer.id] ?? 0)} ・ {owner.name}（{OWNER_POLICY_LABEL[owner.policy]}）信頼{Math.round(s.trust.owners[owner.id] ?? 0)}
+                {trainer.name}{trainer.style ? `（${TRAINER_STYLE[trainer.style].label}）` : ''}{trainer.center ? `・${CENTER_LABEL[trainer.center]}` : ''}{trainer.id === s.homeTrainerId ? '・師匠' : ''} 信頼{Math.round(s.trust.trainers[trainer.id] ?? 0)} ・ {owner.name}{owner.crest ? `（冠名「${owner.crest}」）` : ''}（{OWNER_POLICY_LABEL[owner.policy]}）信頼{Math.round(s.trust.owners[owner.id] ?? 0)}
               </div>
             </div>
             <div className={local.offerActions}>

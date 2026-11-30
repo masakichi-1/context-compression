@@ -208,3 +208,28 @@ describe('重賞の日は栗東の騎手も関東で乗る (Phase 10-G)', () => 
     expect(reps(travelled)).toBeGreaterThanOrEqual(reps(stayed));
   });
 });
+
+describe('冠名 (Phase 10-G)', () => {
+  it('name owners carry a crest, most of their horses wear it, no name is longer than 9 characters or repeated', () => {
+    const s = newCareer('crest').state;
+    const crested = s.owners.filter((o) => o.crest);
+    expect(crested.length).toBeGreaterThanOrEqual(3);
+    for (const o of crested) expect(o.policy).toBe('bigName');
+    for (const o of s.owners.filter((x) => !x.crest)) expect(o.policy).not.toBe('bigName');
+    let mine = 0;
+    let wearing = 0;
+    for (const h of s.horses) {
+      const o = s.owners.find((x) => x.id === h.ownerId)!;
+      expect(h.data.name.length).toBeLessThanOrEqual(9);
+      if (o.crest) {
+        mine++;
+        if (h.data.name.startsWith(o.crest)) wearing++;
+      } else {
+        for (const c of crested) expect(h.data.name.startsWith(c.crest!)).toBe(false);
+      }
+    }
+    expect(mine).toBeGreaterThan(10);
+    expect(wearing / mine).toBeGreaterThan(0.7);
+    expect(new Set(s.horses.map((h) => h.data.name)).size).toBe(s.horses.length);
+  });
+});
