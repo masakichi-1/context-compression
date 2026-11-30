@@ -17,7 +17,7 @@ import { WEEKS_PER_YEAR, isGraded, type CareerRace, type CareerState, type Instr
 import { createCareer, type NewCareerOptions } from './CareerWorld';
 import { considerMainJockey, ownerTrustDelta } from './OwnerRelations';
 import { quickRace, type QuickPlacing } from './QuickRaceModel';
-import { buildCareerRace, ensureDebutRide, rebookWithoutPlayer } from './RaceEntryManager';
+import { buildCareerRace, dayVenuesOf, ensureDebutRide, rebookWithoutPlayer } from './RaceEntryManager';
 import { offersFor } from './RideOfferManager';
 import { updateRivalry } from './RivalManager';
 import { followedInstruction, trainerTrustDelta } from './TrainerRelations';
@@ -80,10 +80,34 @@ export class CareerManager {
     this.player.silks = silksSchema.parse(silks);
   }
 
+  /** The courses of each date this week (worked out from the races, so it also holds for a week loaded from a save). */
+  private get dayVenues(): Map<string, string[]> {
+    return dayVenuesOf(this.state.races.map((r) => ({ date: r.date, venueId: r.venueId })));
+  }
+
+  /** 同じ日は同じ競馬場: if the player is booked at two courses on one date, only the course of the better race keeps the player. */
+  private oneCoursePerDay(): void {
+    const s = this.state;
+    const rank: Record<string, number> = { g1: 6, g2: 5, g3: 4, open: 3, c3: 2, c2: 1, c1: 0, maiden: 0 };
+    const byDate = new Map<string, CareerRace[]>();
+    for (const r of s.races) if (r.date && r.venueId && r.jockeyIds.includes(s.playerId)) byDate.set(r.date, [...(byDate.get(r.date) ?? []), r]);
+    for (const list of byDate.values()) {
+      const venues = new Set(list.map((r) => r.venueId));
+      if (venues.size <= 1) continue;
+      const keep = [...list].sort((a, b) => (rank[b.raceClass] ?? 0) - (rank[a.raceClass] ?? 0))[0]!.venueId;
+      for (const r of list) {
+        if (r.venueId === keep) continue;
+        for (let i = 0; i < r.jockeyIds.length; i++) if (r.jockeyIds[i] === s.playerId) rebookWithoutPlayer(s, r, r.horseIds[i]!, this.dayVenues);
+      }
+    }
+  }
+
   /** Builds this week's races, bookings and the player's offers. */
   prepareWeek(): void {
     const slots = this.ctx.calendar.racesForWeek(this.state.week);
-    this.state.races = slots.map((s, i) => buildCareerRace(this.state, s, i)).filter((r): r is CareerRace => r !== null);
+    const dv = dayVenuesOf(slots);
+    this.state.races = slots.map((s, i) => buildCareerRace(this.state, s, i, dv)).filter((r): r is CareerRace => r !== null);
+    this.oneCoursePerDay();
     ensureDebutRide(this.state);
     this.state.offers = offersFor(this.state, this.state.races);
     this.state.done = [];
@@ -99,7 +123,7 @@ export class CareerManager {
     const o = this.state.offers.find((x) => x.raceId === raceId);
     if (!o || o.status !== 'open') return;
     o.status = accept ? 'accepted' : 'declined';
-    if (!accept) rebookWithoutPlayer(this.state, this.race(raceId), o.horseId);
+    if (!accept) rebookWithoutPlayer(this.state, this.race(raceId), o.horseId, this.dayVenues);
   }
 
   /** Accepted rides not yet run this week. */

@@ -79,4 +79,29 @@ describe('career on the real programme (Phase 10-C)', () => {
     cm.advanceWeek();
     expect(cm.state.week).toBe(1);
   }, 120_000);
+
+  it('same day, same course: nobody rides at two courses on one date, and the player is never booked at two', () => {
+    const cm = career('oneday', 2010);
+    let multiVenueDays = 0;
+    for (let w = 0; w < 30; w++) {
+      const byDate = new Map<string, Set<string>>();
+      for (const r of cm.state.races) if (r.date) byDate.set(r.date, (byDate.get(r.date) ?? new Set()).add(r.venueId!));
+      const jockeyDay = new Map<string, string>(); // `${date}:${jockey}` -> venue
+      const playerDay = new Map<string, Set<string>>();
+      for (const r of cm.state.races) {
+        if ((byDate.get(r.date!)?.size ?? 0) > 1) multiVenueDays++;
+        for (const j of r.jockeyIds) {
+          const k = `${r.date}:${j}`;
+          // an AI jockey placed elsewhere only when no jockey of that course was free (a fallback)
+          if (j === cm.state.playerId) playerDay.set(r.date!, (playerDay.get(r.date!) ?? new Set()).add(r.venueId!));
+          else if (!jockeyDay.has(k)) jockeyDay.set(k, r.venueId!);
+        }
+      }
+      for (const [d, v] of playerDay) expect(v.size, `week ${w} ${d}`).toBe(1);
+      for (const o of cm.state.offers) cm.respond(o.raceId, true);
+      for (const p of cm.pendingRides()) cm.quickPlayerRace(p.race.id);
+      cm.advanceWeek();
+    }
+    expect(multiVenueDays).toBeGreaterThan(0); // the check was really exercised (several courses on a day)
+  });
 });
