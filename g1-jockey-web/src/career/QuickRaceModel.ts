@@ -2,6 +2,9 @@ import { RandomGenerator } from '../core/RandomGenerator';
 import { apprenticeAllowance, avgSkill, horseDataAt, horseRating } from './CareerProgression';
 import type { CareerRace, CareerState } from './CareerTypes';
 
+/** Spread of luck in a race (a favourite of a big field wins about a third of the time). */
+export const QUICK_NOISE = 5;
+
 export interface QuickPlacing {
   horseId: string;
   jockeyId: string;
@@ -23,7 +26,7 @@ export function quickRace(state: CareerState, race: CareerRace): QuickPlacing[] 
     const d = horseDataAt(h, state.week);
     const surf = d.aptitudes.surface[surface] / 100;
     const stay = (d.abilities.endurance - 55) * ((race.distance - 1800) / 1200) * 0.15;
-    const score = horseRating(h, state.week) + 0.15 * (avgSkill(j) - 55) + 1.2 * apprenticeAllowance(j) + 4 * (surf - 0.7) + stay + rng.gaussian(0, 3.2);
+    const score = horseRating(h, state.week) + 0.15 * (avgSkill(j) - 55) + 1.2 * apprenticeAllowance(j) + 4 * (surf - 0.7) + stay + rng.gaussian(0, QUICK_NOISE);
     return { horseId: hid, jockeyId: j.id, score };
   });
   scored.sort((a, b) => b.score - a.score);

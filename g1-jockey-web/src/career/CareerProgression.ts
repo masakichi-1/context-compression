@@ -31,7 +31,8 @@ export function apprenticeAllowance(j: CareerJockey): number {
 /** Reputation (spec §12-2 実績): recent wins, graded and G1 wins, technique. */
 export function reputation(j: CareerJockey, week: number): number {
   const recent = j.recentWins.filter((w) => w > week - WEEKS_PER_YEAR).length;
-  return 0.5 * recent + 2 * j.record.gradedWins + 5 * j.record.g1Wins + 0.8 * (avgSkill(j) - 40);
+  // a season's wins count up to 80: the leading jockey of a real year wins about two hundred, and an ever-winning rider must not run away from the rest
+  return 0.5 * Math.min(recent, 80) + 2 * j.record.gradedWins + 5 * j.record.g1Wins + 0.8 * (avgSkill(j) - 40);
 }
 
 export function asJockeyData(j: CareerJockey): JockeyData {

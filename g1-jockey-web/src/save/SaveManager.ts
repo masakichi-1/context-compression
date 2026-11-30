@@ -6,6 +6,27 @@ import { careerStateSchema, checksum, type SaveRecord } from './SaveSchema';
 const DB_NAME = 'g1-jockey-web';
 const DB_VERSION = 1;
 
+/** Above this many characters of JSON the save is compressed (where the browser can: CompressionStream). */
+const COMPRESS_OVER = 400_000;
+
+const canCompress = (): boolean => typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+
+async function gzipToBase64(text: string): Promise<string> {
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+async function gunzipFromBase64(b64: string): Promise<string> {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).text();
+}
+
 export class SaveError extends Error {
   constructor(message: string, cause?: unknown) {
     super(message, cause === undefined ? undefined : { cause });
@@ -79,12 +100,20 @@ export class SaveManager {
     };
   }
 
+  /** The record as it is stored: a big career is compressed. */
+  static async pack(rec: SaveRecord): Promise<SaveRecord> {
+    if (rec.career.length < COMPRESS_OVER || !canCompress()) return rec;
+    const packed = await gzipToBase64(rec.career);
+    return { ...rec, career: packed, checksum: checksum(packed), encoding: 'gzip-base64' };
+  }
+
   /** Parses, verifies and migrates a stored record. Throws with the reason if unusable. */
-  static decode(rec: SaveRecord): CareerState {
+  static async decode(rec: SaveRecord): Promise<CareerState> {
     if (checksum(rec.career) !== rec.checksum) throw new SaveError('checksum mismatch (the save is corrupted)');
     let raw: unknown;
     try {
-      raw = JSON.parse(rec.career);
+      const text = rec.encoding === 'gzip-base64' ? await gunzipFromBase64(rec.career) : rec.career;
+      raw = JSON.parse(text);
     } catch (e) {
       throw new SaveError('the save is not valid JSON', e);
     }
@@ -97,9 +126,10 @@ export class SaveManager {
   async save(slot: string, career: CareerState): Promise<void> {
     const parsed = careerStateSchema.safeParse(career);
     if (!parsed.success) throw new SaveError(`refusing to save an invalid career: ${parsed.error.issues[0]?.path.join('.')}`);
+    const record = await SaveManager.pack(SaveManager.toRecord(slot, career));
     const db = await this.db();
     const tx = db.transaction([STORE_SAVES, STORE_BACKUPS], 'readwrite');
-    writeWithBackup(tx, SaveManager.toRecord(slot, career));
+    writeWithBackup(tx, record);
     await done(tx);
   }
 
@@ -112,14 +142,14 @@ export class SaveManager {
     let problem: string | undefined;
     if (main) {
       try {
-        return { career: SaveManager.decode(main), fromBackup: false };
+        return { career: await SaveManager.decode(main), fromBackup: false };
       } catch (e) {
         problem = e instanceof Error ? e.message : String(e);
       }
     }
     if (backup) {
       try {
-        return { career: SaveManager.decode(backup), fromBackup: true, ...(problem ? { problem } : {}) };
+        return { career: await SaveManager.decode(backup), fromBackup: true, ...(problem ? { problem } : {}) };
       } catch (e) {
         throw new SaveError(`save and backup are both unusable: ${problem ?? 'no main save'} / ${e instanceof Error ? e.message : String(e)}`);
       }

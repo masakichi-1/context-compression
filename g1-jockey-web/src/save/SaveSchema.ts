@@ -102,8 +102,10 @@ export interface SaveRecord {
   savedAt: string;
   /** FNV-1a hash of the serialized career, to detect corruption. */
   checksum: string;
-  /** Serialized CareerState. */
+  /** Serialized CareerState (JSON, or gzip + base64 when `encoding` says so). */
   career: string;
+  /** How `career` is stored: absent = plain JSON. A big world is compressed (a career of thousands of horses is several MB of JSON). */
+  encoding?: 'gzip-base64';
   /** Short summary for the load menu. */
   summary: { week: number; wins: number; rides: number; playerName: string };
 }
