@@ -47,7 +47,7 @@ export const careerStateSchema = z.object({
       retired: z.boolean(),
     }),
   ),
-  trainers: z.array(z.object({ id: z.string(), name: z.string(), strictness: z.number().min(0).max(1) })),
+  trainers: z.array(z.object({ id: z.string(), name: z.string(), strictness: z.number().min(0).max(1), style: z.enum(['mentor', 'winner', 'closed']).optional() })),
   owners: z.array(z.object({ id: z.string(), name: z.string(), policy: z.enum(['loyal', 'results', 'bigName']) })),
   trust: z.object({ trainers: z.record(z.string(), z.number().min(0).max(100)), owners: z.record(z.string(), z.number().min(0).max(100)) }),
   races: z.array(
@@ -75,6 +75,8 @@ export const careerStateSchema = z.object({
   pinnedGoals: z.array(z.string()).optional(),
   goalsDone: z.array(z.object({ id: z.string(), week: z.number().int() })).optional(),
   rank: z.number().int().min(0).optional(),
+  knownTrainers: z.array(z.string()).optional(),
+  introductions: z.array(z.object({ trainerId: z.string(), week: z.number().int() })).optional(),
 }) satisfies z.ZodType<CareerState>;
 
 /** One save slot as stored. */

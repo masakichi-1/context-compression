@@ -51,9 +51,18 @@ export interface CareerHorse {
 export type OwnerPolicy = 'loyal' | 'results' | 'bigName';
 export const OWNER_POLICY_LABEL: Record<OwnerPolicy, string> = { loyal: '信頼重視', results: '結果重視', bigName: '有名騎手志向' };
 
+/** 調教師の個性: how a stable treats a young jockey. Absent (older saves) = 'winner'-like neutral. */
+export type TrainerStyle = 'mentor' | 'winner' | 'closed';
+export const TRAINER_STYLE: Record<TrainerStyle, { label: string; blurb: string }> = {
+  mentor: { label: '育てる人', blurb: '新人を積極的に乗せ、気にかけてくれる。信頼が貯まりやすく、ほかの厩舎にも名前を広めてくれる。馬は並。' },
+  winner: { label: '成績上位', blurb: '強い馬が揃う名門。新人には条件戦の一部しか任せず、重賞の依頼には実績が要る。' },
+  closed: { label: '乗せない人', blurb: '新人はなかなか乗せてくれない。信頼を勝ち取れば別。最初は依頼が少なく、苦労する。' },
+};
+
 export interface Trainer {
   id: string;
   name: string;
+  style?: TrainerStyle;
   /** How strictly instructions are expected to be followed (0..1). */
   strictness: number;
 }
@@ -169,6 +178,10 @@ export interface CareerState {
   pinnedGoals?: string[];
   /** Goals reached, with the week. */
   goalsDone?: { id: string; week: number }[];
+  /** 知り合った調教師: only these stables (and the player's 主戦 horses) book the player. 所属厩舎 first. Absent in older saves = everyone. */
+  knownTrainers?: string[];
+  /** When each stable began to send offers. */
+  introductions?: { trainerId: string; week: number }[];
   /** Index of the player's current rank (Goals.ts RANKS), kept to notice a rank-up. */
   rank?: number;
 }

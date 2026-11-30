@@ -8,6 +8,7 @@ import type { CourseData } from '../racing/RaceCourse';
 import type { RaceResult, RunnerResult } from '../racing/RaceResult';
 import { RaceRecorder, buildRace, type RaceSpec } from '../simulation/RaceReplay';
 import { checkAchievements } from './AchievementManager';
+import { introduceTrainers } from './Introductions';
 import { GRADED_WIN_TRUST, RANKS, checkGoals, rankIndex, trophies, type Trophy } from './Goals';
 import type { RaceCalendar } from './ProgramCalendar';
 import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, reputation, yearEnd } from './CareerProgression';
@@ -15,7 +16,7 @@ import { WEEKS_PER_YEAR, isGraded, type CareerRace, type CareerState, type Instr
 import { createCareer, type NewCareerOptions } from './CareerWorld';
 import { considerMainJockey, ownerTrustDelta } from './OwnerRelations';
 import { quickRace, type QuickPlacing } from './QuickRaceModel';
-import { buildCareerRace, rebookWithoutPlayer } from './RaceEntryManager';
+import { buildCareerRace, ensureDebutRide, rebookWithoutPlayer } from './RaceEntryManager';
 import { offersFor } from './RideOfferManager';
 import { updateRivalry } from './RivalManager';
 import { followedInstruction, trainerTrustDelta } from './TrainerRelations';
@@ -82,6 +83,7 @@ export class CareerManager {
   prepareWeek(): void {
     const slots = this.ctx.calendar.racesForWeek(this.state.week);
     this.state.races = slots.map((s, i) => buildCareerRace(this.state, s, i)).filter((r): r is CareerRace => r !== null);
+    ensureDebutRide(this.state);
     this.state.offers = offersFor(this.state, this.state.races);
     this.state.done = [];
   }
@@ -311,6 +313,7 @@ export class CareerManager {
     this.state.week++;
     if (this.state.week % WEEKS_PER_YEAR === 0) yearEnd(this.state, new RandomGenerator(`${this.state.seed}:year:${this.state.week}`));
     checkAchievements(this.state);
+    introduceTrainers(this.state);
     this.prepareWeek();
   }
 }

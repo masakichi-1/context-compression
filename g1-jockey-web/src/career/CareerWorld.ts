@@ -3,7 +3,7 @@ import { randomCharacters, shapeByCharacter } from '../horse/HorseCharacter';
 import type { HorseAbilities, RunningStyle } from '../horse/HorseAttributes';
 import type { HorseData } from '../horse/HorseEntity';
 import type { JockeyData } from '../jockey/JockeyEntity';
-import type { CareerHorse, CareerJockey, CareerState, GrowthType, HorseClass, Owner, OwnerPolicy, Trainer } from './CareerTypes';
+import type { CareerHorse, CareerJockey, CareerState, GrowthType, HorseClass, Owner, OwnerPolicy, Trainer, TrainerStyle } from './CareerTypes';
 
 export const CAREER_VERSION = 1;
 
@@ -29,7 +29,9 @@ const CLASS_LEVEL: Record<HorseClass, number> = { maiden: 50, c1: 55, c2: 59, c3
 /** Generates one horse for a class; `level` shifts its overall ability. */
 export function generateHorse(rng: RandomGenerator, serial: number, horseClass: HorseClass, ageYears: number, owners: Owner[], trainers: Trainer[], used: Set<string>, levelBoost = 0): CareerHorse {
   const style: RunningStyle = rng.pick(['front', 'stalker', 'stalker', 'midpack', 'midpack', 'closer'] as const);
-  const lvl = CLASS_LEVEL[horseClass] + levelBoost + rng.gaussian(0, 2.5);
+  const trainer = rng.pick(trainers);
+  // a top stable (成績上位) has the better horses
+  const lvl = CLASS_LEVEL[horseClass] + levelBoost + (trainer.style === 'winner' ? 3 : trainer.style === 'closed' ? 1 : 0) + rng.gaussian(0, 2.5);
   const a = (off = 0, sd = 5) => Math.round(Math.max(20, Math.min(98, lvl + off + rng.gaussian(0, sd))));
   const off = { front: [3, 4, -4], stalker: [1, 1, 0], midpack: [0, 0, 2], closer: [0, -2, 6] }[style];
   const peak: HorseAbilities = {
@@ -64,7 +66,7 @@ export function generateHorse(rng: RandomGenerator, serial: number, horseClass: 
     growth,
     ageWeeks0: Math.round(ageYears * 52 + rng.int(0, 40)),
     ownerId: rng.pick(owners).id,
-    trainerId: rng.pick(trainers).id,
+    trainerId: trainer.id,
     horseClass,
     record: { starts: 0, wins: 0, places: 0, earnings: 0 },
     fatigue: rng.range(0, 0.3),
@@ -82,12 +84,18 @@ export interface NewCareerOptions {
   aiJockeys: JockeyData[];
   /** First season on the real programme (Phase 10-C, 2000–2026); absent: the sample calendar. */
   startYear?: number;
+  /** 師匠: the stable the player debuts at (default: the first). */
+  homeTrainerId?: string;
 }
 
 /** Creates the world of a new career (spec §12-1 新人騎手スタート). Deterministic per seed. */
+/** The eight stables of a new career: names and personalities are fixed so the start screen can offer them as 師匠. */
+export const TRAINER_PROFILES: { id: string; name: string; style: TrainerStyle }[] = (['mentor', 'winner', 'closed', 'mentor', 'winner', 'mentor', 'closed', 'winner'] as const).map((style, i) => ({ id: `tr-${i + 1}`, name: `${SURNAMES[i]}厩舎`, style }));
+
 export function createCareer(o: NewCareerOptions): CareerState {
   const rng = new RandomGenerator(`career:${o.seed}`);
-  const trainers: Trainer[] = SURNAMES.slice(0, 8).map((s, i) => ({ id: `tr-${i + 1}`, name: `${s}厩舎`, strictness: Math.round(rng.range(0.3, 0.9) * 100) / 100 }));
+  const trainers: Trainer[] = TRAINER_PROFILES.map((t) => ({ ...t, strictness: Math.round(rng.range(0.3, 0.9) * 100) / 100 }));
+  const home = trainers.find((t) => t.id === o.homeTrainerId) ?? trainers[0]!;
   const owners: Owner[] = OWNER_NAMES.slice(0, 10).map((s, i) => ({
     id: `ow-${i + 1}`,
     name: `${s}ホースクラブ`,
@@ -140,13 +148,15 @@ export function createCareer(o: NewCareerOptions): CareerState {
     seed: o.seed,
     week: 0,
     playerId: 'player',
-    homeTrainerId: trainers[0]!.id,
+    homeTrainerId: home.id,
+    knownTrainers: [home.id],
+    introductions: [],
     jockeys,
     horses,
     trainers,
     owners,
     trust: {
-      trainers: Object.fromEntries(trainers.map((t, i) => [t.id, i === 0 ? 60 : 30])),
+      trainers: Object.fromEntries(trainers.map((t) => [t.id, t.id === home.id ? 60 : 30])),
       owners: Object.fromEntries(owners.map((w) => [w.id, 30])),
     },
     races: [],

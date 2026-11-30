@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ACHIEVEMENTS } from '../../career/AchievementManager';
 import { apprenticeAllowance, horseDataAt, horseRating, reputation } from '../../career/CareerProgression';
-import { GROWTH_LABEL, INSTRUCTION_LABEL, OWNER_POLICY_LABEL, RACE_CLASS_LABEL, weekOfYear, yearOf } from '../../career/CareerTypes';
+import { TRAINER_STYLE, GROWTH_LABEL, INSTRUCTION_LABEL, OWNER_POLICY_LABEL, RACE_CLASS_LABEL, weekOfYear, yearOf } from '../../career/CareerTypes';
 import { topRivals } from '../../career/RivalManager';
 import { GOING_LABEL_JA } from '../../core/Types';
 import { useApp } from '../appStore';
@@ -86,7 +86,7 @@ export function CareerScreen() {
               <div className={local.offerMeta}>
                 <strong>{d.name}</strong>（{STYLE_JA[d.aptitudes.runningStyle]}・{d.age}歳・{GROWTH_LABEL[h.growth]}） ・ 実力 {ranked.indexOf(o.horseId) + 1}/{r.horseIds.length}番手 ・ {h.record.starts}戦{h.record.wins}勝
                 <br />
-                {trainer.name}{trainer.id === s.homeTrainerId ? '（所属）' : ''} 信頼{Math.round(s.trust.trainers[trainer.id] ?? 0)} ・ {owner.name}（{OWNER_POLICY_LABEL[owner.policy]}）信頼{Math.round(s.trust.owners[owner.id] ?? 0)}
+                {trainer.name}{trainer.style ? `（${TRAINER_STYLE[trainer.style].label}）` : ''}{trainer.id === s.homeTrainerId ? '・師匠' : ''} 信頼{Math.round(s.trust.trainers[trainer.id] ?? 0)} ・ {owner.name}（{OWNER_POLICY_LABEL[owner.policy]}）信頼{Math.round(s.trust.owners[owner.id] ?? 0)}
               </div>
             </div>
             <div className={local.offerActions}>
@@ -196,6 +196,11 @@ export function CareerScreen() {
         </div>
       </Panel>
 
+      {(s.introductions ?? []).filter((d) => d.week === s.week).map((d) => (
+        <p key={d.trainerId} className={local.intro} role="status" data-testid="intro-banner">
+          <b>{s.trainers.find((t) => t.id === d.trainerId)?.name}</b> があなたに注目しています。今週から依頼が来るようになりました。
+        </p>
+      ))}
       <Panel i={1}>
         <Tabs
           label="キャリア"
@@ -227,15 +232,18 @@ export function CareerScreen() {
           {tab === 'stable' && (
             <div className={local.cols}>
               <section aria-label="信頼">
-                <h3 className={local.h3}>調教師の信頼</h3>
+                <h3 className={local.h3}>知り合った調教師　{s.knownTrainers ? `${s.knownTrainers.length} / ${s.trainers.length}` : `${s.trainers.length} / ${s.trainers.length}`}</h3>
                 <ul className={local.list}>
-                  {[...s.trainers].sort((a, b) => (s.trust.trainers[b.id] ?? 0) - (s.trust.trainers[a.id] ?? 0)).slice(0, 5).map((t) => (
+                  {[...s.trainers].filter((t) => !s.knownTrainers || s.knownTrainers.includes(t.id)).sort((a, b) => (s.trust.trainers[b.id] ?? 0) - (s.trust.trainers[a.id] ?? 0)).slice(0, 5).map((t) => (
                     <li key={t.id}>
-                      <span>{t.name}{t.id === s.homeTrainerId ? '（所属）' : ''}</span>
+                      <span>{t.name}{t.style ? `（${TRAINER_STYLE[t.style].label}）` : ''}{t.id === s.homeTrainerId ? '・師匠' : ''}</span>
                       <b>{Math.round(s.trust.trainers[t.id] ?? 0)}</b>
                     </li>
                   ))}
                 </ul>
+                {s.knownTrainers && s.knownTrainers.length < s.trainers.length && (
+                  <p className={css.note}>まだ知らない調教師が{s.trainers.length - s.knownTrainers.length}人います。勝って名前を上げると、向こうから依頼が来るようになります。</p>
+                )}
                 <h3 className={local.h3} style={{ marginTop: 18 }}>馬主の信頼</h3>
                 <ul className={local.list}>
                   {[...s.owners].sort((a, b) => (s.trust.owners[b.id] ?? 0) - (s.trust.owners[a.id] ?? 0)).slice(0, 5).map((o) => (

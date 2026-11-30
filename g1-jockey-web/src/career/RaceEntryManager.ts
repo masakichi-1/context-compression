@@ -2,7 +2,7 @@ import { RandomGenerator } from '../core/RandomGenerator';
 import { MAX_FATIGUE_TO_RACE } from '../horse/HorseCondition';
 import type { RaceSlot } from './CalendarManager';
 import { apprenticeAllowance, horseRating, reputation } from './CareerProgression';
-import type { CareerHorse, CareerJockey, CareerRace, CareerState, HorseClass, RaceClass } from './CareerTypes';
+import type { CareerHorse, CareerJockey, CareerRace, CareerState, HorseClass, RaceClass, TrainerStyle } from './CareerTypes';
 import { ensureHistorical } from './HistoricalCareer';
 import { instructionFor } from './TrainerRelations';
 
@@ -14,6 +14,14 @@ export const FIELD_SIZE = 14;
  * Being the horse's main jockey (主戦) overrides it.
  */
 export const MIN_REPUTATION: Record<RaceClass, number> = { maiden: -99, c1: -99, c2: 2, c3: 5, open: 8, g3: 14, g2: 19, g1: 26 };
+/** How readily a stable books a young jockey for its lower-grade rides (the master's 個性). */
+export const HOME_BOOKING: Record<TrainerStyle, number> = { mentor: 1, winner: 0.7, closed: 0.4 };
+/** Extra reputation a stable asks of the player (not its 主戦) before a ride in a class. */
+export const STYLE_REP_BAR: Record<TrainerStyle, number> = { mentor: 0, winner: 4, closed: 6 };
+/** A stable's pull on the player's booking: a mentor looks out for the apprentice, a closed one does not. */
+export const STYLE_PULL: Record<TrainerStyle, number> = { mentor: 4, winner: 0, closed: -10 };
+export const styleOf = (state: CareerState, trainerId: string): TrainerStyle => state.trainers.find((t) => t.id === trainerId)?.style ?? 'winner';
+
 /** Chance an AI jockey is available for a given race (riding elsewhere otherwise). */
 export const AI_AVAILABILITY = 0.62;
 
@@ -33,6 +41,9 @@ export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGener
   return scored.slice(0, FIELD_SIZE).map((x) => x.h);
 }
 
+/** Whether a stable knows the player (older saves: everyone does). */
+export const knows = (state: CareerState, trainerId: string): boolean => !state.knownTrainers || state.knownTrainers.includes(trainerId);
+
 /** How much a horse's connections want a given jockey (owner policy, trust, record). */
 export function jockeyDesirability(state: CareerState, h: CareerHorse, j: CareerJockey, rng: RandomGenerator): number {
   const owner = state.owners.find((o) => o.id === h.ownerId)!;
@@ -43,7 +54,8 @@ export function jockeyDesirability(state: CareerState, h: CareerHorse, j: Career
       0.25 * ((state.trust.trainers[h.trainerId] ?? 30) + (state.trust.owners[h.ownerId] ?? 30)) -
       15 +
       5 * Math.min(3, h.playerRides) +
-      7 * apprenticeAllowance(j); // the weight allowance is why trainers book apprentices
+      7 * apprenticeAllowance(j) + // the weight allowance is why trainers book apprentices
+      STYLE_PULL[styleOf(state, h.trainerId)];
   } else {
     trust = 5;
   }
@@ -79,13 +91,13 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
     }
     // The home stable (所属厩舎) gives its own apprentice its lower-grade rides.
     const lowerGrade = slot.raceClass === 'maiden' || slot.raceClass === 'c1' || slot.raceClass === 'c2';
-    if (lowerGrade && h.trainerId === state.homeTrainerId && available.has(state.playerId)) {
+    if (lowerGrade && h.trainerId === state.homeTrainerId && available.has(state.playerId) && rng.chance(HOME_BOOKING[styleOf(state, h.trainerId)])) {
       booked.set(h.data.id, state.playerId);
       available.delete(state.playerId);
       continue;
     }
     const cands = state.jockeys.filter(
-      (j) => available.has(j.id) && (!j.isPlayer || playerRep >= MIN_REPUTATION[slot.raceClass] || h.mainJockeyId === j.id),
+      (j) => available.has(j.id) && (!j.isPlayer || (knows(state, h.trainerId) && (playerRep >= MIN_REPUTATION[slot.raceClass] + STYLE_REP_BAR[styleOf(state, h.trainerId)] || h.mainJockeyId === j.id))),
     );
     if (cands.length === 0) {
       // nobody free: a jockey from outside the roster is not modelled; use any AI not in this race
@@ -140,4 +152,35 @@ export function rebookWithoutPlayer(state: CareerState, race: CareerRace, horseI
   const cands = state.jockeys.filter((j) => !j.isPlayer && !busy.has(j.id));
   cands.sort((a, b) => jockeyDesirability(state, h, b, rng) - jockeyDesirability(state, h, a, rng));
   race.jockeyIds[i] = cands[0]?.id ?? race.jockeyIds[i]!;
+}
+
+/**
+ * デビュー戦: a new career always starts with a ride for the home stable (所属厩舎), whatever its 個性: if no
+ * home horse was booked to the player in week 0, one runs in a lower-grade race with the player up.
+ */
+export function ensureDebutRide(state: CareerState): void {
+  if (state.week !== 0) return;
+  const mine = (r: CareerRace) => r.jockeyIds.includes(state.playerId);
+  if (state.races.some(mine)) return;
+  const lower: RaceClass[] = ['maiden', 'c1', 'c2'];
+  for (const r of state.races) {
+    if (!lower.includes(r.raceClass)) continue;
+    const cls = horseClassFor(r.raceClass);
+    // a home horse already in the field: just take the ride
+    const inField = r.horseIds.findIndex((id) => state.horses.find((h) => h.data.id === id)?.trainerId === state.homeTrainerId);
+    if (inField >= 0) {
+      r.jockeyIds[inField] = state.playerId;
+      return;
+    }
+    const home = state.horses
+      .filter((h) => !h.retired && h.trainerId === state.homeTrainerId && h.horseClass === cls && h.fatigue <= MAX_FATIGUE_TO_RACE && !r.horseIds.includes(h.data.id))
+      .sort((a, b) => horseRating(b, state.week) - horseRating(a, state.week))[0];
+    if (!home) continue;
+    // the home horse takes the place of the field's weakest runner
+    const weakest = r.horseIds.map((id, i) => ({ i, v: horseRating(state.horses.find((h) => h.data.id === id)!, state.week) })).sort((a, b) => a.v - b.v)[0]!.i;
+    r.horseIds[weakest] = home.data.id;
+    r.jockeyIds[weakest] = state.playerId;
+    r.instructions[weakest] = instructionFor(home, new RandomGenerator(`${r.seed}:debut`));
+    return;
+  }
 }

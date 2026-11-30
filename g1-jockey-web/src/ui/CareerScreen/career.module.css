@@ -40,3 +40,13 @@
 .shelf li.have span { color: var(--text-2); }
 .shelf li.lack { opacity: 0.7; }
 .shelf li.lack b { color: var(--text-3); font-weight: 600; }
+.intro { margin: 0; padding: 12px 16px; border-radius: 8px; border: 1px solid rgba(216, 192, 138, 0.5); background: rgba(216, 192, 138, 0.12); font-size: 1.02rem; }
+.intro b { color: var(--sand-hi); font-family: var(--font-serif); }
+.masters { border: 0; margin: 18px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.masters legend { padding: 0; margin-bottom: 10px; font-weight: 700; color: var(--text); }
+.master { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--turf-1); }
+.master input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--pole); flex: none; }
+.master b { font-family: var(--font-serif); font-size: 1.1rem; }
+.master em { font-style: normal; font-size: 0.85rem; color: var(--sand-hi); margin-left: 6px; }
+.master small { display: block; margin-top: 4px; font-size: 0.85rem; line-height: 1.5; color: var(--text-2); }
+.picked { border-color: var(--sand); background: rgba(216, 192, 138, 0.1); }

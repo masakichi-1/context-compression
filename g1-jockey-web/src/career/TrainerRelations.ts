@@ -36,5 +36,8 @@ export function trainerTrustDelta(t: Trainer, place: number, expectedPlace: numb
   const evalTerm = evaluation === null ? 0 : 0.15 * (evaluation - 55);
   const placeTerm = Math.max(-3, Math.min(4, (expectedPlace - place) * (8 / fieldSize))) + (place === 1 ? 3 : 0);
   const instrTerm = followed === null ? 0 : followed ? 3 + 5 * t.strictness : -(2 + 6 * t.strictness);
-  return Math.round((evalTerm + placeTerm + instrTerm) * 10) / 10;
+  const raw = evalTerm + placeTerm + instrTerm;
+  // a mentor is quick to trust and forgiving; a closed stable slow to
+  const k = raw > 0 ? (t.style === 'mentor' ? 1.3 : t.style === 'closed' ? 0.7 : 1) : t.style === 'mentor' ? 0.7 : 1;
+  return Math.round(raw * k * 10) / 10;
 }

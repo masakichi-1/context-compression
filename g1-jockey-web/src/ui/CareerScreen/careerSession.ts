@@ -38,11 +38,11 @@ async function context(repo: DataRepository, seed: string, startYear?: number): 
   };
 }
 
-export async function startCareer(repo: DataRepository, name: string, startYear?: number): Promise<CareerManager> {
+export async function startCareer(repo: DataRepository, name: string, startYear?: number, homeTrainerId?: string): Promise<CareerManager> {
   const seed = `c${Date.now().toString(36)}`;
   const rookie = repo.jockey('sample-rookie');
   const ai = repo.jockeys().filter((j) => j.id.startsWith('sample-ai-'));
-  const cm = CareerManager.newCareer({ seed, player: { name, skills: rookie.skills }, aiJockeys: ai, ...(startYear ? { startYear } : {}) }, await context(repo, seed, startYear));
+  const cm = CareerManager.newCareer({ seed, player: { name, skills: rookie.skills }, aiJockeys: ai, ...(startYear ? { startYear } : {}), ...(homeTrainerId ? { homeTrainerId } : {}) }, await context(repo, seed, startYear));
   await saveManager().save(CAREER_SLOT, cm.state);
   return cm;
 }

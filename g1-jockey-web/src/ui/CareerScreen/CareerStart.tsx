@@ -4,6 +4,8 @@ import { useApp } from '../appStore';
 import { Button, Panel, ScreenHeader, Stat } from '../ds';
 import css from '../screens.module.css';
 import local from './career.module.css';
+import { TRAINER_PROFILES } from '../../career/CareerWorld';
+import { TRAINER_STYLE } from '../../career/CareerTypes';
 import { CAREER_SLOT, continueCareer, saveManager, startCareer } from './careerSession';
 import type { SaveListing } from '../../save/SaveManager';
 
@@ -12,6 +14,7 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
   const [name, setName] = useState('新人騎手');
   // the first season on the real programme (2000–2026); 0 = the sample courses
   const [startYear, setStartYear] = useState(2026);
+  const [master, setMaster] = useState('tr-1');
   const [existing, setExisting] = useState<SaveListing | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +43,7 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
       <ScreenHeader
        
         title="キャリアモード"
-        sub="新人騎手として、条件戦から重賞・GⅠを目指す。所属厩舎の馬から乗り始め、結果と騎乗内容で信頼を得よう。"
+        sub="新人騎手として、条件戦から重賞・GⅠを目指す。まずは所属厩舎の馬に乗ってデビュー。勝って名前を上げると、ほかの厩舎からも依頼が来て、強い馬に乗れるようになる。"
         actions={<Button variant="ghost" onClick={() => go('title')}>タイトルへ</Button>}
       />
       <div className={local.cols}>
@@ -90,6 +93,18 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
               </select>
             </label>
           </div>
+          <fieldset className={local.masters} data-testid="career-master">
+            <legend>師匠（所属厩舎）を選ぶ　デビューはここの馬から。あとから変えられません。</legend>
+            {TRAINER_PROFILES.map((t) => (
+              <label key={t.id} className={`${local.master} ${master === t.id ? local.picked : ''}`}>
+                <input type="radio" name="master" value={t.id} checked={master === t.id} onChange={() => setMaster(t.id)} />
+                <span>
+                  <b>{t.name}</b> <em>{TRAINER_STYLE[t.style].label}</em>
+                  <small>{TRAINER_STYLE[t.style].blurb}</small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
           <p className={css.note}>GⅠ ではその年の実際の勝ち馬（史実馬）が出走します。史実馬は強さ・毛色などだけを引き継ぎ、厩舎・馬主は架空です。</p>
           {existing && <p className={css.note}>新しく始めると、今のキャリアのセーブは上書きされます。</p>}
           <div style={{ marginTop: 16 }}>
@@ -100,7 +115,7 @@ export function CareerStart({ repo }: { repo: DataRepository }) {
               data-testid="career-new"
               onClick={() =>
                 run(async () => {
-                  setCareer(await startCareer(repo, name.trim(), startYear || undefined));
+                  setCareer(await startCareer(repo, name.trim(), startYear || undefined, master));
                   touchCareer('新しいキャリアを保存しました');
                   go('career');
                 })
