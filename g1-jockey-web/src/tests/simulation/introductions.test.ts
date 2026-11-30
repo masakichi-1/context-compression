@@ -7,6 +7,8 @@ import { trainerTrustDelta } from '../../career/TrainerRelations';
 import { TRAINER_PROFILES } from '../../career/CareerWorld';
 import { careerCtx } from '../helpers/career';
 import { centerFit } from '../../career/RaceEntryManager';
+import { bestLeadingRank, standings } from '../../career/Leading';
+import { GOALS } from '../../career/Goals';
 import { regularMounts } from '../../career/Mounts';
 import { AI_JOCKEYS, ROOKIE } from '../helpers/fixtures';
 import { WEEKS_PER_YEAR } from '../../career/CareerTypes';
@@ -116,5 +118,45 @@ describe('美浦・栗東とお手馬', () => {
     const other = s.horses.find((x) => x !== h && !x.retired)!;
     other.mainJockeyId = s.playerId;
     expect(regularMounts(s).map((x) => x.horseId)).toContain(other.data.id);
+  });
+});
+
+describe('リーディング (Phase 10-G)', () => {
+  it('counts the season per jockey, ranks by wins then earnings, and closes each season into the history', () => {
+    const cm = newCareer('lead');
+    for (let w = 0; w < 2 * WEEKS_PER_YEAR + 3; w++) {
+      for (const o of cm.state.offers) cm.respond(o.raceId, true);
+      for (const p of cm.pendingRides()) cm.quickPlayerRace(p.race.id);
+      cm.advanceWeek();
+      if (w === 20) {
+        const rows = standings(cm.state);
+        expect(rows).toHaveLength(cm.state.jockeys.length);
+        expect(rows.map((r) => r.rank)).toEqual(rows.map((_, i) => i + 1));
+        for (let i = 1; i < rows.length; i++) expect(rows[i - 1]!.wins).toBeGreaterThanOrEqual(rows[i]!.wins);
+        expect(rows.reduce((a, r) => a + r.wins, 0)).toBeGreaterThan(0);
+      }
+    }
+    const hist = cm.state.leadingHistory!;
+    expect(hist.map((h) => h.season)).toEqual([0, 1]);
+    for (const h of hist) {
+      expect(h.wins).toBeGreaterThan(0);
+      expect(h.playerRank).toBeGreaterThanOrEqual(1);
+      expect(h.playerRank).toBeLessThanOrEqual(cm.state.jockeys.length);
+    }
+    // the new season started afresh
+    expect(cm.state.leading!.season).toBe(2);
+    expect(bestLeadingRank(cm.state)).toBe(Math.min(...hist.map((h) => h.playerRank)));
+  });
+
+  it('the leading goals follow the best finish, and an older save with no ranking still works', () => {
+    const s = newCareer('lead2').state;
+    delete s.leading;
+    expect(standings(s)).toHaveLength(s.jockeys.length);
+    expect(GOALS.find((g) => g.id === 'leading-10')!.progress(s).cur).toBe(0);
+    s.leadingHistory = [{ season: 0, jockeyId: 'x', name: 'x', wins: 90, playerRank: 7, playerWins: 20 }];
+    expect(GOALS.find((g) => g.id === 'leading-10')!.progress(s).cur).toBe(1);
+    expect(GOALS.find((g) => g.id === 'leading-1')!.progress(s).cur).toBe(0);
+    s.leadingHistory.push({ season: 1, jockeyId: 'player', name: 'p', wins: 90, playerRank: 1, playerWins: 90 });
+    expect(GOALS.find((g) => g.id === 'leading-1')!.progress(s).cur).toBe(1);
   });
 });

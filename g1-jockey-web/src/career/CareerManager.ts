@@ -9,6 +9,7 @@ import type { RaceResult, RunnerResult } from '../racing/RaceResult';
 import { RaceRecorder, buildRace, type RaceSpec } from '../simulation/RaceReplay';
 import { checkAchievements } from './AchievementManager';
 import { introduceTrainers } from './Introductions';
+import { closeSeason, recordSeason } from './Leading';
 import { GRADED_WIN_TRUST, RANKS, checkGoals, rankIndex, trophies, type Trophy } from './Goals';
 import type { RaceCalendar } from './ProgramCalendar';
 import { apprenticeAllowance, asJockeyData, horseDataAt, horseRating, promote, reputation, yearEnd } from './CareerProgression';
@@ -207,6 +208,7 @@ export class CareerManager {
       h.record.earnings += prize;
       j.record.rides++;
       j.record.earnings += Math.round(prize * 0.05);
+      recordSeason(s, j.id, p.place, Math.round(prize * 0.05), race.raceClass === 'g1' || race.raceClass === 'g2' || race.raceClass === 'g3');
       if (p.place === 1) {
         h.record.wins++;
         h.horseClass = promote(h.horseClass);
@@ -311,6 +313,7 @@ export class CareerManager {
       h.condition = r.condition;
     }
     this.state.week++;
+    if (this.state.week % WEEKS_PER_YEAR === 0) closeSeason(this.state);
     if (this.state.week % WEEKS_PER_YEAR === 0) yearEnd(this.state, new RandomGenerator(`${this.state.seed}:year:${this.state.week}`));
     checkAchievements(this.state);
     introduceTrainers(this.state);

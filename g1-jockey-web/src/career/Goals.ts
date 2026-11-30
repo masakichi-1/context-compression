@@ -1,4 +1,5 @@
 import { g1CodeOf } from '../world/Program';
+import { bestLeadingRank } from './Leading';
 import type { CareerJockey, CareerState } from './CareerTypes';
 
 /**
@@ -98,6 +99,8 @@ export const GOALS: GoalDef[] = [
   { id: 'g1-3', label: 'GⅠを3勝', tier: 2, desc: 'ランクは「名手」へ。', progress: (s) => ({ cur: Math.min(3, player(s).record.g1Wins), target: 3 }) },
   { id: 'sprint-g1', label: '短距離GⅠ制覇', tier: 2, desc: '高松宮記念とスプリンターズSを勝つ。', progress: need(['takamatsu', 'sprint']) },
   { id: 'grand-prix', label: 'グランプリ連覇', tier: 2, desc: '宝塚記念と有馬記念を勝つ。', progress: need(['takara', 'arima']) },
+  { id: 'leading-10', label: 'リーディング10位以内', tier: 2, desc: '1年の勝ち星の順位で、全騎手の10位以内に入る（年の終わりに決まります）。', progress: (s) => ({ cur: (bestLeadingRank(s) ?? 99) <= 10 ? 1 : 0, target: 1 }) },
+  { id: 'leading-1', label: 'リーディングジョッキー', tier: 3, desc: '1年の勝ち星で全騎手の1位になる。', progress: (s) => ({ cur: bestLeadingRank(s) === 1 ? 1 : 0, target: 1 }) },
   { id: 'triple-crown', label: '牡馬三冠', tier: 3, desc: '皐月賞・日本ダービー・菊花賞を勝つ。', progress: need(['satsuki', 'derby', 'kikka']) },
   { id: 'filly-crown', label: '牝馬三冠', tier: 3, desc: '桜花賞・オークス・秋華賞を勝つ。', progress: need(['ouka', 'oaks', 'shuka']) },
   { id: 'autumn-three', label: '秋の古馬三冠', tier: 3, desc: '天皇賞（秋）・ジャパンC・有馬記念を勝つ。', progress: need(['akiten', 'jc', 'arima']) },

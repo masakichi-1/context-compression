@@ -1,6 +1,7 @@
 .who { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .name { font-size: 1.3rem; font-weight: 800; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 16px 24px; margin-top: 18px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 24px; margin-top: 18px; }
+.stats > * { min-width: 0; }
 .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 32px; margin-top: 20px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .offers { display: grid; gap: 12px; }
@@ -61,3 +62,4 @@
 .mountRec { display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--font-num); font-size: 1.05rem; color: var(--text-2); }
 .mountRec b { color: var(--sand-hi); font-size: 1.3rem; }
 .centerTag { font-style: normal; font-size: 0.78rem; color: var(--text-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 5px; margin-left: 4px; }
+.meRow td { background: rgba(216, 192, 138, 0.14); font-weight: 700; }

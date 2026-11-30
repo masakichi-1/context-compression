@@ -8,6 +8,8 @@ import { useApp } from '../appStore';
 import { STYLE_JA } from '../RaceScreen/raceData';
 import { Button, Chip, Meter, Panel, ScreenHeader, Stat, Tabs } from '../ds';
 import { GoalsTab, TrophyShelf } from './GoalsTab';
+import { LeadingTab } from './LeadingTab';
+import { playerStanding } from '../../career/Leading';
 import { RANKS, rankIndex } from '../../career/Goals';
 import { regularMounts } from '../../career/Mounts';
 import { CENTER_LABEL } from '../../career/CareerTypes';
@@ -26,7 +28,7 @@ export function CareerScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editSilks, setEditSilks] = useState(false);
-  const [tab, setTab] = useState<'offers' | 'mounts' | 'goals' | 'trophy' | 'stable' | 'record' | 'plan'>('offers');
+  const [tab, setTab] = useState<'offers' | 'leading' | 'mounts' | 'goals' | 'trophy' | 'stable' | 'record' | 'plan'>('offers');
   void careerRev; // re-render trigger
   if (!cm) {
     return (
@@ -189,6 +191,7 @@ export function CareerScreen() {
         )}
         <div className={local.stats}>
           <Stat label="ランク" value={RANKS[rankIndex(p.record)]!.label} size="lg" tone="gold" />
+          <Stat label="リーディング" value={`${playerStanding(s).rank}位`} size="lg" />
           <Stat label="通算" value={<span data-testid="career-record">{p.record.rides}戦 {p.record.wins}勝</span>} size="lg" />
           <Stat label="重賞" value={p.record.gradedWins} unit="勝" size="lg" />
           <Stat label="GI" value={p.record.g1Wins} unit="勝" size="lg" tone="gold" />
@@ -214,6 +217,7 @@ export function CareerScreen() {
           onChange={setTab}
           tabs={[
             { id: 'offers', label: `騎乗依頼${open.length ? `（${open.length}）` : ''}` },
+            { id: 'leading', label: 'リーディング' },
             { id: 'mounts', label: `お手馬（${mounts.length}）` },
             { id: 'goals', label: '目標・ランク' },
             { id: 'trophy', label: 'トロフィー' },
@@ -232,6 +236,7 @@ export function CareerScreen() {
               )}
             </section>
           )}
+          {tab === 'leading' && <LeadingTab s={s} />}
           {tab === 'mounts' && (
             <section aria-label="お手馬" data-testid="mounts">
               {mounts.length === 0 ? (

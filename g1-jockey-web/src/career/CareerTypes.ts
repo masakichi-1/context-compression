@@ -191,6 +191,9 @@ export interface CareerState {
   knownTrainers?: string[];
   /** When each stable began to send offers. */
   introductions?: { trainerId: string; week: number }[];
+  /** リーディング: wins and earnings of each jockey in the running season, and the finished seasons (see Leading.ts). */
+  leading?: { season: number; stats: Record<string, { rides: number; wins: number; graded: number; earnings: number }> };
+  leadingHistory?: { season: number; jockeyId: string; name: string; wins: number; playerRank: number; playerWins: number }[];
   /** Index of the player's current rank (Goals.ts RANKS), kept to notice a rank-up. */
   rank?: number;
 }
