@@ -30,6 +30,7 @@ export const horseSchema = z.object({
     pitchAptitude: ability,
     strideAptitude: ability,
     fatigueResistance: ability,
+    jumping: ability.optional(),
   }),
   aptitudes: z.object({
     surface: z.object({ turf: ability, dirt: ability }),

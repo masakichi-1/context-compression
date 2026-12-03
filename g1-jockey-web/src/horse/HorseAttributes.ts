@@ -30,6 +30,8 @@ export interface HorseAbilities {
   strideAptitude: Ability;
   /** 疲労耐性 (spec §11) */
   fatigueResistance: Ability;
+  /** 飛越: skill over fences, 0..100 (a horse that has not been schooled has little; used in jump races only). */
+  jumping?: Ability;
 }
 
 export type RunningStyle = 'front' | 'stalker' | 'midpack' | 'closer';

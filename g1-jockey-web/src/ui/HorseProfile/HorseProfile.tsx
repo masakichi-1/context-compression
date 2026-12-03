@@ -1,5 +1,6 @@
 import { CHARACTERS, charactersOf } from '../../horse/HorseCharacter';
 import { horseRating, type HorseData } from '../../horse/HorseEntity';
+import { jumpGrade } from '../../horse/JumpGrade';
 import { Chip, Meter, Stat, Steps } from '../ds';
 import { STYLE_JA } from '../RaceScreen/raceData';
 import css from './HorseProfile.module.css';
@@ -55,6 +56,7 @@ export function HorseProfile({ horse, extra }: { horse: HorseData; extra?: Horse
           <Meter label="瞬発力" value={a.burst} labelWidth="6em" />
           <Meter label="パワー" value={a.power} labelWidth="6em" />
           <Meter label="バランス" value={a.balance} labelWidth="6em" />
+          {a.jumping !== undefined && <Meter label={`飛越 ${jumpGrade(a.jumping)}`} value={a.jumping} labelWidth="6em" />}
         </div>
       </div>
 

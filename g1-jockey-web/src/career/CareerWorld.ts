@@ -38,6 +38,14 @@ export const JUMPERS_AT_START = 220;
 const CLASS_LEVEL: Record<HorseClass, number> = { maiden: 50, c1: 55, c2: 59, c3: 63, open: 67 };
 
 /** Generates one horse for a class; `level` shifts its overall ability. */
+/** 障害馬になる: schooled over fences, its 飛越 is raised (S to D by the draw, most are B or C). */
+export function becomeJumper(h: CareerHorse, rng: RandomGenerator): void {
+  h.jumper = true;
+  const v = Math.round(Math.max(35, Math.min(98, rng.gaussian(63, 14))));
+  h.peak.jumping = v;
+  h.data.abilities.jumping = v;
+}
+
 export function generateHorse(rng: RandomGenerator, serial: number, horseClass: HorseClass, ageYears: number, owners: Owner[], trainers: Trainer[], used: Set<string>, levelBoost = 0, ageSpreadWeeks = 40): CareerHorse {
   const style: RunningStyle = rng.pick(['front', 'stalker', 'stalker', 'midpack', 'midpack', 'closer'] as const);
   const trainer = rng.pick(trainers);
@@ -167,7 +175,7 @@ export function createCareer(o: NewCareerOptions): CareerState {
     for (let i = 0; i < JUMPERS_AT_START; i++) {
       const cls: HorseClass = i < JUMPERS_AT_START * 0.6 ? 'maiden' : 'open';
       const h = generateHorse(rng, serial++, cls, rng.int(4, 7), owners, trainers, used, -2, 51);
-      h.jumper = true;
+      becomeJumper(h, rng);
       horses.push(h);
     }
   }

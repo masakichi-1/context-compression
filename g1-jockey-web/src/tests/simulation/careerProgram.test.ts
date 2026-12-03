@@ -5,6 +5,7 @@ import { ProgramCalendar } from '../../career/ProgramCalendar';
 import { WEEKS_PER_YEAR } from '../../career/CareerTypes';
 import { DEBUTS_PER_YEAR, debutHorses, weeklyRetirements } from '../../career/CareerProgression';
 import { selectField } from '../../career/RaceEntryManager';
+import { jumpGrade } from '../../horse/JumpGrade';
 import { RandomGenerator } from '../../core/RandomGenerator';
 import { careerStateSchema } from '../../save/SaveSchema';
 import { historySchema } from '../../world/Historical';
@@ -219,5 +220,18 @@ describe('障害 in the career', () => {
       }
     }
     expect(seen).toBeGreaterThanOrEqual(10);
+  }, 120_000);
+
+  it('jumpers have a 飛越 grade (S–D) that survives a save, and flat horses are D', () => {
+    const cm = career('jumpgrade', 2015);
+    const jumpers = cm.state.horses.filter((h) => h.jumper);
+    const grades = new Set(jumpers.map((h) => jumpGrade(h.data.abilities.jumping)));
+    expect(grades.size).toBeGreaterThanOrEqual(3);
+    expect(jumpers.every((h) => h.peak.jumping !== undefined)).toBe(true);
+    expect(jumpGrade(undefined)).toBe('D');
+    expect(jumpGrade(90)).toBe('S');
+    expect(careerStateSchema.safeParse(JSON.parse(JSON.stringify(cm.state))).success).toBe(true);
+    const j = careerStateSchema.parse(JSON.parse(JSON.stringify(cm.state))).horses.find((h) => h.jumper)!;
+    expect(j.peak.jumping).toBeDefined();
   }, 120_000);
 });

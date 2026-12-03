@@ -89,4 +89,29 @@ describe('障害 (steeplechase)', () => {
     const none = ['t1', 't2'].map((sd) => loss(false, sd));
     expect(Math.max(...good)).toBeLessThan(Math.min(...none));
   }, 280_000);
+
+  it('踏み切り: asking far too early, or not in time, brings the horse down; a good request does not', () => {
+    const rc = { ...kokura(), jump: true };
+    const falls = (mode: 'good' | 'early' | 'none', n: number) => {
+      let c = 0;
+      for (let k = 0; k < n; k++) {
+        const entries = field.slice(0, 14).map((horse, i) => ({ horse, jockey: AI_JOCKEYS[i]! })) as unknown as ConstructorParameters<typeof RaceManager>[0]['entries'];
+        let m: RaceManager | null = null;
+        (entries[0] as { rider?: unknown }).rider = () => {
+          const cue = m ? m.jumpCue(0) : null;
+          const on = cue !== null && (mode === 'good' ? cue <= 8 && cue >= 3 : mode === 'early' ? cue > 30 && cue < 40 : false);
+          return { ...NEUTRAL_RIDER_INPUT, jump: on };
+        };
+        m = new RaceManager({ course: rc, distance: 2860, going: 'firm', seed: `mf${k}`, entries });
+        const e = new GameEngine();
+        e.addSystem(m);
+        for (let g = 0; g < 60 * 200 && !m.isFinished && !m.hasFallen(0) && (m.runners[0]!.nextJump < 1 || m.runners[0]!.jumpT !== null); g++) e.runTicks(1);
+        if (m.hasFallen(0)) c++;
+      }
+      return c;
+    };
+    expect(falls('early', 3)).toBe(3);
+    expect(falls('none', 8)).toBeGreaterThan(0);
+    expect(falls('good', 3)).toBe(0);
+  }, 280_000);
 });

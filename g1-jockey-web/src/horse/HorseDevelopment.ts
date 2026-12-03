@@ -31,6 +31,6 @@ export function growthFactor(type: GrowthType, ageYears: number): number {
 export function currentAbilities(peak: HorseAbilities, type: GrowthType, ageYears: number): HorseAbilities {
   const f = growthFactor(type, ageYears);
   const out = { ...peak };
-  for (const k of PHYSICAL) out[k] = Math.round(peak[k] * f * 10) / 10;
+  for (const k of PHYSICAL) out[k] = Math.round(peak[k]! * f * 10) / 10;
   return out;
 }

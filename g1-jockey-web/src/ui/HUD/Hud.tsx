@@ -111,7 +111,7 @@ export function Hud({ d, cfg, miniRef }: { d: HudData; cfg: DifficultyConfig; mi
       {d.jumpCue != null && d.jumpCue < 45 && (
         <div className={css.hint}>
           <span className={css.hintText} data-testid="hud-jump" style={d.jumpCue >= 2 && d.jumpCue <= 14 ? { color: '#ffd45e', fontWeight: 700 } : undefined}>
-            {d.jumpCue >= 2 && d.jumpCue <= 14 ? '今！ 踏み切れ（Fキー／跳ぶボタン）' : `障害まで ${Math.max(0, Math.round(d.jumpCue))}m　もう少し引きつけて`}
+            {d.jumpCue >= 2 && d.jumpCue <= 14 ? '今！ 踏み切れ（Fキー／跳ぶボタン）' : `障害まで ${Math.max(0, Math.round(d.jumpCue))}m　早すぎ・遅すぎは落馬`}
           </span>
         </div>
       )}
