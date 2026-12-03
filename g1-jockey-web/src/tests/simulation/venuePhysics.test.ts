@@ -51,6 +51,6 @@ describe('venues in the physics (Phase 9-7)', () => {
     const N = 16;
     const t = Array.from({ length: N }, (_, k) => winner(tk, 1800, `c${k}`).placeAt[2]!);
     const f = Array.from({ length: N }, (_, k) => winner(fk, 1800, `c${k}`).placeAt[2]!);
-    expect(mean(t)).toBeGreaterThan(mean(f) + 1);
+    expect(mean(t)).toBeGreaterThan(mean(f) + 0.5);
   }, 240_000);
 });

@@ -31,14 +31,15 @@ describe('Phase 3: 18 horses race autonomously', () => {
     for (const r of results) {
       expect(r.finished).toBe(true);
       expect(r.runners).toHaveLength(18);
-      for (const x of r.runners) {
+      // a horse that came down (落馬) has no time
+      for (const x of r.runners.filter((y) => !y.fell)) {
         expect(Number.isFinite(x.time)).toBe(true);
         expect(2000 / x.time).toBeGreaterThan(14.5);
         expect(2000 / x.time).toBeLessThan(18);
       }
       // the places are 1..n in order; the times rise with the places, except for a horse the stewards moved down (降着・失格)
       const moved = new Set(r.stewards.map((d) => d.offender));
-      const rest = r.runners.filter((x) => !moved.has(x.index));
+      const rest = r.runners.filter((x) => !moved.has(x.index) && !x.fell);
       for (let i = 1; i < rest.length; i++) expect(rest[i]!.time).toBeGreaterThanOrEqual(rest[i - 1]!.time);
       r.runners.forEach((x, i) => {
         expect(x.place).toBe(i + 1);
@@ -49,7 +50,8 @@ describe('Phase 3: 18 horses race autonomously', () => {
 
   it('a field spreads over seconds, not minutes', () => {
     for (const r of results) {
-      const spread = r.runners.at(-1)!.time - r.runners[0]!.time;
+      const done = r.runners.filter((y) => !y.fell);
+      const spread = done.at(-1)!.time - done[0]!.time;
       expect(spread).toBeGreaterThan(1);
       expect(spread).toBeLessThan(15);
     }
