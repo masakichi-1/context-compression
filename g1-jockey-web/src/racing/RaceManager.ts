@@ -54,6 +54,8 @@ export interface RaceEntry {
 }
 
 export interface RaceSetup {
+  /** Force the tempo of the race (1 = even pace); by default it comes from the front-runners and the draw. */
+  tempo?: number;
   /**
    * The external rider only chooses how hard to ride (抑える / 馬なり / 追う): the horse is steered, the strokes are
    * timed and the whip is used by the jockey (as an AI jockey would), from the jockey's skills. Off by default:
@@ -168,7 +170,7 @@ export class RaceManager implements SimulationSystem {
     const rng = new RandomGenerator(setup.seed);
     // ペース: the front-runners set the tempo of the race (1 = even pace; above is a fast first half): fast with many of them, slow with none
     const fronts = setup.entries.filter((e) => e.horse.aptitudes.runningStyle === 'front').length;
-    this.tempo = Math.min(1.05, Math.max(0.93, 1 + rng.fork('tempo').gaussian(0, 0.03) + 0.006 * (Math.min(fronts, 5) - 2)));
+    this.tempo = setup.tempo ?? Math.min(1.05, Math.max(0.93, 1 + rng.fork('tempo').gaussian(0, 0.03) + 0.006 * (Math.min(fronts, 5) - 2)));
     const ids = new Set<string>();
     this.runners = setup.entries.map((entry, index) => {
       if (ids.has(entry.horse.id)) throw new Error(`RaceManager: duplicate horse ${entry.horse.id}`);
