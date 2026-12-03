@@ -198,6 +198,21 @@ export class RaceScene {
       if (h) {
         h.model.object.position.set(s.x, s.y, s.z);
         h.model.object.rotation.y = s.heading;
+        const fall = this.race.fallInfo(i);
+        h.model.object.rotation.order = 'YXZ';
+        if (fall) {
+          // 落馬: the horse pitches forward, rolls onto its side and slides to a stop
+          const t = fall.t;
+          const slide = fall.speed * 0.9 * (1 - Math.exp(-t / 0.9));
+          const side = Math.min(1, t / 0.7);
+          const nose = Math.sin(Math.min(1, t / 0.45) * Math.PI) * 0.5;
+          h.model.object.position.set(s.x + Math.cos(s.heading) * slide, s.y + 0.55 * side, s.z - Math.sin(s.heading) * slide);
+          h.model.object.rotation.z = -nose;
+          h.model.object.rotation.x = side * (Math.PI / 2 - 0.12) * (1 + 0.08 * Math.sin(t * 9) * Math.exp(-t * 3));
+        } else {
+          h.model.object.rotation.x = 0;
+          h.model.object.rotation.z = 0;
+        }
         const accel = dt > 0 ? (s.speed - h.lastSpeed) / dt : 0;
         h.lastSpeed = s.speed;
         if (rv.showWhips > h.lastShows) h.sinceShow = 0;

@@ -94,6 +94,8 @@ interface Runner {
   inContact: boolean;
   /** 落馬 (競走中止): the horse came down in this race, at this tick (for the order among those who did). */
   fellTick: number | null;
+  /** Speed at the moment the horse came down (for the slide in the picture). */
+  fellSpeed: number;
   /** 障害: index of the next obstacle to meet, and seconds since the last take-off. */
   nextJump: number;
   jumpT: number | null;
@@ -188,6 +190,7 @@ export class RaceManager implements SimulationSystem {
         contactEvents: 0,
         inContact: false,
         fellTick: null,
+        fellSpeed: 0,
         nextJump: 0,
         jumpT: null,
       };
@@ -401,9 +404,16 @@ export class RaceManager implements SimulationSystem {
     return this.runners[index]!.fellTick !== null;
   }
 
+  /** For the picture of a fall: seconds since the horse came down and the speed it had, or null. */
+  fallInfo(index: number): { t: number; speed: number } | null {
+    const r = this.runners[index]!;
+    return r.fellTick === null ? null : { t: (this.tick - r.fellTick) / 60, speed: r.fellSpeed };
+  }
+
   private bringDown(r: Runner): void {
     if (r.finished) return;
     r.fellTick = this.tick;
+    r.fellSpeed = r.state.speed;
     r.finished = true;
     r.state.raceState = 'finished';
     r.state.speed = 0;
