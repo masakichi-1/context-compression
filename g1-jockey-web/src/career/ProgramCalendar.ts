@@ -33,10 +33,13 @@ export interface GridRace {
   raceClass: RaceClass;
   /** A graded race (重賞・GI). */
   graded: boolean;
+  /** 障害 */
+  jump?: boolean;
 }
 
 const SHORT_CLASS: Record<string, string> = { newcomer: '新馬', maiden: '未勝利', win1: '1勝', win2: '2勝', win3: '3勝', open: 'OP' };
-const SHORT_GRADE: Record<string, string> = { G1: 'GⅠ', G2: 'GⅡ', G3: 'GⅢ', L: 'L' };
+const SHORT_GRADE: Record<string, string> = { G1: 'GⅠ', G2: 'GⅡ', G3: 'GⅢ', L: 'L', JG1: 'JGⅠ', JG2: 'JGⅡ', JG3: 'JGⅢ' };
+const SHORT_JUMP: Record<string, string> = { maiden: '障未', open: '障OP' };
 
 export const VENUE_JA: Record<string, string> = {
   sapporo: '札幌', hakodate: '函館', fukushima: '福島', niigata: '新潟', tokyo: '東京', nakayama: '中山', chukyo: '中京', kyoto: '京都', hanshin: '阪神', kokura: '小倉',
@@ -80,7 +83,7 @@ export class ProgramCalendar implements RaceCalendar {
     let s = this.years.get(year);
     if (!s) {
       const program = programFor(this.template, year, this.history ? g1Runnings(this.history) : []).filter(
-        (r) => r.section === 'flat' && courseFor(r, this.courses.get(r.venue) ?? []) !== null,
+        (r) => (r.section === 'flat' && courseFor(r, this.courses.get(r.venue) ?? []) !== null) || (r.section === 'jump' && this.jumpCourse(r.venue) !== null),
       );
       // race weekends: Saturday–Monday of one week together
       const byWeek = new Map<string, ProgramRace[]>();
@@ -106,12 +109,19 @@ export class ProgramCalendar implements RaceCalendar {
     return r < 0.6 ? 'firm' : r < 0.8 ? 'good' : r < 0.92 ? 'yielding' : 'soft';
   }
 
+  /** 障害: a steeplechase runs on the venue's inner turf course (its first turf course), with obstacles on the straights. */
+  private jumpCourse(venue: string): string | null {
+    const turf = (this.courses.get(venue) ?? []).filter((c) => c.surface === 'turf');
+    return (turf.find((c) => c.key.endsWith('inner')) ?? turf.find((c) => c.variant === 'A' || c.variant === '') ?? turf[0])?.id ?? null;
+  }
+
   private slot(r: ProgramRace, going: Going): RaceSlot {
     const real = r.g1Code && !r.notYetG1 ? this.winners.get(`${r.g1Code}-${r.year}`) : undefined;
     return {
       name: r.name ?? r.classLabel,
       raceClass: raceClassOf(r),
-      courseId: courseFor(r, this.courses.get(r.venue) ?? [])!,
+      courseId: (r.section === 'jump' ? this.jumpCourse(r.venue) : courseFor(r, this.courses.get(r.venue) ?? []))!,
+      ...(r.section === 'jump' ? { jump: true } : {}),
       distance: r.distance,
       going,
       venueId: r.venue,
@@ -119,7 +129,7 @@ export class ProgramCalendar implements RaceCalendar {
       maxRunners: r.maxRunners,
       ...(r.class === 'newcomer' ? { newcomer: true } : {}),
       date: r.date,
-      label: `${VENUE_JA[r.venue] ?? r.venue}${r.raceNo}R ${r.ageLabel}${r.fillies ? '牝馬' : ''} ${r.classLabel}`,
+      label: `${VENUE_JA[r.venue] ?? r.venue}${r.raceNo}R ${r.ageLabel}${r.fillies ? '牝馬' : ''} ${r.section === 'jump' ? '障害' : ''}${r.classLabel}`,
       ...(real && this.realHorses.has(real) ? { historical: this.realHorses.get(real)! } : {}),
     };
   }
@@ -144,7 +154,8 @@ export class ProgramCalendar implements RaceCalendar {
       date: r.date,
       venueId: r.venue,
       raceNo: r.raceNo,
-      short: (r.grade && SHORT_GRADE[r.grade]) || SHORT_CLASS[r.class] || 'OP',
+      short: (r.grade && SHORT_GRADE[r.grade]) || (r.section === 'jump' ? SHORT_JUMP[r.class] : SHORT_CLASS[r.class]) || 'OP',
+      ...(r.section === 'jump' ? { jump: true } : {}),
       raceClass: raceClassOf(r),
       graded: r.grade === 'G1' || r.grade === 'G2' || r.grade === 'G3',
     }));

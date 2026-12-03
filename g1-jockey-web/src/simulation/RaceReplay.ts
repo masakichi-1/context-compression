@@ -81,6 +81,8 @@ export interface RaceSpec {
    * Saved with the spec so that a replay rides the same way. Scripted riders (tests) leave it off.
    */
   assist?: boolean;
+  /** 障害: run as a steeplechase (obstacles on the straights of the course). */
+  jump?: boolean;
 }
 
 /** A recorded race: its spec plus the player's input on every simulation tick. */
@@ -117,7 +119,7 @@ export function buildRace(spec: RaceSpec, repo: DataRepository, playerRider?: Ex
     ...(i === spec.playerIndex && playerRider ? { rider: playerRider } : {}),
   }));
   if (spec.playerIndex >= 0 && !playerRider) throw new Error('buildRace: the player horse needs a rider');
-  return new RaceManager({ course: repo.course(spec.courseId), distance: spec.distance, going: spec.going, ...(spec.weather ? { weather: spec.weather } : {}), seed: spec.seed, entries, ...(spec.playerIndex >= 0 && spec.assist ? { assistPlayer: true } : {}) });
+  return new RaceManager({ course: spec.jump ? { ...repo.course(spec.courseId), jump: true } : repo.course(spec.courseId), distance: spec.distance, going: spec.going, ...(spec.weather ? { weather: spec.weather } : {}), seed: spec.seed, entries, ...(spec.playerIndex >= 0 && spec.assist ? { assistPlayer: true } : {}) });
 }
 
 /** Re-creates a recorded race for replay (spec §14): same seed + same inputs ⇒ same race. */

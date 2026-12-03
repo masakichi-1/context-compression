@@ -46,6 +46,8 @@ export interface CareerHorse {
   /** Consecutive rides by the player on this horse. */
   playerRides: number;
   retired: boolean;
+  /** 障害馬: runs over fences (障害未勝利 → 障害オープン), never in flat races. */
+  jumper?: boolean;
   /** 予後不良: the horse was lost in a race accident (it is also retired). */
   fatal?: boolean;
   /** 進言: what the connections agreed to after the jockey's suggestion (see Suggestions.ts). */
@@ -152,6 +154,8 @@ export interface CareerRace {
   id: string;
   /** Race number of the day (1R–12R), when the race comes from the real programme. */
   raceNo?: number;
+  /** 障害: a steeplechase (only jumpers run in it). */
+  jump?: boolean;
   week: number;
   name: string;
   raceClass: RaceClass;

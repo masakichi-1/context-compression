@@ -58,7 +58,8 @@ const horseClassFor = (rc: RaceClass): HorseClass => (rc === 'maiden' || rc === 
 export function selectField(state: CareerState, slot: RaceSlot, rng: RandomGenerator, taken?: Set<string>): CareerHorse[] {
   const cls = horseClassFor(slot.raceClass);
   // 新馬戦: only horses that have never raced (and are not yet past the age of a maiden)
-  const eligible = state.horses.filter((h) => !h.retired && h.horseClass === cls && !taken?.has(h.data.id) && (!slot.newcomer || (h.record.starts === 0 && (h.ageWeeks0 + state.week) / 52 < 3.6)) && h.fatigue <= MAX_FATIGUE_TO_RACE && !(h.plan?.restUntil !== undefined && h.plan.restUntil > state.week));
+  // 障害: only jumpers run in a steeplechase, and jumpers run in nothing else
+  const eligible = state.horses.filter((h) => !h.retired && (h.jumper === true) === (slot.jump === true) && h.horseClass === cls && !taken?.has(h.data.id) && (!slot.newcomer || (h.record.starts === 0 && (h.ageWeeks0 + state.week) / 52 < 3.6)) && h.fatigue <= MAX_FATIGUE_TO_RACE && !(h.plan?.restUntil !== undefined && h.plan.restUntil > state.week));
   const scored = eligible.map((h) => {
     const r = horseRating(h, state.week);
     // Graded races take the best; others are a mix, depending on each stable's plans.
@@ -260,6 +261,7 @@ export function buildCareerRace(state: CareerState, slot: RaceSlot, index: numbe
     ...(slot.venueId ? { venueId: slot.venueId } : {}),
     ...(slot.date ? { date: slot.date } : {}),
     ...(slot.raceNo ? { raceNo: slot.raceNo } : {}),
+    ...(slot.jump ? { jump: true } : {}),
     ...(slot.label ? { label: slot.label } : {}),
   };
 }

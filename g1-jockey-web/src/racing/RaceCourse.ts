@@ -1,4 +1,5 @@
 import type { Going, Grass, Surface, Vector3 } from '../core/Types';
+import { jumpLoopPositions } from './Jumps';
 import { TrackGeometry, mod, type TrackDirection, type TrackSegment } from './TrackGeometry';
 
 /** Course data as stored in public/data/courses/*.json (spec §10). */
@@ -20,6 +21,8 @@ export interface CourseData {
   homeStraightLength: number;
   /** A straight course (新潟 直線1000m): an open path, not a loop. */
   open?: boolean;
+  /** 障害: the course is run as a steeplechase, with obstacles on its straights (see Jumps.ts). */
+  jump?: boolean;
   /** Official width range (m), for drawing; `width` (the racing width) is its narrowest value. */
   widthRange?: [number, number];
   /** Pockets (引き込み線): open paths that join the loop at `joinS`, drawn from their start to the junction. */
@@ -73,6 +76,8 @@ interface ActiveChute {
 export class RaceCourse {
   readonly geometry: TrackGeometry;
   readonly startLoopS: number;
+  /** 障害: loop coordinates of the obstacles (empty unless the course is run as a steeplechase). */
+  readonly jumpS: number[];
   /** The pocket the race starts from, if any. */
   readonly chute: ActiveChute | null = null;
   private readonly elev: { s: number; h: number }[];
@@ -138,6 +143,7 @@ export class RaceCourse {
     } else {
       this.startLoopS = mod(data.finishLine - distance, L);
     }
+    this.jumpS = data.jump && !data.open ? jumpLoopPositions(this.geometry, data.finishLine) : [];
   }
 
   /** Is the race still on the pocket at this progress? */

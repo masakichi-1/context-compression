@@ -148,7 +148,7 @@ describe('career on the real programme (Phase 10-C)', () => {
     const rng = new RandomGenerator('retire-test');
     const horseAge = (h: (typeof s.horses)[number]) => (h.ageWeeks0 + s.week) / WEEKS_PER_YEAR;
     expect(s.horses.filter((h) => !h.retired).length).toBe(5000);
-    expect(Math.max(...s.horses.filter((h) => h.horseClass === 'maiden').map(horseAge))).toBeLessThan(3.75);
+    expect(Math.max(...s.horses.filter((h) => h.horseClass === 'maiden' && !h.jumper).map(horseAge))).toBeLessThan(3.75);
     const perWeek: number[] = [];
     let debuts = 0;
     const debutWeeks: number[] = [];
@@ -163,8 +163,8 @@ describe('career on the real programme (Phase 10-C)', () => {
       for (const h of s.horses.slice(s.horses.length - d)) debutAges.push(horseAge(h));
       // nothing alive is a maiden past the limit or eight years old
       for (const h of s.horses) if (!h.retired) {
-        expect(horseAge(h)).toBeLessThan(8);
-        if (h.horseClass === 'maiden') expect(horseAge(h)).toBeLessThan(3.75);
+        expect(horseAge(h)).toBeLessThan(h.jumper ? 11 : 8);
+        if (h.horseClass === 'maiden' && !h.jumper) expect(horseAge(h)).toBeLessThan(3.75);
       }
     }
     const total = perWeek.reduce((a, b) => a + b, 0);
@@ -199,4 +199,25 @@ describe('career on the real programme (Phase 10-C)', () => {
     const plain = selectField(s, { ...slot, newcomer: false }, new RandomGenerator('nc'));
     expect(plain.some((h) => h.record.starts > 0) || plain.length > 0).toBe(true);
   });
+});
+
+describe('障害 in the career', () => {
+  it('jump races are on the programme on a venue turf course, and only jumpers run in them', () => {
+    const cm = career('jump', 2015);
+    const cal = cm.ctx.calendar as ProgramCalendar;
+    const jumpers = cm.state.horses.filter((h) => h.jumper);
+    expect(jumpers.length).toBeGreaterThanOrEqual(150);
+    let seen = 0;
+    for (let w = 0; w < WEEKS_PER_YEAR; w++) {
+      for (const s of cal.racesForWeek(w).filter((x) => x.jump)) {
+        seen++;
+        expect(s.courseId).toMatch(/turf/);
+        expect(s.label).toMatch(/障害/);
+        const field = selectField(cm.state, s, new RandomGenerator(`f${w}`));
+        expect(field.length).toBeGreaterThanOrEqual(8);
+        expect(field.every((h) => h.jumper)).toBe(true);
+      }
+    }
+    expect(seen).toBeGreaterThanOrEqual(10);
+  }, 120_000);
 });

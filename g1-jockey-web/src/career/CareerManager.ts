@@ -70,6 +70,8 @@ const SHARE = [1, 0.4, 0.25, 0.15, 0.1];
 export const MAX_MAIN_HORSES = 12;
 /** Chance that a race run with the fast model has a fall (about one in forty, as in the real racing). */
 const QUICK_FALL_CHANCE = 0.025;
+/** … and in a steeplechase (about one race in fifteen). */
+const QUICK_FALL_CHANCE_JUMP = 0.065;
 /** A full programme gives about three and a half times the rides of the old three races a week; each teaches less so a season's growth is the same. */
 const FULL_DAY_XP_SCALE = 0.3;
 
@@ -237,6 +239,7 @@ export class CareerManager {
       going: race.going,
       seed: race.seed,
       playerIndex: auto ? -1 : pi,
+      ...(race.jump ? { jump: true } : {}),
       entries: race.horseIds.map((hid, i) => {
         const j = this.state.jockeys.find((x) => x.id === race.jockeyIds[i])!;
         return { horseId: hid, jockeyId: j.id, day: { condition: this.horse(hid).condition, motivation: 0.5, weightDelta: -apprenticeAllowance(j) } };
@@ -296,7 +299,7 @@ export class CareerManager {
   /** A fall in a race run with the fast model (about one race in forty): one runner comes down and is placed last. */
   private quickAccident(race: CareerRace, placings: QuickPlacing[]): QuickPlacing[] {
     const rng = new RandomGenerator(`${race.seed}:accident`);
-    if (!rng.chance(QUICK_FALL_CHANCE) || placings.length < 4) {
+    if (!rng.chance(race.jump ? QUICK_FALL_CHANCE_JUMP : QUICK_FALL_CHANCE) || placings.length < 4) {
       this.recordAccidents(race, []);
       return placings;
     }
@@ -366,7 +369,7 @@ export class CareerManager {
       recordSeason(s, j.id, p.place, Math.round(prize * 0.05), race.raceClass === 'g1' || race.raceClass === 'g2' || race.raceClass === 'g3');
       if (p.place === 1) {
         h.record.wins++;
-        h.horseClass = promote(h.horseClass);
+        h.horseClass = h.jumper ? 'open' : promote(h.horseClass);
         j.record.wins++;
         j.recentWins.push(s.week);
         if (isGraded(race.raceClass)) j.record.gradedWins++;

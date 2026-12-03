@@ -4,6 +4,7 @@ import type { GraphicsConfig } from '../config/GraphicsConfig';
 import type { RaceCourse } from '../racing/RaceCourse';
 import type { EnvTextures } from './environment/EnvAssets';
 import { GOING_WETNESS, SURFACE_TILE, courseStrip, pathStrip, setWetness, surfaceMaterial } from './environment/Surfaces';
+import { buildObstacles } from './environment/Obstacles';
 import { pondShapes, type VenueContext } from './environment/Facilities';
 import { buildVenue, courseBounds, disposeTree, groundHeight, innerCourse } from './environment/Venue';
 
@@ -36,6 +37,7 @@ export class SceneManager {
     this.course.name = 'course';
     this.scene.add(this.course);
     this.buildTrack();
+    if (raceCourse.jumpS.length > 0) this.course.add(buildObstacles(raceCourse));
     this.buildGround();
     this.applyWetness();
     for (const o of buildVenue(raceCourse, { crowd: cfg.crowd, trees: cfg.trees, step: Math.max(2, cfg.courseStep / 1.5), venue, textures: this.env?.venue ?? null })) this.course.add(o);

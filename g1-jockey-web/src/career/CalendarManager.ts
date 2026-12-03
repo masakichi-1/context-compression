@@ -18,6 +18,8 @@ export interface RaceSlot {
   maxRunners?: number;
   /** 新馬戦: only horses that have not raced yet. */
   newcomer?: boolean;
+  /** 障害: a steeplechase. */
+  jump?: boolean;
   date?: string;
   label?: string;
   /** The real winner of this GI that year: it runs in the race. */

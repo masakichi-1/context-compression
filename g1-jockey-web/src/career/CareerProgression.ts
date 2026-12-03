@@ -113,7 +113,13 @@ export function weeklyRetirements(state: CareerState, rng: RandomGenerator): num
   for (const h of state.horses) {
     if (h.retired) continue;
     const age = horseAgeYears(h, state.week);
-    const must = age >= 8 || (h.horseClass === 'maiden' && age >= MAIDEN_LIMIT_AGE);
+    // a jumper runs on to eleven (it starts late); the three-year-old maiden limit is for the flat
+    // 転向: a maiden that ran out of time sometimes goes over fences instead of retiring (障害未勝利)
+    if (!h.jumper && h.horseClass === 'maiden' && age >= MAIDEN_LIMIT_AGE && h.record.starts >= 4 && rng.chance(0.08)) {
+      h.jumper = true;
+      continue;
+    }
+    const must = h.jumper ? age >= 11 : age >= 8 || (h.horseClass === 'maiden' && age >= MAIDEN_LIMIT_AGE);
     if (must || rng.chance(retirementHazard(h, state.week))) {
       h.retired = true;
       n++;

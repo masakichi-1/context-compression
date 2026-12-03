@@ -50,6 +50,7 @@ export const careerStateSchema = z.object({
       playerRides: z.number().int().min(0),
       retired: z.boolean(),
       fatal: z.boolean().optional(),
+      jumper: z.boolean().optional(),
       plan: z
         .object({
           week: z.number().int(),
@@ -69,7 +70,7 @@ export const careerStateSchema = z.object({
       id: z.string(), week: z.number().int(), name: z.string(), raceClass, courseId: z.string(), distance: z.number().positive(),
       going: z.enum(['firm', 'good', 'yielding', 'soft']), horseIds: z.array(z.string()), jockeyIds: z.array(z.string()),
       instructions: z.array(z.enum(['front', 'settle', 'closer', 'free'])), seed: z.string(),
-      venueId: z.string().optional(), date: z.string().optional(), label: z.string().optional(), raceNo: z.number().int().optional(),
+      venueId: z.string().optional(), date: z.string().optional(), label: z.string().optional(), raceNo: z.number().int().optional(), jump: z.boolean().optional(),
     }),
   ),
   offers: z.array(z.object({ raceId: z.string(), horseId: z.string(), status: z.enum(['open', 'accepted', 'declined']) })),

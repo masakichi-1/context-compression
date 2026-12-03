@@ -1,3 +1,4 @@
+import { jumpProgress } from './Jumps';
 import { stewardsInquiry, type Incident } from './Stewards';
 import { FALL_APPROACH, FALL_CHANCE, FALL_MIN_SPEED, FALL_OFFENDER_SHARE, rollOutcome, type AccidentOutcome } from './Accidents';
 import { raceDayMotivation } from '../horse/HorseCharacter';
@@ -93,7 +94,16 @@ interface Runner {
   inContact: boolean;
   /** 落馬 (競走中止): the horse came down in this race, at this tick (for the order among those who did). */
   fellTick: number | null;
+  /** 障害: index of the next obstacle to meet, and seconds since the last take-off. */
+  nextJump: number;
+  jumpT: number | null;
 }
+
+/** 障害: seconds in the air, height of the arc (m), speed lost at each obstacle (fraction, for an average horse), and the chance of coming down at one. */
+export const JUMP_AIRTIME = 0.9;
+export const JUMP_HEIGHT = 1.0;
+export const JUMP_SPEED_LOSS = 0.03;
+export const JUMP_FALL_CHANCE = 0.0002;
 
 /** Ground lost (m) to the horse hampered, per contact tick, at 1 m/s of lateral closing speed. */
 export const FAULT_LOSS_PER_CONTACT = 0.5;
@@ -178,6 +188,8 @@ export class RaceManager implements SimulationSystem {
         contactEvents: 0,
         inContact: false,
         fellTick: null,
+        nextJump: 0,
+        jumpT: null,
       };
     });
     this.states = this.runners.map((r) => r.state);
@@ -185,8 +197,12 @@ export class RaceManager implements SimulationSystem {
     this.judge = new FinishJudge(setup.distance);
     this.overtaking = new OvertakingSystem(this.runners.length);
     this.checkpoints = [0.25, 0.5, 0.75].map((f) => f * setup.distance);
+    this.jumpAt = this.course.jumpS.length > 0 ? jumpProgress(this.course.jumpS, this.course.startLoopS, this.course.geometry.length, setup.distance) : [];
     this.refreshRelations();
   }
+
+  /** 障害: race progress (m) of each obstacle; empty for a flat race. */
+  readonly jumpAt: number[];
 
   /** Time (s) the first horse crossed the line, or null before that. */
   get firstFinishTime(): number | null {
@@ -299,6 +315,21 @@ export class RaceManager implements SimulationSystem {
       const diag = r.physics.step(r.state, cmds[r.index]!, dt);
       r.ctrl.observe(r.state, diag, dt);
     }
+    // 障害: a runner that reaches an obstacle takes off; in the air it is lifted, and it comes down a second later
+    if (this.jumpAt.length > 0) {
+      for (const r of this.runners) {
+        if (r.finished) continue;
+        while (r.nextJump < this.jumpAt.length && r.state.courseProgress >= this.jumpAt[r.nextJump]!) this.takeOff(r);
+        if (r.jumpT !== null) {
+          r.jumpT += dt;
+          const ph = r.jumpT / JUMP_AIRTIME;
+          if (ph >= 1) {
+            r.jumpT = null;
+            r.state.jumpH = 0;
+          } else r.state.jumpH = JUMP_HEIGHT * Math.sin(Math.PI * ph);
+        }
+      }
+    }
     this.elapsed += dt;
     this.tick++;
     const touched = this.contact.resolve(this.states, this.active(), this.minLane, this.maxLane, (o, v, approach) => this.noteFault(o, v, approach));
@@ -353,6 +384,17 @@ export class RaceManager implements SimulationSystem {
   private fallRng: RandomGenerator | null = null;
   /** Outcomes of the falls, by horse index. */
   readonly accidents = new Map<number, AccidentOutcome>();
+
+  /** 障害: take-off at an obstacle: a little speed lost (more by a clumsy horse), and a small chance of coming down. */
+  private takeOff(r: Runner): void {
+    r.nextJump++;
+    r.jumpT = 0;
+    const skill = Math.min(1, Math.max(0, (r.entry.horse.abilities.balance + r.entry.horse.abilities.handling) / 200));
+    r.state.speed *= 1 - JUMP_SPEED_LOSS * (1.5 - skill);
+    const tired = 1 - r.state.stamina;
+    const rng = (this.fallRng ??= new RandomGenerator(`fall:${this.setup.seed}`));
+    if (rng.chance(JUMP_FALL_CHANCE * (1.6 - skill) * (1 + 2.5 * tired * tired))) this.bringDown(r);
+  }
 
   /** Whether the horse of this index came down. */
   hasFallen(index: number): boolean {

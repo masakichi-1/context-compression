@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import fieldRaw from '../../../public/data/horses/sample-field.json';
+import { GameEngine } from '../../core/GameEngine';
+import { parseHorse } from '../../data/Validation';
+import { RaceManager } from '../../racing/RaceManager';
+import { jumpLoopPositions } from '../../racing/Jumps';
+import { AI_JOCKEYS, TOTO } from '../helpers/fixtures';
+import { builtVenue } from '../helpers/jra';
+
+const field = (fieldRaw as unknown[]).map(parseHorse);
+const kokura = () => builtVenue('kokura').find((b) => b.data.id.includes('turf'))!.data;
+
+describe('障害 (steeplechase)', () => {
+  it('obstacles stand on the straights only, spaced out, and none close before the post', () => {
+    const rc = kokura();
+    const race = new RaceManager({ course: { ...rc, jump: true }, distance: 2860, going: 'firm', seed: 'j0', entries: field.slice(0, 14).map((horse, i) => ({ horse, jockey: AI_JOCKEYS[i]! })) });
+    const pos = race.course.jumpS;
+    expect(pos.length).toBeGreaterThanOrEqual(4);
+    for (let i = 1; i < pos.length; i++) expect(pos[i]! - pos[i - 1]!).toBeGreaterThanOrEqual(120);
+    for (const s of pos) {
+      expect([-15, 0, 15].every((d) => race.course.geometry.sample(s + d).railRadius === null)).toBe(true);
+      const toFinish = (rc.finishLine - s + race.course.geometry.length) % race.course.geometry.length;
+      expect(toFinish).toBeGreaterThanOrEqual(130);
+    }
+    // the race meets them each lap: more than a lap means more obstacles
+    expect(race.jumpAt.length).toBeGreaterThan(pos.length);
+    expect(race.jumpAt.every((p) => p > 150 && p < 2860 - 130)).toBe(true);
+  });
+
+  it('a flat race has no obstacles; a jump race is lifted over them, loses time to them and still finishes', () => {
+    const entries = field.slice(0, 14).map((horse, i) => ({ horse, jockey: AI_JOCKEYS[i]! }));
+    const flat = new RaceManager({ course: kokura(), distance: 2860, going: 'firm', seed: 'j1', entries });
+    expect(flat.jumpAt).toHaveLength(0);
+    const rc = { ...kokura(), jump: true };
+    const jump = new RaceManager({ course: rc, distance: 2860, going: 'firm', seed: 'j1', entries });
+    const engine = new GameEngine();
+    engine.addSystem(jump);
+    let maxH = 0;
+    let g = 0;
+    while (!jump.isFinished && g++ < 800) {
+      engine.runTicks(30);
+      for (const s of jump.states) maxH = Math.max(maxH, s.jumpH ?? 0);
+    }
+    expect(jump.isFinished).toBe(true);
+    expect(maxH).toBeGreaterThan(0.5); // horses really left the ground
+    const rj = jump.result();
+    const rf = RaceManager.run({ course: kokura(), distance: 2860, going: 'firm', seed: 'j1', entries });
+    const best = (r: typeof rj) => Math.min(...r.runners.filter((x) => !x.fell).map((x) => x.time));
+    expect(best(rj)).toBeGreaterThan(best(rf)); // the obstacles cost time
+  }, 120_000);
+
+  it('falls over fences are not common: in 30 steeplechases a minority have one', () => {
+    let withFall = 0;
+    const N = 30;
+    const rc = { ...kokura(), jump: true };
+    for (let k = 0; k < N; k++) {
+      const r = RaceManager.run({ course: rc, distance: 2860, going: 'firm', seed: `jf${k}`, entries: field.slice(0, 14).map((horse, i) => ({ horse, jockey: AI_JOCKEYS[(i + k) % 18]! })) });
+      if (r.accidents.length > 0) withFall++;
+    }
+    expect(withFall).toBeLessThanOrEqual(N * 0.35);
+    void TOTO;
+    void jumpLoopPositions;
+  }, 280_000);
+});

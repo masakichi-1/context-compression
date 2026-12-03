@@ -23,7 +23,7 @@ const TWO_PI = Math.PI * 2;
 export function captureSnapshot(s: Readonly<HorseRaceState>, phase: number): HorseSnapshot {
   return {
     x: s.position.x,
-    y: s.position.y,
+    y: s.position.y + (s.jumpH ?? 0),
     z: s.position.z,
     heading: s.heading,
     speed: s.speed,

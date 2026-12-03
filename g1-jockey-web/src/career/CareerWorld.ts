@@ -33,6 +33,8 @@ function horseName(rng: RandomGenerator, used: Set<string>, crest?: string): str
   }
 }
 
+/** 障害馬 in the world at the start (about 5% of the registered horses). */
+export const JUMPERS_AT_START = 220;
 const CLASS_LEVEL: Record<HorseClass, number> = { maiden: 50, c1: 55, c2: 59, c3: 63, open: 67 };
 
 /** Generates one horse for a class; `level` shifts its overall ability. */
@@ -149,13 +151,24 @@ export function createCareer(o: NewCareerOptions): CareerState {
   // the real programme (a start year) runs whole days of races, the sample calendar only three a week
   const sizes = o.startYear !== undefined ? HORSE_PLAN : SAMPLE_HORSE_PLAN;
   const plan: [HorseClass, number][] = [['maiden', sizes.maiden], ['c1', sizes.c1], ['c2', sizes.c2], ['c3', sizes.c3], ['open', sizes.open]];
-  for (const [cls, n] of plan) {
+  const jumpN = (cls: HorseClass) => (o.startYear === undefined ? 0 : cls === 'maiden' ? Math.round(JUMPERS_AT_START * 0.6) : cls === 'open' ? JUMPERS_AT_START - Math.round(JUMPERS_AT_START * 0.6) : 0);
+  for (const [cls, n0] of plan) {
+    const n = n0 - jumpN(cls); // the jumpers are part of the registered horses
     for (let i = 0; i < n; i++) {
       const age = cls === 'maiden' ? 3 : rng.int(3, 6);
       const boost = cls === 'open' && i < (o.startYear !== undefined ? 60 : 8) ? 5 : 0; // a few genuine G1 horses
       // on the real programme the horses are of every age (a maiden is at most nine months into its three-year-old year: the 未勝利戦 end then)
       const spread = o.startYear === undefined ? 40 : cls === 'maiden' ? 30 : 51;
       horses.push(generateHorse(rng, serial++, cls, age, owners, trainers, used, boost, spread));
+    }
+  }
+  // 障害馬: a few hundred horses run over fences (障害未勝利 / 障害オープン), older than the flat horses
+  if (o.startYear !== undefined) {
+    for (let i = 0; i < JUMPERS_AT_START; i++) {
+      const cls: HorseClass = i < JUMPERS_AT_START * 0.6 ? 'maiden' : 'open';
+      const h = generateHorse(rng, serial++, cls, rng.int(4, 7), owners, trainers, used, -2, 51);
+      h.jumper = true;
+      horses.push(h);
     }
   }
   // 師匠 (home stable): make sure it has young horses to debut on, whatever the draw gave it

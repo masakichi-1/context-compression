@@ -78,6 +78,8 @@ export interface HorseRaceState {
   raceState: HorseRacePhase;
   /** Lateral offset from the inner rail (m). Continuous value, not an integer lane index. */
   lane: number;
+  /** 障害: height (m) above the ground while the horse is over an obstacle. */
+  jumpH?: number;
   /** Distance covered along the inner-rail reference line since the start (m). */
   courseProgress: number;
   /** Speed the horse is currently trying to reach (m/s). */
