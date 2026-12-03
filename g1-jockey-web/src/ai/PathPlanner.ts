@@ -75,7 +75,7 @@ export function planPath(i: PathInput, p: Personality, current: number | null): 
     const offRail = lane - i.minLane;
     // Ground lost by running wide: always a little (next bend), much more on a bend.
     // (a straight course has no bend to lose ground on)
-    const ground = (i.outerBias ?? 0) > 0 ? 0 : GROUND_COST * (1 - 0.8 * finalDrive) * offRail * (0.035 + i.curvatureAhead * 40 * 0.35) * (0.6 + 0.8 * p.railPreference);
+    const ground = (i.outerBias ?? 0) > 0 ? 0 : GROUND_COST * (1 - 0.8 * finalDrive) * offRail * (0.12 + i.curvatureAhead * 40 * 0.35) * (0.6 + 0.8 * p.railPreference);
     // 千直: no bend, and the ground at the outer rail is the better: the field gathers along it, so the pull cancels the cost of the width
     const width = Math.max(1, i.maxLane - i.minLane);
     // the pull grows toward the outer rail but stays modest, and a horse is drawn to its neighbours (the field packs side by side)

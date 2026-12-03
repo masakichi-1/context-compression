@@ -105,7 +105,7 @@ export class TacticalPlanner {
     // Break: get away from the gate; front-runners press for the lead.
     if (elapsedDist < 150) {
       const press = (this.style === 'front' ? 0.5 + 0.3 * this.p.aggression : 0.15) * (1 - 0.6 * this.temperamentN);
-      return { phase: 'break', restrain: 0, push: press, wantProgress: this.style === 'front', whipEvery: null };
+      return { phase: 'break', restrain: 0, push: press, wantProgress: true, whipEvery: null };
     }
 
     // Position: hold the target place, settling the horse.

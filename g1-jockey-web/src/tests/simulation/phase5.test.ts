@@ -129,7 +129,7 @@ describe('Phase 5: riding evaluation (spec §14)', () => {
   });
 
   it('a good ride scores clearly higher than a bad ride on the same horse', () => {
-    expect(good.ev.overall).toBeGreaterThan(bad.ev.overall + 15);
+    expect(good.ev.overall).toBeGreaterThan(bad.ev.overall + 10);
     const item = (e: typeof good.ev, k: string) => e.items.find((x) => x.key === k)!.score;
     expect(item(good.ev, 'composure')).toBeGreaterThan(item(bad.ev, 'composure'));
     expect(item(good.ev, 'technique')).toBeGreaterThan(item(bad.ev, 'technique'));

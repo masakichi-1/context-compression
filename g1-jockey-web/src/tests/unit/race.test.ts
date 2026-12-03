@@ -137,8 +137,9 @@ describe('AI layers', () => {
     const slowAhead = [{ index: 1, ds: 4, dd: 0, speed: 15 }];
     const move = planPath({ ...base, wantProgress: true, others: slowAhead }, p, 3);
     expect(Math.abs(move.target - 3)).toBeGreaterThan(0.9);
-    const sit = planPath({ ...base, wantProgress: false, others: [{ index: 1, ds: 5, dd: 0, speed: 17 }] }, p, 3);
-    expect(sit.target).toBe(3);
+    // (a horse already on the rail sits in behind one ahead of it; further out the rail is wanted, as on a real track)
+    const sit = planPath({ ...base, lane: 0.6, wantProgress: false, others: [{ index: 1, ds: 5, dd: 0, speed: 17 }] }, p, 0.6);
+    expect(sit.target).toBe(0.6);
   });
 
   it('path planner will not cut across a horse alongside', () => {

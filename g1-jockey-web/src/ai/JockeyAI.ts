@@ -122,6 +122,12 @@ export class JockeyAI {
       this.personality,
       this.decision?.targetLane ?? null,
     );
+    // 入れてもらう: a horse out wide with the horses on its inside level with it eases a little, so that the gap opens and it can
+    // tuck in behind them (a field is not run side by side across the track)
+    if (t.phase === 'position' && v.rank > 1 && me.lane - v.minLane > 2.5 && path.target < me.lane - 0.4) {
+      const wall = others.some((o) => o.ds > -v.bodyLength * 0.6 && o.ds < v.bodyLength * 2.5 && o.dd < -v.bodyWidth * 0.4 && o.dd > -v.bodyWidth * 3.2);
+      if (wall) t.restrain = Math.min(0.7, Math.max(t.restrain, 0.35));
+    }
     this.decision = combineDecision(t, path.target);
   }
 

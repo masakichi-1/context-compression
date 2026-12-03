@@ -110,7 +110,7 @@ export function evaluateRide(
     const blockedLate = samples.filter((s) => s.progress >= d - 600 && s.blocked).length;
     const dt = samples.length > 1 ? samples[1]!.t - samples[0]!.t : 0.1;
     const blockedSeconds = blockedLate * dt;
-    const routeScore = clampScore(100 - 1.5 * Math.max(0, result.extraDistance - 10) - 12 * blockedSeconds);
+    const routeScore = clampScore(100 - 1.5 * Math.max(0, result.extraDistance - 10) - 6 * blockedSeconds);
     items.push({
       key: 'route',
       score: routeScore,
