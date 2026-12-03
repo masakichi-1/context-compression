@@ -288,6 +288,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
           rhythmSync: fb.rhythmSync,
           hint: race.holdAtGate ? null : hintFor({ remaining, composure: fb.composure, handFeel: fb.handFeel, push: r.ctrl.pushing, rhythmSync: fb.rhythmSync, focus: fb.focus, blocked: s.isBlocked, hang: fb.hang, finished: r.finished }),
           finishedPlace: r.finished ? race.rankOf(me) : null,
+          jumpCue: race.jumpAt.length > 0 ? race.jumpCue(me) : undefined,
         });
       },
     });
@@ -404,7 +405,7 @@ export function RaceScreen({ repo }: { repo: DataRepository }) {
       </div>
       <div className={css.bottom}>
         <div className={css.touchOnly}>
-          <TouchPad mapper={mapper} />
+          <TouchPad mapper={mapper} jump={raceRequest?.spec.jump === true} />
         </div>
         <p className={css.keys}>{KEY_GUIDE}</p>
       </div>

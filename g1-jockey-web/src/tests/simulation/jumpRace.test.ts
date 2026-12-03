@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fieldRaw from '../../../public/data/horses/sample-field.json';
 import { GameEngine } from '../../core/GameEngine';
 import { parseHorse } from '../../data/Validation';
+import { NEUTRAL_RIDER_INPUT } from '../../core/Types';
 import { RaceManager } from '../../racing/RaceManager';
 import { jumpLoopPositions } from '../../racing/Jumps';
 import { AI_JOCKEYS, TOTO } from '../helpers/fixtures';
@@ -60,5 +61,32 @@ describe('障害 (steeplechase)', () => {
     expect(withFall).toBeLessThanOrEqual(N * 0.35);
     void TOTO;
     void jumpLoopPositions;
+  }, 280_000);
+
+  it('踏み切り: a well-timed take-off request loses less speed at the fence than leaving it to the horse', () => {
+    const rc = { ...kokura(), jump: true };
+    const loss = (good: boolean, seed: string) => {
+      const entries = field.slice(0, 14).map((horse, i) => ({ horse, jockey: AI_JOCKEYS[i]! })) as unknown as ConstructorParameters<typeof RaceManager>[0]['entries'];
+      let m: RaceManager | null = null;
+      (entries[0] as { rider?: unknown }).rider = () => {
+        const cue = good && m ? m.jumpCue(0) : null;
+        return { ...NEUTRAL_RIDER_INPUT, jump: cue !== null && cue <= 8 && cue >= 3 };
+      };
+      m = new RaceManager({ course: rc, distance: 2860, going: 'firm', seed, entries });
+      const e = new GameEngine();
+      e.addSystem(m);
+      const losses: number[] = [];
+      let before = 0;
+      for (let g = 0; g < 60 * 200 && !m.isFinished && losses.length < 4; g++) {
+        const was = m.runners[0]!.jumpT;
+        before = m.states[0]!.speed;
+        e.runTicks(1);
+        if (was === null && m.runners[0]!.jumpT !== null) losses.push(1 - m.states[0]!.speed / before);
+      }
+      return losses.reduce((a, b) => a + b, 0) / Math.max(1, losses.length);
+    };
+    const good = ['t1', 't2'].map((sd) => loss(true, sd));
+    const none = ['t1', 't2'].map((sd) => loss(false, sd));
+    expect(Math.max(...good)).toBeLessThan(Math.min(...none));
   }, 280_000);
 });

@@ -19,7 +19,7 @@ const BUTTON: Record<Exclude<Stance, 'natural'>, RiderButton> = { restrain: 'res
  * On-screen riding controls (touch): one of three states stays selected until another is tapped, so a finger does
  * not have to stay down for hundreds of metres. The keyboard works at the same time (hold ↑ or ↓; let go for 馬なり).
  */
-export function TouchPad({ mapper }: { mapper: InputMapper }) {
+export function TouchPad({ mapper, jump = false }: { mapper: InputMapper; jump?: boolean }) {
   const [stance, setStance] = useState<Stance>('natural');
   const choose = (next: Stance) => {
     mapper.release('restrain');
@@ -147,6 +147,23 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
         <strong>ムチ</strong>
         <small>1回タップで1発</small>
       </button>
+      {jump && (
+        <button
+          className={`${css.padBtn} ${css.whipBtn}`}
+          data-testid="jump"
+          data-nofx=""
+          onPointerDown={(e) => {
+            e.preventDefault();
+            mapper.press('jump');
+          }}
+          onPointerUp={() => mapper.release('jump')}
+          onPointerCancel={() => mapper.release('jump')}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <strong>跳ぶ</strong>
+          <small>障害の手前でタップ</small>
+        </button>
+      )}
       {supported && landscape && (
         <button className={css.tiltBtn} aria-pressed={tilt} data-testid="tilt-toggle" onClick={toggleTilt}>
           {tilt ? '傾き操作 オン（右へ傾ける＝右へ／左へ＝左へ）' : '傾き操作 オフ'}
@@ -156,4 +173,4 @@ export function TouchPad({ mapper }: { mapper: InputMapper }) {
   );
 }
 
-export const KEY_GUIDE = '↑/W 追う ・ ↓/S 抑える ・ 何も押さない 馬なり ・ Space ムチ ・ ←/A 左 ・ →/D 右 ・ 1 騎手の後ろ / 2 騎手の目線 ・ 画面をスワイプ（ドラッグ）で左右・後ろを見る ・ P 一時停止';
+export const KEY_GUIDE = '↑/W 追う ・ ↓/S 抑える ・ 何も押さない 馬なり ・ Space ムチ ・ F 障害を跳ぶ ・ ←/A 左 ・ →/D 右 ・ 1 騎手の後ろ / 2 騎手の目線 ・ 画面をスワイプ（ドラッグ）で左右・後ろを見る ・ P 一時停止';

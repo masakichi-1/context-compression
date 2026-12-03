@@ -1,7 +1,7 @@
 import type { RiderInput } from '../core/Types';
 
 /** Logical buttons, independent of device (keyboard, touch, gamepad). */
-export type RiderButton = 'restrain' | 'push' | 'stroke' | 'whip' | 'whipLeft' | 'whipRight' | 'showWhip' | 'reinIn' | 'reinOut' | 'left' | 'right' | 'crouch' | 'sitUp';
+export type RiderButton = 'restrain' | 'push' | 'stroke' | 'whip' | 'whipLeft' | 'whipRight' | 'showWhip' | 'reinIn' | 'reinOut' | 'left' | 'right' | 'crouch' | 'sitUp' | 'jump';
 
 export const DEFAULT_KEYMAP: Record<string, RiderButton> = {
   ArrowDown: 'restrain',
@@ -29,6 +29,7 @@ export const RIDING_KEYMAP: Record<string, RiderButton> = {
   ArrowUp: 'push',
   KeyW: 'push',
   Space: 'whip',
+  KeyF: 'jump',
   ArrowLeft: 'left',
   KeyA: 'left',
   ArrowRight: 'right',
@@ -106,6 +107,7 @@ export class InputMapper {
       pushStroke: edge('stroke'),
       whip: edge('whipLeft') ? 'left' : edge('whipRight') ? 'right' : edge('whip') ? this.takeWhipSide() : null,
       showWhip: edge('showWhip'),
+      jump: edge('jump'),
       // ← → are the screen's sides: towards the rail is −, towards the outside +
       rein: (h('reinOut') ? 1 : 0) - (h('reinIn') ? 1 : 0) + ((h('right') ? 1 : 0) - (h('left') ? 1 : 0)) * (this.railOnLeft ? 1 : -1),
       // Explicit posture keys win; otherwise pushing implies a forward crouch (追う時は前傾).

@@ -98,13 +98,15 @@ interface Runner {
   fellSpeed: number;
   /** 障害: index of the next obstacle to meet, and seconds since the last take-off. */
   nextJump: number;
+  /** 障害: course progress at the rider's last take-off request. */
+  jumpTap: number | null;
   jumpT: number | null;
 }
 
 /** 障害: seconds in the air, height of the arc (m), speed lost at each obstacle (fraction, for an average horse), and the chance of coming down at one. */
 export const JUMP_AIRTIME = 0.9;
 export const JUMP_HEIGHT = 1.0;
-export const JUMP_SPEED_LOSS = 0.03;
+export const JUMP_SPEED_LOSS = 0.07;
 export const JUMP_FALL_CHANCE = 0.0002;
 
 /** Ground lost (m) to the horse hampered, per contact tick, at 1 m/s of lateral closing speed. */
@@ -192,6 +194,7 @@ export class RaceManager implements SimulationSystem {
         fellTick: null,
         fellSpeed: 0,
         nextJump: 0,
+        jumpTap: null,
         jumpT: null,
       };
     });
@@ -303,6 +306,7 @@ export class RaceManager implements SimulationSystem {
       let input = r.ai
         ? r.ai.input(dt, r.state, fb)
         : r.entry.rider!({ index: r.index, state: r.state, fb, rank: this.ranks[r.index]!, fieldSize: this.runners.length, remaining, pack: p }, dt);
+      if (input.jump) r.jumpTap = r.state.courseProgress;
       if (r.assist) {
         // the rider chose how hard to ride, when to use the whip and, while a side is held, where to go; the jockey finds the way otherwise and times the strokes
         const own = Math.abs(input.rein) > 0.05 ? Math.max(-1, Math.min(1, input.rein)) : null;
@@ -390,13 +394,30 @@ export class RaceManager implements SimulationSystem {
 
   /** 障害: take-off at an obstacle: a little speed lost (more by a clumsy horse), and a small chance of coming down. */
   private takeOff(r: Runner): void {
+    const at = this.jumpAt[r.nextJump]!;
     r.nextJump++;
     r.jumpT = 0;
     const skill = Math.min(1, Math.max(0, (r.entry.horse.abilities.balance + r.entry.horse.abilities.handling) / 200));
-    r.state.speed *= 1 - JUMP_SPEED_LOSS * (1.5 - skill);
-    const tired = 1 - r.state.stamina;
     const rng = (this.fallRng ??= new RandomGenerator(`fall:${this.setup.seed}`));
-    if (rng.chance(JUMP_FALL_CHANCE * (1.6 - skill) * (1 + 2.5 * tired * tired))) this.bringDown(r);
+    // 踏み切り: how well the take-off was timed, 0..1. A rider who asks 2–12 m before the fence gets it right; asking too early or too late,
+    // or not at all, leaves it to the horse. The other riders (the jockeys) time it by their skill.
+    let q: number;
+    if (r.ai) q = Math.min(1, 0.45 + 0.4 * skill + 0.25 * rng.next());
+    else {
+      const d = r.jumpTap === null ? Infinity : at - r.jumpTap;
+      q = d >= 2 && d <= 12 ? 1 : d > 12 && d < 30 ? 1 - (d - 12) / 18 : d >= -2 && d < 2 ? 0.6 + 0.2 * (d + 2) / 2 : 0.3 + 0.2 * skill;
+      r.jumpTap = null;
+    }
+    r.state.speed *= 1 - JUMP_SPEED_LOSS * (1.5 - skill) * (1.7 - 1.6 * q);
+    const tired = 1 - r.state.stamina;
+    if (rng.chance(JUMP_FALL_CHANCE * (1.6 - skill) * (2.2 - 1.8 * q) * (1 + 2.5 * tired * tired))) this.bringDown(r);
+  }
+
+  /** 障害: the distance to the next fence for the HUD cue (null when the horse has none ahead or is in the air). */
+  jumpCue(index: number): number | null {
+    const r = this.runners[index]!;
+    const at = this.jumpAt[r.nextJump];
+    return at === undefined || r.finished || r.jumpT !== null ? null : at - r.state.courseProgress;
   }
 
   /** Whether the horse of this index came down. */

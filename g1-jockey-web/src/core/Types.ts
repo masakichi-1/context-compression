@@ -158,6 +158,8 @@ export interface RiderInput {
   rein: number;
   /** 姿勢: -1 upright .. +1 low crouch. */
   posture: number;
+  /** 障害: the rider asked for the take-off this tick (踏み切り). */
+  jump?: boolean;
 }
 
 export const NEUTRAL_RIDER_INPUT: Readonly<RiderInput> = Object.freeze({

@@ -28,6 +28,8 @@ export interface HudData {
   rhythmSync: number;
   hint: string | null;
   finishedPlace: number | null;
+  /** 障害: metres to the next fence (null: none ahead; undefined: not a jump race). */
+  jumpCue?: number | null;
 }
 
 const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
@@ -106,7 +108,14 @@ export function Hud({ d, cfg, miniRef }: { d: HudData; cfg: DifficultyConfig; mi
       <div className={css.topRight}>
         <canvas ref={miniRef} className={css.mini} width={300} height={188} aria-label="コース位置" />
       </div>
-      {cfg.showHints && d.hint && (
+      {d.jumpCue != null && d.jumpCue < 45 && (
+        <div className={css.hint}>
+          <span className={css.hintText} data-testid="hud-jump" style={d.jumpCue >= 2 && d.jumpCue <= 14 ? { color: '#ffd45e', fontWeight: 700 } : undefined}>
+            {d.jumpCue >= 2 && d.jumpCue <= 14 ? '今！ 踏み切れ（Fキー／跳ぶボタン）' : `障害まで ${Math.max(0, Math.round(d.jumpCue))}m　もう少し引きつけて`}
+          </span>
+        </div>
+      )}
+      {cfg.showHints && d.jumpCue == null && d.hint && (
         <div className={css.hint}>
           <span className={css.hintText} data-testid="hud-hint">{d.hint}</span>
         </div>
