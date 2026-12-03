@@ -30,6 +30,8 @@ const HORIZON = 1.5;
 export const GROUND_COST = 1.3;
 /** The pull toward the outer rail of a straight course, as score for the whole width of the track. */
 export const OUTER_PULL = 1.8;
+/** 馬群: the pull of a neighbour beside the lane (a field runs two and three wide, not in a file). */
+export const COHESION = 0.25;
 /** Metres from the line at which a rider who wants to make ground starts to look for the open lane. */
 export const FINAL_STRETCH = 450;
 
@@ -79,12 +81,12 @@ export function planPath(i: PathInput, p: Personality, current: number | null): 
     // the pull grows toward the outer rail but stays modest, and a horse is drawn to its neighbours (the field packs side by side)
     const outer = (i.outerBias ?? 0) * OUTER_PULL * ((lane - i.minLane) / width);
     let cohesion = 0;
-    if ((i.outerBias ?? 0) > 0) {
-      const near = i.others.filter((o) => Math.abs(o.ds) < i.bodyLength * 6);
+    {
+      const near = i.others.filter((o) => Math.abs(o.ds) < i.bodyLength * ((i.outerBias ?? 0) > 0 ? 6 : 1.5));
       if (near.length > 0) {
         // the room beside the lane: a lane with a horse (or two) next to it is held, an empty one is not
         const beside = near.filter((o) => Math.abs(o.dd - shift) > i.bodyWidth * 0.8 && Math.abs(o.dd - shift) < i.bodyWidth * 2.6).length;
-        cohesion = Math.min(2, beside) * 0.3;
+        cohesion = Math.min(2, beside) * ((i.outerBias ?? 0) > 0 ? 0.3 : COHESION);
       }
     }
     let score = progressWeight * Math.min(clear, 15) / 15 - 0.03 * Math.abs(shift) / step - ground + outer + cohesion;

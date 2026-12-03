@@ -28,6 +28,8 @@ export function evenPaceSpeed(stamina: StaminaModel, p: HorseProfile, distance: 
 }
 
 export interface TacticalInput {
+  /** Distance to the nearest horse ahead in any lane (m); Infinity if none. */
+  gapAhead?: number;
   remaining: number;
   distance: number;
   /** Approximate own place as a fraction (0 = leading). */
@@ -119,8 +121,8 @@ export class TacticalPlanner {
       const target = this.leadPace * (STYLE_CRUISE[this.style] + nudge + contest);
       const err = i.speed - target;
       // Gentle but firm: below the hard-pull threshold, where a horse starts to fight.
-      restrain = err > 0 ? 0.15 + 0.6 * err : 0;
-      push = err < -0.4 ? Math.min(0.3, -0.15 * err) : 0;
+      restrain = err > 0 ? 0.15 + 1.1 * err : 0;
+      push = err < -0.3 ? Math.min(0.8, -0.3 * err) : 0;
       restrain += 0.3 * Math.max(0, keen - 0.35);
     } else {
       restrain = 0.08 + 0.3 * this.temperamentN + 0.3 * Math.max(0, keen - 0.35) - 0.8 * error + 0.2 * (0.5 - this.paceIntent);
@@ -133,6 +135,15 @@ export class TacticalPlanner {
     if (!i.isLeading && i.clearAhead > 12 && i.clearAhead < 40 && error > -0.2) {
       restrain = Math.min(restrain, 0.08 + 0.3 * Math.max(0, keen - 0.5));
       push = Math.max(push, 0.1);
+    }
+    // Keep to the field: close up on the horse ahead (a slow pace is a bunched field), but not onto its heels; how far a
+    // horse can stay with the pace is its own stamina, so a fast pace strings the field out from the back.
+    const gap = i.gapAhead ?? Infinity;
+    if (!i.isLeading && Number.isFinite(gap) && error > -0.5) {
+      if (gap > 5 && gap < 80) {
+        push = Math.max(push, Math.min(this.style === 'closer' ? 0.4 : 0.55, 0.025 * (gap - 5)));
+        restrain = Math.min(restrain, 0.06);
+      }
     }
     restrain = Math.min(0.7, Math.max(0, restrain));
     return {

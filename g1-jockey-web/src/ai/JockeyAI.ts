@@ -58,6 +58,8 @@ export class JockeyAI {
     private readonly rng: RandomGenerator,
     /** Judged even-pace speed for this horse and distance (m/s), see evenPaceSpeed. */
     evenPace = NaN,
+    /** The tempo of this race (1 = even pace): the front-runners set it, the others follow part of the way. */
+    tempo = 1,
   ) {
     this.personality = personalityOf(jockey);
     const a = horse.abilities;
@@ -69,7 +71,9 @@ export class JockeyAI {
     const jitter = rng.gaussian(0, 60 * (1.2 - this.perceptionN)) + (ch?.kick ?? 0);
     const paceIntent = Math.min(1, Math.max(0, this.personality.aggression + rng.gaussian(0, 0.25) + 0.3 * (ch?.pace ?? 0)));
     // Pace judgement: true even pace ± judgement error, pushed faster by intent to force it.
-    const leadPace = evenPace * (1 + 0.05 * (paceIntent - 0.5) + rng.gaussian(0, 0.02 * (1.2 - this.perceptionN)));
+    const style = horse.aptitudes.runningStyle;
+    const tempoFactor = 1 + (tempo - 1) * (style === 'front' ? 1.8 : 1.3);
+    const leadPace = evenPace * tempoFactor * (1 + 0.05 * (paceIntent - 0.5) + rng.gaussian(0, 0.02 * (1.2 - this.perceptionN)));
     this.tactics = new TacticalPlanner(
       horse.aptitudes.runningStyle,
       this.personality,
@@ -91,7 +95,14 @@ export class JockeyAI {
     const me = v.states[v.index]!;
     const rankNoise = this.rng.gaussian(0, 0.04 * (1 - this.perceptionN));
     const rankFraction = Math.min(1, Math.max(0, (v.rank - 1) / Math.max(1, v.fieldSize - 1) + rankNoise));
-    const t = this.tactics.decide({ remaining: v.remaining, distance: v.distance, rankFraction, speed: me.speed, isLeading: v.rank === 1, clearAhead: v.pack.clearAhead, fb: v.fb, isBlocked: v.pack.isBlocked });
+    // the gap to the nearest horse ahead (any lane): how the field is strung out
+    let gap = Infinity;
+    for (let j = 0; j < v.states.length; j++) {
+      if (j === v.index || !v.active[j]) continue;
+      const d = v.states[j]!.courseProgress - me.courseProgress;
+      if (d > 0.5 && d < gap && Math.abs(v.states[j]!.lane - me.lane) < 5) gap = d;
+    }
+    const t = this.tactics.decide({ gapAhead: gap, remaining: v.remaining, distance: v.distance, rankFraction, speed: me.speed, isLeading: v.rank === 1, clearAhead: v.pack.clearAhead, fb: v.fb, isBlocked: v.pack.isBlocked });
     if (t.phase === 'kick' && this.kickStartRemaining === null) this.kickStartRemaining = v.remaining;
     const others = perceive(v.index, v.states, v.active, this.perceptionN, this.rng);
     const path = planPath(

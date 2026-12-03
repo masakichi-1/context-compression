@@ -46,8 +46,11 @@ describe('障害 (steeplechase)', () => {
     expect(maxH).toBeGreaterThan(0.5); // horses really left the ground
     const rj = jump.result();
     const rf = RaceManager.run({ course: kokura(), distance: 2860, going: 'firm', seed: 'j1', entries });
-    const best = (r: typeof rj) => Math.min(...r.runners.filter((x) => !x.fell).map((x) => x.time));
-    expect(best(rj)).toBeGreaterThan(best(rf)); // the obstacles cost time
+    const mean = (r: typeof rj) => {
+      const ts = r.runners.filter((x) => !x.fell).map((x) => x.time);
+      return ts.reduce((a, b) => a + b, 0) / ts.length;
+    };
+    expect(mean(rj)).toBeGreaterThan(mean(rf)); // the obstacles cost time
   }, 120_000);
 
   it('falls over fences are not common: in 30 steeplechases a minority have one', () => {

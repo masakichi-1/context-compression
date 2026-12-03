@@ -101,6 +101,9 @@ interface Runner {
   nextJump: number;
   /** 障害: course progress at the rider's last take-off request. */
   jumpTap: number | null;
+  /** After a fence the horse is held to the speed it landed with for a moment (it has to gather itself). */
+  jumpCap: number;
+  jumpCapEnd: number;
   jumpT: number | null;
 }
 
@@ -111,7 +114,7 @@ export /** 障害: a request for the take-off counts from this far before the fe
 const JUMP_CUE_RANGE = 45;
 /** … and the chance of coming down when the rider does not ask in time at all. */
 const JUMP_MISS_FALL = 0.4;
-const JUMP_SPEED_LOSS = 0.07;
+const JUMP_SPEED_LOSS = 0.12;
 export const JUMP_FALL_CHANCE = 0.0002;
 
 /** Ground lost (m) to the horse hampered, per contact tick, at 1 m/s of lateral closing speed. */
@@ -147,6 +150,8 @@ export class RaceManager implements SimulationSystem {
   private ranks: number[] = [];
   elapsed = 0;
   private tick = 0;
+  /** How fast the field goes off (1 = even pace), set by the front-runners and the draw. */
+  readonly tempo: number;
   /** While true the field stands in the gate and nothing moves (pre-race countdown). */
   holdAtGate = false;
   private readonly leaderSplits: { distance: number; time: number }[] = [];
@@ -161,6 +166,9 @@ export class RaceManager implements SimulationSystem {
     this.minLane = phys.railClearance;
     this.maxLane = this.course.width - phys.railClearance;
     const rng = new RandomGenerator(setup.seed);
+    // ペース: the front-runners set the tempo of the race (1 = even pace; above is a fast first half): fast with many of them, slow with none
+    const fronts = setup.entries.filter((e) => e.horse.aptitudes.runningStyle === 'front').length;
+    this.tempo = Math.min(1.05, Math.max(0.93, 1 + rng.fork('tempo').gaussian(0, 0.03) + 0.006 * (Math.min(fronts, 5) - 2)));
     const ids = new Set<string>();
     this.runners = setup.entries.map((entry, index) => {
       if (ids.has(entry.horse.id)) throw new Error(`RaceManager: duplicate horse ${entry.horse.id}`);
@@ -183,8 +191,8 @@ export class RaceManager implements SimulationSystem {
         state,
         ai: entry.rider
           ? null
-          : new JockeyAI(entry.horse, entry.jockey, rng.fork(`ai-${index}`), evenPaceSpeed(physics.stamina, physics.profile, setup.distance)),
-        assist: entry.rider && setup.assistPlayer ? new JockeyAI(entry.horse, entry.jockey, rng.fork(`assist-${index}`), evenPaceSpeed(physics.stamina, physics.profile, setup.distance)) : null,
+          : new JockeyAI(entry.horse, entry.jockey, rng.fork(`ai-${index}`), evenPaceSpeed(physics.stamina, physics.profile, setup.distance), this.tempo),
+        assist: entry.rider && setup.assistPlayer ? new JockeyAI(entry.horse, entry.jockey, rng.fork(`assist-${index}`), evenPaceSpeed(physics.stamina, physics.profile, setup.distance), this.tempo) : null,
         finished: false,
         blockedTicks: 0,
         laneSum: 0,
@@ -200,6 +208,8 @@ export class RaceManager implements SimulationSystem {
         fellSpeed: 0,
         nextJump: 0,
         jumpTap: null,
+        jumpCap: Infinity,
+        jumpCapEnd: -1,
         jumpT: null,
       };
     });
@@ -320,6 +330,7 @@ export class RaceManager implements SimulationSystem {
       const cmd = r.ctrl.command(r.state, input, this.context(r), Math.max(0, remaining / d), dt);
       const leader = p.aheadIndex >= 0 ? this.states[p.aheadIndex] : undefined;
       cmd.speedLimit = this.contact.blockingSpeedLimit(r.state, leader, p.clearAhead);
+      if (r.jumpCapEnd > this.elapsed) cmd.speedLimit = Math.min(cmd.speedLimit ?? Infinity, r.jumpCap);
       cmd.metabolicMultiplier = (cmd.metabolicMultiplier ?? 1) * (1 - draftingSaving(p.clearAhead, r.state.speed, this.cfg));
       return cmd;
     });
@@ -422,6 +433,8 @@ export class RaceManager implements SimulationSystem {
       }
     }
     r.state.speed *= 1 - JUMP_SPEED_LOSS * (1.5 - skill) * (1.7 - 1.6 * q);
+    r.jumpCap = r.state.speed;
+    r.jumpCapEnd = this.elapsed + JUMP_AIRTIME + 1.5;
     const tired = 1 - r.state.stamina;
     if (rng.chance(JUMP_FALL_CHANCE * (1.6 - skill) * (2.2 - 1.8 * q) * (1 + 2.5 * tired * tired))) this.bringDown(r);
   }
