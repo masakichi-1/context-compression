@@ -194,6 +194,18 @@ export function createCareer(o: NewCareerOptions): CareerState {
       } satisfies CareerJockey;
     }),
   ];
+  // 主戦: most good horses have a regular jockey (a name rider of their stable's centre where there is one); the player earns such rides
+  const ranked = [...jockeys.filter((j) => !j.isPlayer)].sort((a, b) => b.record.wins - a.record.wins);
+  for (const h of horses) {
+    const share = h.horseClass === 'open' ? 0.7 : h.horseClass === 'c3' ? 0.55 : h.horseClass === 'c2' ? 0.4 : 0.25;
+    if (!rng.chance(share)) continue;
+    const centre = trainers.find((t) => t.id === h.trainerId)?.center;
+    const pool = ranked.filter((j) => j.center === centre);
+    const from = pool.length > 0 && rng.chance(0.7) ? pool : ranked;
+    // the better the horse the better the jockey: from the top of the list for a good horse, anywhere for a poor one
+    const span = Math.max(8, Math.floor(from.length * (h.horseClass === 'open' ? 0.35 : h.horseClass === 'c3' ? 0.55 : 1)));
+    h.mainJockeyId = from[rng.int(0, span - 1)]!.id;
+  }
   // Top open horses already have established AI main jockeys.
   const topAi = [...jockeys.filter((j) => !j.isPlayer)].sort((a, b) => b.record.wins - a.record.wins).slice(0, 8);
   horses

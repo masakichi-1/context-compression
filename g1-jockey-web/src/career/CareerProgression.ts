@@ -32,7 +32,8 @@ export function apprenticeAllowance(j: CareerJockey): number {
 export function reputation(j: CareerJockey, week: number): number {
   const recent = j.recentWins.filter((w) => w > week - WEEKS_PER_YEAR).length;
   // a season's wins count up to 80: the leading jockey of a real year wins about two hundred, and an ever-winning rider must not run away from the rest
-  return 0.5 * Math.min(recent, 80) + 2 * j.record.gradedWins + 5 * j.record.g1Wins + 0.8 * (avgSkill(j) - 40);
+  // the graded and GI wins count with diminishing returns: a hundred do not make a jockey ten times as sought as ten
+  return 0.5 * Math.min(recent, 80) + 4 * Math.sqrt(j.record.gradedWins) + 8 * Math.sqrt(j.record.g1Wins) + 0.8 * (avgSkill(j) - 40);
 }
 
 export function asJockeyData(j: CareerJockey): JockeyData {

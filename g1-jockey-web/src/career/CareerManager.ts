@@ -66,6 +66,8 @@ export interface RideOutcome {
 }
 
 const SHARE = [1, 0.4, 0.25, 0.15, 0.1];
+/** The most horses the player can be 主戦騎手 of. */
+export const MAX_MAIN_HORSES = 12;
 /** Chance that a race run with the fast model has a fall (about one in forty, as in the real racing). */
 const QUICK_FALL_CHANCE = 0.025;
 /** A full programme gives about three and a half times the rides of the old three races a week; each teaches less so a season's growth is the same. */
@@ -411,7 +413,9 @@ export class CareerManager {
       { horse: h, owner, ownerTrust: s.trust.owners[owner.id]!, trainerTrust: s.trust.trainers[trainer.id]!, playerRep: reputation(this.player, s.week), rivalRep, lastPlace: mine.place },
       rng,
     );
-    if (decision === 'appoint') h.mainJockeyId = s.playerId;
+    // a jockey has a limited number of regular mounts (a name rider of the real racing has a dozen or so)
+    const nMain = s.horses.filter((x) => x.mainJockeyId === s.playerId && !x.retired).length;
+    if (decision === 'appoint' && (nMain < MAX_MAIN_HORSES || h.mainJockeyId === s.playerId)) h.mainJockeyId = s.playerId;
     if (decision === 'dismiss') h.mainJockeyId = null;
 
     s.history.push({

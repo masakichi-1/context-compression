@@ -92,9 +92,9 @@ export function jockeyDesirability(state: CareerState, h: CareerHorse, j: Career
   let trust: number;
   if (j.isPlayer) {
     trust =
-      0.25 * ((state.trust.trainers[h.trainerId] ?? 30) + (state.trust.owners[h.ownerId] ?? 30)) -
-      15 +
-      5 * Math.min(3, h.playerRides) +
+      0.15 * ((state.trust.trainers[h.trainerId] ?? 30) + (state.trust.owners[h.ownerId] ?? 30)) -
+      9 +
+      3 * Math.min(3, h.playerRides) +
       7 * apprenticeAllowance(j) + // the weight allowance is why trainers book apprentices
       STYLE_PULL[styleOf(state, h.trainerId)];
   } else {
@@ -105,7 +105,7 @@ export function jockeyDesirability(state: CareerState, h: CareerHorse, j: Career
   const trustW = owner.policy === 'loyal' ? 1.5 : 1;
   // a jockey of the horse's own centre (美浦 / 栗東) is the more natural booking
   const tie = j.center && j.center === state.trainers.find((t) => t.id === h.trainerId)?.center ? 3 : 0;
-  return repW * rep + trustW * trust + tie + rng.gaussian(0, 6);
+  return repW * rep + trustW * trust + tie + rng.gaussian(0, 12);
 }
 
 /**

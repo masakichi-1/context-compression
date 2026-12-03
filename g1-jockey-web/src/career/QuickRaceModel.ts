@@ -3,7 +3,7 @@ import { apprenticeAllowance, avgSkill, horseDataAt, horseRating } from './Caree
 import type { CareerRace, CareerState } from './CareerTypes';
 
 /** Spread of luck in a race (a favourite of a big field wins about a third of the time). */
-export const QUICK_NOISE = 5;
+export const QUICK_NOISE = 10;
 
 export interface QuickPlacing {
   horseId: string;
