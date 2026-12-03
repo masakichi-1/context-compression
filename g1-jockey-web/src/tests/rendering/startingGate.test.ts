@@ -1,5 +1,5 @@
 /** The starting gate (Phase 10-E): a stall for every horse on the start line, doors that open at the start. */
-import { Box3, InstancedMesh, Matrix4, Vector3 } from 'three';
+import { Box3, InstancedMesh, Matrix4, Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RACE_CONFIG } from '../../config/RaceConfig';
 import { buildStartingGate } from '../../graphics/environment/StartingGate';
@@ -47,5 +47,19 @@ describe('starting gate', () => {
     expect(gate.group.visible).toBe(true);
     gate.update(30);
     expect(gate.group.visible).toBe(false);
+  });
+
+  it('the rider can see the course ahead over the shut doors (nothing at eye height in front of the stall)', () => {
+    gate.update(0);
+    gate.group.updateMatrixWorld(true);
+    const p0 = rm.course.worldPose(0, 0);
+    const fwd = new Vector3(Math.cos(p0.heading), 0, -Math.sin(p0.heading));
+    for (const i of [0, 8, 17]) {
+      const st = rm.states[i]!.position;
+      for (const h of [2.7, 3.0]) {
+        const ray = new Raycaster(new Vector3(st.x - fwd.x * 1.2, st.y + h, st.z - fwd.z * 1.2), fwd, 0, 12);
+        expect(ray.intersectObject(gate.group, true), `horse ${i} eye ${h}`).toHaveLength(0);
+      }
+    }
   });
 });

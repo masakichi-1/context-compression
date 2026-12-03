@@ -64,12 +64,13 @@ export function buildStartingGate(course: RaceCourse, fieldSize: number, cfg: Pi
   steel.push(box(BACK - 0.1, FRONT + 0.1, 2.5, 2.58, total0, total1));
   steel.push(box(BACK - 0.1, FRONT + 0.1, 3.5, 3.55, total0, total0 + 0.05));
   steel.push(box(BACK - 0.1, FRONT + 0.1, 3.5, 3.55, total1 - 0.05, total1));
-  steel.push(box(FRONT + 0.05, FRONT + 0.1, 2.58, 3.55, total0, total1));
-  steel.push(box(BACK - 0.1, BACK - 0.05, 2.58, 3.55, total0, total1));
+  // (only a thin top rail across the front and rear: a wall at the height of the rider's eyes would hide the course ahead)
+  steel.push(box(FRONT + 0.05, FRONT + 0.1, 3.5, 3.55, total0, total1));
+  steel.push(box(BACK - 0.1, BACK - 0.05, 3.5, 3.55, total0, total1));
   steel.push(box(FRONT - 0.05, FRONT + 0.05, 2.38, 2.5, total0, total1));
   for (const e of [total0, total1]) steel.push(box(BACK - 0.05, FRONT + 0.05, 2.5, 3.55, e - 0.04, e + 0.04));
   // numbered plates on the front of the walkway (plain, the gate number is the stall's place)
-  const plate = (o: number) => box(FRONT + 0.1, FRONT + 0.13, 2.7, 3.3, o - 0.35, o + 0.35);
+  const plate = (o: number) => box(FRONT + 0.1, FRONT + 0.13, 3.6, 4.1, o - 0.35, o + 0.35);
   const plates: BufferGeometry[] = lanes.map(plate);
 
   const mat = (hex: string, rough: number, metal: number, name: string) => {
