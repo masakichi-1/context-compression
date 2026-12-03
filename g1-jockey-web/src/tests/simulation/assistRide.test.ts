@@ -32,7 +32,7 @@ function ride(assist: boolean, push: number) {
 describe('riding with three states (Phase 10-E)', () => {
   it('the riding keys are 追う (↑ W), 抑える (↓ S), the ムチ (Space) and ← → (A D) to move sideways; the riding cameras are the jockey\'s eyes and the view behind', () => {
     expect(new Set(Object.values(RIDING_KEYMAP))).toEqual(new Set(['push', 'restrain', 'whip', 'left', 'right', 'jump']));
-    expect(Object.keys(RIDING_KEYMAP).sort()).toEqual(['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'KeyA', 'KeyD', 'KeyS', 'KeyW', 'Space']);
+    expect(Object.keys(RIDING_KEYMAP).sort()).toEqual(['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'KeyA', 'KeyD', 'KeyF', 'KeyS', 'KeyW', 'Space']);
     expect([...RIDING_CAMERAS]).toEqual(['rider', 'jockeyPov']);
   });
 
