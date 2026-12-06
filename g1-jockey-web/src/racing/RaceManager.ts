@@ -298,6 +298,7 @@ export class RaceManager implements SimulationSystem {
         remaining,
         distance: this.setup.distance,
         curvatureAhead: this.course.sample(r.state.courseProgress + 40, 0).curvature,
+        bendAhead: Math.max(...[60, 110, 160].map((d) => Math.abs(this.course.sample(r.state.courseProgress + d, 0).curvature))),
         minLane: this.minLane,
         maxLane: this.maxLane,
         bodyLength: this.cfg.bodyLength,

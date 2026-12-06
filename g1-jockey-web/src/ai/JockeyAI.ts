@@ -24,6 +24,8 @@ export interface AIView {
   remaining: number;
   distance: number;
   curvatureAhead: number;
+  /** The sharpest bend in the next ~160 m (1/m): a wide horse takes back in time to get in before it. */
+  bendAhead?: number;
   minLane: number;
   maxLane: number;
   bodyLength: number;
@@ -51,6 +53,8 @@ export class JockeyAI {
   private lastShow = -Infinity;
   private t = 0;
   kickStartRemaining: number | null = null;
+  /** A front-runner goes for the lead out of the gate rather than taking back. */
+  private readonly front: boolean;
 
   constructor(
     horse: HorseData,
@@ -62,6 +66,7 @@ export class JockeyAI {
     tempo = 1,
   ) {
     this.personality = personalityOf(jockey);
+    this.front = horse.aptitudes.runningStyle === 'front';
     const a = horse.abilities;
     this.rhythmN = skillN(jockey.skills.rhythm);
     this.perceptionN = skillN(jockey.skills.perception);
@@ -100,7 +105,8 @@ export class JockeyAI {
     for (let j = 0; j < v.states.length; j++) {
       if (j === v.index || !v.active[j]) continue;
       const d = v.states[j]!.courseProgress - me.courseProgress;
-      if (d > 0.5 && d < gap && Math.abs(v.states[j]!.lane - me.lane) < 5) gap = d;
+      // (only a horse in this horse's own path: one a lane over can be run up alongside — a field packs two and three abreast)
+      if (d > 0.5 && d < gap && Math.abs(v.states[j]!.lane - me.lane) < v.bodyWidth * 1.5) gap = d;
     }
     const t = this.tactics.decide({ gapAhead: gap, remaining: v.remaining, distance: v.distance, rankFraction, speed: me.speed, isLeading: v.rank === 1, clearAhead: v.pack.clearAhead, fb: v.fb, isBlocked: v.pack.isBlocked });
     if (t.phase === 'kick' && this.kickStartRemaining === null) this.kickStartRemaining = v.remaining;
@@ -118,15 +124,17 @@ export class JockeyAI {
         bodyLength: v.bodyLength,
         bodyWidth: v.bodyWidth,
         ...(v.outerBias ? { outerBias: v.outerBias } : {}),
+        ...(t.phase === 'break' ? { early: true } : {}),
       },
       this.personality,
       this.decision?.targetLane ?? null,
     );
     // 入れてもらう: a horse out wide with the horses on its inside level with it eases a little, so that the gap opens and it can
     // tuck in behind them (a field is not run side by side across the track)
-    if (t.phase === 'position' && v.rank > 1 && me.lane - v.minLane > 2.5 && path.target < me.lane - 0.4) {
+    // (only with a bend coming: on a long straight there is no ground to save, and dropping back costs the position)
+    if (t.phase !== 'kick' && v.rank > 1 && Math.max(Math.abs(v.curvatureAhead), v.bendAhead ?? 0) > 0.002 && me.lane - v.minLane > 2.5 && path.target <= me.lane + 0.1 && !(t.phase === 'break' && this.front) && v.fb.composure > 0.6) {
       const wall = others.some((o) => o.ds > -v.bodyLength * 0.6 && o.ds < v.bodyLength * 2.5 && o.dd < -v.bodyWidth * 0.4 && o.dd > -v.bodyWidth * 3.2);
-      if (wall) t.restrain = Math.min(0.7, Math.max(t.restrain, 0.35));
+      if (wall) t.restrain = Math.min(0.7, Math.max(t.restrain, 0.25));
     }
     this.decision = combineDecision(t, path.target);
   }

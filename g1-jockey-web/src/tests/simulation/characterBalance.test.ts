@@ -11,13 +11,13 @@ import { AI_JOCKEYS, FIELD, TOTO } from '../helpers/fixtures';
 
 describe('horse characters: balance', () => {
   it('every character places within a few places of the others (same horse, same field)', () => {
-    const subjects = [5, 9];
+    const subjects = [5, 9, 13];
     const mean: Partial<Record<CharacterId, number>> = {};
     for (const id of CHARACTER_IDS) {
       let sum = 0;
       let n = 0;
       for (const idx of subjects) {
-        for (const k of [0, 1]) {
+        for (const k of [0, 1, 2]) {
           const horses: HorseData[] = FIELD.map((h, i) => {
             if (i !== idx) return h;
             const shaped = shapeByCharacter(h.abilities, h.quirks, [id]);

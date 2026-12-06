@@ -16,6 +16,8 @@ export interface PathInput {
   remaining?: number;
   /** 千直 (a straight course): the field heads for the outer rail. 0 = no pull, 1 = the usual pull. */
   outerBias?: number;
+  /** Just out of the gate: a rider moves across only into a lane with a couple of lengths clear in front (斜行). */
+  early?: boolean;
 }
 
 export interface LaneScore {
@@ -55,6 +57,8 @@ export function planPath(i: PathInput, p: Personality, current: number | null): 
     // free room ahead in this lane after HORIZON seconds
     let clear = 30;
     let feasible = true;
+    // how many horses alongside the move would cross behind: each is a place given away (and a check)
+    let crossed = 0;
     for (const o of i.others) {
       const predDs = o.ds + (o.speed - i.speed) * HORIZON;
       const otherLane = o.dd; // relative to me
@@ -64,7 +68,10 @@ export function planPath(i: PathInput, p: Personality, current: number | null): 
       // Cutting across: a horse alongside sits between me and the target lane.
       if (Math.abs(o.ds) < i.bodyLength + 0.5) {
         const between = shift > 0 ? otherLane > 0.2 && otherLane < shift + i.bodyWidth : otherLane < -0.2 && otherLane > shift - i.bodyWidth;
-        if (between && Math.abs(shift) > 0.3) feasible = false;
+        if (between && Math.abs(shift) > 0.3) {
+          feasible = false;
+          crossed++;
+        }
       }
     }
     clear = Math.max(-2, clear);
@@ -93,7 +100,11 @@ export function planPath(i: PathInput, p: Personality, current: number | null): 
     // Not trying to make ground: sitting in behind a horse (slipstream, cover) is good.
     if (!i.wantProgress && clear > 0.3 && clear < 6) score += 0.2;
     if (current !== null && Math.abs(lane - current) < 0.3) score += 0.02; // hysteresis
-    if (!feasible) score -= 1.5 * (1 - 0.6 * p.riskTolerance);
+    // (dropping in behind one horse is a length given for the ground; before the closing stretch a rider does that readily)
+    const crossCost = finalDrive ? 1.5 * (1 - 0.6 * p.riskTolerance) : 0.5 + 0.4 * (1 - p.riskTolerance);
+    if (!feasible) score -= i.early ? 10 : crossCost + 0.6 * (crossed - 1);
+    // 斜行: out of the gate a rider crosses over only with a clear couple of lengths in front of the horse he moves across
+    if (i.early && Math.abs(shift) > 0.3 && clear < 2 * i.bodyLength) score -= 10;
     scores.push({ lane, score, clearAhead: clear, feasible });
   }
   // Patient riders stay put unless a lane is clearly better.
