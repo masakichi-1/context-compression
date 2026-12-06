@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ACHIEVEMENTS } from '../../career/AchievementManager';
+import { jumpGrade } from '../../horse/JumpGrade';
 import { apprenticeAllowance, horseDataAt, horseRating, reputation } from '../../career/CareerProgression';
 import { TRAINER_STYLE, GROWTH_LABEL, INSTRUCTION_LABEL, OWNER_POLICY_LABEL, RACE_CLASS_LABEL, weekOfYear, yearOf } from '../../career/CareerTypes';
 import { topRivals } from '../../career/RivalManager';
@@ -146,6 +147,7 @@ export function CareerScreen() {
                 <Chip tone="gold">{courseName(r.courseId)}{r.distance}m</Chip>
                 <Chip>{GOING_LABEL_JA[r.going]}</Chip>
                 <Chip>指示: {INSTRUCTION_LABEL[r.instructions[i]!]}</Chip>
+                {r.jump && <Chip tone="gold">障害・飛越 {jumpGrade(d.abilities.jumping)}</Chip>}
                 {h.mainJockeyId === s.playerId && <Chip tone="ok">主戦</Chip>}
                 {h.mainJockeyId !== s.playerId && h.playerRides >= 2 && <Chip tone="gold">お手馬</Chip>}
               </div>

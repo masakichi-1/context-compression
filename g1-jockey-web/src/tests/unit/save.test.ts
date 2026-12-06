@@ -105,6 +105,38 @@ describe('MigrationManager', () => {
     expect(loaded!.career.homeTrainerId).toBe(cm.state.trainers[0]!.id);
   });
 
+  it('loads a save made before 障害 (no jumpers, no jump races, no 飛越 ability) and plays on', async () => {
+    const cm = newCareer('prejump');
+    const old = JSON.parse(JSON.stringify(cm.state)) as { horses: { jumper?: boolean; data: { abilities: { jumping?: number } }; peak: { jumping?: number } }[]; calendar?: { jump?: boolean }[] };
+    for (const h of old.horses) {
+      delete h.jumper;
+      delete h.data.abilities.jumping;
+      delete h.peak.jumping;
+    }
+    const strip = (x: unknown): void => {
+      if (Array.isArray(x)) x.forEach(strip);
+      else if (x && typeof x === 'object') {
+        delete (x as { jump?: unknown }).jump;
+        Object.values(x).forEach(strip);
+      }
+    };
+    strip((old as unknown as { races?: unknown }).races);
+    strip(old.calendar);
+    const sm = fresh();
+    const text = JSON.stringify(old);
+    await sm.putRaw({ ...SaveManager.toRecord('old', cm.state), career: text, checksum: checksum(text) });
+    const loaded = await sm.load('old');
+    expect(loaded!.fromBackup).toBe(false);
+    expect(loaded!.career.horses.some((h) => h.jumper)).toBe(false);
+    const b = new (cm.constructor as typeof import('../../career/CareerManager').CareerManager)(loaded!.career, careerCtx('prejump'));
+    for (let w = 0; w < 8; w++) {
+      for (const o of b.state.offers) b.respond(o.raceId, true);
+      for (const p of b.pendingRides()) b.quickPlayerRace(p.race.id);
+      b.advanceWeek();
+    }
+    expect(b.state.week).toBe(cm.state.week + 8);
+  }, 30_000);
+
   it('refuses a save from a newer game version', () => {
     expect(() => migrate({ version: CAREER_VERSION + 1 })).toThrow(MigrationError);
   });
