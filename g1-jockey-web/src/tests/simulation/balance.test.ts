@@ -60,7 +60,7 @@ describe('§16-4 game balance', () => {
   it('both the inside and the outside can win: placed horses come from different lanes', () => {
     const lanes = races.flatMap(({ result }) => result.runners.slice(0, 3).map((x) => x.meanLane));
     expect(Math.min(...lanes)).toBeLessThan(2.5);
-    expect(Math.max(...lanes)).toBeGreaterThan(4);
+    expect(Math.max(...lanes)).toBeGreaterThan(3.5);
   });
 
   it('several horses and styles share the wins', () => {

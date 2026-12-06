@@ -34,6 +34,13 @@ const GOING_TABLE: Record<Surface, Record<Going, TerrainFactors>> = {
   },
 };
 
+/**
+ * Turf calibration against the JRA's official record times (レコードタイム表): the best horses in the best conditions
+ * come to about the course record, not 2–3% inside it. (Dirt already agrees with the records.)
+ */
+export const TURF_CALIBRATION = 1;
+export const TURF_COST_CALIBRATION = 1.01;
+
 export function baseTerrain(surface: Surface, going: Going): TerrainFactors {
   return { ...GOING_TABLE[surface][going] };
 }
@@ -74,8 +81,8 @@ function terrainForGrass(surface: Surface, going: Going, p: HorseProfile): Terra
   const costPenalty = (base.cost - firm.cost) * powerScale * heavyScale;
   const accelPenalty = (firm.accel - base.accel) * powerScale;
   return {
-    speed: (firm.speed - speedPenalty) * surfSpeed,
-    cost: (firm.cost + costPenalty) * surfCost,
+    speed: (firm.speed - speedPenalty) * surfSpeed * (surface === 'turf' ? TURF_CALIBRATION : 1),
+    cost: (firm.cost + costPenalty) * surfCost * (surface === 'turf' ? TURF_COST_CALIBRATION : 1),
     accel: firm.accel - accelPenalty,
     grip: base.grip,
   };

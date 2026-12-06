@@ -70,8 +70,13 @@ describe('horse characters (Phase 10-E): one to three per horse', () => {
   });
 
   it('the willingness of the day is felt in the race: a flat day runs slower than a keen one (same horse, same ride)', () => {
-    const run = (motivation: number) =>
-      runRidden({ horse: BALANCED, course: TOTO, distance: 2000, going: 'firm', jockey: VETERAN, script: scriptedRider({ restrain: 0.2, kickAt: 400, strokePhaseError: 0 }), sampleEvery: 30, day: { condition: 0.5, motivation } }).finishTime;
+    const run = (motivation: number) => {
+      // the mean over a few rides (the effect is small next to the choice of when to kick)
+      const ts = [300, 400, 500].flatMap((kickAt) =>
+        [0.2, 0.4].map((restrain) => runRidden({ horse: BALANCED, course: TOTO, distance: 2000, going: 'firm', jockey: VETERAN, script: scriptedRider({ restrain, kickAt, strokePhaseError: 0 }), sampleEvery: 30, day: { condition: 0.5, motivation } }).finishTime),
+      );
+      return ts.reduce((x, y) => x + y, 0) / ts.length;
+    };
     expect(run(0.15)).toBeGreaterThan(run(0.85));
   });
 });
