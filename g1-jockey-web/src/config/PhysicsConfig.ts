@@ -121,7 +121,7 @@ export interface PhysicsConfig {
 export const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
   gravity: 9.81,
 
-  topSpeedBase: 16.4,
+  topSpeedBase: 17.1,
   topSpeedRange: 3.0,
   conditionSpeedEffect: 0.06,
   conditionReserveEffect: 0.1,
@@ -144,7 +144,7 @@ export const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
   maxDeceleration: 1.6,
   maxCheckDeceleration: 3.5,
 
-  criticalSpeedBase: 13.2,
+  criticalSpeedBase: 13.8,
   criticalSpeedEndurance: 1.4,
   criticalSpeedTopShare: 0.3,
   criticalSpeedMinMargin: 0.8,

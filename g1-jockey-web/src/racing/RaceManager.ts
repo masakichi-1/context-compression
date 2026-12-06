@@ -170,7 +170,7 @@ export class RaceManager implements SimulationSystem {
     const rng = new RandomGenerator(setup.seed);
     // ペース: the front-runners set the tempo of the race (1 = even pace; above is a fast first half): fast with many of them, slow with none
     const fronts = setup.entries.filter((e) => e.horse.aptitudes.runningStyle === 'front').length;
-    this.tempo = setup.tempo ?? Math.min(1.05, Math.max(0.93, 1 + rng.fork('tempo').gaussian(0, 0.03) + 0.006 * (Math.min(fronts, 5) - 2)));
+    this.tempo = setup.tempo ?? Math.min(1.035, Math.max(0.965, 1 + rng.fork('tempo').gaussian(0, 0.017) + 0.006 * (Math.min(fronts, 5) - 2)));
     const ids = new Set<string>();
     this.runners = setup.entries.map((entry, index) => {
       if (ids.has(entry.horse.id)) throw new Error(`RaceManager: duplicate horse ${entry.horse.id}`);

@@ -27,10 +27,10 @@ const GOING_TABLE: Record<Surface, Record<Going, TerrainFactors>> = {
   // JRA dirt is sand: water binds it and it gets a little faster (and less tiring) as it gets
   // wetter, unlike turf (Phase 9-6)
   dirt: {
-    firm: { speed: 0.955, cost: 1.05, accel: 0.95, grip: 0.95 },
-    good: { speed: 0.958, cost: 1.045, accel: 0.955, grip: 0.95 },
-    yielding: { speed: 0.962, cost: 1.04, accel: 0.96, grip: 0.94 },
-    soft: { speed: 0.965, cost: 1.04, accel: 0.955, grip: 0.92 },
+    firm: { speed: 0.962, cost: 1.05, accel: 0.95, grip: 0.95 },
+    good: { speed: 0.964, cost: 1.045, accel: 0.955, grip: 0.95 },
+    yielding: { speed: 0.967, cost: 1.04, accel: 0.96, grip: 0.94 },
+    soft: { speed: 0.969, cost: 1.04, accel: 0.955, grip: 0.92 },
   },
 };
 

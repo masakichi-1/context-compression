@@ -146,7 +146,7 @@ export function evaluateRide(
   items.push({
     key: 'ability',
     score: abilityScore,
-    comment: `能力の ${(shown * 100).toFixed(1)}% を発揮（単走の理論値 ${potential.toFixed(1)} 秒）`,
+    comment: `能力の ${(shown * 100).toFixed(1)}% を発揮`,
   });
 
   const weights: Record<EvaluationKey, number> = { pace: 1, composure: 1.2, timing: 1.2, route: 1, stamina: 1, technique: 0.8, ability: 1.5 };
